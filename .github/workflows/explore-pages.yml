@@ -1,4 +1,4 @@
-name: Build and deploy Merry Muse
+name: Validate Explore index and publish if configured
 on:
   push:
     branches: [main]
@@ -8,31 +8,50 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: merry-muse-explore
+  cancel-in-progress: false
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      custom_pages: ${{ steps.source.outputs.custom_pages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate index from HTML and complete Git history
+        run: python3 scripts/build_explore.py --require-history
+      - name: Detect current Pages source without changing it
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if source=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type'); then
+            case "$source" in
+              workflow) echo 'custom_pages=true' >> "$GITHUB_OUTPUT" ;;
+              legacy) echo 'custom_pages=false' >> "$GITHUB_OUTPUT" ;;
+              *) echo '::warning::Unknown Pages source; no custom deployment attempted'; echo 'custom_pages=false' >> "$GITHUB_OUTPUT" ;;
+            esac
+          else
+            echo '::warning::Pages source could not be read; no custom deployment attempted'
+            echo 'custom_pages=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Stage site
+        if: steps.source.outputs.custom_pages == 'true'
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='scripts/' --exclude='audit_explore_dates.py' ./ _site/
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.custom_pages == 'true'
+        with:
+          path: _site
   deploy:
+    needs: build
+    if: needs.build.outputs.custom_pages == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Generate Explore index and normalize titles
-        run: python3 scripts/build_explore.py
-      - uses: actions/configure-pages@v5
-      - name: Stage static website
-        run: |
-          mkdir -p _site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_site/' --exclude='scripts/' ./ _site/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - name: Deploy
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v4

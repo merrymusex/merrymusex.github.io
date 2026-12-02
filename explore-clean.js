@@ -6,96 +6,84 @@
   const search = document.getElementById('explore-search');
   if (!list || !status || !empty || !search) return;
   const repo = 'https://api.github.com/repos/merrymusex/merrymusex.github.io';
-  let pages = [];
-  const valid = p => typeof p === 'string' && p.startsWith('mix/') && !p.split('/').some(s => !s || s.startsWith('.')) && /\.html?$/i.test(p);
+  const online = location.hostname === 'merrymusex.github.io';
+  const valid = p => typeof p === 'string' && p.startsWith('mix/') && !p.split('/').some(s => !s || s.startsWith('.') || s.includes('\\')) && /\.html?$/i.test(p);
   const label = p => p.split('/').pop().replace(/\.html?$/i, '').replace(/[_-]+/g, ' ');
   const href = p => './' + p.split('/').map(encodeURIComponent).join('/');
   const timestamp = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v) && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null;
   const dateLabel = v => timestamp(v) === null ? '' : new Date(v).toISOString().slice(2,10).replace(/-/g,'');
   const sort = (a,b) => (timestamp(b.createdAt) ?? -Infinity) - (timestamp(a.createdAt) ?? -Infinity) || a.title.localeCompare(b.title) || a.path.localeCompare(b.path);
-  function distinctTitles() {
-    const counts = new Map();
-    for (const p of pages) counts.set(p.title,(counts.get(p.title)||0)+1);
-    return p => counts.get(p.title)>1 ? `${p.title} — ${p.path.slice(4)}` : p.title;
-  }
+  let pages = [], refreshing = true, failed = false;
+  function readCache() { try {return JSON.parse(localStorage.getItem('merry-muse-explore-v2') || '{}') || {};} catch (_) {return {};} }
+  let cached = readCache();
+  function saveCache() { try {localStorage.setItem('merry-muse-explore-v2',JSON.stringify(Object.fromEntries(pages.filter(p=>p.blobSha && !p.needsTitle).map(p=>[p.path,{title:p.title,createdAt:p.createdAt,blobSha:p.blobSha}]))));} catch (_) {} }
   function render() {
-    const display = distinctTitles(), q = search.value.trim().toLowerCase();
-    const shown = [...pages].sort(sort).filter(p => `${dateLabel(p.createdAt)} ${display(p)} ${p.path}`.toLowerCase().includes(q));
+    const counts=new Map(); for(const p of pages)counts.set(p.title,(counts.get(p.title)||0)+1);
+    const display=p=>counts.get(p.title)>1?`${p.title} — ${p.path.slice(4)}`:p.title;
+    const q=search.value.trim().toLowerCase();
+    const shown=[...pages].sort(sort).filter(p=>`${dateLabel(p.createdAt)} ${display(p)} ${p.path}`.toLowerCase().includes(q));
     list.replaceChildren();
-    for (const p of shown) {
+    for(const p of shown){
       const li=document.createElement('li'), a=document.createElement('a'), date=document.createElement('time'), text=document.createElement('span');
-      a.href=href(p.path); date.className='explore-page-date'; text.className='explore-page-title';
-      text.textContent=display(p); date.textContent=dateLabel(p.createdAt)||'------';
-      if(timestamp(p.createdAt)!==null){date.dateTime=new Date(p.createdAt).toISOString();date.title='First commit (UTC): '+date.dateTime;}
-      else date.title='First commit date unavailable';
+      a.href=href(p.path);date.className='explore-page-date';text.className='explore-page-title';text.textContent=display(p);date.textContent=dateLabel(p.createdAt)||'—';
+      if(timestamp(p.createdAt)!==null){date.dateTime=new Date(p.createdAt).toISOString();date.title='First commit (UTC): '+date.dateTime;const clock=document.createElement('span');clock.className='explore-page-time';clock.textContent=date.dateTime.slice(11,16);date.append(clock);}else date.title='First commit date unavailable';
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'), path=document.createElementNS('http://www.w3.org/2000/svg','path');
       for(const [k,v] of Object.entries({viewBox:'0 0 16 16',class:'explore-arrow','aria-hidden':'true',fill:'none'}))svg.setAttribute(k,v);
       for(const [k,v] of Object.entries({d:'M3 13 13 3M5 3h8v8',stroke:'currentColor','stroke-width':'1.4','stroke-linecap':'round','stroke-linejoin':'round'}))path.setAttribute(k,v);
       svg.append(path);a.append(date,text,svg);li.append(a);list.append(li);
     }
-    status.textContent=q?`${shown.length} / ${pages.length}`:`${pages.length} pages`;
-    empty.hidden=shown.length>0;empty.textContent=pages.length?'No matching pages.':'New explorations will appear here soon.';
+    const missing=pages.filter(p=>timestamp(p.createdAt)===null).length;
+    status.textContent=(q?`${shown.length} / ${pages.length}`:`${pages.length} pages`)+(refreshing?' · Updating…':missing?` · ${missing} undated`:'')+(failed?' · Offline index':'');
+    empty.hidden=shown.length>0 || refreshing;empty.textContent=pages.length?'No matching pages.':failed?'Explore data unavailable. Refresh to retry.':'New explorations will appear here soon.';
   }
-  async function request(url, options={}) {
-    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),12000);
-    try {const response=await fetch(url,{cache:'no-store',...options,signal:controller.signal});if(!response.ok)throw Error(`HTTP ${response.status}`);return response;}
-    finally {clearTimeout(timer);}
+  async function request(url,options={}){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+    try{const r=await fetch(url,{cache:'no-store',...options,signal:controller.signal});if(!r.ok){const e=new Error(`HTTP ${r.status}`);e.status=r.status;throw e;}return r;}finally{clearTimeout(timer);}
   }
   async function json(url){return (await request(url)).json();}
-  async function firstDate(path) {
-    const url=`${repo}/commits?sha=main&path=${encodeURIComponent(path)}&per_page=100`;
-    let next=url, oldest=null; const visited=new Set();
+  function linkFor(header,rel){for(const item of (header||'').split(',')){const m=item.match(/<([^>]+)>;\s*rel="([^"]+)"/);if(m&&m[2]===rel)return m[1];}return null;}
+  async function firstDate(path){
+    let next=`${repo}/commits?sha=main&path=${encodeURIComponent(path)}&per_page=100`, oldest=null;const visited=new Set();
     while(next){
-      if(visited.has(next))throw Error('Repeated pagination'); visited.add(next);
-      const r=await request(next), commits=await r.json();
-      if(!Array.isArray(commits))throw Error('Invalid commit history');
-      if(commits.length)oldest=commits[commits.length-1]?.commit?.committer?.date||oldest;
-      const links=r.headers.get('Link')||'';
-      const last=links.match(/<([^>]+)>;\s*rel="last"/), following=links.match(/<([^>]+)>;\s*rel="next"/);
-      next=(last?.[1]||following?.[1]||null);
-      if(next && (!next.startsWith(repo+'/commits?')||visited.has(next)))throw Error('Invalid pagination');
+      const u=new URL(next);if(u.origin!=='https://api.github.com'||!/^\/(?:repos\/[^/]+\/[^/]+|repositories\/\d+)\/commits$/.test(u.pathname)||visited.has(next))throw Error('Invalid pagination');visited.add(next);
+      const r=await request(next), commits=await r.json();if(!Array.isArray(commits))throw Error('Invalid history');
+      if(commits.length)oldest=commits.at(-1)?.commit?.committer?.date||oldest;
+      const links=r.headers.get('Link');const last=linkFor(links,'last'), following=linkFor(links,'next');next=last&&!visited.has(last)?last:following;
     }
     return timestamp(oldest)!==null?oldest:null;
   }
-  async function enrich(p) {
-    const titleTask=(async()=>{
-      try {
-        const source=await (await request(href(p.path))).text();
-        const doc=new DOMParser().parseFromString(source,'text/html');
-        let title=doc.querySelector('title')?.textContent.trim()||p.title;
-        if (/cs\s*rankings/i.test(title) && doc.querySelector('#geo-dialog')) title=title.replace(/\s*\(Dynamic\)\s*$/i,'')+' (Dynamic)';
-        p.title=title;
-      } catch (_) {}
-    })();
-    const dateTask=(async()=>{if(timestamp(p.createdAt)===null){try{p.createdAt=await firstDate(p.path);}catch(_){}}})();
+  async function enrich(p){
+    const titleTask=p.needsTitle?(async()=>{try{const data=new Uint8Array(await(await request(href(p.path))).arrayBuffer());if(p.blobSha&&globalThis.crypto?.subtle){const prefix=new TextEncoder().encode(`blob ${data.length}\0`), blob=new Uint8Array(prefix.length+data.length);blob.set(prefix);blob.set(data,prefix.length);const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',blob)),b=>b.toString(16).padStart(2,'0')).join('');if(digest!==p.blobSha)return;}const source=new TextDecoder().decode(data);const doc=new DOMParser().parseFromString(source,'text/html');p.title=doc.head?.querySelector('title')?.textContent.trim()||label(p.path);p.needsTitle=false;}catch(_){}})():Promise.resolve();
+    const dateTask=timestamp(p.createdAt)===null?(async()=>{try{p.createdAt=await firstDate(p.path);}catch(_){}})():Promise.resolve();
     await Promise.all([titleTask,dateTask]);
   }
-  async function load() {
-    try {
-      const manifest=await json('./mix/pages.json');
-      if(Array.isArray(manifest)){
-        const known=new Map();for(const p of manifest)if(p&&valid(p.path))known.set(p.path,{path:p.path,title:typeof p.title==='string'&&p.title.trim()?p.title:label(p.path),createdAt:timestamp(p.createdAt)!==null?p.createdAt:null});
-        pages=[...known.values()];if(pages.length)render();
-      }
-    } catch (_) {}
-    // Restore the original public-repository discovery, even when the manifest is empty.
-    if(location.hostname==='merrymusex.github.io'){
-      try {
-        const tree=await json(`${repo}/git/trees/main?recursive=1`);
-        if(!Array.isArray(tree.tree)||tree.truncated)throw Error('Incomplete tree');
-        const known=new Map(pages.map(p=>[p.path,p]));
-        pages=tree.tree.filter(p=>p.type==='blob'&&valid(p.path)).map(p=>known.get(p.path)||{path:p.path,title:label(p.path),createdAt:null});
-        render();
-      } catch (_) {if(!pages.length)throw Error('Repository and local index unavailable');}
+  async function pool(items, fn){for(let i=0;i<items.length;i+=4){await Promise.all(items.slice(i,i+4).map(fn));render();}}
+  async function load(){
+    try{
+      const manifest=await json('./mix/pages.json');if(!Array.isArray(manifest))throw Error('Invalid manifest');
+      pages=[...new Map(manifest.filter(p=>p&&valid(p.path)).map(p=>[p.path,{path:p.path,title:typeof p.title==='string'&&p.title.trim()?p.title:label(p.path),createdAt:timestamp(p.createdAt)!==null?p.createdAt:null,blobSha:p.blobSha||null}])).values()];
+      for(const p of pages){const c=cached[p.path];if(c&&c.blobSha===p.blobSha&&timestamp(p.createdAt)===null&&timestamp(c.createdAt)!==null)p.createdAt=c.createdAt;}
+      render();
+    }catch(_){failed=true;}
+    if(online){
+      try{
+        const tree=await json(`${repo}/git/trees/main?recursive=1`);if(!Array.isArray(tree.tree)||tree.truncated)throw Error('Incomplete tree');
+        const known=new Map(pages.map(p=>[p.path,p])), discovered=tree.tree.filter(p=>p.type==='blob'&&valid(p.path));const paths=new Set(discovered.map(p=>p.path));const result=[];
+        await pool(discovered,async p=>{
+          const old=known.get(p.path), c=cached[p.path];
+          if(old&&old.blobSha===p.sha){result.push(old);return;}
+          // GitHub commits can become visible before GitHub Pages publishes them.
+          try{await request(href(p.path),{method:'HEAD'});}catch(e){if(old)result.push(old);return;}
+          const exact=c&&c.blobSha===p.sha?c:null;
+          result.push({path:p.path,title:exact?.title||old?.title||label(p.path),createdAt:old?.createdAt||exact?.createdAt||null,blobSha:p.sha,needsTitle:!exact});
+        });
+        await pool([...known.values()].filter(p=>!paths.has(p.path)),async p=>{try{await request(href(p.path),{method:'HEAD'});result.push(p);}catch(e){if(e.status!==404&&e.status!==410)result.push(p);}});
+        pages=result;failed=false;render();
+      }catch(_){failed=true;}
+      await pool(pages,enrich);saveCache();
     }
-    if(!pages.length){render();return;}
-    // Offline/local preview uses the manifest, not GitHub commit requests.
-    if(location.hostname==='merrymusex.github.io'){
-      for(let i=0;i<pages.length;i+=4){await Promise.all(pages.slice(i,i+4).map(enrich));render();}
-    }
-    const missing=pages.filter(p=>timestamp(p.createdAt)===null).length;
-    if(missing)status.textContent+=` · ${missing} undated`;
+    refreshing=false;render();
   }
   search.addEventListener('input',render);
-  load().catch(()=>{if(pages.length){render();return;}status.textContent='Unavailable';empty.hidden=false;empty.textContent='Explore index unavailable. Please refresh or regenerate mix/pages.json.';});
+  load().catch(()=>{failed=true;refreshing=false;render();});
 })();

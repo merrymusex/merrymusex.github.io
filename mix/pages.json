@@ -1,1 +1,86 @@
-[]
+[
+  {
+    "path": "mix/connected-speech.html",
+    "title": "Connected Speech: how English really flows",
+    "createdAt": null,
+    "blobSha": "2ed2f24dc8d043898b34b700fc4f725d4b816f70"
+  },
+  {
+    "path": "mix/CSRankings_University_Explorer.html",
+    "title": "CSRankings | Research Intelligence",
+    "createdAt": null,
+    "blobSha": "1feb4df07eb71a799cc34c69d6142b96613f7385"
+  },
+  {
+    "path": "mix/CSRankings_University_Explorer_dynamic.html",
+    "title": "CSRankings | Research Intelligence (Dynamic)",
+    "createdAt": null,
+    "blobSha": "ae02b97bf510b4a40b862a77ae2d26e9b64621ae"
+  },
+  {
+    "path": "mix/Europe_Time_Atlas.html",
+    "title": "Europe Time Atlas · 欧洲时区",
+    "createdAt": null,
+    "blobSha": "d85334c2e75524d6b9520cd9219b7ebc9f21e35c"
+  },
+  {
+    "path": "mix/inductive-bias.html",
+    "title": "Inductive Bias — Machine Learning Notes",
+    "createdAt": null,
+    "blobSha": "d6ba98a277353584303ad6a53c065b11554923ab"
+  },
+  {
+    "path": "mix/Language and Mindset Map.html",
+    "title": "Language and Mindset Map",
+    "createdAt": null,
+    "blobSha": "fe093f03f288ff803ebdc3e9d6ce682db8cb7d2b"
+  },
+  {
+    "path": "mix/little_reminders_wall.html",
+    "title": "Little Reminders — A Living Wall",
+    "createdAt": null,
+    "blobSha": "7981f773b626035236dececdc2eb7bb90fe2283a"
+  },
+  {
+    "path": "mix/little_reminders_wall_2.html",
+    "title": "Little Reminders — A Living Wall",
+    "createdAt": null,
+    "blobSha": "a1a2f812aad36490b7d82f47de1b71095ddd3ba2"
+  },
+  {
+    "path": "mix/little_reminders_wall_for_show.html",
+    "title": "Little Reminders — A Living Wall",
+    "createdAt": null,
+    "blobSha": "7597a6bffdba5795ccd8c79f8b113e3b49ca9388"
+  },
+  {
+    "path": "mix/Meta_Learning_Study_Guide.html",
+    "title": "Meta-Learning — Learning to Learn",
+    "createdAt": null,
+    "blobSha": "471eea9fa40b720073f490b34036e3e4797eb313"
+  },
+  {
+    "path": "mix/Optimizer Field Guide.html",
+    "title": "Optimizer Field Guide",
+    "createdAt": null,
+    "blobSha": "be03395925a7c9f4269fa3348e36f9755c331456"
+  },
+  {
+    "path": "mix/relation-extraction-field-guide.html",
+    "title": "Relation Extraction Field Guide",
+    "createdAt": null,
+    "blobSha": "7e53dd325ff58f4da30798750731ca5c0ebda1ab"
+  },
+  {
+    "path": "mix/relation-knowledge.html",
+    "title": "Relation Knowledge from Text",
+    "createdAt": null,
+    "blobSha": "f4d88449d550929515a8e2455a6b11d5d722dd02"
+  },
+  {
+    "path": "mix/AI_Pattern_Atlas.html",
+    "title": "The AI Pattern Atlas · From Hearst Patterns to Robot Decisions",
+    "createdAt": null,
+    "blobSha": "5ff986f0fde830fedb3ed55e075cd1c69b9aedae"
+  }
+]

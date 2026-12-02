@@ -1,75 +1,78 @@
 #!/usr/bin/env python3
-"""Build Explore from real HTML titles and first Git commit dates."""
+"""Generate a static Explore index. Never modify content pages or invent dates."""
+import argparse
+import hashlib
 import json
 import re
 import subprocess
-from collections import Counter
 from datetime import datetime, timezone
-from html import escape
-from html.parser import HTMLParser
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE_PATTERN = re.compile(r'<title(?:\s[^>]*)?>.*?</title\s*>', re.I | re.S)
-
-class Title(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.inside = False; self.parts = []
-    def handle_starttag(self, tag, attrs):
-        if tag == 'title': self.inside = True
-    def handle_endtag(self, tag):
-        if tag == 'title': self.inside = False
-    def handle_data(self, data):
-        if self.inside: self.parts.append(data)
 
 def git(root, *args):
     return subprocess.check_output(['git', *args], cwd=root, text=True, stderr=subprocess.PIPE).strip()
 
+def full_history(root):
+    try:
+        return (Path(git(root, 'rev-parse', '--show-toplevel')).resolve() == root.resolve()
+                and git(root, 'rev-parse', '--is-shallow-repository') == 'false'
+                and bool(git(root, 'rev-parse', 'HEAD')))
+    except (OSError, subprocess.CalledProcessError):
+        return False
+
 def first_commit(root, path):
-    # First appearance of this exact path; a copied variant is a separate page.
-    result = git(root, 'log', '--full-history', '--format=%cI', 'HEAD', '--', path).splitlines()
-    if not result: return None
-    return datetime.fromisoformat(result[-1]).astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
+    # First addition of this exact path; copies/variants are independent pages.
+    result = git(root, 'log', '--full-history', '--no-renames', '--topo-order', '--diff-filter=A', '--format=%cI', 'HEAD', '--', path).splitlines()
+    return normalize_date(result[-1]) if result else None
 
-def title_for(p, html):
-    parser = Title(); parser.feed(html)
-    title = ''.join(parser.parts).strip() or p.stem.replace('_', ' ').replace('-', ' ')
-    # The two existing CSRankings pages share the same original document title.
-    # Detect the actual configuration feature, not a hard-coded file path.
-    if re.search(r'cs\s*rankings', title, re.I) and ('Research Intelligence' in title or 'University Explorer' in title or 'Research Atlas' in title):
-        dynamic = bool(re.search(r'id=[\"\']geo-dialog[\"\']|Configure geography', html, re.I))
-        title = 'CSRankings | Research Intelligence (Dynamic)' if dynamic else 'CSRankings | Research Intelligence'
-    return title
+def normalize_date(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        d = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        return d.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z') if d.tzinfo else None
+    except ValueError:
+        return None
 
-def build(root=ROOT, fix_html=True):
-    if git(root, 'rev-parse', '--is-shallow-repository') != 'false':
-        raise SystemExit('Full Git history required: git fetch --unshallow')
+def title_for(p, source):
+    # Only the document head; SVG chart titles in the body are NOT page titles.
+    head = re.search(r'<head\b[^>]*>(.*?)</head\s*>', source, re.I | re.S)
+    title = re.search(r'<title\b[^>]*>(.*?)</title\s*>', head.group(1) if head else re.split(r'<(?:body|svg)\b', source, maxsplit=1, flags=re.I)[0], re.I | re.S)
+    value = ' '.join(unescape(title.group(1)).split()) if title else ''
+    return value or p.stem.replace('_', ' ').replace('-', ' ')
+
+def build(root=ROOT, require_history=False):
+    root = Path(root).resolve()
+    manifest = root / 'mix/pages.json'
+    history = full_history(root)
+    if require_history and not history:
+        raise SystemExit('Full Git history required; run from a non-shallow clone.')
+    try:
+        old = json.loads(manifest.read_text(encoding='utf-8'))
+        previous = {p['path']: normalize_date(p.get('createdAt')) for p in old if isinstance(p, dict) and isinstance(p.get('path'), str)} if isinstance(old, list) else {}
+    except (OSError, ValueError):
+        previous = {}
     pages = []
     for p in sorted((root / 'mix').rglob('*')):
         rel = p.relative_to(root)
         if not p.is_file() or p.is_symlink() or p.suffix.lower() not in ('.html', '.htm') or any(part.startswith('.') for part in rel.parts):
             continue
-        html = p.read_text(encoding='utf-8', errors='replace')
-        title = title_for(p, html)
-        if fix_html and TITLE_PATTERN.search(html):
-            old = Title(); old.feed(html)
-            if ''.join(old.parts).strip() != title and title.startswith('CSRankings | Research Intelligence'):
-                p.write_text(TITLE_PATTERN.sub(lambda _: '<title>'+escape(title)+'</title>', html, count=1), encoding='utf-8')
-        pages.append({'path': rel.as_posix(), 'title': title, 'createdAt': first_commit(root, rel.as_posix())})
-    # Prevent any remaining identical titles without losing separate links.
-    counts = Counter(p['title'] for p in pages)
-    for page in pages:
-        if counts[page['title']] > 1:
-            page['title'] += ' — ' + page['path'].removeprefix('mix/')
+        path = rel.as_posix()
+        date = first_commit(root, path) if history else previous.get(path)
+        data = p.read_bytes()
+        blob = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+        pages.append({'path':path, 'title':title_for(p, data.decode('utf-8-sig', errors='replace')), 'createdAt':date, 'blobSha':blob})
     pages.sort(key=lambda p: (p['createdAt'] is None, -(datetime.fromisoformat(p['createdAt']).timestamp()) if p['createdAt'] else 0, p['title'].casefold(), p['path']))
-    manifest = root / 'mix/pages.json'
     manifest.write_text(json.dumps(pages, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    for p in pages:
-        print(f"{p['createdAt'] or 'UNCOMMITTED':20}  {p['title']}  ({p['path']})")
-    print(f'Indexed {len(pages)} pages.')
-    if any(p['createdAt'] is None for p in pages):
-        print('New uncommitted pages: commit them first, then rerun to obtain real first-commit dates.')
+    print(f'Indexed {len(pages)} pages; {sum(p["createdAt"] is None for p in pages)} without verified dates.')
+    if not history:
+        print('No full Git history available. Unknown dates remain null; no archive timestamps used.')
     return pages
 
 if __name__ == '__main__':
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-history', action='store_true')
+    args = parser.parse_args()
+    build(require_history=args.require_history)
