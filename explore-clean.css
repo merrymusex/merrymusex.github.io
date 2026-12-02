@@ -16,3 +16,8 @@
 /* First commit date: quiet, fixed-width column before the page title. */
 #explore-list .explore-page-date { flex:0 0 52px; font-size:12px; color:#808080; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
 @media(max-width:520px) { #explore-list .explore-page-date {flex-basis:46px;font-size:11px;} #explore-list a {gap:9px;} }
+
+/* Compact UTC time alongside the existing first-commit date. */
+#explore-list .explore-page-date { display:inline-flex; align-items:baseline; gap:7px; flex-basis:100px; white-space:nowrap; }
+#explore-list .explore-page-time { font-size:10px; color:#949494; letter-spacing:0; font-variant-numeric:tabular-nums; }
+@media(max-width:520px) { #explore-list .explore-page-date { flex-basis:89px; gap:5px; } #explore-list .explore-page-time { font-size:9px; } }
