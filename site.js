@@ -10,5 +10,12 @@
     nav.append(a);
   }
   inner.append(nav); header.append(inner);
-  document.getElementById('site-intro').innerHTML = "    <section class=\"hero\" aria-labelledby=\"hero-title\">\n      <div class=\"hero-art\" aria-hidden=\"true\"><img src=\"assets/hero.png\" alt=\"\"></div>\n      <div class=\"hero-content\">\n        <h1 id=\"hero-title\">Merry Muse</h1>\n        <p class=\"hero-subtitle\">Artificial Intelligence \u00b7 Research</p>\n      </div>\n    </section>";
+  document.getElementById('site-intro').innerHTML = `    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"><img src="assets/hero.png" alt=""></div>
+      <div class="hero-content">
+        <h1 id="hero-title">Merry Muse</h1>
+        <p class="hero-subtitle">Artificial Intelligence · Research</p>
+        <p class="hero-motto">Your thoughts know no boundaries except those you set for yourself.</p>
+      </div>
+    </section>`;
 })();

@@ -174,3 +174,14 @@ body { font-weight:400; font-optical-sizing:auto; }
 .about-statement { font-size:18px; }
 @media(max-width:800px) { .hero h1 { font-size:36px; } }
 @media(max-width:520px) { .hero h1 { font-size:32px; } .hero-subtitle {font-size:16px;} .about-statement {font-size:16px;} }
+
+/* Shared three-line brand identity: compact, dark to light. */
+.hero h1 { font-size:32px; line-height:1.08; margin:0 0 5px; color:#202020; }
+.hero-subtitle { font-size:15px; line-height:1.4; color:#595959; margin:0; }
+.hero-motto { font-family:inherit; font-size:12px; font-weight:400; font-style:italic; line-height:1.4; color:#808080; margin:4px 0 0; }
+@media(max-width:520px) {
+ .hero { height:auto; min-height:136px; padding:26px 0 20px; }
+ .hero h1 { font-size:30px; }
+ .hero-subtitle { font-size:14px; }
+ .hero-motto { max-width:100%; }
+}
