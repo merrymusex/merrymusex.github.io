@@ -18,6 +18,6 @@
 @media(max-width:520px) { #explore-list .explore-page-date {flex-basis:46px;font-size:11px;} #explore-list a {gap:9px;} }
 
 /* Compact UTC time alongside the existing first-commit date. */
-#explore-list .explore-page-date { display:inline-flex; align-items:baseline; gap:7px; flex-basis:100px; white-space:nowrap; }
-#explore-list .explore-page-time { font-size:10px; color:#949494; letter-spacing:0; font-variant-numeric:tabular-nums; }
-@media(max-width:520px) { #explore-list .explore-page-date { flex-basis:89px; gap:5px; } #explore-list .explore-page-time { font-size:9px; } }
+#explore-list .explore-page-date { display:inline-flex; align-items:baseline; gap:8px; flex-basis:105px; white-space:nowrap; }
+#explore-list .explore-page-time { font-size:10px; font-weight:400; color:#a0a0a0; letter-spacing:0; font-variant-numeric:tabular-nums; }
+@media(max-width:520px) { #explore-list .explore-page-date { flex-basis:94px; gap:6px; } #explore-list .explore-page-time { font-size:9px; } }

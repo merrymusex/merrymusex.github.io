@@ -26,7 +26,7 @@
     for(const p of shown){
       const li=document.createElement('li'), a=document.createElement('a'), date=document.createElement('time'), text=document.createElement('span');
       a.href=href(p.path);date.className='explore-page-date';text.className='explore-page-title';text.textContent=display(p);date.textContent=dateLabel(p.createdAt)||'—';
-      if(timestamp(p.createdAt)!==null){date.dateTime=new Date(p.createdAt).toISOString();date.title='First commit (UTC): '+date.dateTime;const clock=document.createElement('span');clock.className='explore-page-time';clock.textContent=date.dateTime.slice(11,16);date.append(clock);}else date.title='First commit date unavailable';
+      if(timestamp(p.createdAt)!==null){date.dateTime=new Date(p.createdAt).toISOString();date.title='First commit (UTC): '+date.dateTime;const clock=document.createElement('span');clock.className='explore-page-time';clock.textContent=date.dateTime.slice(11,19).replace(/:/g,'');date.append(clock);}else date.title='First commit date unavailable';
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'), path=document.createElementNS('http://www.w3.org/2000/svg','path');
       for(const [k,v] of Object.entries({viewBox:'0 0 16 16',class:'explore-arrow','aria-hidden':'true',fill:'none'}))svg.setAttribute(k,v);
       for(const [k,v] of Object.entries({d:'M3 13 13 3M5 3h8v8',stroke:'currentColor','stroke-width':'1.4','stroke-linecap':'round','stroke-linejoin':'round'}))path.setAttribute(k,v);
