@@ -6,314 +6,420 @@
 <title>Language and Mindset Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Yanone+Kaffeesatz:wght@400;500&family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@400&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning, calm and exact, made to be presented
-   IDEA an architect's decision drawing: one exact map, the rest quiet
-   PICTURE the scenario tree drawn large, wires lighting the chosen path; panel beside it rewrites a sentence
-   COLOUR white ground, black ink, concrete planes, safety yellow only where positive words fit
-   TYPE Hanken Grotesk for English, Noto Sans SC for Chinese
-   LAYOUT laptop: title + tally across the top, tree left, sticky panel right; phone: title, tree as indented list, panel */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#121212,#f1f1ec);--mut:light-dark(#5a5a56,#a8a8a1);--con:light-dark(#d8d8d4,#3b3b38);--plane:light-dark(#f2f2ef,#242422);--wire:light-dark(#c4c4be,#4b4b47);--y:#ffe600;--yi:#121212}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* VOICE an academic homepage that explains one idea: overview, then parts, then depth
+   IDEA a researcher's site: condensed sans for structure, serif for content, link blue with coral hover
+   PICTURE the overview map of seven situations, the open situation card, the mechanism matrix
+   COLOUR white and greys; darkest grey = positive fits / main channel, light grey = precision first / supporting; links #00bdff, hover #f25f60
+   TYPE Yanone Kaffeesatz: site 50px, navigation 18px, headings 24px; Lora 16px for all content (bold titles, italic meta)
+   LAYOUT laptop: header row, then full-width sections with two columns; phone: one column, index becomes chips */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#ffffff;--ink:#1d1d1f;--body:#3a3a3d;--mut:#6e6e73;--soft:#a1a1a6;--line:#e8e8ea;--plane:#f6f6f7;--tint:#efeff1;--dark:#2a2a2d;--light:#d2d2d7;--link:#00bdff;--hover:#f25f60;--y:"Yanone Kaffeesatz","Noto Sans SC",sans-serif;--l:"Lora","Noto Serif SC",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
-.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hanken Grotesk",sans-serif;color:var(--mut)}
-body.nozh .zh{display:none}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--l);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.zh{font-family:"Noto Serif SC","Songti SC",serif;color:var(--mut);font-size:15px;font-style:normal}
+.y .zh,.y.zh{font-family:"Noto Sans SC","PingFang SC",sans-serif}
 b.zh{font-weight:400}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
-h1{font-size:clamp(32px,4.2vw,50px)}
-p{margin:0}
-button{font:inherit;color:inherit}
-.top .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
-.top .zh.h{font-size:clamp(18px,2vw,22px);margin-top:10px;color:var(--ink);opacity:.72}
-.lead{margin-top:18px;max-width:62ch;color:var(--mut)}
-.lead+.zh{font-size:14px;margin-top:4px;max-width:62ch}
-.tally{border-left:1px solid var(--con);padding-left:clamp(16px,2.4vw,28px)}
-.sqs{display:flex;gap:8px;flex-wrap:wrap}
-.sq{width:44px;height:44px;border:1px solid var(--wire);background:var(--bg);border-radius:4px;cursor:pointer;padding:0;font-size:13px;color:var(--mut)}
-.sq.pos{background:var(--y);border-color:var(--y);color:var(--yi)}
-.sq.on{outline:2px solid var(--ink);outline-offset:2px}
-.tally .big{font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em;margin-top:14px;line-height:1.1}
-.tally .big+.zh{font-size:14px;margin-top:4px}
-.tog{margin-top:16px;min-height:44px;padding:0 14px;border:1px solid var(--wire);border-radius:6px;background:var(--bg);cursor:pointer;font-size:14px}
-.tog:hover,.nd:hover,.pnav button:hover,.sq:hover,#replay:hover{border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.map{padding-top:0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,410px);gap:32px;align-items:start}
-.treebox{border-top:1px solid var(--con);padding-top:22px}
-.tree{position:relative}
-#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#wires path{fill:none;stroke:var(--wire);stroke-width:1}
-#wires path.on{stroke:var(--ink);stroke-width:2}
-.br{display:flex;align-items:center;gap:30px}
-.kids{display:flex;flex-direction:column;gap:10px}
-.kids>.br+.br{margin-top:4px}
-.nd{position:relative;display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:8px 12px;border:1px solid var(--wire);border-radius:6px;background:var(--bg);cursor:pointer;line-height:1.25;flex:none}
-.nd .en{display:block;font-size:14px;font-weight:500}
-.nd .zh{display:block;font-size:12px;margin-top:2px}
-.l0{width:108px}.l1{width:136px}.l2{width:112px}.l3{width:184px}
-.l0{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.l0 .zh{color:var(--bg);opacity:.75}
-.mk{flex:none;width:12px;height:12px;border:1px solid var(--mut);border-radius:2px}
-.leaf.pos .mk{background:var(--y);border-color:var(--y)}
-.nd.path{border-color:var(--ink)}
-.nd.on{border:2px solid var(--ink);padding:7px 11px;background:var(--plane)}
-.leaf.pos.on{background:var(--y);color:var(--yi);border-color:var(--yi)}
-.leaf.pos.on .zh{color:#3d3d3a}
-.leaf.pos.on .mk{border-color:var(--yi)}
-.tree.v .br{display:block}
-.tree.v .kids{padding-left:32px;margin-top:10px;gap:10px}
-.tree.v .nd{width:auto;display:inline-flex;max-width:100%}
-.tree.v .l3{display:flex;width:100%}
-.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:13px;color:var(--mut)}
-.legend span{display:inline-flex;align-items:center;gap:8px}
-.panel{background:var(--plane);border-radius:8px;padding:clamp(18px,2.4vw,26px)}
-.cols{display:flex;gap:30px;font-size:13px;color:var(--mut);margin-bottom:14px}
-.cols span{flex:none}
-.cols .zh{display:inline;margin-left:4px}
-body.nozh .cols .zh{display:none}
-.treebox.v .cols{display:none}
-.tree:not(.v) .kids{gap:14px}
-.tree:not(.v) .l3{min-height:54px}
-@media(min-width:1001px){.treebox{position:sticky;top:16px}}
-.crumb{font-size:13px;color:var(--mut)}
-.crumb .zh{display:inline;margin-left:6px}
-body.nozh .crumb .zh{display:none}
-.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:10px}
-.phead h2{font-size:clamp(26px,2.6vw,32px)}
-.ptz{font-size:17px;color:var(--ink);opacity:.72;margin-top:6px}
-.psub{font-size:14px;color:var(--mut);margin-top:6px}
-.tag{flex:none;font-size:13px;line-height:1.3;padding:5px 10px;border:1px solid var(--mut);border-radius:4px;text-align:center;white-space:nowrap}
-.tag .zh{display:block;font-size:12px}
-.tag.pos{background:var(--y);border-color:var(--y);color:var(--yi)}
-.tag.pos .zh{color:#3d3d3a}
-.try{margin-top:20px;background:var(--bg);border-radius:6px;padding:14px 16px}
-.try .lab{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
-#replay{min-height:36px;padding:0 12px;border:1px solid var(--wire);border-radius:6px;background:var(--bg);cursor:pointer;font-size:13px}
-.bf{color:var(--mut);margin-top:8px;font-size:15px}
-.bf.zh{margin-top:2px;font-size:14px}
-.bf .txt{background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0% 1.5px;transition:background-size .5s ease}
-.try.done .bf .txt{background-size:100% 1.5px}
-.af{opacity:0;transform:translateY(6px);transition:opacity .45s ease .45s,transform .45s ease .45s;margin-top:10px}
-.try.done .af{opacity:1;transform:none}
-.af .en{font-size:17px;font-weight:500;line-height:1.4}
-.af .zh{font-size:15px;margin-top:2px}
-dl{margin:18px 0 0}
-dt{font-size:13px;color:var(--mut);margin-top:16px;padding-top:12px;border-top:1px solid var(--con)}
-dt:first-child{margin-top:0}
-dt .zh{display:inline;margin-left:6px}
-body.nozh dt .zh{display:none}
-dd{margin:6px 0 0}
-dd .zh{font-size:14px;margin-top:3px}
-.src{font-size:13px;color:var(--mut);margin-top:6px}
-.pnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px}
-.pnav button{min-height:44px;padding:0 14px;border:1px solid var(--wire);border-radius:6px;background:var(--bg);cursor:pointer;font-size:14px}
-.pnav span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
-.check{background:var(--plane)}
-.check h2{font-size:clamp(26px,3vw,34px)}
-.check h2 .zh{display:block;font-size:17px;font-weight:400;letter-spacing:0;margin-top:8px}
-.rows{margin-top:24px;border-top:1px solid var(--con)}
-.row{display:grid;grid-template-columns:minmax(0,1.1fr) 150px minmax(0,1.6fr);gap:20px;padding:16px 0;border-bottom:1px solid var(--con);align-items:start}
-.row .c{font-size:18px;font-weight:500}
-.row .zh{font-size:14px;margin-top:2px}
-.vd{display:inline-block;font-size:13px;padding:3px 9px;border-radius:4px;border:1px solid var(--mut)}
-.vd .zh{display:inline;margin-left:4px;font-size:13px}
-.vd.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.vd.ok .zh{color:var(--bg);opacity:.8}
-.vd.no{background:var(--y);border-color:var(--y);color:var(--yi)}
-.vd.no .zh{color:#3d3d3a}
-.formula{margin-top:clamp(28px,4vw,44px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
-.formula h3{font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0;grid-column:1/-1;margin-bottom:6px}
-.fl{padding:14px 0;border-top:1px solid var(--con)}
-.fl .en{font-size:clamp(19px,2vw,23px);font-weight:500;line-height:1.3;letter-spacing:-.01em}
-.fl .zh{font-size:15px;margin-top:4px}
-.foot{font-size:13px;color:var(--mut)}
-.foot p+p{margin-top:6px}
-@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
-@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.tally{border-left:0;padding-left:0;border-top:1px solid var(--con);padding-top:18px}.formula{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:8px}.sq{width:40px;height:40px}}
-@media(prefers-reduced-motion:reduce){.bf .txt,.af{transition:none}}
+body.nozh .zh{display:none!important}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:var(--link);text-decoration:none}
+a:hover,.lk:hover{color:var(--hover)}
+.lk{color:var(--link)}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.y{font-family:var(--y);letter-spacing:.01em}
+.hd{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;padding-top:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.site{font-family:var(--y);font-size:50px;line-height:1;color:var(--ink);font-weight:400}
+.site:hover{color:var(--ink)}
+.site .zh{font-size:18px;margin-left:12px}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-left:auto;font-family:var(--y);font-size:18px}
+.links a{padding:8px 0}
+.sw{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:22px;font-family:var(--y);font-size:18px;color:var(--mut)}
+.sw:hover{border-color:var(--soft)}
+.sw .tr{position:relative;width:34px;height:20px;border-radius:10px;background:var(--light);transition:background .2s}
+.sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{color:var(--ink)}
+.sw[aria-checked=true] .tr{background:var(--dark)}
+.sw[aria-checked=true] .tr::after{transform:translateX(14px)}
+h2,.h{font-family:var(--y);font-size:24px;font-weight:500;line-height:1.2;letter-spacing:.01em}
+h2 .zh,.h .zh{font-family:"Noto Sans SC",sans-serif;font-size:16px;font-weight:400;margin-left:10px}
+.lab{font-family:var(--y);font-size:18px;color:var(--mut);line-height:1.3}
+.lab .zh{font-family:"Noto Sans SC",sans-serif;font-size:14px;margin-left:6px}
+.it,.meta{font-style:italic;color:var(--mut)}
+.hero{padding-top:clamp(36px,5vw,64px);padding-bottom:clamp(32px,4vw,48px)}
+.hero .thesis{font-size:24px}
+.hero .thesis .zh{display:block;margin:6px 0 0}
+.hero .ab{max-width:68ch;margin-top:14px;color:var(--body)}
+.hero .ab+.zh{max-width:68ch;margin-top:4px}
+.path3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px;border-top:1px solid var(--ink)}
+.path3 a{display:block;padding:16px 20px 18px 0;color:inherit}
+.path3 a+a{padding-left:20px;border-left:1px solid var(--line)}
+.path3 .h{color:var(--link)}
+.path3 a:hover .h{color:var(--hover)}
+.path3 .h .zh{color:var(--mut)}
+.path3 .d{font-style:italic;color:var(--mut);margin-top:4px}
+.path3 .d .zh{display:block;font-style:normal;font-size:14px}
+.sec{padding:clamp(48px,6vw,80px) 0;border-top:1px solid var(--line)}
+.sec.alt{background:var(--plane);border-top:0}
+.sh .ab{max-width:68ch;margin-top:10px;color:var(--body)}
+.sh .ab+.zh{max-width:68ch;margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:36px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.r:last-child{border-bottom:1px solid var(--line)}
+.r .c{font-weight:700}
+.r .c .zh{display:block;font-weight:400}
+.r .v{font-style:italic;color:var(--mut);white-space:nowrap;text-align:right}
+.r .v.no{color:var(--ink);font-weight:700}
+.r .v .zh{display:block;font-style:normal;font-weight:400;font-size:14px}
+.r .n{grid-column:1/-1;color:var(--body)}
+.r .n .zh{display:block}
+.rule{border:1px solid var(--line);border-radius:12px;padding:20px 24px}
+.rl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.rl:first-of-type{border-top:0}
+.rl .en{font-weight:700}
+.rl .zh{display:block}
+.map{margin-top:40px;border-top:1px solid var(--ink)}
+.mg{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.ml{padding:16px 20px 16px 0}
+.ml .h .zh{display:block;margin:2px 0 0}
+.ml .meta{margin-top:4px}
+.ml .meta .zh{display:block;font-style:normal;font-size:14px}
+.mss{display:grid;grid-template-columns:140px minmax(0,1fr);border-left:1px solid var(--line)}
+.mss+.mss{border-top:1px solid var(--line)}
+.ml2{padding:16px}
+.ml2 .zh{display:block;font-size:14px}
+.mi{border-left:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;min-height:52px;padding:10px 16px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mn{font-weight:700}
+.mn .zh{font-weight:400;margin-left:8px}
+.mv{font-style:italic;color:var(--mut);text-align:right}
+.mv .zh{font-style:normal;font-size:14px;margin-left:6px}
+.go{font-family:var(--y);font-size:18px;min-height:44px;display:inline-flex;align-items:center}
+.sq{width:12px;height:12px;border-radius:3px;background:var(--light);flex:none}
+.sq.d{background:var(--dark)}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-style:italic;color:var(--mut);font-size:15px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key .zh{font-style:normal;font-size:14px}
+.ex{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:36px}
+.nav{position:sticky;top:16px;align-self:start}
+.gl{font-family:var(--y);font-size:18px;color:var(--ink);margin-top:20px;font-weight:500}
+.g:first-child .gl{margin-top:0}
+.gl .zh{font-family:"Noto Sans SC",sans-serif;font-size:14px;margin-left:6px;font-weight:400}
+.sl{font-style:italic;color:var(--mut);margin:8px 0 2px}
+.sl .zh{font-style:normal;font-size:14px;margin-left:6px}
+.nav ul{list-style:none;margin:0;padding:0 0 0 10px;border-left:1px solid var(--line)}
+.ni{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 10px;border-radius:8px;font-family:var(--y);font-size:18px;color:var(--link)}
+.ni .zh{font-family:"Noto Sans SC",sans-serif;font-size:14px;margin-left:auto}
+.ni:hover{color:var(--hover)}
+.ni.on{background:var(--dark);color:#fff}
+.ni.on .zh{color:#c7c7cc}
+.card{background:var(--bg);border-radius:16px;padding:clamp(22px,3.4vw,40px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.top .meta .zh{font-style:normal;font-size:14px;margin-left:6px}
+.tag{font-family:var(--y);font-size:18px;line-height:1;padding:6px 12px;border-radius:999px;background:var(--tint);color:var(--body);white-space:nowrap}
+.tag .zh{font-family:"Noto Sans SC",sans-serif;font-size:13px;color:inherit;margin-left:6px}
+.tag.d{background:var(--dark);color:#fff}
+.tag.d .zh{color:#c7c7cc}
+.nm{margin-top:14px}
+.nm .zh{margin-left:10px}
+.state{margin-top:2px}
+.state .zh{font-style:normal;font-size:14px;margin-left:8px}
+.step{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.step:first-of-type{margin-top:20px}
+.step .zh{display:block;margin-top:2px}
+.prin .en{font-weight:700}
+.say{margin-top:14px;background:var(--plane);border-radius:10px;padding:14px 18px 16px}
+.say .sh2{display:flex;justify-content:space-between;align-items:center}
+#replay{font-family:var(--y);font-size:18px;color:var(--link);min-height:36px}
+#replay:hover{color:var(--hover)}
+.bf{color:var(--soft)}
+.bf.zh{margin-top:0}
+.txt{background:linear-gradient(currentColor,currentColor) no-repeat 0 60%/0% 1px;transition:background-size .5s ease}
+.say.done .txt{background-size:100% 1px}
+.af{margin-top:10px;opacity:0;transform:translateY(6px);transition:opacity .45s ease .45s,transform .45s ease .45s}
+.say.done .af{opacity:1;transform:none}
+.af .en{font-weight:700;color:var(--ink)}
+.why .en{color:var(--body)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-family:var(--y);font-size:18px;line-height:1;padding:6px 12px;border-radius:999px;border:1px solid var(--light);color:var(--mut)}
+.chip.d{background:var(--dark);border-color:var(--dark);color:#fff}
+.chip .zh{font-family:"Noto Sans SC",sans-serif;font-size:13px;color:inherit;opacity:.85;margin-left:4px}
+.src{font-style:italic;color:var(--soft);margin-top:8px;font-size:15px}
+.ess .en{font-weight:700;font-style:italic}
+.und{margin-top:12px;padding-left:14px;border-left:2px solid var(--light);border-radius:0}
+.und .lab{font-size:16px}
+.und .en{color:var(--body)}
+.pn{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+.pn button{font-family:var(--y);font-size:18px;color:var(--link);min-height:44px}
+.pn button:hover{color:var(--hover)}
+.pn span{font-style:italic;color:var(--mut);font-variant-numeric:tabular-nums}
+.mech{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;border-top:1px solid var(--ink)}
+.mc{padding:18px 20px 22px 0}
+.mc+.mc{padding-left:20px;border-left:1px solid var(--line)}
+.mc .df{margin-top:8px;color:var(--body)}
+.mc .df+.zh{margin-top:4px}
+.mc .in{font-style:italic;color:var(--mut);margin-top:12px;font-size:15px}
+.scroll{overflow-x:auto;margin-top:44px}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--y);font-size:18px;font-weight:400;color:var(--mut);text-align:center;padding:8px;border-bottom:1px solid var(--ink)}
+th:first-child{text-align:left;padding-left:0}
+th .zh{display:block;font-family:"Noto Sans SC",sans-serif;font-size:13px}
+td{border-bottom:1px solid var(--line);padding:0 8px;text-align:center;height:50px}
+td:first-child{text-align:left;padding-left:0}
+.mxn{min-height:44px;font-weight:700;color:var(--link)}
+.mxn:hover{color:var(--hover)}
+.mxn .zh{font-weight:400;margin-left:8px}
+.pt{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
+.pt.p2{background:var(--dark)}
+.pt.p1{background:var(--light)}
+.ess2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);margin-top:56px;padding-top:36px;border-top:1px solid var(--line);align-items:start}
+.ess2 .big{font-weight:700;font-size:16px;margin-top:10px}
+.ess2 .p{color:var(--body);margin-top:10px}
+.ess2 .zh{display:block;margin-top:4px}
+.chk{border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.ck{display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.ck:first-of-type{border-top:0}
+.ck .k{font-family:var(--y);font-size:24px;line-height:1.1;font-weight:500}
+.ck .k .zh{display:block;font-family:"Noto Sans SC",sans-serif;font-size:14px;font-weight:400}
+.ck .zh{display:block}
+.foot{padding:28px 0 44px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+.foot p+p{margin-top:6px;font-style:italic}
+@media(max-width:960px){.mech{grid-template-columns:repeat(2,minmax(0,1fr))}.mc:nth-child(3){padding-left:0;border-left:0}.mc:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:860px){
+.ex{grid-template-columns:minmax(0,1fr);gap:16px}
+.nav{top:0;z-index:2;background:var(--plane);display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(5vw,16px);margin:0 calc(-1*max(5vw,16px));scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav .g,.nav .s,.nav ul,.nav li{display:contents}
+.nav .gl,.nav .sl{display:none}
+.ni{flex:none;width:auto;scroll-snap-align:start;border:1px solid var(--light);border-radius:999px;padding:4px 14px;white-space:nowrap;background:var(--bg)}
+.ni .zh{margin-left:4px}
+.two,.ess2{grid-template-columns:minmax(0,1fr)}
+.mg,.mss{grid-template-columns:minmax(0,1fr)}
+.ml{padding:14px 0 6px}
+.mss{border-left:0}
+.ml2{padding:8px 0 4px}
+.mi{border-left:0}
+.mrow{padding:10px 0}
+.step,.rl{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){.site{font-size:40px}.links{display:none}.hd{justify-content:space-between}.path3{grid-template-columns:minmax(0,1fr)}.path3 a+a{padding-left:0;border-left:0;border-top:1px solid var(--line)}.mech{grid-template-columns:minmax(0,1fr)}.mc,.mc+.mc{padding-left:0;border-left:0}.mc+.mc{border-top:1px solid var(--line)}.mrow{grid-template-columns:12px minmax(0,1fr) auto}.mv{grid-column:2/3;grid-row:2;text-align:left}.ck{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.txt,.af{transition:none}}
 </style>
 </head>
-<body>
-<header class="band top">
-<div class="wrap">
-<div>
-<h1>Words shape mood. Say it precisely first.</h1>
-<p class="zh h">语言塑造心境：先说准，再看要不要说积极。</p>
-<p class="lead">Seven everyday situations, sorted by goal, listener and state. Each one shows what to do, a classic example and the research behind it. Click a situation, or use the ← → keys to step through.</p>
-<p class="zh">七种常见情境，按目的、对象、状态划分。每种都有怎么做、经典示例和背后的研究。点击任一情境，或用 ← → 键逐个浏览。</p>
-</div>
-<div class="tally">
-<div class="sqs" id="sqs"></div>
-<p class="big">2 of 7 situations call for positive words directly.</p>
-<p class="zh">七种情境中，只有两种适合直接说积极的话。</p>
-<button class="tog" id="zhT" type="button">Hide Chinese 隐藏中文</button>
-</div>
-</div>
+<body class="nozh">
+<header class="wrap hd" id="top">
+<a class="site" href="#top">Language &amp; Mindset<span class="zh y">语言与心境</span></a>
+<nav class="links" aria-label="Sections"><a href="#overview">Overview</a><a href="#situations">Situations</a><a href="#mechanisms">Mechanisms</a></nav>
+<button class="sw" id="cn" type="button" role="switch" aria-checked="false" aria-label="Show Chinese">CN<span class="tr"></span></button>
 </header>
 
-<main class="band map">
-<div class="wrap grid">
-<div class="treebox">
-<div class="cols" aria-hidden="true"><span style="width:108px"></span><span style="width:136px">Goal<b class="zh">目的</b></span><span style="width:112px">Listener<b class="zh">对象</b></span><span style="width:184px">State<b class="zh">状态</b></span></div>
-<div class="tree" id="tree"><svg id="wires" aria-hidden="true"></svg><div id="nodes"></div></div>
-<div class="legend">
-<span><i class="mk" style="background:var(--y);border-color:var(--y)"></i>Be positive <b class="zh">宜积极</b></span>
-<span><i class="mk"></i>Be precise first <b class="zh">先求准</b></span>
+<section class="wrap hero">
+<h2 class="thesis">Precise first. Positive where it fits.<span class="zh">先说准，再在合适的地方说积极。</span></h2>
+<p class="ab">Words don't pour feelings into us. They steer what we notice, set what events mean, and only work when we believe them. That is why accuracy comes before positivity.</p>
+<p class="zh">语言不会把情绪直接灌进人心。它决定我们注意什么、怎么解释发生的事，而且只有被相信时才起作用。所以准确要先于积极。</p>
+<div class="path3">
+<a href="#overview"><p class="h">Overview<span class="zh">总</span></p><p class="d">The claim, the rule that replaces it, and the map.<span class="zh">原命题、修订规则、全景图</span></p></a>
+<a href="#situations"><p class="h">Situations<span class="zh">分</span></p><p class="d">Seven cases, each from principle to essence.<span class="zh">七种情境，从原则到本质</span></p></a>
+<a href="#mechanisms"><p class="h">Mechanisms<span class="zh">深入</span></p><p class="d">Four channels underneath, and what it all means.<span class="zh">四条底层机制，以及本质</span></p></a>
 </div>
-</div>
-<aside class="panel" id="panel" aria-live="polite">
-<p class="crumb" id="crumb"></p>
-<div class="phead"><h2 id="pt"></h2><span class="tag" id="ptag"></span></div>
-<p class="zh ptz" id="ptz"></p>
-<p class="psub" id="psub"></p>
-<div class="try done" id="try">
-<div class="lab"><span>Rewrite <span class="zh">改写</span></span><button id="replay" type="button">Replay 重播</button></div>
-<p class="bf"><span class="txt" id="bfe"></span></p>
-<p class="bf zh"><span class="txt" id="bfz"></span></p>
-<div class="af"><p class="en" id="afe"></p><p class="zh" id="afz"></p></div>
-</div>
-<dl>
-<dt>How <span class="zh">怎么做</span></dt><dd><p id="how"></p><p class="zh" id="howz"></p></dd>
-<dt>Classic example <span class="zh">经典示例</span></dt><dd><p id="cls"></p><p class="zh" id="clsz"></p></dd>
-<dt>Why it works <span class="zh">为什么</span></dt><dd><p id="why"></p><p class="zh" id="whyz"></p><p class="src" id="src"></p></dd>
-</dl>
-<div class="pnav"><button id="prev" type="button">← Previous</button><span id="cnt"></span><button id="next" type="button">Next →</button></div>
-</aside>
-</div>
-</main>
+</section>
 
-<section class="band check">
+<main>
+<section class="sec" id="overview">
 <div class="wrap">
-<h2>The original claim, checked<span class="zh">原命题检验：人产生语言，语言塑造心境，所以多说积极的词</span></h2>
-<div class="rows">
-<div class="row"><div><p class="c">People produce language.</p><p class="zh">人产生语言</p></div><div><span class="vd ok">Holds<span class="zh">成立</span></span></div><div><p>Uncontroversial.</p><p class="zh">无需争论。</p></div></div>
-<div class="row"><div><p class="c">Language shapes mindset.</p><p class="zh">语言塑造心境</p></div><div><span class="vd">Partly<span class="zh">部分成立</span></span></div><div><p>Words steer attention and framing, but they don't set emotion directly. This is the weak form of the Sapir–Whorf idea.</p><p class="zh">语言影响注意力和解释框架，但不直接决定情绪，属于萨丕尔–沃尔夫假说的弱版本。</p></div></div>
-<div class="row"><div><p class="c">So say more positive words.</p><p class="zh">所以多说积极的词</p></div><div><span class="vd no">Too broad<span class="zh">推得太快</span></span></div><div><p>It fits only 2 of the 7 situations. In the other five, precise naming, constructive framing or plain accuracy does the work.</p><p class="zh">只在 7 种情境中的 2 种直接适用；其余 5 种，起作用的是说准、换框架或如实评估。</p></div></div>
+<div class="sh"><h2>The whole picture<span class="zh">全景</span></h2>
+<p class="ab">The original claim is half right. Language does shape mood, but "more positive words" only works in two of seven situations. The other five need precision.</p>
+<p class="zh">原命题只对了一半：语言确实塑造心境，但"多说积极的词"只在七种情境中的两种成立，其余五种靠"说准"。</p></div>
+<div class="two">
+<div>
+<p class="lab">The claim, checked<span class="zh">原命题检验</span></p>
+<div style="margin-top:10px">
+<div class="r"><p class="c">People produce language.<span class="zh">人产生语言</span></p><p class="v">Holds<span class="zh">成立</span></p></div>
+<div class="r"><p class="c">Language shapes mindset.<span class="zh">语言塑造心境</span></p><p class="v">Partly<span class="zh">部分成立</span></p><p class="n">It steers attention and interpretation, not emotion directly.<span class="zh">影响注意力和解释，不直接决定情绪。</span></p></div>
+<div class="r"><p class="c">So say more positive words.<span class="zh">所以多说积极的词</span></p><p class="v no">Too broad<span class="zh">推得太快</span></p><p class="n">Fits 2 of 7 situations; elsewhere precision does the work.<span class="zh">只适用 7 种中的 2 种，其余靠说准。</span></p></div>
 </div>
-<div class="formula">
-<h3>Revised version <span class="zh">修订版</span></h3>
-<div class="fl"><p class="en">People make language; language shapes mood.</p><p class="zh">人产生语言，语言塑造心境</p></div>
-<div class="fl"><p class="en">In calm times, use constructive words, not absolutes.</p><p class="zh">平常，多说建设性的词，少说绝对的词</p></div>
-<div class="fl"><p class="en">When something happens, name it precisely, then frame it forward.</p><p class="zh">有事时，先说准，再往前说</p></div>
-<div class="fl"><p class="en">When judging, aim for accurate, not nice.</p><p class="zh">做判断时，不求说好，只求说准</p></div>
+</div>
+<div class="rule">
+<p class="lab">The rule that replaces it<span class="zh">修订后的规则</span></p>
+<div style="margin-top:6px">
+<div class="rl"><p class="lab">Principle<span class="zh">总则</span></p><p class="en">People make language; language shapes mood.<span class="zh">人产生语言，语言塑造心境</span></p></div>
+<div class="rl"><p class="lab">Calm times<span class="zh">平常</span></p><p class="en">Constructive words, not absolutes.<span class="zh">多说建设性的词，少说绝对的词</span></p></div>
+<div class="rl"><p class="lab">Something happens<span class="zh">有事时</span></p><p class="en">Name it precisely, then frame it forward.<span class="zh">先说准，再往前说</span></p></div>
+<div class="rl"><p class="lab">Judging<span class="zh">做判断时</span></p><p class="en">Accurate, not nice.<span class="zh">不求说好，只求说准</span></p></div>
+</div>
+</div>
+</div>
+<div class="map" id="map"></div>
+<div class="key"><span><i class="sq d"></i>Positive words fit<b class="zh">宜积极</b></span><span><i class="sq"></i>Precision first<b class="zh">先求准</b></span></div>
+</div>
+</section>
+
+<section class="sec alt" id="situations">
+<div class="wrap">
+<div class="sh"><h2>Seven situations<span class="zh">七种情境</span></h2>
+<p class="ab">Each one moves from the abstract to the concrete, then down to the root: principle, example, mechanism, essence.</p>
+<p class="zh">每种情境都从抽象到具体，再追到根上：原则、示例、机制、本质。</p></div>
+<div class="ex">
+<nav class="nav" id="nav" aria-label="Situations"></nav>
+<article class="card" aria-live="polite">
+<div class="top"><span class="meta" id="path"></span><span class="tag" id="tag"></span></div>
+<h3 class="h nm"><span id="nm"></span><span class="zh" id="nmz"></span></h3>
+<p class="state meta" id="st"></p>
+<div class="step prin"><p class="lab">Principle<span class="zh">原则</span></p><div><p class="en" id="how"></p><p class="zh" id="howz"></p></div></div>
+<div class="step"><p class="lab">Example<span class="zh">示例</span></p><div><p class="en" id="cls"></p><p class="zh" id="clsz"></p>
+<div class="say done" id="say"><div class="sh2"><p class="lab">Instead of<span class="zh">不要说</span></p><button id="replay" type="button">Replay</button></div>
+<p class="bf"><span class="txt" id="bfe"></span></p><p class="bf zh"><span class="txt" id="bfz"></span></p>
+<div class="af"><p class="lab">Say<span class="zh">改为</span></p><p class="en" id="afe"></p><p class="zh" id="afz"></p></div></div></div></div>
+<div class="step why"><p class="lab">Mechanism<span class="zh">机制</span></p><div><p class="en" id="why"></p><p class="zh" id="whyz"></p><div class="chips" id="chips"></div><p class="src" id="src"></p></div></div>
+<div class="step ess"><p class="lab">Essence<span class="zh">本质</span></p><div><p class="en" id="ess"></p><p class="zh" id="essz"></p>
+<div class="und"><p class="lab">How to understand it<span class="zh">如何理解</span></p><p class="en" id="und"></p><p class="zh" id="undz"></p></div></div></div>
+<div class="pn"><button id="prev" type="button">← Previous</button><span id="cnt"></span><button id="next" type="button">Next →</button></div>
+</article>
 </div>
 </div>
 </section>
 
-<footer class="band foot">
+<section class="sec" id="mechanisms">
 <div class="wrap">
-<p>Sources: Emmons &amp; McCullough (2003), Journal of Personality and Social Psychology; Lieberman et al. (2007), Psychological Science; Barrett, How Emotions Are Made (2017); Peterson &amp; Seligman (1984) on explanatory style; Dweck, Mindset (2006); Wood, Perunovic &amp; Lee (2009), Psychological Science; Neff (2003) on self-compassion; Gottman (1994), What Predicts Divorce?; Rosenberg, Nonviolent Communication (2003); Klein (2007), Harvard Business Review; Mitchell, Russo &amp; Pennington (1989), Journal of Behavioral Decision Making.</p>
-<p>The rewrite sentences are illustrative examples. 改写句为示意例句。</p>
+<div class="sh"><h2>What's underneath<span class="zh">底层机制</span></h2>
+<p class="ab">Four channels explain all seven situations. Words act on the mind through what we notice, how we appraise it, whether we believe it, and how others answer.</p>
+<p class="zh">四条机制解释了全部七种情境：语言通过注意、评估、可信、回路四条路径作用于心境。</p></div>
+<div class="mech" id="mech"></div>
+<div class="scroll"><table id="mx"></table></div>
+<div class="key"><span><i class="pt p2"></i>Main channel<b class="zh">主要机制</b></span><span><i class="pt p1"></i>Supporting<b class="zh">辅助机制</b></span></div>
+<div class="ess2">
+<div>
+<p class="lab">The essence<span class="zh">本质</span></p>
+<h3 class="h" style="margin-top:6px">Words are a lens, not paint.<span class="zh">语言是镜头，不是油漆。</span></h3>
+<p class="p">A lens changes what you see and how sharply. Paint only covers the surface. Accurate words adjust the lens; untrue positive words are paint, and the mind can tell.</p>
+<p class="zh">镜头改变你看到什么、看得多清楚；油漆只盖住表面。准确的话是在调镜头；不真实的积极话是油漆，大脑分得出来。</p>
+<p class="p">That is why the four channels all reward accuracy: attention needs the right target, appraisal needs the right cause, belief needs a true sentence, and other people respond to what you actually describe.</p>
+<p class="zh">所以四条机制都奖励"准确"：注意要对准目标，评估要找对原因，可信需要真话，别人回应的是你真正描述的内容。</p>
 </div>
+<div class="chk">
+<p class="lab">How to use it: before you speak<span class="zh">怎么用：说之前问自己</span></p>
+<div style="margin-top:6px">
+<div class="ck"><p class="k">True?<span class="zh">真实吗</span></p><p>Is it something you actually believe?<span class="zh">这是你真的相信的话吗？</span></p></div>
+<div class="ck"><p class="k">Precise?<span class="zh">准确吗</span></p><p>Does it name the thing exactly?<span class="zh">它准确说出了是什么吗？</span></p></div>
+<div class="ck"><p class="k">Forward?<span class="zh">向前吗</span></p><p>Does it point to something you can do?<span class="zh">它指向你能做的事吗？</span></p></div>
+<div class="ck"><p class="k">Then<span class="zh">然后</span></p><p><i>Where it fits, make it positive.</i><span class="zh">在合适的地方，再说积极。</span></p></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="wrap foot">
+<p>Sources: Emmons &amp; McCullough (2003), Journal of Personality and Social Psychology; Lieberman et al. (2007), Psychological Science; Barrett, How Emotions Are Made (2017); Peterson &amp; Seligman (1984) on explanatory style; Dweck, Mindset (2006); Wood, Perunovic &amp; Lee (2009), Psychological Science; Neff (2003) on self-compassion; Gottman (1994), What Predicts Divorce?; Rosenberg, Nonviolent Communication (2003); Klein (2007), Harvard Business Review; Mitchell, Russo &amp; Pennington (1989), Journal of Behavioral Decision Making.</p>
+<p>The rewrite sentences are illustrative examples.<span class="zh" style="margin-left:6px;font-size:14px">改写句为示意例句。</span></p>
 </footer>
 
 <script>
 {
+const M=[
+{id:'att',en:'Attention',zh:'注意',df:['Words point the spotlight. What you say often is what you notice next.','语言决定聚光灯照向哪里：常说什么，接下来就更容易注意到什么。']},
+{id:'app',en:'Appraisal',zh:'评估',df:['Words set what an event means: which emotion it is, what caused it, whether it can change.','语言决定一件事意味着什么：是哪种情绪、原因是什么、能不能改变。']},
+{id:'bel',en:'Belief',zh:'可信',df:['Words only act if you believe them. An unbelievable sentence becomes a counter-argument.','话要被相信才起作用；不可信的话会变成反驳的理由。']},
+{id:'fb',en:'Feedback',zh:'回路',df:['Words change how others respond, and their response changes you.','语言改变别人怎么回应你，别人的回应又改变你。']}];
+const Mx=Object.fromEntries(M.map(m=>[m.id,m]));
 const L=[
-{id:'calm',en:'Calm',zh:'平稳时',sub:['Everyday, nothing special','日常，没有特别的事'],pos:1,tag:['Be positive','宜积极'],
+{id:'calm',en:'Calm',zh:'平稳时',st:['Everyday, nothing special','日常，没有特别的事'],pos:1,tag:['Positive words fit','宜积极'],mech:{att:2,bel:1},
+how:['Use constructive words and drop absolutes like "always", "never" and "it\'s over". Note what went well and what you are grateful for.','多说建设性的词，少说"总是、永远、完了"；记下做成的事和值得感谢的事。'],
+cls:['Counting blessings: people who wrote down five things they were grateful for each week.','数算恩典：每周写下 5 件值得感谢的事。'],
 bf:['Overtime again. Nothing ever goes right.','又加班，什么都不顺。'],af:['Moved the draft forward today; three things went well this week.','今天把稿子推进了；这周有三件顺利的事。'],
-how:['Use constructive words and avoid absolutes like "always", "never" and "it\'s over". Regularly note what went well and what you are grateful for.','多说建设性的词，少说"总是、永远、完了"；定期记下做成的事和值得感谢的事。'],
-cls:['Counting blessings: write down five things you are grateful for each week.','数算恩典：每周写下 5 件值得感谢的事。'],
-why:['In the experiment, the gratitude group reported higher well-being and more optimism than the group listing burdens. Everyday wording is a slow variable that hardens into a habit of explanation.','实验中，写感恩的一组比写烦恼的一组幸福感更高、更乐观。日常用语是慢变量，时间长了会变成固定的解释习惯。'],
-src:'Emmons & McCullough, 2003'},
-{id:'moment',en:'In the moment',zh:'情绪当下',sub:['Anxiety, anger, sadness','焦虑、愤怒、难过'],pos:0,tag:['Precise first','先求准'],
-bf:['I\'m so annoyed. Cheer up, it\'s fine.','我好烦。没事，开心点。'],af:['I\'m anxious: afraid I won\'t finish by tomorrow.','我是焦虑，怕明天交不完。'],
+why:['The gratitude group reported higher well-being and more optimism than the group listing burdens. Repeated wording trains where attention goes.','写感恩的一组比写烦恼的一组幸福感更高、更乐观。反复的用词在训练注意力的方向。'],
+src:'Emmons & McCullough, 2003',ess:['Everyday wording trains where attention goes by default.','日常用语在训练注意力默认落在哪里。'],
+und:['Like a path across grass: the more you walk it, the easier it is to take.','像草地上的小路：走得越多，越容易走上去。']},
+{id:'moment',en:'In the moment',zh:'情绪当下',st:['Anxiety, anger, sadness','焦虑、愤怒、难过'],pos:0,tag:['Precision first','先求准'],mech:{app:2,att:1},
 how:['Name the emotion precisely before trying to turn positive.','先给情绪命名，说准是哪一种，不急着转积极。'],
 cls:['"Name it to tame it": people who labelled angry faces with an emotion word, rather than just looking, showed a calmer brain response.','"命名即驯服"：给愤怒的面孔贴上情绪词，比单纯看着，大脑反应更平静。'],
+bf:['I\'m so annoyed. Cheer up, it\'s fine.','我好烦。没事，开心点。'],af:['I\'m anxious: afraid I won\'t finish by tomorrow.','我是焦虑，怕明天交不完。'],
 why:['Labelling an emotion reduced amygdala activity and engaged the prefrontal cortex. People with finer emotional granularity regulate their feelings better.','给情绪贴标签后，杏仁核活动下降、前额叶参与上升。情绪分得越细的人，调节得越好。'],
-src:'Lieberman et al., 2007; Barrett, 2017'},
-{id:'after',en:'Afterwards',zh:'事情过后',sub:['Failure, rejection, review','失败、被拒、复盘'],pos:0,tag:['Precise, then forward','先准，再向前'],
-bf:['I\'m just not good at this.','我就是不行。'],af:['This part wasn\'t prepared enough. Not yet, rather than never.','这次这部分准备不够，只是还没做到。'],
+src:'Lieberman et al., 2007; Barrett, 2017',ess:['Naming turns a state you are in into a thing you can look at.','命名把"身处其中的状态"变成"可以端详的对象"。'],
+und:['Like stepping out of a river to look at it: you are still wet, but no longer swept along.','像从河里走上岸再看河：身上还湿，但不再被冲着走。']},
+{id:'after',en:'Afterwards',zh:'事情过后',st:['Failure, rejection, review','失败、被拒、复盘'],pos:0,tag:['Precise, then forward','先准，再向前'],mech:{app:2,bel:1},
 how:['Frame the cause as temporary, specific and changeable.','把原因说成暂时的、具体的、可以改的。'],
 cls:['Dweck\'s "Not yet": a Chicago high school replaced the grade "Fail" with "Not yet".','Dweck 的"还没"：芝加哥一所高中把"不及格"改成"尚未通过"。'],
+bf:['I\'m just not good at this.','我就是不行。'],af:['This part wasn\'t prepared enough. Not yet, rather than never.','这次这部分准备不够，只是还没做到。'],
 why:['Explaining setbacks as permanent, pervasive and personal is linked to depression and giving up. Causes you can change keep you trying.','把坏事归因为永久的、全面的、全怪自己，与抑郁和放弃相关；归因为可改变的，人才会继续尝试。'],
-src:'Peterson & Seligman, 1984; Dweck, 2006'},
-{id:'low',en:'Prolonged low mood',zh:'长期低落',sub:['Low self-esteem','自我评价低'],pos:0,tag:['Believable first','先求可信'],
-bf:['I am amazing and everyone loves me.','我很优秀，人人都爱我。'],af:['I finished two things today.','我今天完成了两件事。'],
+src:'Peterson & Seligman, 1984; Dweck, 2006',ess:['An explanation of the past is a prediction about the future.','对过去的解释，就是对未来的预测。'],
+und:['"I\'m not good at this" predicts the next failure; "not prepared enough" predicts the fix.','"我不行"预言了下一次失败；"准备不够"预言了怎么改。']},
+{id:'low',en:'Prolonged low mood',zh:'长期低落',st:['Low self-esteem','自我评价低'],pos:0,tag:['Believable first','先求可信'],mech:{bel:2,app:1},
 how:['Say only small facts you actually believe, and talk to yourself as you would to a friend.','只说自己相信的小事实；像对朋友那样对自己说话。'],
 cls:['People with low self-esteem who repeated "I am a lovable person" felt worse, not better.','低自尊的人反复默念"我是值得被爱的人"，感觉反而更差。'],
+bf:['I am amazing and everyone loves me.','我很优秀，人人都爱我。'],af:['I finished two things today.','我今天完成了两件事。'],
 why:['Statements far from your self-view trigger inner rebuttal. Self-compassion is steadier than boosting self-esteem. If low mood lasts more than two weeks and affects daily life, seek professional help.','和自我认知差太远的话会引起心里反驳；自我关怀比拔高自尊更稳。若低落持续两周以上、影响生活，应寻求专业帮助。'],
-src:'Wood, Perunovic & Lee, 2009; Neff, 2003'},
-{id:'daily',en:'Everyday',zh:'日常',sub:['Family, colleagues, friends','家人、同事、朋友'],pos:1,tag:['Be positive','宜积极'],
-bf:['"Fine."','"还行。"'],af:['Thanks for reviewing my draft so quickly; your note on section 2 saved me a day.','谢谢你这么快帮我看稿，第二节那条意见帮我省了一天。'],
+src:'Wood, Perunovic & Lee, 2009; Neff, 2003',ess:['Words act through belief; a sentence you cannot believe is noise, or a counter-argument.','语言通过"相信"起作用；不信的话是噪音，甚至是反驳。'],
+und:['Like a cheque: it is only worth something if the bank honours it.','像支票：银行认，才值钱。']},
+{id:'daily',en:'Everyday',zh:'日常',st:['Family, colleagues, friends','家人、同事、朋友'],pos:1,tag:['Positive words fit','宜积极'],mech:{fb:2,att:1},
 how:['Thank and affirm specifically, and more often than you criticise.','具体地感谢和肯定，次数多于批评。'],
 cls:['Gottman\'s 5:1: stable couples show about five positive interactions for every negative one, even during conflict.','Gottman 的 5:1：关系稳定的伴侣在争执中，正面互动约是负面互动的 5 倍。'],
+bf:['"Fine."','"还行。"'],af:['Thanks for reviewing my draft so quickly; your note on section 2 saved me a day.','谢谢你这么快帮我看稿，第二节那条意见帮我省了一天。'],
 why:['Positive interactions build a buffer, so conflict does not break the relationship. Other people\'s warmth then lifts your own mood. This is where the original claim holds best.','正面互动给关系积累缓冲，起冲突时不易崩；别人的善意回应又会改善你的心境。原命题在这里最站得住。'],
-src:'Gottman, 1994'},
-{id:'conflict',en:'In conflict',zh:'冲突时',sub:['Complaints, arguments','不满、争执'],pos:0,tag:['Precise first','先求准'],
-bf:['You\'re always late.','你总是迟到。'],af:['You were ten minutes late to three meetings this week, and I\'m getting anxious.','这周三次会你都晚了十分钟，我有点着急。'],
+src:'Gottman, 1994',ess:['Your words return to you through other people.','你说出去的话，会经由别人回到你身上。'],
+und:['Like savings: small deposits of thanks are what make conflict affordable later.','像存款：平时一点点存下感谢，冲突时才付得起。']},
+{id:'conflict',en:'In conflict',zh:'冲突时',st:['Complaints, arguments','不满、争执'],pos:0,tag:['Precision first','先求准'],mech:{fb:2,app:1},
 how:['State what you observed and how you feel. Don\'t label the person.','说观察到的事实和自己的感受，不给人贴标签。'],
 cls:['Nonviolent Communication: observation, feeling, need, request.','非暴力沟通：观察、感受、需要、请求。'],
+bf:['You\'re always late.','你总是迟到。'],af:['You were ten minutes late to three meetings this week, and I\'m getting anxious.','这周三次会你都晚了十分钟，我有点着急。'],
 why:['Criticism aimed at someone\'s character is one of the predictors of relationship breakdown. It triggers defensiveness, so the real issue never gets discussed.','针对人格的批评是关系恶化的预兆之一，会让对方进入防御，问题本身反而谈不下去。'],
-src:'Rosenberg, 2003; Gottman, 1994'},
-{id:'judge',en:'Decisions and risk',zh:'决策、评估风险',sub:['Planning, choosing, reviewing','计划、选择、评审'],pos:0,tag:['Precision only','只求准'],
-bf:['This will definitely work.','这事肯定能成。'],af:['Imagine it failed a year from now. What is the most likely reason?','假设一年后失败了，最可能是因为什么？'],
+src:'Rosenberg, 2003; Gottman, 1994',ess:['Talk about what can change: behaviour, not character.','只谈能改变的东西：谈行为，不谈人格。'],
+und:['A label is a verdict; a description is a request. People resist verdicts but can act on requests.','贴标签是下判决，描述是提请求；人会抗拒判决，却能回应请求。']},
+{id:'judge',en:'Decisions and risk',zh:'决策、评估风险',st:['Planning, choosing, reviewing','计划、选择、评审'],pos:0,tag:['Precision only','只求准'],mech:{app:2,att:1},
 how:['Deliberately skip the positive spin and name the risks.','刻意不说积极的话，把风险说出来。'],
 cls:['The pre-mortem: before a project starts, the team imagines it has already failed and writes down why.','事前验尸：项目开始前，团队先假设它已经失败，写下原因。'],
+bf:['This will definitely work.','这事肯定能成。'],af:['Imagine it failed a year from now. What is the most likely reason?','假设一年后失败了，最可能是因为什么？'],
 why:['Optimism bias and the planning fallacy make people underestimate risk and time. Imagining that an outcome has already happened markedly increases the reasons people can generate.','乐观偏差和计划谬误让人低估风险和耗时；先假设结果已经发生，人能想出的原因明显更多。'],
-src:'Klein, 2007; Mitchell, Russo & Pennington, 1989'}
+src:'Klein, 2007; Mitchell, Russo & Pennington, 1989',ess:['A judgment is a measurement; bending the ruler for comfort breaks it.','判断是一次测量；为了舒服去掰弯尺子，尺子就废了。'],
+und:['Optimism is fuel, not a map: use it to keep going, not to choose where to go.','乐观是燃料，不是地图：用它坚持，别用它选方向。']}
 ];
-const by=Object.fromEntries(L.map(x=>[x.id,x]));
-const T={id:'root',en:'Language ⇄ mindset',zh:'语言 ⇄ 心境',kids:[
-{id:'reg',en:'Regulating mindset',zh:'调节心境',kids:[
-{id:'self',en:'To yourself',zh:'对自己说',kids:['calm','moment','after','low'].map(k=>by[k])},
-{id:'others',en:'To others',zh:'对别人说',kids:['daily','conflict'].map(k=>by[k])}]},
-{id:'jud',en:'Making judgments',zh:'做判断',kids:[
-{id:'any',en:'Self or team',zh:'自己或团队',kids:[by.judge]}]}]};
-const par={},edges=[],names={};
-const html=(n,l)=>{names[n.id]=n;const leaf=!n.kids;
-const b=`<button type="button" class="nd l${l}${leaf?' leaf'+(n.pos?' pos':''):''}" data-id="${n.id}">${leaf?'<i class="mk"></i>':''}<span><span class="en">${n.en}</span><span class="zh">${n.zh}</span></span></button>`;
-if(leaf)return `<div class="br">${b}</div>`;
-n.kids.forEach(k=>{par[k.id]=n.id;edges.push([n.id,k.id])});
-return `<div class="br">${b}<div class="kids">${n.kids.map(k=>html(k,l+1)).join('')}</div></div>`};
+const G=[
+{en:'Regulating mindset',zh:'调节心境',note:['Goal: feel and relate better','目的：状态和关系更好'],sub:[{en:'To yourself',zh:'对自己说',ids:['calm','moment','after','low']},{en:'To others',zh:'对别人说',ids:['daily','conflict']}]},
+{en:'Making judgments',zh:'做判断',note:['Goal: see the facts','目的：看清事实'],sub:[{en:'Self or team',zh:'自己或团队',ids:['judge']}]}];
 const $=s=>document.querySelector(s);
-const tree=$('#tree'),svg=$('#wires'),box=$('.treebox');
-$('#nodes').innerHTML=html(T,0);
-const btn={};document.querySelectorAll('.nd').forEach(b=>btn[b.dataset.id]=b);
-$('#sqs').innerHTML=L.map((x,i)=>`<button type="button" class="sq${x.pos?' pos':''}" data-i="${i}" aria-label="${x.en}" title="${x.en} ${x.zh}">${i+1}</button>`).join('');
-const firstLeaf=n=>n.kids?firstLeaf(n.kids[0]):n;
-let cur=1,act=new Set();
-const draw=()=>{const t=tree.getBoundingClientRect(),v=tree.classList.contains('v');let a='',b='';
-for(const[p,c]of edges){const P=btn[p].getBoundingClientRect(),C=btn[c].getBoundingClientRect();let d;
-if(v){const x=P.left-t.left+16,y1=P.bottom-t.top,y2=C.top+C.height/2-t.top,x2=C.left-t.left;d=`M${x} ${y1}V${y2}H${x2}`}
-else{const x1=P.right-t.left,y1=P.top+P.height/2-t.top,x2=C.left-t.left,y2=C.top+C.height/2-t.top,m=(x2-x1)/2;d=`M${x1} ${y1}C${x1+m} ${y1} ${x2-m} ${y2} ${x2} ${y2}`}
-const s=`<path d="${d}"${act.has(c)?' class="on"':''}/>`;if(act.has(c))b+=s;else a+=s}
-svg.innerHTML=a+b};
-const lay=()=>{const v=box.clientWidth<636;tree.classList.toggle('v',v);box.classList.toggle('v',v);requestAnimationFrame(draw)};
-const set=(id,v)=>{$(id).textContent=v};
-const show=(i,anim)=>{cur=(i+L.length)%L.length;const x=L[cur];
-act=new Set();let k=x.id;while(k){act.add(k);k=par[k]}
-for(const id in btn){btn[id].classList.toggle('path',act.has(id)&&id!==x.id);btn[id].classList.toggle('on',id===x.id)}
-document.querySelectorAll('.sq').forEach((s,j)=>s.classList.toggle('on',j===cur));
-const chain=[...act].reverse().slice(1,-1).map(id=>names[id]);
-$('#crumb').innerHTML=chain.map(n=>n.en).join(' › ')+`<span class="zh">${chain.map(n=>n.zh).join(' › ')}</span>`;
-set('#pt',x.en);set('#ptz',x.zh);$('#psub').innerHTML=`${x.sub[0]}<span class="zh" style="margin-left:10px">${x.sub[1]}</span>`;
-const tg=$('#ptag');tg.className='tag'+(x.pos?' pos':'');tg.innerHTML=`${x.tag[0]}<span class="zh">${x.tag[1]}</span>`;
-set('#bfe',x.bf[0]);set('#bfz',x.bf[1]);set('#afe',x.af[0]);set('#afz',x.af[1]);
+const idx=Object.fromEntries(L.map((x,i)=>[x.id,i]));
+const where={};
+G.forEach(g=>g.sub.forEach(s=>s.ids.forEach(id=>where[id]=[g,s])));
+$('#map').innerHTML=G.map(g=>`<div class="mg"><div class="ml"><p class="h">${g.en}<span class="zh">${g.zh}</span></p><p class="meta">${g.note[0]}<span class="zh">${g.note[1]}</span></p></div><div>${g.sub.map(s=>`<div class="mss"><p class="ml2 meta">${s.en}<span class="zh">${s.zh}</span></p><div class="mi">${s.ids.map(id=>{const i=idx[id],x=L[i];return `<div class="mrow"><i class="sq${x.pos?' d':''}"></i><span class="mn">${x.en}<span class="zh">${x.zh}</span></span><span class="mv">${x.tag[0]}<span class="zh">${x.tag[1]}</span></span><button type="button" class="go lk" data-i="${i}">Open →</button></div>`}).join('')}</div></div>`).join('')}</div></div>`).join('');
+const nav=$('#nav');
+nav.innerHTML=G.map(g=>`<div class="g"><p class="gl">${g.en}<span class="zh">${g.zh}</span></p>${g.sub.map(s=>`<div class="s"><p class="sl">${s.en}<span class="zh">${s.zh}</span></p><ul>${s.ids.map(id=>{const i=idx[id],x=L[i];return `<li><button type="button" class="ni" data-i="${i}"><i class="sq${x.pos?' d':''}"></i><span>${x.en}</span><span class="zh">${x.zh}</span></button></li>`}).join('')}</ul></div>`).join('')}</div>`).join('');
+const names=(m,v)=>L.filter(x=>x.mech[m]===v).map(x=>x.en).join(', ');
+$('#mech').innerHTML=M.map(m=>`<div class="mc"><h3 class="h">${m.en}<span class="zh">${m.zh}</span></h3><p class="df">${m.df[0]}</p><p class="zh">${m.df[1]}</p><p class="in">Main in: ${names(m.id,2)}${names(m.id,1)?`<br>Supports: ${names(m.id,1)}`:''}</p></div>`).join('');
+$('#mx').innerHTML=`<thead><tr><th>Situation<span class="zh">情境</span></th>${M.map(m=>`<th>${m.en}<span class="zh">${m.zh}</span></th>`).join('')}</tr></thead><tbody>${L.map((x,i)=>`<tr><td><button type="button" class="mxn" data-i="${i}">${x.en}<span class="zh">${x.zh}</span></button></td>${M.map(m=>`<td>${x.mech[m.id]?`<i class="pt p${x.mech[m.id]}" aria-label="${x.mech[m.id]===2?'main':'supporting'}"></i>`:''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+const items=[...nav.querySelectorAll('.ni')];
+const set=(s,v)=>{$(s).textContent=v};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=1;
+const play=()=>{const p=$('#say');p.classList.remove('done');void p.offsetWidth;setTimeout(()=>p.classList.add('done'),200)};
+const show=(i,anim)=>{cur=(i+L.length)%L.length;const x=L[cur],[g,s]=where[x.id];
+items.forEach(b=>b.classList.toggle('on',+b.dataset.i===cur));
+$('#path').innerHTML=`${g.en} › ${s.en}<span class="zh">${g.zh} › ${s.zh}</span>`;
+const t=$('#tag');t.className='tag'+(x.pos?' d':'');t.innerHTML=`${x.tag[0]}<span class="zh">${x.tag[1]}</span>`;
+set('#nm',x.en);set('#nmz',x.zh);
+$('#st').innerHTML=`${x.st[0]}<span class="zh">${x.st[1]}</span>`;
 set('#how',x.how[0]);set('#howz',x.how[1]);set('#cls',x.cls[0]);set('#clsz',x.cls[1]);
+set('#bfe',x.bf[0]);set('#bfz',x.bf[1]);set('#afe',x.af[0]);set('#afz',x.af[1]);
 set('#why',x.why[0]);set('#whyz',x.why[1]);set('#src',x.src);
+set('#ess',x.ess[0]);set('#essz',x.ess[1]);set('#und',x.und[0]);set('#undz',x.und[1]);
+$('#chips').innerHTML=Object.entries(x.mech).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip${v===2?' d':''}">${Mx[k].en}<span class="zh">${Mx[k].zh}</span></span>`).join('');
 set('#cnt',`${cur+1} / ${L.length}`);
-if(anim)play();draw()};
-const play=()=>{const p=$('#try');p.classList.remove('done');void p.offsetWidth;setTimeout(()=>p.classList.add('done'),220)};
-tree.addEventListener('click',e=>{const b=e.target.closest('.nd');if(!b)return;const f=firstLeaf(names[b.dataset.id]);show(L.indexOf(f),true)});
-$('#sqs').addEventListener('click',e=>{const b=e.target.closest('.sq');if(b)show(+b.dataset.i,true)});
+if(nav.scrollWidth>nav.clientWidth+4){const b=items.find(b=>+b.dataset.i===cur);nav.scrollTo({left:Math.max(0,b.offsetLeft-24),behavior:rm?'auto':'smooth'})}
+if(anim)play()};
+const open=i=>{show(i,true);document.getElementById('situations').scrollIntoView({behavior:rm?'auto':'smooth'})};
+nav.addEventListener('click',e=>{const b=e.target.closest('.ni');if(b)show(+b.dataset.i,true)});
+$('#map').addEventListener('click',e=>{const b=e.target.closest('.go');if(b)open(+b.dataset.i)});
+$('#mx').addEventListener('click',e=>{const b=e.target.closest('.mxn');if(b)open(+b.dataset.i)});
 $('#prev').addEventListener('click',()=>show(cur-1,true));
 $('#next').addEventListener('click',()=>show(cur+1,true));
 $('#replay').addEventListener('click',play);
 document.addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight'){e.preventDefault();show(cur+1,true)}if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1,true)}});
-const zh=on=>{document.body.classList.toggle('nozh',!on);$('#zhT').textContent=on?'Hide Chinese 隐藏中文':'Show Chinese 显示中文';try{localStorage.setItem('lm-zh',on?'1':'0')}catch(e){}show(cur,false);lay()};
-let z=true;try{z=localStorage.getItem('lm-zh')!=='0'}catch(e){}
-$('#zhT').addEventListener('click',()=>zh(document.body.classList.contains('nozh')));
-const ro=new ResizeObserver(lay);ro.observe(box);
-zh(z);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);
+const cn=$('#cn');
+cn.addEventListener('click',()=>{const on=document.body.classList.contains('nozh');document.body.classList.toggle('nozh',!on);cn.setAttribute('aria-checked',on?'true':'false');cn.setAttribute('aria-label',on?'Hide Chinese':'Show Chinese')});
+show(1,false);
 }
 </script>
 </body>
