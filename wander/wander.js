@@ -2,7 +2,7 @@
   const current = document.body.dataset.page;
   const explore = document.querySelector('nav a[href="/explore.html"]');
   const wander = document.createElement('a');
-  wander.href = '/wander/'; wander.textContent = 'Wander';
+  wander.href = '/wander/wander.html'; wander.textContent = 'Wander';
   if (current === 'wander') wander.setAttribute('aria-current','page');
   let visible = current === 'wander';
   let animation;

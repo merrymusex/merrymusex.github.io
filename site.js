@@ -12,6 +12,6 @@
   inner.append(nav); header.append(inner);
   document.getElementById('site-intro').innerHTML = "    <section class=\"hero\" aria-labelledby=\"hero-title\">\n      <div class=\"hero-art\" aria-hidden=\"true\"><img src=\"/assets/hero.png\" alt=\"\"></div>\n      <div class=\"hero-content\">\n        <h1 id=\"hero-title\">Merry Muse</h1>\n        <p class=\"hero-subtitle\">Artificial Intelligence \u00b7 Research</p>\n        <p class=\"hero-motto\">Your thoughts know no boundaries except those you set for yourself.</p>\n      </div>\n    </section>";
   const script = document.createElement("script");
-  script.src = "/wander/wander.js";
+  script.src = "/wander/wander.js?v=2";
   document.head.append(script);
 })();
