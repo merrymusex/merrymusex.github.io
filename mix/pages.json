@@ -1,248 +1,350 @@
 [
   {
+    "path": "mix/Thinking_Fast_and_Slow.html",
+    "title": "Thinking, Fast and Slow — An Interactive Reading",
+    "createdAt": "2026-12-10T17:37:15Z",
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
+  },
+  {
     "path": "mix/game_theory.html",
     "title": "Game Theory — The Logic of Interaction",
     "createdAt": "2026-12-10T16:34:23Z",
-    "blobSha": "d03448243200f116c0da497e0bb5b37aa0d637db"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/kl_divergence.html",
     "title": "KL Divergence — A geometry of belief",
     "createdAt": "2026-12-10T16:33:24Z",
-    "blobSha": "bf8f9a8a3878b75eaa6b0b53e6a4d0c2f1f14128"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/logic.html",
     "title": "Logic — The Architecture of Reasoning",
     "createdAt": "2026-12-10T16:32:03Z",
-    "blobSha": "86a3c37be350cf57272c98ddd373f6b678c30ad1"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/Research_Fingerprint.html",
     "title": "Research Fingerprint",
     "createdAt": "2026-12-06T22:31:48Z",
-    "blobSha": "7dcb4675342cafb547ad3cf06f5954d8520c34c9"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/The_Moment_Time_Stood_Still.html",
     "title": "The Moment Time Stood Still",
     "createdAt": "2026-12-06T19:52:11Z",
-    "blobSha": "0c8680085c2291fec4a242b882b29d7c2979866d"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Fifty_Forms_of_Snow_Cloth_Physics.html",
     "title": "Fifty Forms of Snow",
     "createdAt": "2026-12-06T18:48:04Z",
-    "blobSha": "352a1593d5a7e7c8a2aae534f2684bef39ccd8bf"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Fifty_Forms_of_Snow_Silk.html",
     "title": "Fifty Forms of Snow",
     "createdAt": "2026-12-06T18:48:04Z",
-    "blobSha": "9bc558d36b7c43bb4cd817d857a5a6339f78b86a"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/118_Elements.html",
     "title": "118 Elements",
     "createdAt": "2026-12-06T14:00:25Z",
-    "blobSha": "7dccd33df19b7ca467a6620a075643c87242e9cf"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Celestial_Drift_88.html",
     "title": "Merry Muse · Living Celestial Drift",
     "createdAt": "2026-12-06T11:30:46Z",
-    "blobSha": "22a5b19ab8b98c9d17acb640354659be45fdafba"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Fifty_Forms_of_Winter_Cloth_Physics.html",
     "title": "Fifty Forms of Winter",
     "createdAt": "2026-12-06T11:19:27Z",
-    "blobSha": "96c6d855bb3736313b020dbb613c3e671569606e"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Fifty_Forms_of_Winter_Silk.html",
     "title": "Fifty Forms of Snow",
     "createdAt": "2026-12-06T11:10:22Z",
-    "blobSha": "d9e8d56b2bddea9deb4a4d438b1277f86d1bc846"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Dynamic_MicroConstellations.html",
     "title": "Word Constellation · Living Poetry",
     "createdAt": "2026-12-06T11:04:57Z",
-    "blobSha": "4481ad6eb3f1ecdbebcc95b2a3e483d6e6eedfa1"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Math_Gems.html",
     "title": "Math Gems · A Visual Atlas",
     "createdAt": "2026-12-03T23:55:29Z",
-    "blobSha": "5d3022b2d6ebc9aec92245af1a4771774388a2ea"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/Mathematics_of_Beauty_50_Worlds_Applications.html",
     "title": "The Mathematics of Beauty · 50 Worlds",
     "createdAt": "2026-12-03T23:32:33Z",
-    "blobSha": "25e67e421435a26608d4cd9c6cfed1862267ee94"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/The_Poetry_of_Chaos_50_Worlds.html",
     "title": "The Poetry of Chaos · 50 Worlds",
     "createdAt": "2026-12-03T23:16:29Z",
-    "blobSha": "16dfbd90b403d559266e32bb8855d6028d2e84de"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/The_Poetry_of_Chaos.html",
     "title": "The Poetry of Chaos",
     "createdAt": "2026-12-03T23:13:04Z",
-    "blobSha": "115bae49d41a7b0069d9ad68bcd7515209c3221a"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Chaos_Crystal.html",
     "title": "NOCTILUCA · Beauty emerges from chaos",
     "createdAt": "2026-12-03T23:12:22Z",
-    "blobSha": "f62006028733d1b7a1b38be4bca7a7f08ab65127"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/representation_learning.html",
     "title": "Representation Learning · AI Notes",
     "createdAt": "2026-12-03T21:43:32Z",
-    "blobSha": "50d0edd4ff10a4d51934088289b67f7654b114de"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/representation_learning_evolution.html",
     "title": "Representation Learning · Evolution & Research Frontiers",
     "createdAt": "2026-12-03T21:43:32Z",
-    "blobSha": "c64d064124ec377ff1bab4c3d215d2ba3493394f"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/Preconception.html",
     "title": "Preconception — Psychology of Thinking",
     "createdAt": "2026-12-03T20:58:46Z",
-    "blobSha": "23eed9035275ed4761ef3ff30e897e4856bf0ce2"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Crystal_Garden.html",
     "title": "Word Constellation · Living Poetry",
     "createdAt": "2026-12-03T20:23:09Z",
-    "blobSha": "a5b6b9874deb18f2ad053b0b7488bf35a76d2be9"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Crystal_Garden_Balanced.html",
     "title": "Word Constellation · Living Poetry",
     "createdAt": "2026-12-03T20:23:09Z",
-    "blobSha": "cdf1fec5aafef2fd0599659a1aaf41d255a59286"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Crystal_Garden_Soft.html",
     "title": "Word Constellation · Living Poetry",
     "createdAt": "2026-12-03T20:23:09Z",
-    "blobSha": "4bd17f773ffe38796caba4f584799259b54e276b"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Discovery.html",
     "title": "Word Constellation · Living Poetry",
     "createdAt": "2026-12-03T20:23:09Z",
-    "blobSha": "4b6ac37c77bb9bbbadaebfdde50ca2c46466da5d"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Living_Poetry.html",
     "title": "Word Constellation · Living Poetry",
     "createdAt": "2026-12-03T20:23:09Z",
-    "blobSha": "d2bd14310759c9f1d71da21d8e963c7be90a3199"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Word_Constellation_Generative_Beauty.html",
     "title": "Word Constellation · Merry Muse",
     "createdAt": "2026-12-03T20:23:09Z",
-    "blobSha": "afba68028dfd17cbce982ea8dedb2a033be98f31"
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
   },
   {
     "path": "mix/StyleID_first draft_todo.html",
     "title": "StyleID — Your style, you choose！",
     "createdAt": "2026-12-03T14:39:07Z",
-    "blobSha": "6ed5e84dadcf2a851f961b02cdececb51e52972f"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/CSRankings_University_Explorer_dynamic.html",
     "title": "CSRankings | Research Intelligence (Dynamic)",
     "createdAt": "2026-12-02T20:29:55Z",
-    "blobSha": "46cceb12e96bba7a9696599cb2912c1cf835ccec"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/CSRankings_University_Explorer.html",
     "title": "CSRankings | Research Intelligence",
     "createdAt": "2026-12-02T19:03:19Z",
-    "blobSha": "5372764bb423654a8e38e2b184b89c392a5bb645"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/little_reminders_wall_2.html",
     "title": "Little Reminders — A Living Wall",
     "createdAt": "2026-12-02T18:41:13Z",
-    "blobSha": "a1a2f812aad36490b7d82f47de1b71095ddd3ba2"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Meta_Learning_Study_Guide.html",
     "title": "Meta-Learning — Learning to Learn",
     "createdAt": "2026-12-02T16:46:37Z",
-    "blobSha": "471eea9fa40b720073f490b34036e3e4797eb313"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/inductive-bias.html",
     "title": "Inductive Bias — Machine Learning Notes",
     "createdAt": "2026-12-02T16:39:45Z",
-    "blobSha": "d6ba98a277353584303ad6a53c065b11554923ab"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/Language and Mindset Map.html",
     "title": "Language and Mindset Map",
     "createdAt": "2026-12-02T13:26:19Z",
-    "blobSha": "fe093f03f288ff803ebdc3e9d6ce682db8cb7d2b"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/Europe_Time_Atlas.html",
     "title": "Europe Time Atlas · 欧洲时区",
     "createdAt": "2026-11-30T20:26:58Z",
-    "blobSha": "d85334c2e75524d6b9520cd9219b7ebc9f21e35c"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/connected-speech.html",
     "title": "Connected Speech: how English really flows",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "2ed2f24dc8d043898b34b700fc4f725d4b816f70"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/little_reminders_wall.html",
     "title": "Little Reminders — A Living Wall",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "7981f773b626035236dececdc2eb7bb90fe2283a"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/little_reminders_wall_for_show.html",
     "title": "Little Reminders — A Living Wall",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "7597a6bffdba5795ccd8c79f8b113e3b49ca9388"
+    "categories": [
+      "Creativity"
+    ]
   },
   {
     "path": "mix/Optimizer Field Guide.html",
     "title": "Optimizer Field Guide",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "be03395925a7c9f4269fa3348e36f9755c331456"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/relation-extraction-field-guide.html",
     "title": "Relation Extraction Field Guide",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "7e53dd325ff58f4da30798750731ca5c0ebda1ab"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/relation-knowledge.html",
     "title": "Relation Knowledge from Text",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "f4d88449d550929515a8e2455a6b11d5d722dd02"
+    "categories": [
+      "Knowledge"
+    ]
   },
   {
     "path": "mix/AI_Pattern_Atlas.html",
     "title": "The AI Pattern Atlas · From Hearst Patterns to Robot Decisions",
     "createdAt": "2026-11-19T16:50:10Z",
-    "blobSha": "5ff986f0fde830fedb3ed55e075cd1c69b9aedae"
+    "categories": [
+      "Knowledge"
+    ]
   }
 ]

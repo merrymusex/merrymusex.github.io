@@ -5,69 +5,20 @@
   const empty = document.getElementById('explore-empty');
   const search = document.getElementById('explore-search');
   if (!list || !status || !empty || !search) return;
-  const repo = 'https://api.github.com/repos/merrymusex/merrymusex.github.io';
-  const online = location.hostname === 'merrymusex.github.io';
   const valid = p => typeof p === 'string' && p.startsWith('mix/') && !p.split('/').some(s => !s || s.startsWith('.') || s.includes('\\')) && /\.html?$/i.test(p);
   const label = p => p.split('/').pop().replace(/\.html?$/i, '').replace(/[_-]+/g, ' ');
   const href = p => './' + p.split('/').map(encodeURIComponent).join('/');
   const timestamp = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v) && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null;
   const dateLabel = v => timestamp(v) === null ? '' : new Date(v).toISOString().slice(2,10).replace(/-/g,'');
   const sort = (a,b) => (timestamp(b.createdAt) ?? -Infinity) - (timestamp(a.createdAt) ?? -Infinity) || a.title.localeCompare(b.title) || a.path.localeCompare(b.path);
-  // Categories are keyed by existing page path; never change page metadata.
-  const categories = {
-    "mix/118_Elements.html": ["Knowledge", "Creativity"],
-    "mix/AI_Pattern_Atlas.html": ["Knowledge"],
-    "mix/CSRankings_University_Explorer.html": ["Knowledge"],
-    "mix/CSRankings_University_Explorer_dynamic.html": ["Knowledge"],
-    "mix/Celestial_Drift_88.html": ["Knowledge", "Creativity"],
-    "mix/Chaos_Crystal.html": ["Creativity"],
-    "mix/Europe_Time_Atlas.html": ["Knowledge"],
-    "mix/Fifty_Forms_of_Snow_Cloth_Physics.html": ["Creativity"],
-    "mix/Fifty_Forms_of_Snow_Silk.html": ["Creativity"],
-    "mix/Fifty_Forms_of_Winter_Cloth_Physics.html": ["Creativity"],
-    "mix/Fifty_Forms_of_Winter_Silk.html": ["Creativity"],
-    "mix/Language and Mindset Map.html": ["Knowledge"],
-    "mix/Math_Gems.html": ["Knowledge"],
-    "mix/Mathematics_of_Beauty_50_Worlds_Applications.html": ["Knowledge", "Creativity"],
-    "mix/Meta_Learning_Study_Guide.html": ["Knowledge"],
-    "mix/Optimizer Field Guide.html": ["Knowledge"],
-    "mix/Preconception.html": ["Knowledge"],
-    "mix/Research_Fingerprint.html": ["Knowledge", "Creativity"],
-    "mix/StyleID_first draft_todo.html": ["Creativity"],
-    "mix/The_Moment_Time_Stood_Still.html": ["Creativity"],
-    "mix/The_Poetry_of_Chaos.html": ["Creativity"],
-    "mix/The_Poetry_of_Chaos_50_Worlds.html": ["Creativity"],
-    "mix/Word_Constellation_Crystal_Garden.html": ["Knowledge", "Creativity"],
-    "mix/Word_Constellation_Crystal_Garden_Balanced.html": ["Knowledge", "Creativity"],
-    "mix/Word_Constellation_Crystal_Garden_Soft.html": ["Knowledge", "Creativity"],
-    "mix/Word_Constellation_Discovery.html": ["Knowledge", "Creativity"],
-    "mix/Word_Constellation_Dynamic_MicroConstellations.html": ["Knowledge", "Creativity"],
-    "mix/Word_Constellation_Generative_Beauty.html": ["Knowledge", "Creativity"],
-    "mix/Word_Constellation_Living_Poetry.html": ["Knowledge", "Creativity"],
-    "mix/connected-speech.html": ["Knowledge"],
-    "mix/game_theory.html": ["Knowledge"],
-    "mix/inductive-bias.html": ["Knowledge"],
-    "mix/kl_divergence.html": ["Knowledge"],
-    "mix/little_reminders_wall.html": ["Creativity"],
-    "mix/little_reminders_wall_2.html": ["Creativity"],
-    "mix/little_reminders_wall_for_show.html": ["Creativity"],
-    "mix/logic.html": ["Knowledge"],
-    "mix/relation-extraction-field-guide.html": ["Knowledge"],
-    "mix/relation-knowledge.html": ["Knowledge"],
-    "mix/representation_learning.html": ["Knowledge"],
-    "mix/representation_learning_evolution.html": ["Knowledge"],
-  };
   const categoryButtons = [...document.querySelectorAll('#explore .explore-category-filter button')];
   let selectedCategory = 'All';
-  let pages = [], refreshing = true, failed = false;
-  function readCache() { try {return JSON.parse(localStorage.getItem('merry-muse-explore-v2') || '{}') || {};} catch (_) {return {};} }
-  let cached = readCache();
-  function saveCache() { try {localStorage.setItem('merry-muse-explore-v2',JSON.stringify(Object.fromEntries(pages.filter(p=>p.blobSha && !p.needsTitle).map(p=>[p.path,{title:p.title,createdAt:p.createdAt,blobSha:p.blobSha}]))));} catch (_) {} }
+  let pages = [], refreshing = true, failed = false, inFlight = false, lastManifest = null;
   function render() {
     const counts=new Map(); for(const p of pages)counts.set(p.title,(counts.get(p.title)||0)+1);
     const display=p=>counts.get(p.title)>1?`${p.title} — ${p.path.slice(4)}`:p.title;
     const q=search.value.trim().toLowerCase();
-    const shown=[...pages].sort(sort).filter(p=>(selectedCategory==='All'||(categories[p.path]||[]).includes(selectedCategory))&&`${dateLabel(p.createdAt)} ${display(p)} ${p.path}`.toLowerCase().includes(q));
+    const shown=[...pages].sort(sort).filter(p=>(selectedCategory==='All'||p.categories.includes(selectedCategory))&&`${dateLabel(p.createdAt)} ${display(p)} ${p.path}`.toLowerCase().includes(q));
     list.replaceChildren();
     for(const p of shown){
       const li=document.createElement('li'), a=document.createElement('a'), date=document.createElement('time'), text=document.createElement('span');
@@ -79,62 +30,55 @@
       svg.append(path);a.append(date,text,svg);li.append(a);list.append(li);
     }
     const missing=pages.filter(p=>timestamp(p.createdAt)===null).length;
-    status.textContent=(q||selectedCategory!=='All'?`${shown.length} / ${pages.length}`:`${pages.length} pages`)+(refreshing?' · Updating…':missing?` · ${missing} undated`:'')+(failed?' · Offline index':'');
+    status.textContent=(q||selectedCategory!=='All'?`${shown.length} / ${pages.length}`:`${pages.length} pages`)+(refreshing?' · Updating…':missing?` · ${missing} undated`:'')+(failed?' · Update unavailable':'');
     empty.hidden=shown.length>0 || refreshing;empty.textContent=pages.length?'No matching pages.':failed?'Explore data unavailable. Refresh to retry.':'New explorations will appear here soon.';
   }
-  async function request(url,options={}){
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
-    try{const r=await fetch(url,{cache:'no-store',...options,signal:controller.signal});if(!r.ok){const e=new Error(`HTTP ${r.status}`);e.status=r.status;throw e;}return r;}finally{clearTimeout(timer);}
-  }
-  async function json(url){return (await request(url)).json();}
-  function linkFor(header,rel){for(const item of (header||'').split(',')){const m=item.match(/<([^>]+)>;\s*rel="([^"]+)"/);if(m&&m[2]===rel)return m[1];}return null;}
-  async function firstDate(path){
-    let next=`${repo}/commits?sha=main&path=${encodeURIComponent(path)}&per_page=100`, oldest=null;const visited=new Set();
-    while(next){
-      const u=new URL(next);if(u.origin!=='https://api.github.com'||!/^\/(?:repos\/[^/]+\/[^/]+|repositories\/\d+)\/commits$/.test(u.pathname)||visited.has(next))throw Error('Invalid pagination');visited.add(next);
-      const r=await request(next), commits=await r.json();if(!Array.isArray(commits))throw Error('Invalid history');
-      if(commits.length)oldest=commits.at(-1)?.commit?.committer?.date||oldest;
-      const links=r.headers.get('Link');const last=linkFor(links,'last'), following=linkFor(links,'next');next=last&&!visited.has(last)?last:following;
+  // Only the deployed manifest is authoritative. No GitHub API calls or stale blob cache.
+  async function load() {
+    if (inFlight) return;
+    inFlight = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let changed = false;
+    const wasFailed = failed;
+    try {
+      const response = await fetch('./mix/pages.json', {cache: 'no-store', signal: controller.signal});
+      if (!response.ok) throw Error(`HTTP ${response.status}`);
+      const source = await response.text();
+      if (source !== lastManifest) {
+        const manifest = JSON.parse(source);
+        if (!Array.isArray(manifest) || manifest.some(p => !p || !valid(p.path) || !Array.isArray(p.categories))) {
+          throw Error('Invalid Explore manifest');
+        }
+        pages = [...new Map(manifest.map(p => [p.path, {
+          path: p.path,
+          title: typeof p.title === 'string' && p.title.trim() ? p.title : label(p.path),
+          createdAt: timestamp(p.createdAt) !== null ? p.createdAt : null,
+          categories: p.categories.filter(c => c === 'Knowledge' || c === 'Creativity')
+        }])).values()];
+        lastManifest = source;
+        changed = true;
+      }
+      failed = false;
+    } catch (_) {
+      // Preserve the last successful list if a periodic refresh fails.
+      failed = true;
+    } finally {
+      clearTimeout(timeout);
+      const initial = refreshing;
+      refreshing = false;
+      inFlight = false;
+      if (initial || changed || failed !== wasFailed) render();
     }
-    return timestamp(oldest)!==null?oldest:null;
-  }
-  async function enrich(p){
-    const titleTask=p.needsTitle?(async()=>{try{const data=new Uint8Array(await(await request(href(p.path))).arrayBuffer());if(p.blobSha&&globalThis.crypto?.subtle){const prefix=new TextEncoder().encode(`blob ${data.length}\0`), blob=new Uint8Array(prefix.length+data.length);blob.set(prefix);blob.set(data,prefix.length);const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',blob)),b=>b.toString(16).padStart(2,'0')).join('');if(digest!==p.blobSha)return;}const source=new TextDecoder().decode(data);const doc=new DOMParser().parseFromString(source,'text/html');p.title=doc.head?.querySelector('title')?.textContent.trim()||label(p.path);p.needsTitle=false;}catch(_){}})():Promise.resolve();
-    const dateTask=timestamp(p.createdAt)===null?(async()=>{try{p.createdAt=await firstDate(p.path);}catch(_){}})():Promise.resolve();
-    await Promise.all([titleTask,dateTask]);
-  }
-  async function pool(items, fn){for(let i=0;i<items.length;i+=4){await Promise.all(items.slice(i,i+4).map(fn));render();}}
-  async function load(){
-    try{
-      const manifest=await json('./mix/pages.json');if(!Array.isArray(manifest))throw Error('Invalid manifest');
-      pages=[...new Map(manifest.filter(p=>p&&valid(p.path)).map(p=>[p.path,{path:p.path,title:typeof p.title==='string'&&p.title.trim()?p.title:label(p.path),createdAt:timestamp(p.createdAt)!==null?p.createdAt:null,blobSha:p.blobSha||null}])).values()];
-      for(const p of pages){const c=cached[p.path];if(c&&c.blobSha===p.blobSha&&timestamp(p.createdAt)===null&&timestamp(c.createdAt)!==null)p.createdAt=c.createdAt;}
-      render();
-    }catch(_){failed=true;}
-    if(online){
-      try{
-        const tree=await json(`${repo}/git/trees/main?recursive=1`);if(!Array.isArray(tree.tree)||tree.truncated)throw Error('Incomplete tree');
-        const known=new Map(pages.map(p=>[p.path,p])), discovered=tree.tree.filter(p=>p.type==='blob'&&valid(p.path));const paths=new Set(discovered.map(p=>p.path));const result=[];
-        await pool(discovered,async p=>{
-          const old=known.get(p.path), c=cached[p.path];
-          if(old&&old.blobSha===p.sha){result.push(old);return;}
-          // GitHub commits can become visible before GitHub Pages publishes them.
-          try{await request(href(p.path),{method:'HEAD'});}catch(e){if(old)result.push(old);return;}
-          const exact=c&&c.blobSha===p.sha?c:null;
-          result.push({path:p.path,title:exact?.title||old?.title||label(p.path),createdAt:old?.createdAt||exact?.createdAt||null,blobSha:p.sha,needsTitle:!exact});
-        });
-        await pool([...known.values()].filter(p=>!paths.has(p.path)),async p=>{try{await request(href(p.path),{method:'HEAD'});result.push(p);}catch(e){if(e.status!==404&&e.status!==410)result.push(p);}});
-        pages=result;failed=false;render();
-      }catch(_){failed=true;}
-      await pool(pages,enrich);saveCache();
-    }
-    refreshing=false;render();
   }
   for (const button of categoryButtons) button.addEventListener('click', () => {
     selectedCategory = button.dataset.category;
     for (const item of categoryButtons) item.setAttribute('aria-pressed', String(item === button));
     render();
   });
-  search.addEventListener('input',render);
-  load().catch(()=>{failed=true;refreshing=false;render();});
+  search.addEventListener('input', render);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  // Refresh open tabs after deployment without contacting GitHub's API.
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  load();
 })();
