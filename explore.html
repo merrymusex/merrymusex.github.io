@@ -8,8 +8,8 @@
   <title>Explore · Merry Muse</title>
   <link rel="stylesheet" href="style.css?v=20261107-type1">
   <script src="site.js?v=merrymuse1" defer></script>
-  <link rel="stylesheet" href="explore-clean.css?v=20261202-time6">
-  <script src="explore-clean.js?v=20261202-time6" defer></script>
+  <link rel="stylesheet" href="explore-clean.css?v=20261210-tags1">
+  <script src="explore-clean.js?v=20261210-tags1" defer></script>
 </head>
 <body data-page="explore">
   <a class="skip" href="#main">Skip to content</a>
@@ -20,6 +20,11 @@
       <section id="explore" class="section explore" aria-labelledby="explore-title">
         <h2 class="section-heading" id="explore-title"><span class="section-title">EXPLORE</span><span class="section-rule" aria-hidden="true"></span></h2>
         <p class="section-description">A growing collection of ideas, visual notes, and interactive pages.</p>
+        <div class="explore-filters" role="group" aria-label="Filter Explore pages">
+          <button type="button" data-explore-filter="All" aria-pressed="true">All</button>
+          <button type="button" data-explore-filter="Knowledge" aria-pressed="false">Knowledge</button>
+          <button type="button" data-explore-filter="Creativity" aria-pressed="false">Creativity</button>
+        </div>
         <div class="explore-tools"><input id="explore-search" type="search" aria-label="Search Explore pages" placeholder="Search pages…" autocomplete="off"><span id="explore-status" class="explore-status" role="status" aria-live="polite">Loading…</span></div>
         <ul id="explore-list" class="explore-list"></ul>
         <p id="explore-empty" class="explore-empty" hidden></p>
