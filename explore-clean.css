@@ -22,10 +22,8 @@
 #explore-list .explore-page-time { font-size:10px; font-weight:400; color:#a0a0a0; letter-spacing:0; font-variant-numeric:tabular-nums; }
 @media(max-width:520px) { #explore-list .explore-page-date { flex-basis:94px; gap:6px; } #explore-list .explore-page-time { font-size:9px; } }
 
-/* Explore filters: plain, quiet text; no visible per-page tags. */
-#explore .explore-filters { display:flex; align-items:center; flex-wrap:wrap; gap:22px; margin:18px 0 0; }
-#explore .explore-filters button { appearance:none; padding:2px 0; border:0; border-radius:0; background:transparent; color:#929292; font:inherit; font-size:14px; cursor:pointer; }
-#explore .explore-filters button[aria-pressed="true"] { color:#353535; text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px; }
-#explore .explore-filters button:hover { color:#353535; }
-#explore .explore-filters button:focus-visible { outline:1px solid #888; outline-offset:4px; }
-#explore .explore-filters + .explore-tools { margin-top:14px; }
+/* Only the new category controls; existing list styles remain untouched. */
+#explore .explore-category-filter { display:flex; flex-wrap:wrap; align-items:center; gap:22px; margin:16px 0 0; }
+#explore .explore-category-filter button { appearance:none; padding:2px 0; margin:0; border:0; background:none; color:#929292; font:inherit; font-size:14px; cursor:pointer; }
+#explore .explore-category-filter button[aria-pressed="true"] { color:#353535; text-decoration:underline; text-underline-offset:5px; }
+#explore .explore-category-filter button:focus-visible { outline:1px solid #888; outline-offset:4px; }
