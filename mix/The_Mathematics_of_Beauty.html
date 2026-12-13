@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Mathematics of Beauty</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e6edf6;background:#020305;font:15px Georgia,serif;overflow:hidden}canvas{position:fixed;inset:0;touch-action:none;width:100%;height:100%;cursor:crosshair}button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:9px;transition:.35s}button:hover,button:focus-visible{color:white;text-shadow:0 0 10px #daf2ff}header,#ctrl,footer,#hint,nav,article{position:fixed}header{top:4vh;left:4vw;font-size:clamp(16px,1.5vw,25px);letter-spacing:-.03em;pointer-events:none}small,#ctrl,nav,#hint,#read,article b{font:11px/1.6 system-ui;letter-spacing:.13em;color:#9daab9}small{display:block;text-transform:uppercase;margin-bottom:8px}#ctrl{top:2vh;right:3vw;padding:1vh 0;opacity:.42;transition:.5s}#ctrl:hover,#ctrl:focus-within,nav:hover,nav:focus-within,.show nav,.show #ctrl{opacity:1}nav{top:50%;left:0;transform:translateY(-50%);padding:10vh 2vw 10vh 3vw;opacity:.24;transition:.5s;pointer-events:none}nav:before{content:'';position:absolute;inset:0 auto 0 0;width:5vw;pointer-events:auto}nav button{display:block;text-align:left;position:relative;pointer-events:auto;width:40px;white-space:nowrap}nav span{opacity:0;margin-left:17px;transition:.45s}nav:hover span,nav:focus-within span,.show nav span{opacity:1}nav:hover button,nav:focus-within button,.show nav button{width:100%}nav:hover,.show nav{background:linear-gradient(90deg,#020305e6,transparent);pointer-events:auto}nav .current{color:white;text-shadow:0 0 8px white}footer{left:4vw;bottom:5vh;pointer-events:none}h1{font-size:clamp(25px,3vw,48px);font-weight:400;letter-spacing:-.04em;margin:0}footer button{pointer-events:auto;padding:8px 12px 8px 0}#hint{right:4vw;bottom:5.7vh;text-align:right;line-height:2;pointer-events:none}article{right:0;top:10vh;bottom:13vh;width:min(460px,100%);background:linear-gradient(90deg,transparent,#020305f0 15%);padding:4vh 4vw 4vh 72px;overflow:auto;line-height:1.55;font-size:16px;z-index:4}article b{display:block;margin-top:18px;text-transform:uppercase}article button{float:right}article h2{font-weight:400}em{color:#c4d2e8}zh{display:none}.cn zh{display:block;font:13px/1.7 system-ui;color:#aab8ca;margin-top:4px}#toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);pointer-events:none;font:13px system-ui}body.clean>*:not(canvas){display:none}
+@media(max-width:760px),(pointer:coarse){#ctrl{opacity:1;right:3vw;top:7vh}#hint{bottom:2vh;left:4vw;text-align:left;font-size:9px;letter-spacing:.05em}footer{bottom:9vh}nav{padding-left:0;opacity:.4}article{padding:20px 7vw;background:#020305f7;top:14vh;bottom:7vh}nav button{padding:7px}.show nav{background:#020305eb;z-index:3}}
+@media(max-height:500px){nav{padding:0 1vw}nav button{padding:4px}#hint{display:none}#ctrl{top:0}article{top:12vh;bottom:0}}
+</style>
+<canvas aria-label="Interactive mathematical particle field"></canvas>
+<header>The Mathematics of Beauty<zh>数学之美</zh></header>
+<div id="ctrl"><button id="menu" title="Scenes">☰</button><button id="auto">Auto</button><button id="pause" title="Space">Ⅱ</button><button id="cn">CN</button><button id="full" title="Fullscreen">⛶</button><button id="hide" title="Hide interface · H">◌</button></div>
+<nav></nav><footer><small id="count"></small><h1></h1><button id="prev">←</button><button id="next">→</button><button id="read">Explore the math ↗︎</button></footer>
+<div id="hint">Move to bend · Tap to ripple · Hold to gather<br>Double tap to transform · H to hide<zh>移动扰动 · 点按涟漪 · 长按聚拢 · 双击变形 · H 隐藏</zh></div><article hidden></article><div id="toast"></div>
+<script>
+'use strict'
+const $=s=>document.querySelector(s),body=document.body,cv=$('canvas'),R=Math.random,{sin:S,cos:C,sqrt:sq,PI,exp}=Math,tau=PI*2,arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),F=n=>new Float32Array(n),pad=i=>String(i+1).padStart(2,'0'),bi=s=>s.split('|').join('<zh>')+'</zh>'
+const info=[
+['Lorenz Attractor|洛伦兹吸引子','ẋ = 10(y − x),  ẏ = x(28 − z) − y,  ż = xy − 8z/3','One trajectory curls around two lobes. The bright waves trace the order of samples. A tap integrates a new orbit from a slightly shifted start.|轨迹在双翼间盘旋。光波沿采样顺序前进。轻点，从略有偏移的初始状态重新积分。','Compare prediction errors at short and long horizons.|对比短期与长期预测误差。','Test how small localization errors grow in a simulated rollout.|测试微小定位误差怎样在模拟轨迹中放大。'],
+['Curl Field|旋度流场','v = (∂ψ/∂y, −∂ψ/∂x)','A changing stream function bends neighboring paths into ribbons. Mixed derivatives cancel, giving zero planar divergence. A tap relocates a vortex.|时变流函数把相邻轨迹弯成丝带。混合偏导相消，平面散度为零。轻点移动旋涡。','Constrain a learned flow to conserve area.|用结构约束让学习到的流保持面积。','Use a circulating vector field as a steering prior around obstacles.|用环流场为绕障提供引导。'],
+['Binary Gravity|双星引力','a = −Σ GMᵢ rᵢ / (‖rᵢ‖² + ε²)³ᐟ²','Dust orbits two prescribed moving masses. Softening limits acceleration near a center. Hold to add a temporary well. Dust has no mutual gravity.|尘埃绕两颗按预设轨道运动的星体运行。软化项限制近距离加速度。长按增加临时引力井，尘埃间不计算互引。','Learn a force field from observed trajectories.|从观测轨迹学习力场。','Study attraction and trapping in potential-field planning.|研究势场规划中的吸引与局部陷阱。'],
+['Reaction–Diffusion|反应扩散','uₜ = Dᵤ∇²u − uv² + F(1 − u) · vₜ = Dᵥ∇²v + uv² − (F+k)v','Two chemicals diffuse at different rates on a periodic grid. A Gray–Scott simulation controls brightness and relief on a torus. Tap to seed a new patch.|两种物质在周期网格上以不同速率扩散。Gray–Scott 模型控制环面的亮度与起伏。点按播种新斑块。','Compare local update rules in neural cellular automata.|比较神经细胞自动机的局部更新规则。','Try local signaling for swarm pattern formation.|尝试用局部信号实现群体图案形成。'],
+['Neural Constellation|神经星群','tⱼ = minᵢ (tᵢ + 1)','A branching graph relays pulses one edge per beat. Tap to start a wave at the closest visible neuron. Brightness measures time since arrival, not biological voltage.|分枝图每拍沿一条边传播。点击附近的神经元启动波。亮度表示到达后的时间，仅作传播示意。','Compare graph message passing at different depths.|对比不同层数的图消息传递。','Estimate how many hops a team needs to share an update.|估算团队共享一次更新需要的跳数。'],
+['Fourth Dimension|四维旋转','(x,y,z,w) ↦ 3(x,y,z)/(3 − w)','Sixteen vertices and 32 edges form a tesseract. Rotations in the xw and yz planes preserve distances in 4D. Projection changes their apparent lengths. Tap to reverse rotation.|超立方体有 16 个顶点和 32 条边。两个平面的旋转保持四维距离，投影改变可见长度。点按反转。','Test representations under symmetry transformations.|测试表征在对称变换下的表现。','Compare a high-dimensional joint configuration with its projection.|比较高维关节构型与其投影。'],
+['Murmuration|群体智能','Δv ∝ separation + alignment + cohesion','Each agent steers away from close peers, aligns velocities and moves toward its local group. Fine trails record recent positions. Tap to scatter the flock.|每个个体避开近邻、对齐速度并靠近局部群体。细线记录近期位置。点击驱散群体。','Compare hand-written rules with a learned multi-agent policy.|对比手写规则与学习得到的多智能体策略。','Study decentralized formation control with limited sensing.|研究有限感知下的分布式编队。'],
+['Metamorphosis|形态演化','p = (1 − s)A + sB,  s = 3t² − 2t³','A single particle index connects a torus knot, a double helix, a Möbius band and a rippled sphere. Tap to advance. Intermediate shapes can intersect.|同一组粒子依次构成环面结、双螺旋、莫比乌斯带与波纹球。点击推进，过渡时形状可以相交。','Explore how point correspondence affects interpolation.|探索点对应关系对插值的影响。','Compare formation transitions and check for collisions separately.|比较编队变换并单独检查碰撞。']]
+const small=innerWidth<760,N=small?12288:24576,ns=small?440:1000,points=F((N+ns)*4),xyz=F(4*N),old=F(4*N),screen=F(N*2),rand=Float32Array.from({length:N*4},R),stars=arr(ns,()=>[R(),R(),R(),R()*6])
+let gl=cv.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false}),ctx,buffer,sz
+if(gl){
+let prog=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,'attribute vec4 p;uniform float scale;varying float light;void main(){gl_Position=vec4(p.xy,0.,1.);gl_PointSize=p.z*scale;light=p.w;}')
+shader(gl.FRAGMENT_SHADER,'precision mediump float;varying float light;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q);float a=exp(-r*30.)+.15*exp(-r*10.);gl_FragColor=vec4(vec3(.79,.88,1.)*a*light*1.35,1.);}')
+gl.linkProgram(prog);gl.useProgram(prog);sz=gl.getUniformLocation(prog,'scale');buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);let attr=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(.006,.009,.017,1)
+}else ctx=cv.getContext('2d')
+let W,H,dpr,scale
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,1.7);cv.width=W*dpr;cv.height=H*dpr;scale=Math.min(W*.375,H*.37);if(gl){gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(sz,dpr*Math.min(1.25,Math.max(.7,scale/310)))}else ctx.setTransform(dpr,0,0,dpr,0,0)}
+resize();window.onresize=()=>{resize();if(paused)render(0)}
+let mode=-1,T=0,age=0,delay=20,fade=1,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches,paused=false,seed=R()*6,px=0,py=0,force=0,down=false,held=0,waves=[],theta=0,dir=1,shape=0,shTime=0,bag=[],mx=0,my=0,tx=0,ty=0
+function put(i,x,y,z,b){let j=i*4;xyz[j]=x;xyz[j+1]=y;xyz[j+2]=z;xyz[j+3]=b}
+let orbit=F(N*3)
+function lorenz(offset){let x=1+offset,y=1,z=1;for(let i=-1000;i<N;i++){let h=.0035,a=10*(y-x),b=x*(28-z)-y,c=x*y-z*8/3,X=x+h*a/2,Y=y+h*b/2,Z=z+h*c/2;x+=h*10*(Y-X);y+=h*(X*(28-Z)-Y);z+=h*(X*Y-Z*8/3);if(i>=0){orbit[3*i]=x*.055;orbit[3*i+1]=(z-25)*.047;orbit[3*i+2]=y*.036}}}
+let fluid=F(N*2),vel=F(N*2),vx=.38,vy=-.1
+function respawn(i,gravity){let a=R()*tau,r=gravity?.03+.37*R():.12+.94*R(),j=i*2,b=i%2?1:-1;fluid[j]=r*C(a)+(gravity?b*.53:0);fluid[j+1]=r*S(a)*(gravity?1:.79);if(!gravity){let strand=i%9,a=R()*tau,r=.24+.091*strand+.05*(R()-.5)+.113*S(3*a+strand*.5+seed);fluid[j]=r*C(a);fluid[j+1]=r*S(a)*.8}
+let v=sq(.18/(r+.045));vel[j]=-v*S(a);vel[j+1]=v*C(a)+(gravity?b*.18:0)}
+let side=small?96:144,U=F(side**2),V=F(side**2),A=F(side**2),B=F(side**2)
+function speck(x,y){for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){let h=((x+i+side)%side)*side+(y+j+side)%side;U[h]=.45;V[h]=.28+.09*R()}}
+function reaction(n){let l=side;for(let t=0;t<n;t++){for(let i=0;i<l;i++)for(let j=0;j<l;j++){let k=i*l+j,w=j?k-1:k+l-1,e=j<l-1?k+1:k-l+1,s=i<l-1?k+l:j,r=i?k-l:l*l-l+j,u=U[k],v=V[k],f=u*v*v;A[k]=u+.16*(U[w]+U[e]+U[s]+U[r]-4*u)-f+.034*(1-u);B[k]=v+.08*(V[w]+V[e]+V[s]+V[r]-4*v)+f-.095*v}let c=U;U=A;A=c;c=V;V=B;B=c}}
+let network=[],lines=[],depth=[],pulse=0
+function fire(src){depth=network.map(()=>99);depth[src]=0;let q=[src];for(let i of q)for(let [u,v] of lines){let j=u===i?v:v===i?u:-1;if(j>=0&&depth[j]===99){depth[j]=depth[i]+1;q.push(j)}}pulse=0}
+function branch(){network=[[0,0,0]];lines=[];function grow(i,a,r,d){let [x,y,z]=network[i],j=network.length;network.push([x+r*C(a),y+r*S(a),z+(R()-.5)*r*1.6]);lines.push([i,j]);if(d>0)for(let b of [-1,1])grow(j,a+b*(.21+R()*.66),r*.78,d-1)}for(let i=0;i<7;i++)grow(0,seed+i*tau/7,.32,4);fire(0)}
+let cube=[];for(let i=0;i<16;i++)for(let j=1;j<=8;j*=2)if(!(i&j))cube.push([i,i+j])
+let flock=[],M=192,L=N/M
+function initFlock(){flock=arr(M,i=>{let a=R()*tau,r=.24+.72*R(),x=r*C(a),y=r*S(a),z=R()-.5;return {x,y,z,u:-.44*S(a),v:.44*C(a),w:.1*S(3*a),trail:arr(L,()=>[x,y,z])}})}
+function fly(dt){for(let q of flock){let x=0,y=0,z=0,n=0;for(let p of flock){if(p===q)continue;let a=p.x-q.x,b=p.y-q.y,c=p.z-q.z,d=a*a+b*b+c*c;if(d>.11)continue;let g=3-.042/(d+.0002);x+=a*g+1.6*(p.u-q.u);y+=b*g+1.6*(p.v-q.v);z+=c*g+1.6*(p.w-q.w);n++}n=n||1;let r=q.x*q.x+q.y*q.y+q.z*q.z,k=.26+Math.max(0,r-.66)*3;q.u+=dt*(x/n-k*q.x-.23*q.y+.15*C(T*.8+q.z*4));q.v+=dt*(y/n-k*q.y+.23*q.x+.15*S(T+q.x*4));q.w+=dt*(z/n-k*q.z+.19*S(T*.9+q.y*4));let speed=Math.hypot(q.u,q.v,q.w)||1,g=(.48+.09*S(q.z*6))/speed;q.u*=g;q.v*=g;q.w*=g;q.x+=dt*q.u;q.y+=dt*q.v;q.z+=dt*q.w;let p=q.trail.pop();p[0]=q.x;p[1]=q.y;p[2]=q.z;q.trail.unshift(p)}}
+function form(k,u,j){let a=tau*u,b=rand[j]*tau,q=rand[j+1]-.5;if(k===0){let r=.74+.32*C(3*a)+.11*C(b);return [r*C(2*a),r*S(2*a),.4*S(3*a)+.12*S(b)]}if(k===1){let g=a*2.35+(j%8?PI:0),r=j%20?.47+.045*q:.47*q*2;return [r*C(g),2*u-1,r*S(g)]}if(k===2){let r=.84+.68*q*C(a/2);return [r*C(a),r*S(a),.68*q*S(a/2)]}let h=2*u-1,r=sq(1-h*h)*(.9+.12*S(7*a+T));return [r*C(b),h,r*S(b)]}
+function simulate(dt){
+if(mode===3&&dt)reaction(4)
+if(mode===4){pulse+=dt*2.4;if(pulse>12)fire(Math.floor(R()*network.length))}
+if(mode===5)theta+=dt*dir*.39
+if(mode===6&&dt)fly(dt)
+if(mode===7){shTime+=dt;if(shTime>5){shTime=0;shape=(shape+1)%4}}
+let angle=age*.32,gx=.53*C(angle),gy=.53*S(angle),aa=T*.36+seed
+for(let i=0;i<N;i++){let j=4*i,h=2*i,u=i/N,b=rand[j],c=rand[j+1],e=rand[j+2],z=rand[j+3]-.5
+switch(mode){
+case 0:{let k=3*i;put(i,orbit[k]+.011*z,orbit[k+1]+.01*(c-.5),orbit[k+2],.22+.46*b+.8*Math.pow(.5+.5*C(68*u-T*2),9));break}
+case 1:{let x=fluid[h],y=fluid[h+1],a=x-vx,d=y-vy,g=.09/(.04+a*a+d*d),f=.57+.014*c;let dx=-y*.57+.21*C(3*y+aa)*S(3*x-aa*.7)-g*d,dy=x*.57-.21*C(3*x-aa*.7)*S(3*y+aa)+g*a;fluid[h]+=dt*dx*f;fluid[h+1]+=dt*dy*f;if(x*x+y*y>1.85||R()<.0006)respawn(i,false);put(i,x,y,.3*S(3*x+aa)*C(3*y)+z*.09,.25+.65*b);break}
+case 2:{let x=fluid[h],y=fluid[h+1],step=Math.min(.012,dt/2);for(let n=0;n<2;n++){for(let k=-1;k<=1;k++){if(k===0&&!held)continue;let dx=(k?k*gx:px)-x,dy=(k?k*gy:py)-y,r=dx*dx+dy*dy+.003,g=(k?.18:.14)*step/(r*sq(r));vel[h]+=dx*g;vel[h+1]+=dy*g}x+=vel[h]*step;y+=vel[h+1]*step}if(x*x+y*y>2.8){respawn(i,true)}else{fluid[h]=x;fluid[h+1]=y}put(i,x,y,z*.22+.09*S(6*x+age),.18+.65*b);break}
+case 3:{let l=side,h=i%(l*l),a=tau*(Math.floor(h/l)+b*.7)/l,g=tau*(h%l+c*.7)/l,v=V[h],r=.31+.23*v,d=.74+r*C(g);put(i,d*C(a),d*S(a),r*S(g),.065+2.6*v);break}
+case 4:{let n=i%lines.length,[s,d]=lines[n],p=network[s],q=network[d],f=i<lines.length*12?0:b,amp=exp(-5*(pulse-depth[s]-(depth[d]-depth[s])*f)**2),r=.012*S(PI*f);put(i,p[0]+(q[0]-p[0])*f+r*z,p[1]+(q[1]-p[1])*f+r*(e-.5),p[2]+(q[2]-p[2])*f,.13+.14*c+amp);break}
+case 5:{let [p,q]=cube[i%32],f=b*2-1,x=(p^q)===1?f:p&1?1:-1,y=(p^q)===2?f:p&2?1:-1,a=(p^q)===4?f:p&4?1:-1,w=(p^q)===8?f:p&8?1:-1,X=x*C(theta)-w*S(theta),D=1.28/(3-x*S(theta)-w*C(theta)),g=theta*.73;put(i,X*D+.015*z,(y*C(g)-a*S(g))*D+.014*(c-.5),(a*C(g)+y*S(g))*D,.095+.21*e);break}
+case 6:{let f=i%L,p=flock[Math.floor(i/L)].trail[f],r=.008+f/L*.03;put(i,p[0]+z*r,p[1]+(b-.5)*r,p[2],.085+.54*(1-f/L)**2);break}
+case 7:{let a=form(shape,u,j),p=form((shape+1)%4,u,j),s=Math.max(0,(shTime-2.5)/2.5);s=s*s*(3-2*s);put(i,a[0]+(p[0]-a[0])*s,a[1]+(p[1]-a[1])*s,a[2]+(p[2]-a[2])*s,.23+.5*e);break}
+}}}
+let angleY=.12
+function render(dt){
+T+=dt;age+=dt;if(auto&&age>delay)choose(randomMode(),false)
+if(down&&performance.now()-down>370)held=1
+force*=exp(-dt*2.6);mx+=(tx-mx)*.045;my+=(ty-my)*.045
+simulate(dt);fade=Math.min(1,fade+dt/2.5);let f=fade*fade*(3-2*fade),v=1-f
+angleY+=dt*.15;let ay=mode===0?.34*S(T*.34):mode===2?.2*S(T*.28):mode===5||mode===7?angleY:.42*S(angleY),ax=mode===3?.79+.28*S(age*.3):mode===2?.63:mode===0?.02:.27+.22*C(T*.27)
+let cy=C(ay+.22*mx),sy=S(ay+.22*mx),cx=C(ax-.2*my),sx=S(ax-.2*my),roll=.11*S(T*.25)+.06,cr=C(roll),sr=S(roll)
+waves=waves.filter(q=>T-q[2]<2)
+for(let i=0;i<N;i++){
+let j=i*4,x=xyz[j],y=xyz[j+1],z=xyz[j+2],X=x*cy+z*sy,Z=z*cy-x*sy,Y=y*cx-Z*sx;Z=Z*cx+y*sx
+let p=3.9/(3.9-Z),a=(X*cr-Y*sr)*p*f+v*old[j],b=(Y*cr+X*sr)*p*f+v*old[j+1],l=f*xyz[j+3]+v*old[j+3]
+if(f<1){a+=.3*v*f*S(rand[j]*6+T);b+=.3*v*f*C(rand[j+1]*6+T)}
+let dx=a-px,dy=b-py,r=dx*dx+dy*dy
+if(held){let h=Math.min(.95,.165/(r+.16));a-=dx*h+dy*h*.38;b-=dy*h-dx*h*.38}else if(force>.01&&r<.36){let g=force*.08*(1-r/.36)/(.04+r);a-=dy*g;b+=dx*g}
+for(let q of waves){let x=a-q[0],y=b-q[1],t=T-q[2],d=sq(x*x+y*y)+.002,g=(d-t*1.1)*12;if(Math.abs(g)<3){let amp=exp(-g*g)*(1-t*.5);a+=x/d*amp*.15;b+=y/d*amp*.15;l+=amp*.58}}
+screen[2*i]=a;screen[2*i+1]=b;points[j]=a*scale*2/W;points[j+1]=b*scale*2/H;points[j+2]=(1.9+rand[j+2]*2.1)*p+(i%89===0?3:0);points[j+3]=l*(.57+.46*rand[j+1])*p
+}
+for(let i=0;i<ns;i++){let j=4*(N+i),s=stars[i];points[j]=s[0]*2-1+.008*mx;points[j+1]=s[1]*2-1+.008*my;points[j+2]=1.7+s[2]*2.5;points[j+3]=.1+s[2]*(.25+.13*C(T+s[3]))}
+if(gl){gl.clear(gl.COLOR_BUFFER_BIT);gl.bufferData(gl.ARRAY_BUFFER,points,gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,N+ns)}else{ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';ctx.fillStyle='#c8ddff';for(let j=0;j<points.length;j+=4){ctx.globalAlpha=Math.min(1,points[j+3]);let r=points[j+2]*.4;ctx.fillRect((1+points[j])*W/2,(1-points[j+1])*H/2,r,r)}}}
+function randomMode(){if(!bag.length)bag=arr(8,i=>i).filter(i=>i!==mode);let b=bag.splice(Math.floor(R()*bag.length),1)[0];return b===mode?(b+1)%8:b}
+function details(){let [title,eq,concept,ai,rob]=info[mode];$('article').innerHTML='<button aria-label="Close">×</button><h2>'+bi(title)+'</h2><em>'+eq+'</em><p>'+bi(concept)+'</p><b>AI · Try</b>'+bi(ai)+'<b>Robotics · Try</b>'+bi(rob)+'<b>Gestures</b>'+$('#hint').innerHTML;$('article button').onclick=()=>$('article').hidden=true}
+function choose(k,manual=true){
+fade=mode<0||paused?1:0;for(let i=0;i<N;i++){old[4*i]=screen[i*2];old[4*i+1]=screen[i*2+1];old[4*i+3]=points[i*4+3]}
+mode=(k+8)%8;age=0;delay=mode===7?24:17+R()*7;seed=R()*tau;waves=[];if(manual){auto=false;body.classList.remove('show')}
+if(!mode)lorenz(R()*.01)
+if(mode===1||mode===2)for(let i=0;i<N;i++)respawn(i,mode===2)
+if(mode===3){U.fill(1);V.fill(0);for(let i=0;i<25;i++)speck(Math.floor(R()*side),Math.floor(R()*side));reaction(390)}
+if(mode===4)branch()
+if(mode===6){initFlock();for(let j=0;j<90;j++)fly(.018)}
+if(mode===7){shape=0;shTime=0}
+$('h1').innerHTML=bi(info[mode][0]);$('#count').textContent=pad(mode)+'   /   08';$('nav').childNodes.forEach((b,i)=>b.classList.toggle('current',i===mode));details();labels();if(paused)render(0)}
+function labels(){$('#auto').textContent=auto?'Auto ·':'Manual';$('#pause').textContent=paused?'▷':'Ⅱ';$('#cn').style.color=body.classList.contains('cn')?'white':''}
+info.forEach(([s],i)=>{let b=document.createElement('button');b.innerHTML=pad(i)+'<span>'+s.split('|')[0]+'</span>';b.onclick=()=>choose(i);$('nav').append(b)})
+$('#menu').onclick=()=>body.classList.toggle('show');$('#prev').onclick=()=>choose(mode-1);$('#next').onclick=()=>choose(mode+1)
+$('#auto').onclick=()=>{auto=!auto;delay=age+18;labels()};$('#pause').onclick=()=>{paused=!paused;labels()};$('#cn').onclick=()=>{body.classList.toggle('cn');labels()}
+$('#read').onclick=()=>{$('article').hidden=!$('article').hidden;if(!$('article').hidden){auto=false;labels()}}
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#toast').textContent='Use browser fullscreen';setTimeout(()=>$('#toast').textContent='',2400)}}
+$('#hide').onclick=()=>body.classList.toggle('clean')
+let tap=0,timer,ox,oy
+function cursor(e){px=(e.clientX-W/2)/scale;py=(H/2-e.clientY)/scale;tx=2*e.clientX/W-1;ty=1-2*e.clientY/H;force=1}
+cv.onpointermove=cursor;cv.onpointerdown=e=>{cursor(e);down=performance.now();held=0;ox=px;oy=py;cv.setPointerCapture(e.pointerId)}
+cv.onpointercancel=()=>{held=down=0}
+cv.onpointerup=e=>{cursor(e);let now=performance.now(),short=now-down<370&&Math.hypot(px-ox,py-oy)<.16;held=down=0;if(!short)return;if(body.classList.contains('clean')){body.classList.remove('clean');return}if(tap&&now-tap<310){clearTimeout(timer);tap=0;choose(randomMode(),false);return}tap=now;let x=px,y=py;timer=setTimeout(()=>{waves.push([x,y,T]);let best=Infinity,index=0;for(let i=0;i<N;i++){let d=(screen[i*2]-x)**2+(screen[i*2+1]-y)**2;if(d<best){best=d;index=i}}
+if(!mode)lorenz(x*.001+y*.0001);if(mode===1){vx=x;vy=y}if(mode===3)speck(Math.floor(index/side)%side,index%side);if(mode===4)fire(lines[index%lines.length][rand[index*4]>.5&&index>=lines.length*12?1:0]);if(mode===5)dir*=-1;if(mode===6)for(let p of flock){p.u+=R()*1.5-.75;p.v+=R()*1.5-.75;p.w+=R()-.5}if(mode===7)shTime=Math.max(shTime,2.5);if(paused)render(0)},315)}
+window.onkeydown=e=>{if(e.key==='Escape'){body.classList.remove('show','clean');$('article').hidden=true}if(e.key==='ArrowRight')choose(mode+1);if(e.key==='ArrowLeft')choose(mode-1);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#pause').click()}if(e.key.toLowerCase()==='h')$('#hide').click();if(/^[1-8]$/.test(e.key))choose(+e.key-1)}
+choose(0,false);let last=0;function loop(t){let dt=Math.min(.04,(t-last)/1000);last=t;if(!paused)render(dt);requestAnimationFrame(loop)}render(0);requestAnimationFrame(loop)
+</script></html>

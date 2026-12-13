@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterlight · The Mathematics of Beauty II</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#010206;color:#f0f3ff;font-family:Georgia,serif;overflow:hidden}canvas{width:100%;height:100%;position:fixed;inset:0;touch-action:none;cursor:crosshair}#glow{pointer-events:none;filter:blur(16px);opacity:.54;mix-blend-mode:screen}header,footer,nav,aside,#center{position:fixed;transition:opacity .7s}header,footer{left:4vw;pointer-events:none}header{top:5vh;font-size:clamp(23px,2.4vw,36px);letter-spacing:-.05em}footer{bottom:6vh}small,nav,aside,#center{font:11px/1.9 system-ui;color:#b1bbcf;letter-spacing:.13em}small{display:block;font-size:9px;letter-spacing:.26em;text-transform:uppercase}h1{font-size:clamp(22px,2vw,34px);font-weight:400;margin:6px 0;letter-spacing:-.02em}nav{right:3.5vw;top:5vh;opacity:.5}aside{bottom:6vh;right:4vw;text-align:right}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:7px;transition:.3s}button:hover,nav:hover{opacity:1;color:white;text-shadow:0 0 10px #dcefff}#center{bottom:6vh;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.25em;text-transform:uppercase}#center:hover{letter-spacing:.36em}zh{display:none}.cn zh{display:block;font:12px/1.7 system-ui;letter-spacing:.12em;color:#bdc7dc}.hidden>*:not(canvas),.flying>*:not(canvas){opacity:0;pointer-events:none}dialog{border:none;background:#050812f5;color:#ddd;line-height:1.75;padding:30px;width:min(410px,90%)}dialog::backdrop{background:#01030999}dialog button{float:right}dialog small{margin-top:16px}
+@media(max-width:800px){nav{opacity:.9;top:3vh}header{top:3vh}header small{font-size:7px;letter-spacing:.14em}aside{font-size:9px;bottom:3vh}footer{bottom:11vh}#center{left:4vw;transform:none;bottom:3vh;padding-left:0}nav button{padding:5px}}
+@media(max-width:480px){nav{top:10vh}#center{font-size:9px}aside{letter-spacing:.03em}}
+</style>
+<body><canvas id="art"></canvas><canvas id="glow"></canvas>
+<header>Afterlight<small>The Mathematics of Beauty &nbsp; II</small></header>
+<nav><button id="info">Theory</button><button id="cn">CN</button><button id="auto">Auto</button><button id="play">Ⅱ</button><button id="fs">⛶</button><button id="clean">◌</button></nav>
+<footer><small id="count"></small><h1></h1><zh id="zhname"></zh></footer>
+<button id="center">Fly through<zh>穿越星云</zh></button>
+<aside>Move to tilt · Hold to twist<br>Tap to cross · H to hide<zh>移动倾斜 · 长按扭转<br>点击穿越 · H 隐藏界面</zh></aside>
+<dialog><button onclick="this.parentNode.close()">×</button><div></div></dialog>
+<script>
+const $=q=>document.querySelector(q),D=document.body,cv=$('#art'),gl=cv.getContext('webgl',{antialias:true,alpha:false}),glow=$('#glow'),blurctx=glow.getContext('2d'),R=Math.random,pi=Math.PI
+const names=[['Lunar Iris','月之虹膜','Seven folds open around a hollow axis. Each thread samples a slightly different phase of the same periodic curve.','七重褶皱围绕空心轴展开。每根光丝对应同一周期曲线的不同相位。'],['Silk Tide','浮光潮汐','Two waves wrap a ring. The frequency sets the number of folds. Depth makes the overlapping sheets appear to braid.','两组波沿圆环缠绕。频率决定褶皱数量，深度让重叠曲面呈现编织感。'],['Celestial Knot','星结','Two turns around the center meet three oscillations through depth, tracing a family of trefoil knots.','每绕中心两圈，深度振荡三次，形成一组三叶结曲线。'],['Eclipse','日蚀','Tilted orbits share a central opening. Light accumulates wherever projected paths overlap.','倾斜的轨道共享一个空心。投影路径重叠时，亮度累积。'],['Ghost Orchid','幽兰','Five lobes twist at different depths. An extra wave breaks the perfect repetition of the petals.','五片花瓣在不同深度扭转。额外的波动打破花瓣的严格重复。']]
+let W,H,dpr,t=0,mode=0,seed=R()*6,next=1,start=-1,elapsed=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,paused=false,x=0,y=0,mx=0,my=0,press=0,down=0,travel=0,rev=1,queue=[],last=0
+function size(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,1.8,2200/Math.max(W,H));cv.width=W*dpr;cv.height=H*dpr;glow.width=W*.27;glow.height=H*.27;if(gl)gl.viewport(0,0,cv.width,cv.height)}
+size();onresize=size
+const vert=`
+precision highp float;
+attribute vec4 uv;
+uniform vec2 res,tilt;
+uniform float time,scene,fly,seed,kind,dpr,pull,rev;
+varying vec3 light;
+const float TAU=6.2831853;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+void main(){
+float u=uv.x*TAU,v=uv.y*2.-1.,rnd=uv.z,T=time*.39+seed;
+float a=u,r=1.,z=0.,br=.65+.35*cos(12.*v+3.*u-T);
+float n=sin(v*4.+T)*.1;
+if(scene<.5){
+ float p=7.*u+v*2.+T+.35*sin(3.*u-T);
+ r=.68+.225*cos(p)+.163*v+.066*sin(2.*p+T)+.042*sin(3.*u+v*6.+T);
+ z=.35*sin(p)+.16*cos(3.*u+T)+.11*v;
+ a=u+.29*sin(p+.8)+v*.33+.075*sin(v*5.+T);
+}else if(scene<1.5){
+ float p=3.*u+2.*v+T;
+ r=.73+.24*cos(p)+.16*v+.09*sin(7.*u+v+T);
+ z=.35*sin(p)+.32*sin(2.*u-v*4.+T);
+ a=u+.34*sin(p)+.32*v;
+}else if(scene<2.5){
+ float p=3.*u+v*.74+T;
+ a=2.*u+.22*v;r=.7+.31*cos(p)+.11*v;z=.42*sin(p)+.13*v;
+}else if(scene<3.5){
+ r=.72+.23*v+.08*sin(4.*u+v*5.+T);
+ z=.36*sin(u+v*3.+T)+.09*sin(9.*u+v*2.);a=u+.1*v;
+}else{
+ float p=5.*u+v*2.2+T+.55*sin(2.*u+T);
+ r=.67+.28*cos(p)+.13*v+.04*sin(8.*u+v*5.);
+ a=u+.4*sin(p)+v*.36;z=.48*sin(p+v)+.15*cos(3.*u+T);
+}
+a+=.16*T+.18*sin(T*.48)+pull*1.6/(r+.35)+fly*1.9;
+r+=.018*sin(v*14.+T+u*3.)+.012*sin(8.*u-v*7.+T);
+if(kind==1.){r+=(uv.w-.5)*(.035+.29*rnd*rnd);z+=.15*(rnd-.5);}
+vec3 p=vec3(r*cos(a),r*sin(a),z);
+p.yz=rot(.27*sin(T*.61)+tilt.y*.52+(scene==3.?.51:0.))*p.yz;
+p.xz=rot(.23*cos(T*.37)+tilt.x*.57)*p.xz;
+p.z*=rev;
+float k=min(res.x*.37,res.y*.354);
+float depth=3.45-3.54*fly-p.z;
+float perspective=3.45/max(.06,depth);
+vec2 pos=p.xy*k*2./res*perspective;
+float shimmer=.68+.32*cos(4.*a+v*11.-T*1.7);
+float lum=(.036+.088*br)*shimmer*(1.+p.z*.46)*(.72+.5*rnd);
+vec3 tint=mix(vec3(.49,.69,.98),vec3(.96,.98,1.),.5+.48*cos(2.*v+u+T*.35));
+if(kind==1.){lum=(.12+.78*rnd*rnd)*(.72+.28*cos(T*4.+u*12.));gl_PointSize=dpr*clamp((1.1+2.4*rnd+8.*pow(rnd,70.))*sqrt(perspective),1.,22.);}
+else if(kind==3.){float q=fract(uv.y-time*.12-fly*.47);float angle=uv.x*TAU+.13*fly;float radius=.018+q*q*1.6;pos=vec2(cos(angle),sin(angle))*vec2(res.y/res.x,1.)*radius*(1.+uv.w*.32*fly);lum=.66*pow(fly,3.)*rnd*q*(1.-uv.w);depth=1.;gl_PointSize=1.;}else if(kind==2.){
+ vec2 star=uv.xy*2.-1.;
+ float speed=1.+fly*fly*(2.+rnd*8.);
+ pos=(star+.012*tilt*(1.+rnd))*speed;
+ lum=(.11+.42*uv.w)*(.73+.27*sin(T*2.+rnd*32.));
+ gl_PointSize=dpr*(1.1+2.*rnd+6.*pow(rnd,60.));depth=1.;
+}else gl_PointSize=1.;
+light=lum*tint*smoothstep(.15,.55,depth);
+gl_Position=vec4(pos,0.,1.);
+}`
+const frag=`precision highp float;varying vec3 light;uniform float kind;
+void main(){float a=1.;if(kind>.5&&kind<2.5){vec2 p=gl_PointCoord-.5;float r=dot(p,p);a=exp(-r*24.)+.1*exp(-r*7.);}gl_FragColor=vec4(light*a,1.);}`
+let render
+if(gl){
+let prog=gl.createProgram()
+for(let [type,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog)
+let uni={},attr=gl.getAttribLocation(prog,'uv')
+for(let key of 'res tilt time scene fly seed kind dpr pull rev'.split(' '))uni[key]=gl.getUniformLocation(prog,key)
+let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf)
+let d=[],mobile=W<760,num=mobile?118:190,steps=mobile?430:650
+for(let j=0;j<num;j++){let v=(j+R())/num,b=R();for(let i=0;i<=steps;i++)d.push(i/steps,v,b,0)}
+let a=d.length/4,N=mobile?16000:35000,L=1700
+for(let i=0;i<N+L;i++)d.push(R(),R(),R(),R())
+for(let i=0;i<1500;i++){let a=R(),b=R(),c=R();d.push(a,b,c,0,a,b,c,1)}
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
+gl.clearColor(.003,.005,.014,1)
+render=()=>{gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(uni.res,W,H);gl.uniform2f(uni.tilt,x,y)
+for(let [k,v] of Object.entries({time:t,scene:mode,fly:travel,dpr,pull:press,rev,seed}))gl.uniform1f(uni[k],v)
+gl.uniform1f(uni.kind,2);gl.drawArrays(gl.POINTS,a+N,L)
+if(travel>.05){gl.uniform1f(uni.kind,3);gl.drawArrays(gl.LINES,a+N+L,3000)}
+gl.uniform1f(uni.kind,0);for(let i=0;i<num;i++)gl.drawArrays(gl.LINE_STRIP,i*(steps+1),steps+1)
+gl.uniform1f(uni.kind,1);gl.drawArrays(gl.POINTS,a,N)
+blurctx.drawImage(cv,0,0,glow.width,glow.height)}
+}else{
+let c=cv.getContext('2d')
+render=()=>{c.setTransform(dpr,0,0,dpr,W*dpr/2,H*dpr/2);c.clearRect(-W,-H,W*2,H*2);c.globalCompositeOperation='lighter';c.strokeStyle='rgba(170,207,255,.115)';c.lineWidth=.65;for(let j=0;j<125;j++){let v=j/62-1;c.beginPath();for(let i=0;i<=420;i++){let u=i*pi/210,q=[7,3,3,4,5][mode]*u+v*2+t*.38,r=.7+.21*Math.cos(q)+.15*v,z=.32*Math.sin(q)+x*.2*Math.sin(u)+y*.2*Math.cos(u),a=u*(mode===2?2:1)+v*.3+.28*Math.sin(q)+t*.06+press/(r+.3)+travel*2,s=Math.min(W,H)*.39*r*3.45/Math.max(.09,3.45-3.54*travel-z*rev);c.lineTo(s*Math.cos(a),s*Math.sin(a))}c.stroke()}blurctx.clearRect(0,0,W,H);blurctx.drawImage(cv,0,0,glow.width,glow.height)}
+}
+function label(){$('#count').textContent='0'+(mode+1)+'   /   05';$('h1').textContent=names[mode][0];$('#zhname').textContent=names[mode][1];$('#auto').textContent=auto?'Auto':'Manual';$('#play').textContent=paused?'▷':'Ⅱ'}
+function cross(i){if(start>=0)return;if(i===undefined){if(!queue.length)queue=[0,1,2,3,4].filter(k=>k!==mode);i=queue.splice(Math.floor(R()*queue.length),1)[0];if(i===mode)i=(i+1)%5}next=i;start=t;paused=false;D.classList.add('flying');label()}
+let crossed=false
+function tick(ms){let dt=Math.min(.05,(ms-last)/1000);last=ms
+if(!paused){t+=dt;elapsed+=dt}
+let held=down&&performance.now()-down>250;press+=((held?1:0)-press)*.047;x+=(mx-x)*.04;y+=(my-y)*.04
+if(auto&&!$("dialog").open&&elapsed>16&&start<0&&!paused)cross()
+if(start>=0){let s=Math.min(1,(t-start)/3.7);travel=Math.sin(pi*s)**2;if(s>=.5&&!crossed){mode=next;rev*=-1;seed=R()*6;crossed=true;label()}if(s===1){crossed=false;start=-1;elapsed=0;travel=0;D.classList.remove('flying')}}
+render();requestAnimationFrame(tick)}
+cv.onpointermove=e=>{mx=e.clientX/W*2-1;my=e.clientY/H*2-1}
+cv.onpointerdown=e=>{down=performance.now();cv.setPointerCapture(e.pointerId);cv.onpointermove(e)}
+cv.onpointerup=e=>{if(performance.now()-down<380){if(D.classList.contains('hidden')&&e.pointerType==='touch')D.classList.remove('hidden');else cross()}down=0}
+cv.onpointercancel=()=>down=0
+$('#center').onclick=()=>cross();$('#cn').onclick=()=>D.classList.toggle('cn');$('#auto').onclick=()=>{auto=!auto;elapsed=0;label()};$('#play').onclick=()=>{paused=!paused;label()}
+$('#clean').onclick=()=>D.classList.toggle('hidden');$('#fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await D.requestFullscreen()}catch{D.classList.toggle('hidden')}}
+$('#info').onclick=()=>{let n=names[mode];$('dialog div').innerHTML='<h1>'+n[0]+'</h1>'+n[2]+'<zh>'+n[3]+'</zh><small>AI</small>Keep the curve fixed and vary the camera. Can a model recognize the same shape from both sides?<zh>固定曲线，改变相机角度。模型能从正反两面识别同一形状吗？</zh><small>Robotics</small>Along a camera path, compare which landmarks disappear and reappear as the viewing angle changes.<zh>沿相机轨迹观察哪些地标会随着视角改变而消失或重新出现。</zh>';$('dialog').showModal();elapsed=0}
+onkeydown=e=>{if($('dialog').open)return;if(e.key==='Escape')D.classList.remove('hidden');if(e.key.toLowerCase()==='h')$('#clean').click();if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#play').click()}if(/^[1-5]$/.test(e.key))cross(+e.key-1);if(e.key==='ArrowRight')cross((mode+1)%5)}
+label();requestAnimationFrame(tick)
+</script></body></html>

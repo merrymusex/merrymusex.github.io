@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Penumbra · The Mathematics of Beauty III</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#010205;color:#edf2fc;font:13px Georgia,serif;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}header,nav,footer,aside,#enter{position:fixed;transition:opacity 1s;filter:drop-shadow(0 1px 5px #000)}header,footer{left:4vw;pointer-events:none}header{top:5vh;font-size:clamp(23px,2.4vw,36px);letter-spacing:-.05em}small,nav,aside,#enter,dialog b{display:block;color:#b1bfce;font:10px/2 system-ui;letter-spacing:.16em}small,#enter,dialog b{text-transform:uppercase;letter-spacing:.25em}small{font-size:9px}nav{right:3.5vw;top:5vh;opacity:.38}nav:hover,nav:focus-within{opacity:1}footer{bottom:6vh}h1{font-size:clamp(23px,2.3vw,34px);font-weight:400;margin:4px 0;letter-spacing:-.04em}button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;padding:8px;cursor:pointer;transition:.4s}button:hover{color:white;text-shadow:0 0 12px #fff}aside{bottom:6vh;right:4vw;text-align:right}#enter{left:50%;bottom:6vh;transform:translateX(-50%);white-space:nowrap}#enter:hover{letter-spacing:.36em}zh{display:none}.cn zh{display:block;font:12px/1.8 system-ui;color:#b4c2d4;letter-spacing:.1em}.quiet>*:not(canvas,dialog),.passing>*:not(canvas,dialog){opacity:0;pointer-events:none}dialog{background:rgba(3,6,11,.94);border:none;color:#d4dfef;font-size:16px;line-height:1.55;padding:34px;width:min(420px,92vw)}dialog::backdrop{background:#01030980}dialog button{float:right}dialog b{margin-top:20px}dialog zh{margin-top:6px}#error{position:absolute;inset:40% 10%;text-align:center;pointer-events:none}
+@media(max-width:800px){nav{opacity:.9;top:4vh}header{top:4vh}aside{font-size:9px;bottom:3vh;letter-spacing:.04em}footer{bottom:12vh}#enter{left:4vw;bottom:3vh;transform:none;padding-left:0}header small{font-size:7px}nav button{padding:5px}}
+@media(max-width:540px){nav{top:12vh}#enter{font-size:9px}.cn aside{font-size:0}}
+</style>
+<body><canvas aria-label="Interactive silver light bending around a dark center"></canvas><header>Penumbra<small>The Mathematics of Beauty &nbsp; III</small></header>
+<nav><button id="notes">Optics</button><button id="cn">CN</button><button id="auto">Auto</button><button id="pause">Ⅱ</button><button id="full">⛶</button><button id="hide">◌</button></nav>
+<footer><small id="number"></small><h1></h1><zh id="caption"></zh></footer>
+<button id="enter">Cross the veil<zh>穿越光幕</zh></button>
+<aside>Move to orbit · Scroll to approach<br>Hold to bend light · Tap to cross<zh>移动环绕 · 滚轮靠近<br>长按弯曲光线 · 点按穿越</zh></aside>
+<dialog><button onclick="this.parentNode.close()">×</button><div></div></dialog><div id="error"></div>
+<script>
+const $=q=>document.querySelector(q),D=document.body,cv=$('canvas'),R=Math.random
+const scenes=[
+['The Far Side','光的背面','A flat, luminous disk appears to arch above its own center. A radial distortion brings its far side into view. Hold to increase the bend.','发光圆盘的背面仿佛悬在中心上方。径向畸变让远侧进入视野。长按增强弯曲。','Can a vision model infer a disk from its distorted image?','视觉模型能从扭曲的画面推断出圆盘吗？','Compare landmark positions before and after lens calibration.','比较镜头校正前后的地标位置。'],
+['Tidal Bloom','潮汐绽放','Several ripples modulate the radius of a luminous sheet. Where the waves agree, narrow crests gather into petals. Hold to wind them inward.','几组波共同调制发光曲面的半径。波峰相遇时，细密光脊汇成花瓣。长按让它们向内旋卷。','Test whether a model recognizes the same pattern after a phase shift.','测试模型能否识别相位改变后的相同模式。','Compare cyclic trajectories after shifting their start times.','比较起始时刻不同的周期运动轨迹。'],
+['The Light Well','无尽光井','Logarithmic radius turns multiplication into addition. Equally spaced waves in log radius make repeating rings shrink toward the center.','对数半径把乘法变成加法。在对数半径上等距排列的波，形成向中心不断缩小的环。','Explore scale changes in log-polar coordinates.','在对数极坐标中观察尺度变化。','Compare optical expansion during a camera approach.','比较相机靠近目标时画面向外扩张的速度。']]
+let gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})
+if(!gl){$('#error').textContent='Open in a browser with WebGL 2 enabled. 请用支持 WebGL 2 的浏览器打开。';throw Error('WebGL 2 required')}
+let program=gl.createProgram()
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`)
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+uniform vec2 res,aim;
+uniform float time,fold,zoom,travel,mode,seed;
+uniform sampler2D noiseMap;
+out vec4 outColor;
+#define PI 3.14159265
+mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+float noise(vec2 p){return textureLod(noiseMap,p/512.,0.).r;}
+float mist(vec2 p){
+ float s=0.,w=.52;
+ for(int i=0;i<5;i++){s+=w*noise(p);p=turn(.46)*p*2.08+17.2;w*=.51;}
+ return s;
+}
+float silk(vec2 p){
+ float n=noise(p)*.41+noise(p*2.21)*.26+noise(p*5.31)*.17+noise(p*11.7)*.10+noise(p*24.4)*.06;
+ return n;
+}
+float gauss(float x){return exp(-x*x);}
+float star(vec2 p,float scale,float t){
+ vec2 a=p*scale,id=floor(a),f=fract(a)-.5;
+ vec4 q=texelFetch(noiseMap,ivec2(mod(id,512.)),0);
+ f-=(q.xy-.5)*.75;
+ float d=length(f),b=pow(q.w,14.);
+ return b*(.75+.25*cos(q.z*31.+t))*(exp(-d*d*1700.)+.055*exp(-d*d*53.));
+}
+float disk(vec2 p,float t,float tilt,float rr){
+ float r=length(p),u=atan(p.y,p.x);
+ float b=1.+(.05+.21*fold)*sin(2.*u+.3*t);
+ float farY=p.y*(1.-b*rr*rr/max(.26,r*r));
+ float front=1.-smoothstep(-.045,.045,p.y);
+ float Y=mix(farY,p.y,front)/tilt;
+ float X=p.x;
+ float R=length(vec2(X,Y))+.001;
+ float a=atan(Y,X),k=log(R);
+ float shear=2.8*k+.2*t/(R+.28);
+ vec2 m=vec2(cos(a+shear),sin(a+shear));
+ float curl=mist(m*1.6+R*1.2+seed);
+ float v=R+.035*(curl-.5)+.011*sin(4.*a+2.*k+.42*t);
+ float n=silk(vec2(m.x*2.8+m.y*2.+t*.04,v*36.+seed));
+ float grains=silk(vec2(8.*m.y+6.*m.x,v*141.+curl*2.));
+ float band=pow(max(0.,n*.72+grains*.47),3.)*3.4;
+ float veil=smoothstep(.57,.74,v)*exp(-max(0.,v-.77)*2.1);
+ float lines=.23*gauss((v-.72)*80.)+.24*gauss((v-.865)*125.)+.1*gauss((v-1.23)*210.);
+ float glow=.16*gauss((v-.84)*1.5);
+ float lum=(veil*(band+.15)+lines+glow)*(.89-.42*X/R);
+ float gate=mix(smoothstep(rr*.995,rr*1.022,r),1.,front);
+ gate*=mix(1.,smoothstep(.42,.65,R),front);
+ return lum*gate;
+}
+float eclipse(vec2 p,float t){
+ float tilt=.195+.082*sin(t*.17+seed)+.12*aim.y+.13*fold;
+ tilt=clamp(tilt,.085,.54);
+ float r=length(p),a=atan(p.y,p.x),rr=.59+.05*fold;
+ float D=disk(p,t,tilt,rr);
+ float echo=abs(r-rr);
+ float ring=(.84*gauss(echo*360.)+.25*gauss(echo*95.)+.065*gauss(echo*18.))*(.74+.28*sin(a+.5));
+ float corona=exp(-abs(r-rr)*5.)*.1*smoothstep(rr-.07,rr+.03,r);
+ float mid=gauss((p.y+.15)*4.)*exp(-abs(p.x)*1.25)*.21;
+ float shade=smoothstep(rr-.02,rr+.02,r);
+ return D*1.65+ring+corona+mid*shade+.1*gauss(p.y*25.)*shade;
+}
+float flower(vec2 p,float t){
+ float r=length(p),a=atan(p.y,p.x),l=log(.04+r);
+ float q=a+l*(.44+fold*.85)+.15*t;
+ float wave=sin(q*6.+.8*sin(3.*q+.25*t))+.37*sin(12.*q+t*.37);
+ float d=r-.81-.2*wave;
+ vec2 m=vec2(cos(q),sin(q));
+ float v=mist(m*2.+r*2.+seed);
+ float f=d+.085*(v-.5);
+ float n=silk(vec2(m.x*3.+m.y*2.,f*45.+v*1.2));
+ float g=pow(n,3.)*3.2;
+ float j=gauss(f*4.)*(.17+g)+.75*gauss((f-.07)*65.)+.48*gauss((f+.12)*90.);
+ float s=r-.6+.12*sin(6.*(a-.18*t)-l*3.);
+ j+=gauss(s*6.)*silk(vec2(4.*m.y,s*87.))*.65+.43*gauss(s*105.);
+ return j*(.68+.3*cos(q*3.))+.16*gauss((r-.8)*2.2);
+}
+float well(vec2 p,float t){
+ float r=length(p)+.001,a=atan(p.y,p.x),l=log(r);
+ float w=a+.9*l+.15*t+fold*2.*l;
+ float v=l*4.-t*.71+.41*sin(3.*w+.4*t)+.21*cos(5.*w);
+ vec2 m=vec2(cos(w),sin(w));float n=mist(m*2.+v*.16+seed);
+ float b=abs(sin(v+.38*n));
+ float silkiness=silk(vec2(4.*m.x+3.*m.y,v*17.+n));
+ float light=(.25+silkiness*silkiness*2.)*(.8*gauss(3.2*b)+.94*gauss(29.*b)+.13);
+ return light*(.58+.46*cos(2.*w+v*.45))*smoothstep(.035,.18,r)*exp(-max(0.,r-.76)*2.4);
+}
+void main(){
+ float t=time+.7*seed;
+ vec2 uv=(gl_FragCoord.xy-.5*res)/min(res.y,res.x*.82)*2.;
+ float scale=(mode<.5?.82:.716)*zoom*(1.+travel*6.);
+ vec2 p=uv/scale;
+ p=turn(-.15+.18*sin(.11*t)-.43*aim.x+travel*1.6)*p;
+ float r=length(p)+.0001,a=atan(p.y,p.x);
+ vec2 s=uv+.037*aim;
+ s=turn(.007*t+travel*.4)*s;
+ s*=1.-.093/(r*r+.105);
+ float dust=star(s,21.,t)+star(s+3.,59.,t*.74)*.76+star(s,117.,t*.6)*.45;
+ float neb=pow(mist(s*1.2+seed),4.)*.43;
+ float shade=mode<.5?smoothstep(.58,.65,r):1.;
+ float L=mode<.5?eclipse(p,t):mode<1.5?flower(p,t):well(p,t);
+ vec3 tint=mix(vec3(.44,.67,1.),vec3(.98,.96,.93),smoothstep(.01,1.4,L)*.93);
+ vec3 col=L*tint+vec3(.63,.78,1.)*(dust*1.65+neb)*shade;
+ float speed=smoothstep(.04,.98,travel);
+ if(speed>0.){
+ float len=length(uv),q=a+speed*.28;
+ float lines=pow(noise(vec2((2560./(2.*PI))*q,log(len+.02)*1.25-4.*time)),8.);
+ float warp=lines*1.3*len+.13*len+.15*pow(noise(vec2((512./(2.*PI))*q,time*.4)),3.);
+ col=mix(col,vec3(.62,.79,1.)*warp,speed);
+ }
+ col=1.-exp(-col*1.48);
+ col=pow(col,vec3(.86));
+ col*=1.-.22*smoothstep(.7,2.1,length(uv));
+ outColor=vec4(col+vec3(.002,.004,.009),1.);
+}`)
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program)
+let data=new Uint8Array(512*512*4);for(let i=0;i<data.length;i++)data[i]=R()*256
+let texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,data);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+let loc={};for(let k of 'res aim time fold zoom travel mode seed'.split(' '))loc[k]=gl.getUniformLocation(program,k)
+let time=0,mode=0,seed=.25+R()*.65,travel=0,fold=0,zoom=1,z=1,tx=0,ty=0,x=0,y=0,press=0,last=0,elapsed=0,flight=-1,dest=1,swapped=false,play=true,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches,quality=1
+function size(){let ratio=Math.min(devicePixelRatio,Math.sqrt(2350000/(innerWidth*innerHeight)))*quality;cv.width=innerWidth*ratio;cv.height=innerHeight*ratio;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(loc.res,cv.width,cv.height)}
+size();onresize=size
+function draw(){gl.uniform2f(loc.aim,x,y);for(let [k,v] of Object.entries({time,mode,seed,travel,fold,zoom}))gl.uniform1f(loc[k],v);gl.drawArrays(gl.TRIANGLES,0,3)}
+function label(){$('h1').textContent=scenes[mode][0];$('#caption').textContent=scenes[mode][1];$('#number').textContent='0'+(mode+1)+'   /   03';$('#pause').textContent=play?'Ⅱ':'▷';$('#auto').textContent=auto?'Auto':'Manual'}
+function cross(i=(mode+1)%3){if(flight>=0)return;dest=i;flight=0;z=1;D.classList.add('passing');play=true;label()}
+let frames=0,slow=0
+function frame(now){
+let dt=Math.min(.09,(now-last)/1000);last=now
+if(play&&!document.hidden){time+=dt;elapsed+=dt}
+if(auto&&elapsed>22&&play&&!$('dialog').open)cross()
+if(flight>=0){flight+=dt/4.5;travel=Math.sin(Math.PI*Math.min(1,flight))**2;if(flight>=.5&&!swapped){swapped=true;mode=dest;seed=R()*18;label()}if(flight>=1){flight=-1;travel=0;swapped=false;elapsed=0;D.classList.remove('passing')}}
+let g=1-Math.exp(-dt*3.6);x+=(tx-x)*g;y+=(ty-y)*g;fold+=((press&&now-press>210?1:0)-fold)*g;zoom+=(z-zoom)*g;draw()
+if(++frames<100&&dt>.049)slow++;if(frames===85&&slow>44){quality=.72;size()}
+requestAnimationFrame(frame)}
+cv.onpointermove=e=>{tx=2*e.clientX/innerWidth-1;ty=1-2*e.clientY/innerHeight}
+cv.onpointerdown=e=>{press=performance.now();cv.setPointerCapture(e.pointerId);cv.onpointermove(e)}
+cv.onpointerup=e=>{if(press&&performance.now()-press<300){if(D.classList.contains('quiet')&&e.pointerType==='touch')D.classList.remove('quiet');else cross()}press=0}
+cv.onpointercancel=()=>press=0
+cv.onwheel=e=>{e.preventDefault();z=Math.max(.56,Math.min(3.4,z*Math.exp(-e.deltaY*.0015)))}
+$('#enter').onclick=()=>cross();$('#cn').onclick=()=>D.classList.toggle('cn');$('#pause').onclick=()=>{play=!play;label()};$('#auto').onclick=()=>{auto=!auto;elapsed=0;label()};$('#hide').onclick=()=>D.classList.toggle('quiet')
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await D.requestFullscreen()}catch{D.classList.toggle('quiet')}}
+$('#notes').onclick=()=>{let n=scenes[mode];$('dialog div').innerHTML='<h1>'+n[0]+'</h1>'+n[2]+'<zh>'+n[3]+'</zh><b>AI</b>'+n[4]+'<zh>'+n[5]+'</zh><b>Robotics</b>'+n[6]+'<zh>'+n[7]+'</zh><p><i>Artistic shader model. Light paths are approximate.</i><zh>艺术化着色器模型，光路为近似效果。</zh></p>';$('dialog').showModal();elapsed=0}
+onkeydown=e=>{if($('dialog').open)return;if(e.key==='Escape')D.classList.remove('quiet');if(e.key.toLowerCase()==='h')$('#hide').click();if(e.key==='ArrowRight')cross();if(e.key==='ArrowLeft')cross((mode+2)%3);if(e.key==='0')z=1;if(e.key==='+'||e.key==='=')z=Math.min(3.4,z*1.2);if(e.key==='-')z=Math.max(.56,z/1.2);if(/^[1-3]$/.test(e.key))cross(+e.key-1);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#pause').click()}}
+label();requestAnimationFrame(frame)
+</script></body></html>
