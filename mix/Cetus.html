@@ -1,0 +1,236 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cetus · The Mathematics of Beauty V</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#01050b;color:#f1f7ff;font:15px Georgia,serif;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#glow{pointer-events:none;filter:blur(11px);mix-blend-mode:screen;opacity:.29}header,nav,footer,aside,#go{position:fixed;transition:opacity .85s;filter:drop-shadow(0 1px 5px #010613)}header,footer{left:4vw;pointer-events:none}header{top:4.7vh;font-size:clamp(28px,3vw,49px);letter-spacing:-.06em}small,aside,nav,#go,dialog b{display:block;color:#cad9e7;font:11px/1.95 system-ui;letter-spacing:.11em}small,#go,dialog b{text-transform:uppercase;letter-spacing:.23em;font-size:10px}nav{right:3.5vw;top:5vh;opacity:.55}nav:hover,nav:focus-within{opacity:1}footer{bottom:5vh}h1{font-size:clamp(22px,2.1vw,36px);font-weight:400;margin:4px 0;letter-spacing:-.03em}button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;padding:8px;cursor:pointer;transition:.35s}button:hover{color:white;text-shadow:0 0 12px #fff}aside{bottom:5vh;right:4vw;text-align:right}#go{left:50%;bottom:5vh;transform:translateX(-50%);white-space:nowrap}#go:hover{letter-spacing:.34em}zh{display:none}.cn zh{display:block;font:12px/1.7 system-ui;color:#c6d9eb;letter-spacing:.08em}.quiet>*:not(canvas,dialog){opacity:0;pointer-events:none}dialog{background:rgba(2,8,18,.96);border:none;color:#deeffb;font-size:16px;line-height:1.55;padding:34px;width:min(430px,92vw)}dialog::backdrop{background:#01030980}dialog button{float:right}dialog b{margin-top:20px}dialog zh{margin-top:6px}#error{position:absolute;inset:40% 10%;text-align:center;pointer-events:none}
+@media(max-width:850px){nav{opacity:.9;top:4vh}header{top:4vh}aside{font-size:9px;bottom:3vh;letter-spacing:.04em}footer{bottom:11vh}#go{left:4vw;bottom:3vh;transform:none;padding-left:0}header small{font-size:7px}nav button{padding:5px}}
+@media(max-width:570px){nav{top:12vh;right:auto;left:3vw}#go{font-size:9px}.cn aside{font-size:0}}
+@media(max-height:460px){header,nav{top:2vh}footer,aside,#go{bottom:2vh}}
+</style>
+<body><canvas id="sky" aria-label="Two whales drawn in starlight above a moonlit sea"></canvas><canvas id="glow"></canvas>
+<header>Cetus<small>The Mathematics of Beauty &nbsp; V</small></header>
+<nav><button id="info">Theory</button><button id="sound">Sound off</button><button id="cn">CN</button><button id="auto">Auto</button><button id="play">Ⅱ</button><button id="full">⛶</button><button id="hide" title="H">◌</button></nav>
+<footer><small id="count"></small><h1></h1><zh id="caption"></zh></footer>
+<button id="go">Next passage →</button>
+<aside>Hold to scatter · Release to return<br>Move to turn · Tap to call<zh>长按化星 · 松开重聚<br>移动转向 · 轻点呼唤</zh></aside>
+<dialog><button onclick="this.parentNode.close()">×</button><div></div></dialog><div id="error"></div>
+<script>
+const $=q=>document.querySelector(q),D=document.body,cv=$('#sky'),fog=$('#glow'),blurctx=fog.getContext('2d'),R=Math.random,PI=Math.PI,S=Math.sin,C=Math.cos
+const titles=[['Above the Tides','潮汐之上','A traveling wave bends the spine. Its amplitude increases toward the tail. The flukes pitch as the tail changes direction.','行波沿脊柱传递，振幅向尾部增大。鲸尾上下摆动时，尾鳍也在改变俯仰角。','Recover phase and amplitude from a short motion sequence.','从短视频中估计相位与振幅。','Compare tail-beat patterns for a swimming robot.','比较水下机器人不同的摆尾模式。'],['Beneath the Ice','冰海之下','The calf follows with a delay. Tap to send a luminous wave through both bodies. The farther a point is from your touch, the later it responds.','幼鲸稍晚跟随。点按，让光波穿过两头鲸。距离触点越远，响应越迟。','Infer the source of a wave from arrival times.','从抵达时间反推波源。','Test delayed following in an underwater formation.','在水下编队中测试延迟跟随。'],['A Sky Remembered','星海归途','Every point remembers its place on the whale. Its second position belongs to a spiral. Hold and release to see how a correspondence can preserve identity through a change of shape.','每个点都保留着鲸身上的位置，也对应螺旋星系中的一个位置。长按再松开，观察形态改变时点的对应关系。','Learn point correspondences across deformations.','学习不同形态之间的点对应。','Plan a swarm formation change, then check separation constraints.','规划群体队形变换，再检查个体间距。']]
+let gl=cv.getContext('webgl2',{alpha:false,antialias:false})
+if(!gl){$('#error').textContent='Open in Chrome with WebGL 2 enabled · 请用支持 WebGL 2 的浏览器打开';throw Error('WebGL 2')}
+function make(vs,fs){
+let p=gl.createProgram()
+for(let [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+let L={};return (args)=>{gl.useProgram(p);for(let [key,val] of Object.entries(args)){let loc=L[key]??=gl.getUniformLocation(p,key);if(typeof val==='number')gl.uniform1f(loc,val);else gl['uniform'+val.length+'fv'](loc,val)}}}
+let common=`
+uniform float T,sea,cosmos,scatter,ratio,zoom,dpi,seed;
+uniform vec2 res,eye;
+uniform vec3 wave;
+const float TAU=6.28318530718;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float bell(float x){return exp(-x*x);}
+`
+let water=make(`void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,common+`
+uniform sampler2D tex;out vec4 outC;
+float n(vec2 p){return textureLod(tex,p/512.,0.).r;}
+float f(vec2 p){return .49*n(p)+.27*n(p*2.15)+.15*n(p*4.6)+.09*n(p*10.4);}
+float star(vec2 p,float scale){
+ vec2 a=p*scale,id=floor(a),d=fract(a)-.5;
+ vec4 q=texelFetch(tex,ivec2(mod(id,512.)),0);
+ d-=(q.xy-.5)*.8;
+ float r=dot(d,d);return pow(q.z,11.)*(.54+.46*sin(T*.9+q.w*43.))*(exp(-r*700.)+.08*exp(-r*50.));
+}
+void main(){
+vec2 uv=gl_FragCoord.xy/res,p=(uv-.5)*vec2(ratio,1.),q=p;
+float horizon=-.235-.45*(sea+cosmos);
+float d=max(horizon-p.y,0.),k=T*.054;
+float reflection=step(.0001,d);
+float rip=f(vec2(p.x*19./(.12+d),3.7/(d+.032)+k*5.));
+q.y+=2.*d+reflection*(rip-.5)*(.08+.94*d);
+q.x+=reflection*(f(vec2(p.x*7.,230.*d+T*.64))-.5)*.25;
+vec2 moon=vec2(.269*ratio,.27)+eye*.012;
+float radius=min(.085,.103*ratio);
+vec2 m=(q-moon)/radius;float r=length(m);
+vec2 s=q+.018*eye;
+float angle=s.x+.06*sin(s.x*7.+k*1.6)+.13*sin(3.*s.x-k*.54);
+float arc=.18+.085*sin(s.x*3.+k)+.045*cos(9.*angle+k*.8);
+float y=s.y-arc;
+float curtains=f(vec2(angle*14.+k,k*.31))*.72+f(vec2(angle*134.+k*2.,k))*.28;
+float aurora=pow(curtains,2.)*smoothstep(-.033,.017,y)*exp(-abs(y)*8.);
+float ridge=f(vec2(q.x*4.+seed,2.9))*.13+f(vec2(q.x*31.,8.))*.035;
+float edge=horizon+.018+ridge+.018*cos(7.*q.x);
+float haze=exp(-abs(q.y-horizon-.06)*9.);
+float path=abs(q.y-.48*q.x-.21+.08*sin(q.x*4.));
+float galaxy=pow(f(q*vec2(4.,8.)+vec2(k*.22,seed)),3.)*exp(-path*6.);
+vec3 c=vec3(.003,.011,.029)+vec3(.15,.24,.34)*haze;
+c+=vec3(.21,.36,.56)*galaxy*(.55+cosmos*2.);
+c+=vec3(.16,.56,.58)*aurora*(.82+.24*sin(k))*(1.-cosmos);
+float stars=star(s,38.)+star(s,95.)*.66+star(s,162.)*.32;
+c+=stars*vec3(.7,.82,1.)*(1.-reflection*.87)*(1.+cosmos);
+float lunar=f(m*4.+seed)*.35+f(m*20.)*.14;
+float md=sqrt(max(0.,1.-r*r));
+float moonlight=(.85+.22*md-lunar)*(1.-smoothstep(.98,1.012,r));
+c+=vec3(.82,.92,1.)*(moonlight+.12*exp(-abs(r-1.)*3.)+.14*exp(-r*.64))*(1.-cosmos);
+if(q.y<edge)c=mix(vec3(.016,.039,.068),vec3(.13,.21,.3),smoothstep(.0,.08,q.y-horizon)*.43+.58*exp(-abs(q.y-edge)*142.)*ridge*8.);
+if(q.y<horizon+ridge*.63-.014)c=vec3(.005,.016,.034)+.042*exp(-abs(q.y-horizon)*55.);
+if(d>0.){
+ float spec=pow(max(0.,rip),5.)*exp(-abs(p.x-moon.x)*10.);
+ c*=.23+.6*rip;c+=vec3(.56,.73,.92)*spec*3.1;
+ c+=vec3(.06,.12,.19)*pow(rip,3.)*2.;
+}
+float h=1.-uv.y,u=(p.x+.11+eye.x*.04)/(h+.32);
+float sh=.65*f(vec2(u*6.+k,k*.43))+.35*f(vec2(37.*u-k*.4,k*.34));
+float rays=pow(sh,3.)*exp(-abs(u)*.78)*exp(-h*2.8);
+float sun=exp(-abs(u+.28)*.66)*exp(-h*4.);
+float surface=f(vec2(p.x*9.+k,1./(h+.08)*2.-k))*exp(-h*17.);
+vec3 ocean=vec3(.002,.012,.026)+vec3(.15,.58,.76)*(.29*sun+1.65*rays+.3*surface)+galaxy*.05;
+c=mix(c,ocean,sea);
+float dist=length(p-wave.xy);
+if(wave.z<3.)c+=vec3(.48,.81,1.)*exp(-wave.z*1.7)*(.29*bell((dist-wave.z*.62)*135.)+.13*bell((dist-wave.z*.62)*42.)+.8*bell(dist*18.));
+c*=1.-.44*scatter;
+outC=vec4(c+(.5-n(gl_FragCoord.xy))*.004,1.);
+}`)
+let whale=make(common+`
+layout(location=0) in vec4 data;
+layout(location=1) in vec4 props;
+uniform float calf;
+out vec3 light;
+void main(){
+vec3 p=data.xyz;
+float u=min(1.,props.x),b=props.y,c=props.z,e=props.w;
+float t=T-calf*.95,phase=1.38*t-5.3*u+seed;
+float tail=smoothstep(.43,1.,u);
+float pitch=.34*cos(phase);
+p.xy=rot(pitch*smoothstep(.88,.965,u))*(p.xy-vec2(.87,.0))+vec2(.87,.0);
+p.y+=.018*cos(phase)+tail*.192*sin(phase);
+p.z+=tail*.075*sin(phase*.66);
+float turn=.12*sin(t*.4)+eye.x*.39;
+p.yz=rot(.29*sin(t*.41)+.31+eye.y*.68+.27*calf)*p.yz;
+p.xz=rot(turn)*p.xz;
+float angle=-.23+.085*cos(t*.38)+.17*eye.y-.04*calf-.13*sea+.14*cosmos;
+p.xy=rot(angle)*p.xy;
+float scale=min(.5,.401*ratio)*zoom*(1.0-calf*.674);
+vec2 center=vec2(.03*sin(.36*t)+.024*eye.x,.06+.033*sin(.59*t)+.018*eye.y);
+center+=calf*vec2(-.23*min(ratio,1.5)-.085*smoothstep(1.,1.5,ratio)+.013*sin(t*.58),-.18+.016*cos(t*.77));
+center+=sea*vec2(.06*sin(t*.52),.013+.072*cos(.42*t));
+float depth=1./(1.-p.z*.28);
+vec2 xy=center+p.xy*scale*depth;
+float f=smoothstep(.0,1.,scatter*(1.23+.38*b)-.2*u-.12*e);
+float radius=pow(b,.77)*min(.52,.46*ratio);
+float a=radius*13.+floor(4.*c)*1.570796+.19*t+e*.64+.39*sin(13.*e+7.*radius)+seed+1.45*pow(fract(c*4.),7.);
+vec3 spiral=vec3(radius*cos(a),radius*sin(a),.18*radius*(e-.5));
+spiral.yz=rot(.88+eye.y*.61)*spiral.yz;spiral.xy=rot(.33+eye.x*.5)*spiral.xy;
+xy=mix(xy,spiral.xy,f)+f*(1.-f)*vec2(cos(6.28*c+t),sin(6.28*e+t))*.42;
+float dist=length(xy-wave.xy);
+float signal=bell((dist-wave.z*.62)*24.);
+float illum=data.w*mix(.4,1.04,smoothstep(-.045,.044,p.z))*(1.+signal*3.8);
+float opacity=mix(1.95,2.14,calf)*clamp(ratio,.46,1.);
+float glitter=pow(b,25.)*pow(.5+.5*cos(1.82*T+e*TAU),4.);
+float gleam=smoothstep(.78,.96,data.w);
+gl_Position=vec4(2.*xy/vec2(ratio,1.),0.,1.);
+gl_PointSize=dpi*clamp((1.94+1.55*e+5.4*glitter+2.2*gleam)*(1.-.27*calf)*depth*zoom,.7,9.);
+vec3 color=mix(vec3(.38,.72,1.),vec3(.91,.97,1.),min(1.,data.w*1.31+glitter));
+light=color*opacity*mix(illum*(.63+c*.68)+glitter*.32,.063+.17*e*e,f);
+}`,`in vec3 light;out vec4 outC;void main(){vec2 p=gl_PointCoord-.5;float r=dot(p,p);outC=vec4(light*(exp(-r*20.)+.092*exp(-r*6.)),1.);}`)
+let dust=make(common+`
+layout(location=0)in vec4 data;
+out vec3 light;
+void main(){
+float b=data.y,n=data.z,m=data.w,q=data.x,z=m*m;
+vec2 xy;
+float a;
+if(q<.0){
+ float h=-q,u=1.-h*.12,age=mod(h+T*.34,1.);
+ float t=T-age*2.7;
+ float phase=1.38*t-5.3+seed;
+ float l=min(.5,.401*ratio)*zoom;
+ vec2 tail=rot(-.23+.085*cos(t*.38)+.17*eye.y-.19*sea+.14*cosmos)*vec2(.93,.20*sin(phase));
+ xy=tail*l+vec2(.03*sin(.36*t)+.024*eye.x,.06+.033*sin(.59*t)+.018*eye.y);
+ xy+=sea*vec2(.06*sin(t*.52),.013+.072*cos(.42*t));
+ xy+=vec2(.37*age+.09*(n-.5),(.035+.3*age)*(b-.5)+.1*age*sin(t*2.+n*6.));
+ a=(1.-age)*(1.-scatter)*(.09+.45*m);
+}else{
+ xy=vec2(q*1.4-.7,b*1.4-.7);
+ xy.y+=T*(.01+.047*z)*(-1.+2.*sea);
+ xy.x+=.043*sin(T*.26+b*13.)+T*.006;
+ xy=mod(xy+.7,1.4)-.7;
+ xy.x*=ratio;xy+=eye*(.01+.11*z);
+ a=(.1+.65*n)*(.27+.73*z)*(.59+.41*sin(T*1.3+q*91.))*(.32+.54*sea+.4*cosmos);
+}
+gl_Position=vec4(xy*2./vec2(ratio,1.),0.,1.);
+gl_PointSize=dpi*(1.45+z*2.8+pow(n,28.)*z*13.);
+light=vec3(.64,.83,1.)*a;
+}`,`in vec3 light;out vec4 outC;void main(){vec2 q=gl_PointCoord-.5;outC=vec4(light*(exp(-dot(q,q)*22.)+.12*exp(-dot(q,q)*8.)),1.);}`)
+function geometry(vertices,stride=8){let vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);for(let i=0;i<stride/4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride*4,i*16)}gl.bindVertexArray(null);return ()=>{gl.bindVertexArray(vao);gl.drawArrays(gl.POINTS,0,vertices.length/stride);gl.bindVertexArray(null)}}
+let field=new Uint8Array(512*512*4);for(let i=0;i<field.length;i++)field[i]=R()*256
+let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,field);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+let mobile=innerWidth<720
+function shape(weight){
+let v=[],profile=[[0,.006,.003,0],[.008,.034,.027,-.002],[.03,.07,.07,0],[.07,.108,.107,0],[.14,.139,.138,-.006],[.23,.155,.16,-.008],[.31,.166,.162,-.008],[.39,.159,.149,-.005],[.49,.14,.132,.007],[.62,.105,.093,.017],[.72,.079,.063,.01],[.82,.055,.04,-.003],[.9,.038,.023,-.01],[.97,.024,.021,-.006],[1,.018,.02,0]]
+function section(u){let i=1;while(i<profile.length-1&&profile[i][0]<u)i++;let a=profile[i-1],b=profile[i],f=(u-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]}
+function point(u,y,z,l){v.push(-1+1.94*u,y,z,l,u,R(),R(),R())}
+function body(u,a,l){let [h,w,k]=section(u);point(u,k+h*S(a),w*C(a),l)}
+for(let i=0;i<48500*weight;i++){
+let u=R()**1.25,a=R()*2*PI,s=S(a)
+let light=(.032+.155*R()**3)*(.65+.9*Math.abs(s)**4)
+if(s<-.42&&u<.51)light*=1.24
+body(u,a,light)}
+for(let k=0;k<52;k++)for(let j=0;j<265*weight;j++){
+let u=R(),a=2*PI*k/52+.1*S(3*u)+.014*(R()-.5);body(u,a,(.035+.084*R())*(k%4?1:1.55))}
+for(let k=0;k<22;k++)for(let j=0;j<315*weight;j++){
+let f=k/21,u=.014+R()*(.32+.17*S(PI*f));let a=-.22-f*2.7+.13*C(u*12.)+.009*(R()-.5);body(u,a,.10+.16*R())}
+for(let s of [1,-1]){
+if(s===1)for(let j=0;j<710*weight;j++){let u=.004+R()*.266;let a=.02+.21*S(u*15.)-.17*u;body(u,s===1?a:PI-a,.34*R()+.13)}
+if(s===1)for(let j=0;j<120*weight;j++){let a=R()*2*PI;body(.267+.004*C(a),s===1?-.05+.046*S(a):PI+.05+.046*S(a),.68)}
+for(let i=0;i<4900*weight;i++){
+let q=R(),f=i%4?R()*2-1:i%8?1:-1,w=(.057+.07*S(q*PI))*(1-q**1.9),u=.323+.265*q+w*f*.55
+let y=-.034-.325*q-.051*S(PI*q)+w*f*.68+.009*C(q*42.)*f
+let z=s*(.129+.33*q+.06*S(q*PI)+w*.32*(1-f*f))
+point(u,y,z,(i%4?.048:.17)*(.5+R()))}
+for(let i=0;i<3900*weight;i++){
+let q=R(),f=i%4?R():i%8?1:0,w=.136*(1-q**1.5)+.028*S(q*PI);
+let u=.945+.164*q**1.85+(.073*(1-q)+.05*S(q*PI))*f+.022*f*S(2*PI*q)
+let y=-.012+.085*q*q+.028*S(PI*q)+.025*S(PI*f)*(1-q)
+point(u,y-s*.11*q,s*(.006+.318*q),i%4?.084:.26)}
+}
+for(let i=0;i<1100*weight;i++){let q=R(),u=.615+.136*q,y=section(u)[0]+section(u)[2];point(u,y+R()*.066*Math.exp(-((q-.68)**2)*15.),.008*(R()-.5),.09)}
+return geometry(v)}
+let big=shape(mobile?.43:1),tiny=shape(mobile?.105:.21),flakes=geometry(Array.from({length:30000},(_,i)=>i>=18000&&i%4===0?-R():R()),4)
+let ratio,dpi,T=0,scene=0,sea=0,cosmos=0,zoom=1,z=1,tx=0,ty=0,x=0,y=0,scatter=0,down=0,wave=[0,0,-10],last=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,auto=!paused,elapsed=0,scale=1,frames=0,slow=0,seed=R()*6
+function size(){ratio=innerWidth/innerHeight;dpi=Math.min(devicePixelRatio,Math.sqrt(2350000/(innerWidth*innerHeight)))*scale;cv.width=innerWidth*dpi;cv.height=innerHeight*dpi;fog.width=innerWidth*.22;fog.height=innerHeight*.22;gl.viewport(0,0,cv.width,cv.height)}
+size();onresize=size
+let ac,bus,sound=false
+function note(i,volume=.05){if(!sound)return;let o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime;o.type='sine';let hz=[98,146.83,196,220,293.66,392,440,587.33][i%8];o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(hz*(i<2?.71:1.004),a+3.1);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(volume,a+.25);g.gain.exponentialRampToValueAtTime(.0001,a+4.8);o.connect(g);g.connect(bus);o.start();o.stop(a+5)}
+$('#sound').onclick=async()=>{if(!ac){ac=new AudioContext();bus=ac.createGain();bus.gain.value=0;bus.connect(ac.destination);for(let f of [73.42,110,146.83,147.08]){let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.025;o.connect(g);g.connect(bus);o.start()}}await ac.resume();sound=!sound;bus.gain.setTargetAtTime(sound?.5:0,ac.currentTime,.25);$('#sound').textContent=sound?'Sound on':'Sound off';note(2)}
+function ripple(X,Y){wave=[X,Y,T];note(0,.15);setTimeout(()=>note(4,.09),360);setTimeout(()=>note(6,.065),910)}
+function draw(){
+let args={T,res:[cv.width,cv.height],eye:[x,y],wave:[wave[0],wave[1],T-wave[2]],ratio,sea,cosmos,zoom,scatter,dpi,seed}
+gl.disable(gl.BLEND);water(args);gl.drawArrays(gl.TRIANGLES,0,3)
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);dust(args);flakes()
+whale({...args,calf:0});big();whale({calf:1});tiny()
+blurctx.drawImage(cv,0,0,fog.width,fog.height)}
+function label(){$('#count').textContent='0'+(scene+1)+'   /   03';$('h1').textContent=titles[scene][0];$('#caption').textContent=titles[scene][1];$('#go').innerHTML=['Dive below ↓<zh>潜入冰海</zh>','Into the stars ↑<zh>飞向星海</zh>','Return to the sea<zh>回到海面</zh>'][scene];$('#play').textContent=paused?'▷':'Ⅱ';$('#auto').textContent=auto?'Auto':'Manual'}
+function change(i){scene=(i+3)%3;elapsed=0;paused=false;label();ripple(0,0)}
+let nextPulse=6
+function frame(ms){
+let dt=Math.min(.07,(ms-last)/1000);last=ms
+if(!paused){T+=dt;elapsed+=dt;if(auto&&elapsed>24&&!down&&!$('dialog').open)change(scene+1);if(T>nextPulse){note(Math.floor(R()*8),.07);nextPulse=T+2+R()*5}}
+let g=1-Math.exp(-dt*2.6);x+=(tx-x)*g;y+=(ty-y)*g;zoom+=(z-zoom)*g
+let hold=down&&ms-down>230
+let target=hold?1:scene===2?Math.max(0,Math.min(1,1.3*S(elapsed*.39-.65))):0
+scatter+=(target-scatter)*g*.54
+sea+=((scene===1?1:0)-sea)*g*.41;cosmos+=((scene===2?1:0)-cosmos)*g*.41
+draw()
+if(++frames<70&&dt>.048)slow++;if(frames===70&&slow>37){scale=.77;size()}
+requestAnimationFrame(frame)}
+cv.onpointermove=e=>{tx=2*e.clientX/innerWidth-1;ty=1-2*e.clientY/innerHeight}
+cv.onpointerdown=e=>{cv.onpointermove(e);down=performance.now();cv.setPointerCapture(e.pointerId)}
+cv.onpointerup=e=>{if(down&&performance.now()-down<300){if(D.classList.contains('quiet')&&e.pointerType==='touch')D.classList.remove('quiet');else{paused=false;label();ripple(tx*.5*ratio,ty*.5)}}else if(scene===2)elapsed=0;down=0}
+cv.onpointercancel=()=>down=0
+cv.onwheel=e=>{e.preventDefault();z=Math.max(.56,Math.min(2.6,z*Math.exp(-e.deltaY*.0015)))}
+$('#cn').onclick=()=>D.classList.toggle('cn');$('#play').onclick=()=>{paused=!paused;label()};$('#go').onclick=()=>change(scene+1);$('#hide').onclick=()=>D.classList.toggle('quiet');$('#auto').onclick=()=>{auto=!auto;elapsed=0;label()}
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await D.requestFullscreen()}catch{D.classList.toggle('quiet')}}
+$('#info').onclick=()=>{let n=titles[scene];$('dialog div').innerHTML='<h1>'+n[0]+'</h1>'+n[2]+'<zh>'+n[3]+'</zh><b>AI</b>'+n[4]+'<zh>'+n[5]+'</zh><b>Robotics</b>'+n[6]+'<zh>'+n[7]+'</zh><p><i>A mathematical interpretation of motion and light.</i><zh>运动与光的艺术化数学模型。</zh></p>';$('dialog').showModal();elapsed=0}
+onkeydown=e=>{if($('dialog').open)return;if(e.key==='Escape')D.classList.remove('quiet');if(e.key.toLowerCase()==='h')$('#hide').click();if(e.key==='ArrowRight')change(scene+1);if(e.key==='ArrowLeft')change(scene-1);if(e.key==='0')z=1;if(/^[1-3]$/.test(e.key))change(+e.key-1);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#play').click()}}
+label();requestAnimationFrame(frame)
+</script></body></html>
