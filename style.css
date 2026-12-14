@@ -2,7 +2,7 @@
 @font-face { font-family:'Fraunces'; font-style:normal; font-weight:400; font-display:swap; src:url('assets/fonts/fraunces.ttf') format('truetype'); }
 
     /* One-file Github Pages site. Visual design follows the supplied reference. */
-    :root { color-scheme: light; --ink:#202020; --soft:#606060; --muted:#858585; --line:#d9d9d9; --inner:1400px; }
+    :root { color-scheme: light; --ink:#202020; --soft:#606060; --muted:#858585; --line:#d9d9d9; --inner:1400px; --section-title-size:12px; --section-title-weight:400; --section-title-color:#353535; --section-title-tracking:.16em; --page-text-size:14px; --page-text-color:#353535; --page-description-size:13px; --page-meta-size:12px; }
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior:smooth; scroll-padding-top:86px; }
     body { margin:0; background:#fff; color:var(--ink); font-family:"Fraunces",Georgia,"Times New Roman",serif; -webkit-font-smoothing:antialiased; }
@@ -29,7 +29,7 @@
     .section { min-width:0; border-bottom:1px solid var(--line); padding:44px 0 42px; min-height:266px; scroll-margin-top:30px; }
     .section-heading { display:flex; gap:22px; align-items:center; margin:0 0 21px; min-height:20px; }
     .section-number { font-size:13px; letter-spacing:.14em; color:#747474; font-weight:400; line-height:1; white-space:nowrap; }
-    .section-title { font-size:13px; letter-spacing:.215em; font-weight:600; line-height:1.5; white-space:nowrap; }
+    .section-title { font-family:inherit; font-size:var(--section-title-size); letter-spacing:var(--section-title-tracking); font-weight:var(--section-title-weight); color:var(--section-title-color); line-height:1.5; white-space:nowrap; }
     .section-rule { height:1px; background:var(--line); flex:1; min-width:15px; }
     .section-description { margin:0; color:#434343; font-size:18px; line-height:1.54; letter-spacing:-.006em; max-width:590px; }
     .plain-link { display:inline-flex; align-items:center; gap:17px; font-size:16px; border-bottom:1px solid #9c9c9c; padding:0 0 3px; line-height:1.4; transition:color .16s ease; }
@@ -83,7 +83,7 @@
       .hero-art { height:155px; width:100%; bottom:-28px; right:-43%; opacity:.6; }
       .section { padding:30px 0 35px; }
       .section-heading { gap:15px; margin-bottom:20px; }
-      .section-title { font-size:11px; letter-spacing:.16em; }
+      :root { --section-title-size:11px; }
       .section-number { font-size:12px; }
       .section-description { font-size:17px; }
       .plain-link { font-size:15px; }
@@ -169,7 +169,7 @@
 body { font-weight:400; font-optical-sizing:auto; }
 .hero h1 { font-family:"Caveat",cursive; font-weight:400; letter-spacing:0; font-size:38px; line-height:1.15; }
 .nav a, .hero-subtitle, .section-title, .section-description, .about-statement, .plain-link, .project-name, .project-description { font-family:inherit; }
-.section-title, .project-name { font-weight:500; }
+.project-name { font-weight:500; }
 .hero-subtitle { font-size:18px; }
 .about-statement { font-size:18px; }
 @media(max-width:800px) { .hero h1 { font-size:36px; } }
@@ -187,22 +187,16 @@ body { font-weight:400; font-optical-sizing:auto; }
 }
 
 /* About and Research: a quiet, regular-weight editorial hierarchy. */
-body[data-page="about"] .page-content,
-body[data-page="research"] .page-content { font-family: "Fraunces", Georgia, serif; font-weight:400; font-synthesis:none; }
-body[data-page="about"] .page-content .section-title,
-body[data-page="research"] .page-content .section-title { font-weight:400; font-size:11px; letter-spacing:.12em; color:#777; }
+.page-content { font-family:inherit; font-weight:400; font-size:var(--page-text-size); color:var(--page-text-color); }
 .interest-list, .selected-research-list { list-style:none; margin:0; padding:0; }
-.interest-list { display:grid; gap:7px; font-size:14px; line-height:1.55; color:#444; }
-.broader-interest-list { margin:0; font-size:14px; line-height:1.65; color:#444; }
+.interest-list { display:grid; gap:7px; font-size:var(--page-text-size); line-height:1.6; color:var(--page-text-color); }
+.broader-interest-list { margin:0; font-size:var(--page-text-size); line-height:1.6; color:var(--page-text-color); }
 .interest-content .section + .section { padding-top:10px; }
 .selected-research-list { display:grid; gap:19px; }
-.selected-research-list h3 { margin:0 0 3px; font-family:inherit; font-size:14px; line-height:1.45; font-weight:400; color:#333; }
-.selected-research-list p { margin:0; font-size:13px; font-weight:400; color:#707070; line-height:1.6; }
-.selected-research-list .research-meta { margin-top:3px; color:#808080; font-size:12px; }
+.selected-research-list h3 { margin:0 0 3px; font-family:inherit; font-size:var(--page-text-size); line-height:1.6; font-weight:400; color:var(--page-text-color); }
+.selected-research-list p { margin:0; font-size:var(--page-description-size); font-weight:400; color:#707070; line-height:1.6; }
+.selected-research-list .research-meta { margin-top:3px; color:#808080; font-size:var(--page-meta-size); }
 @media (max-width:520px) {
-  .interest-list, .broader-interest-list, .selected-research-list h3 { font-size:14px; }
-  .selected-research-list p { font-size:13px; }
-  .selected-research-list .research-meta { font-size:12px; }
   .selected-research-list { gap:16px; }
 }
 
@@ -216,3 +210,12 @@ body[data-page="research"] .page-content .section-title { font-weight:400; font-
 }
 .page-content > .section:first-child { padding-top: 0; }
 .page-content .section-heading { margin-bottom: var(--title-content-gap); }
+
+/* Shared editorial typography across the main pages. List-specific controls stay separate. */
+.page-content .section-description, .page-content .plain-link, .page-content .project-name {
+  font-size:var(--page-text-size);
+  font-weight:400;
+  line-height:1.6;
+  color:var(--page-text-color);
+}
+.page-content .project-description { font-size:var(--page-description-size); line-height:1.6; }
