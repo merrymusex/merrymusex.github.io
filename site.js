@@ -1,5 +1,5 @@
 (() => {
-  const items = [['about','About','index.html'],['research','Research','research.html'],['projects','Projects','https://github.com/merrymusex?tab=repositories'],['explore','Explore','explore.html'],['frontiers','Frontiers','frontiers.html'],['contact','Contact','contact.html']];
+  const items = [['about','About','index.html'],['research','Research','research.html'],['explore','Explore','explore.html'],['frontiers','Frontiers','frontiers.html'],['contact','Contact','contact.html']];
   const current = document.body.dataset.page;
   const header = document.getElementById('site-header');
   const inner = document.createElement('div'); inner.className = 'shell header-inner';
