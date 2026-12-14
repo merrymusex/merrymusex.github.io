@@ -205,3 +205,14 @@ body[data-page="research"] .page-content .section-title { font-weight:400; font-
   .selected-research-list .research-meta { font-size:12px; }
   .selected-research-list { gap:16px; }
 }
+
+/* Shared vertical rhythm for all main site pages.
+   Change this one value to adjust the blank line below the title and section headings. */
+:root { --title-content-gap: 14px; }
+#site-intro .hero {
+  height: auto;
+  min-height: 0;
+  padding-bottom: var(--title-content-gap);
+}
+.page-content > .section:first-child { padding-top: 0; }
+.page-content .section-heading { margin-bottom: var(--title-content-gap); }
