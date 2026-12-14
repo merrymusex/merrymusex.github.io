@@ -186,17 +186,22 @@ body { font-weight:400; font-optical-sizing:auto; }
  .hero-motto { max-width:100%; }
 }
 
-/* About and Selected Research — existing type and grayscale palette. */
+/* About and Research: a quiet, regular-weight editorial hierarchy. */
+body[data-page="about"] .page-content,
+body[data-page="research"] .page-content { font-family: "Fraunces", Georgia, serif; font-weight:400; font-synthesis:none; }
+body[data-page="about"] .page-content .section-title,
+body[data-page="research"] .page-content .section-title { font-weight:400; font-size:11px; letter-spacing:.12em; color:#777; }
 .interest-list, .selected-research-list { list-style:none; margin:0; padding:0; }
-.interest-list { display:grid; gap:9px; font-size:17px; line-height:1.55; color:var(--ink); }
-.broader-interest-list { margin:0; font-size:17px; line-height:1.7; color:var(--soft); }
+.interest-list { display:grid; gap:7px; font-size:14px; line-height:1.55; color:#444; }
+.broader-interest-list { margin:0; font-size:14px; line-height:1.65; color:#444; }
 .interest-content .section + .section { padding-top:10px; }
-.selected-research-list { display:grid; gap:20px; }
-.selected-research-list h3 { margin:0 0 4px; font-size:17px; line-height:1.45; font-weight:600; }
-.selected-research-list p { margin:0; color:var(--soft); font-size:15px; line-height:1.6; }
-.selected-research-list .research-meta { margin-top:3px; color:var(--muted); font-size:13px; }
+.selected-research-list { display:grid; gap:19px; }
+.selected-research-list h3 { margin:0 0 3px; font-family:inherit; font-size:14px; line-height:1.45; font-weight:400; color:#333; }
+.selected-research-list p { margin:0; font-size:13px; font-weight:400; color:#707070; line-height:1.6; }
+.selected-research-list .research-meta { margin-top:3px; color:#808080; font-size:12px; }
 @media (max-width:520px) {
-  .interest-list, .broader-interest-list, .selected-research-list h3 { font-size:16px; }
-  .selected-research-list p { font-size:14px; }
-  .selected-research-list { gap:18px; }
+  .interest-list, .broader-interest-list, .selected-research-list h3 { font-size:14px; }
+  .selected-research-list p { font-size:13px; }
+  .selected-research-list .research-meta { font-size:12px; }
+  .selected-research-list { gap:16px; }
 }
