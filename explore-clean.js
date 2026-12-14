@@ -7,14 +7,16 @@
   if (!list || !status || !empty || !search) return;
   const repo = 'https://api.github.com/repos/merrymusex/merrymusex.github.io';
   const online = location.hostname === 'merrymusex.github.io';
-  const valid = p => typeof p === 'string' && p.startsWith('mix/') && !p.split('/').some(s => !s || s.startsWith('.') || s.includes('\\')) && /\.html?$/i.test(p);
+  const frontiers = document.body?.dataset.page === 'frontiers';
+  const folder = frontiers ? 'frontiers' : 'mix';
+  const valid = p => typeof p === 'string' && p.startsWith(folder + '/') && !p.split('/').some(s => !s || s.startsWith('.') || s.includes('\\')) && /\.html?$/i.test(p);
   const label = p => p.split('/').pop().replace(/\.html?$/i, '').replace(/[_-]+/g, ' ');
   const href = p => './' + p.split('/').map(encodeURIComponent).join('/');
   const timestamp = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v) && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null;
   const dateLabel = v => timestamp(v) === null ? '' : new Date(v).toISOString().slice(2,10).replace(/-/g,'');
   const sort = (a,b) => (timestamp(b.createdAt) ?? -Infinity) - (timestamp(a.createdAt) ?? -Infinity) || a.title.localeCompare(b.title) || a.path.localeCompare(b.path);
   // Categories are keyed by existing page path; never change page metadata.
-  const categories = {
+  const categories = frontiers ? {} : {
     "mix/118_Elements.html": ["Knowledge", "Creativity"],
     "mix/AI_Pattern_Atlas.html": ["Knowledge"],
     "mix/CSRankings_University_Explorer.html": ["Knowledge"],
@@ -60,8 +62,8 @@
   const categoryButtons = [...document.querySelectorAll('#explore .explore-category-filter button')];
   let selectedCategory = 'All';
   let pages = [], refreshing = true, failed = false, inFlight = null;
-  const cacheKey = 'merry-muse-explore-live-v4';
-  const normalizeTags = values => ['Knowledge','Creativity'].filter(c => Array.isArray(values) && values.some(v => typeof v === 'string' && v.trim().toLowerCase() === c.toLowerCase()));
+  const cacheKey = frontiers ? 'merry-muse-frontiers-v1' : 'merry-muse-explore-live-v4';
+  const normalizeTags = values => (frontiers ? ['Robotics','AI'] : ['Knowledge','Creativity']).filter(c => Array.isArray(values) && values.some(v => typeof v === 'string' && v.trim().toLowerCase() === c.toLowerCase()));
   function normalize(p) {
     if (!p || !valid(p.path)) return null;
     return {path:p.path,title:typeof p.title==='string'&&p.title.trim()?p.title:label(p.path),createdAt:timestamp(p.createdAt)!==null?p.createdAt:null,
@@ -72,7 +74,7 @@
   function saveCache() { try {localStorage.setItem(cacheKey,JSON.stringify(pages.filter(p=>p.tagsKnown)));} catch (_) {} }
   function render() {
     const counts=new Map(); for(const p of pages)counts.set(p.title,(counts.get(p.title)||0)+1);
-    const display=p=>counts.get(p.title)>1?`${p.title} — ${p.path.slice(4)}`:p.title;
+    const display=p=>counts.get(p.title)>1?`${p.title} — ${p.path.slice(folder.length+1)}`:p.title;
     const q=search.value.trim().toLowerCase();
     const shown=[...pages].sort(sort).filter(p=>(selectedCategory==='All'||p.categories.includes(selectedCategory))&&`${dateLabel(p.createdAt)} ${display(p)} ${p.path}`.toLowerCase().includes(q));
     list.replaceChildren();
@@ -86,8 +88,8 @@
       svg.append(path);a.append(date,text,svg);li.append(a);list.append(li);
     }
     const missing=pages.filter(p=>timestamp(p.createdAt)===null).length;
-    status.textContent=(q||selectedCategory!=='All'?`${shown.length} / ${pages.length}`:`${pages.length} pages`)+(refreshing?' · Updating…':missing?` · ${missing} undated`:'')+(failed?' · Update unavailable':'');
-    empty.hidden=shown.length>0 || refreshing;empty.textContent=pages.length?'No matching pages.':failed?'Explore data unavailable. Refresh to retry.':'New explorations will appear here soon.';
+    status.textContent=(q||selectedCategory!=='All'?`${shown.length} / ${pages.length}`:`${pages.length} ${frontiers ? (pages.length===1?'update':'updates') : 'pages'}`)+(refreshing?' · Updating…':missing?` · ${missing} undated`:'')+(failed?' · Update unavailable':'');
+    empty.hidden=shown.length>0 || refreshing;empty.textContent=pages.length?'No matching pages.':failed?'Updates unavailable. Refresh to retry.':frontiers?'Research updates will appear here soon.':'New explorations will appear here soon.';
   }
   async function request(url,options={}){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
@@ -130,7 +132,7 @@
     refreshing=true; failed=false; render();
     let manifest=null;
     try {
-      const raw=await json('./mix/pages.json?refresh='+Date.now());
+      const raw=await json('./'+folder+'/pages.json?refresh='+Date.now());
       if(!Array.isArray(raw)||raw.some(p=>!p||!valid(p.path)))throw Error('Invalid manifest');
       manifest=raw.map(normalize);
     } catch (_) {failed=true;}

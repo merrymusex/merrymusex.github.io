@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research update title</title>
+  <meta name="tags" content="AI, Robotics">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body data-page="frontiers">
+  <header id="site-header" class="header"></header>
+  <main class="shell">
+    <div id="site-intro"></div>
+    <article class="page-content" style="max-width:42rem;line-height:1.75">
+      <a href="/frontiers.html">← Frontiers</a>
+      <h2>Research update title</h2>
+      <p>What changed?</p>
+      <p>Why does it matter?</p>
+      <a href="https://arxiv.org/">Read the paper ↗</a>
+    </article>
+  </main>
+</body>
+</html>

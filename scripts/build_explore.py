@@ -41,9 +41,9 @@ def first_commit(root, path):
     return normalize_date(dates[-1]) if dates else None
 
 
-def categories_for(values):
+def categories_for(values, choices=CATEGORIES):
     normalized = {v.strip().casefold() for v in values if isinstance(v, str)}
-    return [c for c in CATEGORIES if c.casefold() in normalized]
+    return [c for c in choices if c.casefold() in normalized]
 
 
 class HeadParser(HTMLParser):
@@ -64,8 +64,8 @@ class HeadParser(HTMLParser):
             self.in_title = True
         if tag == 'meta':
             attrs = dict(attrs)
-            if (attrs.get('name') or '').strip().casefold() in ('tags', 'category', 'categories'):
-                self.tags.extend((attrs.get('content') or '').replace(';', ',').split(','))
+            if (attrs.get('name') or '').strip().casefold() in ('tags', 'tag', 'category', 'categories'):
+                self.tags.extend((attrs.get('content') or '').replace(';', ',').replace('|', ',').split(','))
 
     def handle_endtag(self, tag):
         if tag == 'title':
@@ -78,7 +78,7 @@ class HeadParser(HTMLParser):
             self.title_parts.append(data)
 
 
-def metadata(path):
+def metadata(path, choices=CATEGORIES):
     parser = HeadParser()
     with path.open(encoding='utf-8-sig', errors='replace') as source:
         # Chunked input handles large, single-line HTML pages without parsing body assets.
@@ -88,12 +88,13 @@ def metadata(path):
                 break
             parser.feed(chunk)
     title = ' '.join(''.join(parser.title_parts).split())
-    return title or path.stem.replace('_', ' ').replace('-', ' '), categories_for(parser.tags)
+    return title or path.stem.replace('_', ' ').replace('-', ' '), categories_for(parser.tags, choices)
 
 
-def build(root=ROOT, require_history=False):
+def build(root=ROOT, require_history=False, folder="mix"):
     root = Path(root).resolve()
-    manifest = root / 'mix/pages.json'
+    choices = CATEGORIES if folder == 'mix' else ('Robotics', 'AI')
+    manifest = root / folder / 'pages.json'
     history = full_history(root)
     if require_history and not history:
         raise SystemExit('Full Git history required; run from a non-shallow clone.')
@@ -106,13 +107,13 @@ def build(root=ROOT, require_history=False):
     # Preserve the original 41 manual classifications without editing content pages.
     legacy = json.loads((root / 'scripts/explore-categories.json').read_text(encoding='utf-8'))
     pages = []
-    for p in sorted((root / 'mix').rglob('*')):
+    for p in sorted((root / folder).rglob('*')):
         rel = p.relative_to(root)
         if (not p.is_file() or p.is_symlink() or p.suffix.lower() not in ('.html', '.htm')
                 or any(part.startswith('.') for part in rel.parts)):
             continue
         path = rel.as_posix()
-        title, tags = metadata(p)
+        title, tags = metadata(p, choices)
         pages.append({'path': path, 'title': title,
                       'createdAt': first_commit(root, path) if history else previous.get(path),
                       'categories': tags or categories_for(legacy.get(path, []))})
@@ -130,3 +131,5 @@ if __name__ == '__main__':
     parser.add_argument('--require-history', action='store_true')
     args = parser.parse_args()
     build(require_history=args.require_history)
+    if (ROOT / 'frontiers').is_dir():
+        build(require_history=args.require_history, folder='frontiers')
