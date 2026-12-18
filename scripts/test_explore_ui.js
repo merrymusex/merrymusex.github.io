@@ -5,8 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const original = [
-  {path:'mix/Latest.html',title:'Latest',createdAt:'2026-12-10T17:37:15Z',categories:['Knowledge','Creativity']},
+  {path:'mix/Latest.html',title:'Latest',createdAt:'2026-12-10T17:37:15Z',categories:['Knowledge','Creativity','Idea']},
   {path:'mix/Old & space.html',title:'Old',createdAt:'2026-12-02T10:00:00Z',categories:['Creativity']},
+  {path:'mix/Thought.html',title:'Thought',createdAt:'2026-12-01T10:00:00Z',categories:['Idea']},
   {path:'mix/untagged.html',title:'Untagged',createdAt:null,categories:[]}
 ];
 class Element {
@@ -18,7 +19,7 @@ class Element {
   fire(k) { this.events[k](); }
 }
 const ids = Object.fromEntries(['explore-list','explore-status','explore-empty','explore-search'].map(id=>[id,new Element()]));
-const buttons = ['All','Knowledge','Creativity'].map(category=>Object.assign(new Element(),{dataset:{category}}));
+const buttons = ['All','Knowledge','Creativity','Idea'].map(category=>Object.assign(new Element(),{dataset:{category}}));
 const document = Object.assign(new Element(), {
   hidden:false, getElementById:id=>ids[id], querySelectorAll:()=>buttons,
   createElement:()=>new Element(), createElementNS:()=>new Element()
@@ -43,6 +44,12 @@ const titles=()=>list.children.map(li=>li.children[0].children[1].textContent);
     button.fire('click'); assert.equal(list.children.length,original.filter(p=>p.categories.includes(button.dataset.category)).length);
     assert.equal(button.attributes['aria-pressed'],'true');
   }
+  const idea=buttons.find(b=>b.dataset.category==='Idea');
+  idea.fire('click'); assert.deepEqual(titles(), ['Latest','Thought']);
+  search.value='Thought'; search.fire('input'); assert.deepEqual(titles(),['Thought']);
+  search.value=''; search.fire('input');
+  assert(fs.readFileSync(path.join(root,'explore.html'),'utf8').includes('data-category="Idea"'));
+  assert(!fs.readFileSync(path.join(root,'frontiers.html'),'utf8').includes('data-category="Idea"'));
   buttons[0].fire('click');
   search.value='NO SUCH PAGE 1234'; search.fire('input'); assert.equal(list.children.length,0); assert.equal(empty.hidden,false);
   search.value=original[0].title; search.fire('input'); assert(titles().includes(original[0].title));

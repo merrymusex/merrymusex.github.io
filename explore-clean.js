@@ -15,7 +15,7 @@
   const timestamp = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v) && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null;
   const dateLabel = v => timestamp(v) === null ? '' : new Date(v).toISOString().slice(2,10).replace(/-/g,'');
   const sort = (a,b) => (timestamp(b.createdAt) ?? -Infinity) - (timestamp(a.createdAt) ?? -Infinity) || a.title.localeCompare(b.title) || a.path.localeCompare(b.path);
-  // Categories are keyed by existing page path; never change page metadata.
+  // Legacy fallback only. Explicit page metadata takes precedence.
   const categories = frontiers ? {} : {
     "mix/118_Elements.html": ["Knowledge", "Creativity"],
     "mix/AI_Pattern_Atlas.html": ["Knowledge"],
@@ -62,8 +62,8 @@
   const categoryButtons = [...document.querySelectorAll('#explore .explore-category-filter button')];
   let selectedCategory = 'All';
   let pages = [], refreshing = true, failed = false, inFlight = null;
-  const cacheKey = frontiers ? 'merry-muse-frontiers-v1' : 'merry-muse-explore-live-v4';
-  const normalizeTags = values => (frontiers ? ['Robotics','AI'] : ['Knowledge','Creativity']).filter(c => Array.isArray(values) && values.some(v => typeof v === 'string' && v.trim().toLowerCase() === c.toLowerCase()));
+  const cacheKey = frontiers ? 'merry-muse-frontiers-v1' : 'merry-muse-explore-live-v5';
+  const normalizeTags = values => (frontiers ? ['Robotics','AI'] : ['Knowledge','Creativity','Idea']).filter(c => Array.isArray(values) && values.some(v => typeof v === 'string' && v.trim().toLowerCase() === c.toLowerCase()));
   function normalize(p) {
     if (!p || !valid(p.path)) return null;
     return {path:p.path,title:typeof p.title==='string'&&p.title.trim()?p.title:label(p.path),createdAt:timestamp(p.createdAt)!==null?p.createdAt:null,

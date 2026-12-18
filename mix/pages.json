@@ -1,11 +1,182 @@
 [
   {
+    "path": "mix/The_Design_of_Design.html",
+    "title": "The Design of Design — An Atlas of Design Intelligence",
+    "createdAt": "2026-12-15T23:09:42Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/AI_Research_Conferences.html",
+    "title": "AI Research Conferences",
+    "createdAt": "2026-12-15T18:46:15Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/The_Mythical_Man_Month.html",
+    "title": "The Mythical Man-Month · Merry Muse",
+    "createdAt": "2026-12-15T15:25:36Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/The_Mythical_Man_Month_Complete.html",
+    "title": "The Mythical Man-Month · Merry Muse",
+    "createdAt": "2026-12-15T15:25:36Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Cetus.html",
+    "title": "Cetus · The Mathematics of Beauty V",
+    "createdAt": "2026-12-14T18:59:13Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/Pavo.html",
+    "title": "Pavo · The Mathematics of Beauty VII",
+    "createdAt": "2026-12-14T18:59:13Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/Afterlight.html",
+    "title": "Afterlight · The Mathematics of Beauty II",
+    "createdAt": "2026-12-13T22:24:23Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/Pelagia.html",
+    "title": "Pelagia · The Mathematics of Beauty IV",
+    "createdAt": "2026-12-13T22:24:23Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/Penumbra.html",
+    "title": "Penumbra · The Mathematics of Beauty III",
+    "createdAt": "2026-12-13T22:24:23Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/The_Mathematics_of_Beauty.html",
+    "title": "The Mathematics of Beauty",
+    "createdAt": "2026-12-13T22:24:23Z",
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/Graph_Theory.html",
+    "title": "Graph Theory · Merry Muse",
+    "createdAt": "2026-12-13T22:01:33Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Information_Theory.html",
+    "title": "Information Theory · A visual atlas",
+    "createdAt": "2026-12-13T21:59:51Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Group_Theory.html",
+    "title": "Group Theory · Knowledge Architecture · Merry Muse",
+    "createdAt": "2026-12-11T16:15:21Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/From_Intrinsic_Structure_to_Algorithmic_Innovation.html",
+    "title": "From Intrinsic Structure to Algorithmic Innovation",
+    "createdAt": "2026-12-11T15:47:15Z",
+    "categories": [
+      "Knowledge",
+      "Idea"
+    ]
+  },
+  {
+    "path": "mix/Architecture_of_Chinese_Characters.html",
+    "title": "The Architecture of Chinese Characters",
+    "createdAt": "2026-12-11T14:48:12Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/wubi_ai_design_principles.html",
+    "title": "Wubi · The Intelligence of Design",
+    "createdAt": "2026-12-11T02:31:59Z",
+    "categories": [
+      "Knowledge",
+      "Idea"
+    ]
+  },
+  {
+    "path": "mix/wubi_design_philosophy.html",
+    "title": "Wubi · The Art of Encoding",
+    "createdAt": "2026-12-11T02:26:56Z",
+    "categories": [
+      "Knowledge",
+      "Idea"
+    ]
+  },
+  {
+    "path": "mix/AI_Evaluation_HumanEval.html",
+    "title": "AI Evaluation — HumanEval",
+    "createdAt": "2026-12-11T01:13:50Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Psychological_Defense.html",
+    "title": "Psychological Defense",
+    "createdAt": "2026-12-11T01:13:50Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/knowledge_architecture.html",
+    "title": "The Architecture of Knowledge",
+    "createdAt": "2026-12-10T18:53:30Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/auction_theory.html",
+    "title": "Auction Theory",
+    "createdAt": "2026-12-10T17:58:16Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
     "path": "mix/Thinking_Fast_and_Slow.html",
     "title": "Thinking, Fast and Slow — An Interactive Reading",
     "createdAt": "2026-12-10T17:37:15Z",
     "categories": [
-      "Knowledge",
-      "Creativity"
+      "Knowledge"
     ]
   },
   {
@@ -232,7 +403,8 @@
     "title": "StyleID — Your style, you choose！",
     "createdAt": "2026-12-03T14:39:07Z",
     "categories": [
-      "Creativity"
+      "Creativity",
+      "Idea"
     ]
   },
   {
@@ -256,7 +428,8 @@
     "title": "Little Reminders — A Living Wall",
     "createdAt": "2026-12-02T18:41:13Z",
     "categories": [
-      "Creativity"
+      "Creativity",
+      "Idea"
     ]
   },
   {
@@ -280,7 +453,8 @@
     "title": "Language and Mindset Map",
     "createdAt": "2026-12-02T13:26:19Z",
     "categories": [
-      "Knowledge"
+      "Knowledge",
+      "Idea"
     ]
   },
   {
@@ -304,7 +478,8 @@
     "title": "Little Reminders — A Living Wall",
     "createdAt": "2026-11-19T16:50:10Z",
     "categories": [
-      "Creativity"
+      "Creativity",
+      "Idea"
     ]
   },
   {
@@ -312,7 +487,8 @@
     "title": "Little Reminders — A Living Wall",
     "createdAt": "2026-11-19T16:50:10Z",
     "categories": [
-      "Creativity"
+      "Creativity",
+      "Idea"
     ]
   },
   {

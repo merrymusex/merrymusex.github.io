@@ -6,17 +6,23 @@ Personal website for Merry Muse.
 
 Add a `.html` or `.htm` file under `mix/` (subdirectories are supported).
 Its title comes from the document head; its creation date is the first Git
-commit adding that exact path, in UTC. For the category, use one or both tags:
+commit adding that exact path, in UTC. Add one or more of these tags to
+the document head:
+
+- **Knowledge** — study notes, reference material, research and explanations.
+- **Creativity** — original visual work, art, design and interactive experiments.
+- **Idea** — passing thoughts, personal reflections, inspirations, hypotheses and early concepts.
 
 ```html
-<meta name="tags" content="knowledge, creativity">
+<meta name="tags" content="Idea">
 ```
 
-Existing pages keep their original categories through
-`scripts/explore-categories.json`. Explicit recognized tags override the legacy
-mapping. New untagged pages appear in All only. Tags are not displayed. When renaming
-an older page without embedded tags, add its tags to the HTML or update the
-legacy map if you want to retain its classification.
+Tags can overlap, e.g. `content="Knowledge, Idea"`. All current Explore
+pages declare their tags in their HTML. Explicit recognized tags override
+the legacy fallback in `scripts/explore-categories.json`. New untagged
+pages appear in All only. Tags are not displayed next to page titles.
+When adding or renaming a page, keep its HTML metadata; do not edit the
+generated manifest manually. Frontiers keeps its separate AI and Robotics tags.
 
 ### Publish (one-time setup)
 

@@ -64,6 +64,22 @@ class ExploreTests(unittest.TestCase):
         build(self.root, True)
         self.assertEqual(before, (self.root / 'mix/pages.json').read_bytes())
 
+    def test_idea_and_category_scope(self):
+        self.write('thought.html', '<head><title>Thought</title><meta name="tags" content="iDeA"></head>')
+        self.write('research.html', '<head><title>Research idea</title><meta name="category" content="Idea; knowledge; Creativity; IDEA"></head>')
+        self.write('old.html', '<head><title>Renamed idea</title><meta name="tags" content="Idea"></head>')
+        # Frontiers must not inherit the new Explore category.
+        (self.root / 'frontiers').mkdir()
+        (self.root / 'frontiers/paper.html').write_text('<head><title>Paper</title><meta name="tags" content="AI, Idea"></head>')
+        self.commit()
+        pages = {p['path']: p for p in build(self.root, True)}
+        self.assertEqual(pages['mix/thought.html']['categories'], ['Idea'])
+        self.assertEqual(pages['mix/research.html']['categories'], ['Knowledge', 'Creativity', 'Idea'])
+        # Explicit Idea replaces the old Creativity fallback.
+        self.assertEqual(pages['mix/old.html']['categories'], ['Idea'])
+        frontiers = build(self.root, True, folder='frontiers')
+        self.assertEqual(frontiers[0]['categories'], ['AI'])
+
     def test_no_history_preserves_known_dates(self):
         import shutil
         self.write('old.html', '<title>Old</title>')

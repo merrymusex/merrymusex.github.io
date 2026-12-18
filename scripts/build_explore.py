@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CATEGORIES = ('Knowledge', 'Creativity')
+CATEGORIES = ('Knowledge', 'Creativity', 'Idea')
 
 
 def git(root, *args):
@@ -104,7 +104,7 @@ def build(root=ROOT, require_history=False, folder="mix"):
                     if isinstance(p, dict) and isinstance(p.get('path'), str)} if isinstance(old, list) else {}
     except (OSError, ValueError):
         previous = {}
-    # Preserve the original 41 manual classifications without editing content pages.
+    # Legacy fallback only: explicit tags in the HTML take precedence.
     legacy = json.loads((root / 'scripts/explore-categories.json').read_text(encoding='utf-8'))
     pages = []
     for p in sorted((root / folder).rglob('*')):
@@ -116,7 +116,7 @@ def build(root=ROOT, require_history=False, folder="mix"):
         title, tags = metadata(p, choices)
         pages.append({'path': path, 'title': title,
                       'createdAt': first_commit(root, path) if history else previous.get(path),
-                      'categories': tags or categories_for(legacy.get(path, []))})
+                      'categories': tags or categories_for(legacy.get(path, []), choices)})
     pages.sort(key=lambda p: (p['createdAt'] is None,
                              -datetime.fromisoformat(p['createdAt']).timestamp() if p['createdAt'] else 0,
                              p['title'].casefold(), p['path']))
