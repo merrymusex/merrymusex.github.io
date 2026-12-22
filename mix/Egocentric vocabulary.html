@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Egocentric vocabulary</title>
+<meta name="claude:search" content="An interactive map of 150 field terms found in 16 papers on egocentric vision and robot learning. Opens on a layered Bezier network of themes, terms and papers, then tells the field as a five-step story, explains every term with a small line drawing and one plain sentence, and gives four drawings to drag: how the focus shifts over time, how vocabulary grows with each paper read, which terms meet or avoid each other, and which papers hold the field together. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 36px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 36px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:6px 0;white-space:nowrap;width:210px}
+nav:hover,nav:focus-within,nav.on{width:260px;background:linear-gradient(90deg,#fff 78%,#fff0)}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:12px;bottom:8px;font-size:18px;color:var(--mid);background:#fff;padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Egocentric vocabulary</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{overflow:clip;height:100vh;height:100svh;min-height:640px;display:flex;flex-direction:column}
+.intro{max-width:900px}
+#net{position:relative;flex:1;margin-top:6px}#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 6px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.15}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic}.n.p{color:var(--mid)}.n.dim{opacity:.1}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.1}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro"><p>What do 16 papers on learning robot skills from first-person video talk about? Themes, their most shared terms, then the papers that use them. Touch a name to follow its threads. Pull one.</p>
+  <p class="cn">16 篇“从第一视角视频学机器人技能”的论文在谈什么？从左到右：主题、最常见的术语、使用它们的论文。移到名字上看脉络，拖动可拉扯。</p></div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:44px;height:100vh;height:100svh;min-height:700px}
+.lab.flip{grid-template-columns:minmax(320px,400px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.stage{flex:1;min-height:0}
+.cap{height:134px;flex:none;color:var(--mid);font-style:italic}.lab h2 span.cn{margin:0}.zh .lab h2 span.cn{display:block;margin:4px 0 0}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:15px;padding-bottom:20px}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}.eq sub{font-size:.68em;line-height:0}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:20px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.stage{flex:none;height:min(66vh,520px)}.cap{height:auto}.txt{align-self:auto}
+ .n{font-size:13px;padding:4px 2px}.n.g{display:none}.zh .n .cn{display:none}
+}
+</style>
+<style>
+svg.pic{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:#111;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.pic .g{stroke:#a8a8a8}.pic .b{stroke-width:1.9}.pic *{vector-effect:non-scaling-stroke}.pic .wo{stroke:none}.pic .d{stroke-dasharray:3 3}.pic .f{fill:#111}.pic .w{fill:#fff}.pic .s{fill:#ececec}
+.pic text{fill:#333;stroke:none;font:italic 8px Lora,Georgia,serif;text-anchor:middle}.pic text.big{font-size:32px;font-style:normal}
+@keyframes flow{to{stroke-dashoffset:-24}}@keyframes puls{50%{opacity:.25}}@keyframes draw{0%,100%{opacity:1}50%{opacity:.35}}
+.live .pic .m.d{animation:flow 1.6s linear infinite}.live .pic .m:not(.d){animation:draw 1.8s ease-in-out infinite}.live .pic .u{animation:puls 1.8s ease-in-out infinite}
+#start{display:grid;align-content:center;gap:34px;padding-bottom:40px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 34px}.steps>div{display:grid;gap:8px;align-content:start}
+.steps button{border-bottom:1px solid #111;line-height:1.25}.steps button:hover,.steps button:focus-visible{color:var(--hot);border-color:var(--hot)}
+.steps .now{min-height:78px;color:var(--mid);font-size:15px;font-style:italic}.steps .now .cn{font-style:normal}
+@media(max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.steps svg{max-width:240px}}
+</style>
+<style>
+#index{scroll-snap-align:start;display:grid;gap:12px;align-content:start;padding-bottom:40px}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px 12px;align-items:start}
+#thumbs h3{align-self:center;font-size:20px;line-height:1.05;padding:4px 0}#thumbs h3 .cn{display:none;margin:2px 0 0;font-size:13px;line-height:1.2}.zh #thumbs h3 .cn{display:block}
+.th{text-align:center;font-size:12.5px;line-height:1.2;color:#333;transition:opacity .4s,color .3s;padding:2px 0;min-height:44px}
+.th svg.pic{width:76px;margin:0 auto 3px;stroke-width:.9;transition:transform .5s}.th .pic .b{stroke-width:1.4}.th .pic text:not(.big){display:none}.th .cn{font-size:12px;line-height:1.25}.zh .th span.cn{display:block;margin:0}
+.th:hover,.th:focus-visible{color:var(--hot)}.th:hover svg{transform:scale(1.18)}
+#dict.hit .it{opacity:.18}#dict .it{transition:opacity .7s}#dict.hit .it.at{opacity:1}
+#back{position:fixed;z-index:6;right:28px;bottom:18px;font-size:18px;font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;background:#fff;padding:10px;color:var(--link)}#back:hover{color:var(--hot)}#back[hidden]{display:none}
+@media(max-width:560px){#thumbs{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}.th{font-size:12px;overflow-wrap:anywhere}.th svg.pic{width:100%;max-width:76px}#thumbs h3{font-size:18px}}
+</style>
+<section id="index">
+  <div class="wide"><h2>Picture index<span class="cn">图片索引</span></h2>
+  <p>Every term at a glance. Click a picture to jump to its explanation.</p><p class="cn">一眼看完所有术语，点图跳到对应的解释。</p></div>
+  <div id="thumbs"></div>
+</section>
+<button id="back" hidden>Back to picture index<span class="cn">返回索引</span></button>
+
+<section id="start">
+  <div class="wide"><h2>Start here: one story, twenty-one terms<span class="cn">先看这里：一个故事，二十一个术语</span></h2>
+  <p>Almost every term in this field belongs to one of five steps. Touch an underlined term and its picture appears.</p>
+  <p class="cn">这个领域的术语几乎都落在五步之中。移到带下划线的术语上，图会换成它。</p></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<div id="labs"></div>
+
+<style>
+#words{display:flex;flex-direction:column;gap:14px;padding-bottom:40px}
+#cloud{display:flex;flex-wrap:wrap;gap:0 15px;align-items:baseline;line-height:1.5}
+#cloud button{transition:opacity .4s;padding:1px 0;text-align:left}#cloud.foc button{opacity:.16}#cloud.foc button.on{opacity:1}
+#tell .in{display:grid;grid-template-columns:150px minmax(0,760px);gap:22px;align-items:center}#tell{min-height:128px;z-index:2;position:sticky;top:var(--head);background:#fff;padding:4px 0 8px}
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div{display:grid;gap:6px;align-content:start}
+.wide{max-width:960px;display:grid;gap:6px}
+.srcs{display:flex;flex-wrap:wrap;gap:4px 20px}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="words">
+  <h2>All 150 terms<span class="cn">全部 150 个术语</span></h2>
+  <div id="tell" aria-live="polite"></div>
+  <div id="cloud"></div>
+</section>
+
+<style>
+#pictures{scroll-snap-align:none;display:grid;gap:30px;padding-bottom:80px}
+#q{font:italic 16px Lora,Georgia,serif;color:#111;border:0;border-bottom:1px solid #999;padding:10px 0;width:min(340px,100%);background:#fff;border-radius:0}#q:focus{outline:0;border-color:#111}#q::placeholder{color:var(--soft)}
+.grp{display:grid;gap:18px}.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:34px 40px}
+.it{text-align:left;display:grid;gap:5px;align-content:start;font-size:15px;line-height:1.45;scroll-margin-top:100px}.it b{font-weight:500;font-size:16px}.it b .cn{font-weight:400}
+.it .who{display:none;color:var(--soft);font-style:italic;font-size:14px}.it.open .who{display:block}.it .cn{font-size:14px;line-height:1.5}
+.it[hidden],.grp[hidden]{display:none}.it svg{transition:transform .8s}.it:hover svg{transform:scale(1.05)}
+@media(max-width:560px){.items{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}.it{font-size:14px}}
+</style>
+<section id="pictures">
+  <div class="wide"><h2>Picture dictionary<span class="cn">图解词典</span></h2>
+  <p>All 150 terms, each with a drawing and one plain sentence, in a good order for learning. Hover to see it move, click to see which papers use it.</p>
+  <p class="cn">全部 150 个术语，每个配一张图和一句大白话，按适合学习的顺序排列。移上去会动，单击看哪些论文在用。</p>
+  <input id="q" type="search" placeholder="Find a term, 中文也可以" aria-label="Find a term"></div>
+  <div id="dict" style="display:grid;gap:54px"></div>
+</section>
+
+<section class="deep" id="essence">
+  <div class="wide"><h2>What the four laws add up to<span class="cn">四条规律合起来说明什么</span></h2>
+  <p>The shared vocabulary is about converting. Glasses and SLAM turn a person’s day into poses; retargeting and shared action spaces turn poses into something a robot can copy; flow matching and action chunks turn that into motion. The newest papers lean toward the last step.</p>
+  <p class="cn">共同的词汇都在讲“转换”：眼镜与 SLAM 把人的日常变成位姿，重定向与统一动作空间把位姿变成机器人可以模仿的东西，流匹配与动作分块再把它变成动作。最新的论文更偏向最后一步。</p></div>
+  <div class="three">
+    <div><h3>Gaze rarely reaches the hand<span class="cn">注视很少走到“手”</span></h3><p>Five papers list eye gaze. None of them also lists end-effector pose, gripper aperture or teleoperation. Question: does adding a gaze token to a manipulation policy cut wrong-object reaches?</p><p class="cn">5 篇列出眼睛注视，但没有一篇同时列出末端位姿、夹爪开合度或遥操作。问题：给操作策略加入注视 token，能否减少拿错物体？</p></div>
+    <div><h3>VLA and WAM, side by side<span class="cn">VLA 与 WAM 正面对比</span></h3><p>Four papers list each; no list holds both. That could still be chance. Question: with the same human video and the same robot data, which gains more from each extra hour?</p><p class="cn">两者各有 4 篇，没有一份术语表同时包含两者，但这仍可能是巧合。问题：同样的人类视频、同样的机器人数据，每多一小时，谁进步更多？</p></div>
+    <div><h3>Sound is almost unused<span class="cn">声音几乎没人用</span></h3><p>Spatial audio appears in two lists, the Aria device paper and RoboLINE. Question: can the sound of contact tell a policy when a grasp has succeeded?</p><p class="cn">空间音频只出现在 2 份术语表里：Aria 设备论文和 RoboLINE。问题：接触的声音能否告诉策略“抓住了”？</p></div>
+  </div>
+  <div class="wide"><h2>Evidence and limits<span class="cn">证据与局限</span></h2>
+  <p>Counts are papers, not word frequency. Each paper gave roughly 30 to 45 main terms, later merged and cut to 150 field terms, so a missing term does not prove a paper never uses it. About 29% of Ego-Exo4D was read, and Lend Me Your Hands was read from its project page. Sixteen hand-picked papers, nine of them from late 2026, describe this reading list, not the whole field. Themes, merging and the questions above are this page’s reading. Drawings and plain sentences are simplified for quick understanding and were made for this page. Checked 22 December 2026.</p>
+  <p class="cn">计数是论文篇数，不是词频。每篇抽取约 30 到 45 个主要术语，再合并筛选为 150 个行业术语，所以“没列出”不等于“没用到”。Ego-Exo4D 只读了约 29%，Lend Me Your Hands 读的是项目主页。这 16 篇是挑选出来的，其中 9 篇来自 2026 年末，反映的是这份书单，而非整个领域。主题划分、术语合并和上面的问题都是本页的解读。图与一句话解释是为快速理解而做的简化，由本页自绘。核查于 2026 年 12 月 22 日。</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+
+<script>
+{
+const PAPERS=[["Project Aria", "2023-08", "2308.13561"], ["Ego-Exo4D", "2023-11", "2311.18259"], ["EgoMimic", "2024-10", "2410.24221"], ["EgoZero", "2025-05", "2505.20290"], ["EgoScale", "2026-02", "2602.16710"], ["EgoVerse", "2026-04", "2604.07607"], ["ActiveGlasses", "2026-04", "2604.08534"], ["Ego4WAM", "2026-09", "2609.40341"], ["EgoLAP", "2026-10", "2610.08726"], ["RoboLINE", "2026-12", "2612.06297"], ["GazeWAM", "2026-12", "2612.06653"], ["EgoNavFlow", "2026-12", "2612.07645"], ["Ego2Multi", "2026-12", "2612.09895"], ["EMBODY", "2026-12", "2612.10702"], ["Lend Hands", "2026-12", "2612.15069"], ["EgoTrack", "2026-12", "2612.25410"]];
+const TERMS=[
+["Egocentric vision / video","第一视角视觉/视频","task","从佩戴者视角记录的影像，本领域的基础数据形态",[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]],
+["Flow matching","流匹配","act","学习速度场，把噪声变成动作或画面",[4,5,7,8,9,11,12,14,15]],
+["Action chunking","动作分块","act","一次预测一段未来动作",[2,3,4,8,9,12,14,15]],
+["SLAM","同步定位与建图","see","同时估计自身位姿和环境地图",[0,1,2,3,4,5,6,13]],
+["Project Aria glasses","Project Aria 眼镜","see","Meta 的研究用多传感器眼镜（含 Gen 2）",[0,1,2,3,5,11,13]],
+["Inverse kinematics (IK)","逆运动学","act","由末端位姿反求关节角",[3,4,6,12,13,14,15]],
+["Human demonstrations","人类示范","task","人完成任务的记录，用作训练监督",[3,5,6,12,13,15]],
+["Motion retargeting","动作重定向","move","把人体动作映射到机器人关节",[4,6,9,13,14,15]],
+["Machine Perception Services (MPS)","机器感知服务","task","Aria 的云端处理：轨迹、标定、手部、注视",[0,1,2,5,11,13]],
+["Eye gaze","眼睛注视","see","佩戴者看向哪里，常作为意图线索",[0,1,9,10,11]],
+["Humanoid robot","人形机器人","task","具有人形结构的机器人",[4,5,9,13,15]],
+["Unitree G1","宇树 G1","see","常用的人形机器人平台",[4,5,9,13,15]],
+["Hand tracking / hand pose estimation","手部追踪/手部姿态估计","see","恢复手的三维姿态，常作为动作来源",[0,1,2,4,7]],
+["Cross-embodiment","跨本体","move","同一策略或表示适用于不同机器人",[4,5,6,8,12]],
+["6D rotation representation","6D 旋转表示","act","适合网络学习的连续旋转编码",[7,8,10,11,12]],
+["World action model (WAM)","世界动作模型","task","同时预测未来画面和动作的模型",[7,10,14,15]],
+["World modeling / video prediction","世界建模/视频预测","act","预测未来画面以学习环境变化",[7,10,14,15]],
+["Smart glasses","智能眼镜","see","可穿戴的第一视角采集设备",[3,6,10,13]],
+["Imitation learning","模仿学习","task","从示范中学习行为，而非手写规则",[2,3,6,9]],
+["Vision-language-action model (VLA)","视觉-语言-动作模型","task","输入图像和语言指令，输出机器人动作",[4,5,6,8]],
+["Head pose","头部位姿","see","头部的位置与朝向",[5,6,10,11]],
+["Bimanual manipulation","双臂操作","task","两只手臂协同完成任务",[2,5,7,8]],
+["Co-training","联合训练","move","把人类和机器人数据放在一起训练",[2,4,5,12]],
+["Teleoperation","遥操作","task","人远程控制机器人来采集数据",[2,6,7,15]],
+["Inertial measurement unit (IMU)","惯性测量单元","see","测量加速度和角速度",[0,1,5,6]],
+["Six degrees of freedom (6-DoF)","六自由度","see","三维位置加三维朝向",[0,1,5,6]],
+["SLAM / mono scene camera","SLAM 灰度相机","see","用于定位与建图的广角灰度相机",[0,1,2,13]],
+["3D hand keypoints","三维手部关键点","see","描述手型的一组点，通常每手 21 个",[3,4,5,13]],
+["End-effector pose","末端执行器位姿","act","夹爪末端的位置与朝向",[2,7,12,14]],
+["Proprioception","本体感觉","act","机器人自身的关节和位姿读数",[2,4,7,8]],
+["Action expert","动作专家模块","act","专门输出连续动作的子网络",[4,8,14,15]],
+["Ego4D","Ego4D","task","大规模第一视角视频数据集",[1,7,8,14]],
+["EgoDex","EgoDex","task","带精确手部追踪的操作数据集",[4,7,14,15]],
+["Zero-shot transfer","零样本迁移","move","不用目标机器人数据，直接部署",[3,6,12]],
+["Scaling law / data scaling","规模定律/数据规模效应","act","性能随数据量变化的规律",[2,4,5]],
+["Embodiment gap","本体差异","move","人与机器人在形体、运动学上的不一致",[5,6,8]],
+["Point cloud","点云","see","用三维点表示场景",[0,1,6]],
+["Closed-loop policy","闭环策略","act","执行中持续观测并调整动作",[3,7,12]],
+["Unified action space","统一动作空间","move","人和机器人数据共用的动作格式",[7,14,15]],
+["Head-mounted camera","头戴相机","see","戴在头上记录第一视角画面",[4,7,12]],
+["Parallel gripper","平行夹爪","see","两指开合的末端执行器",[3,7,12]],
+["Camera pose estimation","相机位姿估计","see","求相机的位置和朝向",[1,3,7]],
+["Physics simulation (MuJoCo / Habitat)","物理/场景仿真","act","在虚拟环境中重放、训练或评测",[9,12,13]],
+["EgoVerse","EgoVerse","task","面向机器人学习的人类示范数据集",[5,8,14]],
+["Nymeria / NymeriaPlus","Nymeria 系列","task","带全身动捕的第一视角日常活动数据集",[9,10,15]],
+["Dexterous robot hand","灵巧机械手","see","多指机器人手",[4,5,13]],
+["Wrist camera","腕部相机","see","装在机器人手腕处的近距离相机",[2,4,6]],
+["Gripper aperture","夹爪开合度","act","常由拇指与食指距离换算",[7,12,14]],
+["SE(3)","三维刚体变换群","act","表示位置加朝向的数学结构",[4,5,15]],
+["Egocentric forecasting","第一视角预测","task","由第一视角观测预测佩戴者未来的运动",[10,11]],
+["Loco-manipulation","移动操作（行走+操作）","task","人形机器人边走动、保持平衡边操作物体",[13,15]],
+["Embodiment-agnostic representation","本体无关表示","move","不绑定某一种身体结构的状态/动作编码",[3,4]],
+["Human-robot alignment","人机数据对齐","move","让人类数据在视角、速度、动作上接近机器人",[2,7]],
+["Human-to-robot transfer","人到机器人迁移","move","把人类示范中的知识用于机器人控制",[4,5]],
+["Subtask annotation","子任务标注","task","描述当前步骤的标签",[5,8]],
+["Whole-body control","全身控制","act","协调全身关节的控制",[13,15]],
+["Real-to-sim","真实到仿真","act","把真实记录重建到仿真中",[9,12]],
+["Long-horizon task","长时程任务","task","需要多个连续步骤才能完成的任务",[2,5]],
+["Bare-hand / robot-free capture","徒手采集","task","采集时不需要机器人或手持设备",[6,15]],
+["Fiducial marker (ArUco)","基准标记","see","用于建立共同坐标系的图案标签",[3,12]],
+["Spatial audio","空间音频","see","保留声源方向的声音",[0,9]],
+["Trajectory optimization","轨迹优化","act","搜索满足约束的最优运动",[13,15]],
+["RoboDojo","RoboDojo","task","仿真与真机操作基准",[7,14]],
+["Arm inpainting / compositing","手臂修补/合成","move","抹去画面中的人手臂，再补全或换成机器人手臂",[12,15]],
+["Egocentric canonicalization","第一视角坐标规范化","move","把位姿统一到相机坐标系",[8,14]],
+["Motion tracker (VIVE / PICO)","运动追踪器","see","记录手腕或身体位姿的设备",[4,15]],
+["Object pose estimation","物体位姿估计","see","求物体的位置和朝向",[6,13]],
+["Parametric body / hand model","参数化人体/手模型","see","用少量参数描述身体，如 MANO、SMPL-H、SKEL",[13,14]],
+["Visual-inertial odometry (VIO)","视觉惯性里程计","see","融合相机与 IMU 估计运动",[0,11]],
+["Forward kinematics","正运动学","act","由关节角计算末端位姿",[4,12]],
+["Joint-space control","关节空间控制","act","直接控制关节角",[2,14]],
+["Behavior cloning (BC)","行为克隆","act","直接回归示范动作的模仿学习",[3,5]],
+["Diffusion policy / decoder","扩散策略/解码器","act","逐步去噪生成轨迹",[6,11]],
+["Embodiment-specific adapter","本体专用适配器","act","连接共享模型与具体机器人的小网络",[4,5]],
+["Mixture-of-Transformers (MoT)","混合 Transformer","act","各模块参数独立但共享注意力",[8,15]],
+["Video expert","视频专家模块","act","专门预测未来画面的子网络",[14,15]],
+["FastWAM","FastWAM","task","已有的世界动作模型",[7,14]],
+["FoundationPose","FoundationPose","task","六自由度物体位姿估计模型",[6,13]],
+["HaMeR","HaMeR","task","由图像恢复手部网格",[3,7]],
+["OpenWAM","OpenWAM","task","已有的世界动作模型",[7,14]],
+["UniEgoMotion","UniEgoMotion","task","第一视角运动生成基线",[10,11]],
+["π0 / π0.5","π0 / π0.5","task","常用作对比的机器人基础策略",[6,14]],
+["Active vision","主动视觉","task","主动移动视角以看清被遮挡或较远的物体",[6]],
+["Articulated object","铰接物体","task","带可动关节的物体，如柜门",[13]],
+["Dexterous manipulation","灵巧操作","task","多指手完成的精细操作",[4]],
+["Exocentric view","第三人称视角","task","由外部固定相机拍摄的旁观视角",[1]],
+["Indoor wayfinding","室内寻路","task","人在室内寻找目的地的过程",[11]],
+["Interaction-aware navigation","交互感知导航","task","前往目标的同时及时转向说话者",[9]],
+["Object affordance","物体可供性","task","物体允许被怎样使用",[8]],
+["Skill proficiency estimation","技能熟练度评估","task","判断一个人技能水平的高低",[1]],
+["Social navigation","社交导航","task","在有人的环境里移动并顾及他人",[9]],
+["Motion intent","运动意图","move","人与机器人可以共享的动作目的",[8]],
+["Motor prior","运动先验","move","可复用到不同身体的动作知识",[4]],
+["Object-centric policy","以物体为中心的策略","move","预测物体轨迹，而非关节动作",[6]],
+["One-shot adaptation","单样本适应","move","只用一条机器人示范学会新任务",[4]],
+["Virtual gripper overlay","虚拟夹爪叠加","move","用统一的夹爪图形遮盖人手与机械手的外观差异",[12]],
+["Action supervision","动作监督","task","用动作标签训练模型的动作分支",[7]],
+["Hand-object trajectory","手-物轨迹","task","手和被操作物体的三维路径",[12]],
+["Video-only supervision","纯视频监督","task","没有可靠动作标签时只学画面预测",[7]],
+["Franka Panda","Franka Panda 机械臂","see","常用的单臂机器人",[3]],
+["Handheld interface (UMI)","手持示范设备","see","手持夹爪式的示范采集工具",[6]],
+["Perception arm","感知臂","see","带着相机模仿人头运动的机械臂",[6]],
+["Cross-view translation","跨视角转换","see","由一个视角合成另一个视角的画面",[1]],
+["Active speaker","当前说话者","see","由音视频判断出的正在说话的人",[9]],
+["Gaze forecasting","注视预测","see","预测未来看向哪里",[9]],
+["Gaze token","注视 token","see","放在对应图像块位置的注视输入",[10]],
+["Gaze-centered crop","注视中心裁剪","see","以注视点为中心截取的图像块",[10]],
+["Reaction window","反应时间窗","see","机器人须转向说话者的时限",[9]],
+["Iterative learning control (ILC)","迭代学习控制","act","多次重放并逐步修正指令误差",[15]],
+["Torque limit","力矩上限","act","关节电机能输出的最大力矩",[13]],
+["Language action","语言动作","act","用文字描述位姿和夹爪变化",[8]],
+["EIW Dataset","EIW 室内寻路数据集","task","16.5 小时的室内寻路多模态数据",[11]],
+["Ego-Exo4D","Ego-Exo4D","task","第一/第三人称同步的技能活动数据集",[1]],
+["EgoTraj","EgoTraj","task","户外第一视角导航数据集",[11]],
+["HUMOTO","HUMOTO","task","人-物交互动捕数据集",[13]],
+["LIBERO-Plus / LIBERO-PRO","LIBERO 扰动基准","task","测试策略在扰动下的稳健性",[14]],
+["RoboTwin","RoboTwin","task","含随机化场景的机器人仿真基准",[14]],
+["Ego-to-robot video","人手转机械臂视频","move","把视频中的人手渲染成机械臂",[14]],
+["Visual masking","视觉遮罩","move","遮住人手和机械臂，缩小外观差异",[2]],
+["Action quality control","动作质量控制","task","过滤不可靠的动作轨迹",[7]],
+["Atomic action description","原子动作描述","task","带时间戳的单个动作短句",[1]],
+["Egocentric data pyramid","第一视角数据金字塔","task","按监督强度和对齐程度给数据分层",[7]],
+["Keystep","关键步骤","task","一项流程活动中的子步骤",[1]],
+["LeRobot format","LeRobot 数据格式","task","机器人示范数据的通用存储格式",[15]],
+["Narrate-and-act","边做边说","task","参与者一边做一边讲解步骤",[1]],
+["VRS format","VRS 文件格式","task","按时间存储各传感器数据流的开放格式",[0]],
+["Data glove (Manus)","数据手套","see","记录手指关节姿态",[4]],
+["Eye-tracking camera","眼动相机","see","拍摄眼睛以估计注视方向",[0]],
+["Point-based representation","点表示","see","用三维点编码物体和动作",[3]],
+["Behavior foundation model (BFM)","行为基础模型","act","预训练的通用全身跟踪控制器",[15]],
+["Inverse dynamics","逆动力学","act","计算产生某运动所需的力矩",[13]],
+["Kinematic reference","运动学参考","act","不考虑平衡与受力的目标动作",[13]],
+["Relative wrist motion","相对手腕运动","act","用帧间手腕位移表示手臂动作",[4]],
+["Temporal aggregation","时间聚合","act","融合重叠的动作预测，使执行更平滑",[3]],
+["Knowledge insulation","知识隔离","act","阻断动作模块梯度传回 VLM",[8]],
+["Action tokenizer (FAST / OAT)","动作分词器","act","把连续动作离散成 token",[8]],
+["Camera conditioning (PRoPE)","相机条件输入","act","把相机运动输入模型，减轻其干扰",[14]],
+["Hierarchical policy","分层策略","act","高层规划、低层执行",[2]],
+["ADE / FDE","平均/终点位移误差","task","轨迹预测的位置误差",[11]],
+["False reach","误伸手率","task","只看不碰时误判为伸手的比例",[10]],
+["MPKPE","平均关键点位置误差","task","全身跟踪误差",[13]],
+["SPL","路径长度加权成功率","task","同时衡量是否到达和路线效率",[9]],
+["Aria Pilot Dataset","Aria Pilot 数据集","task","Aria 眼镜的公开示例数据",[0]],
+["DROID","DROID","task","单臂机器人数据集",[8]],
+["Matterport3D","Matterport3D","task","室内 RGB-D 场景数据集",[9]],
+["Open X-Embodiment","Open X-Embodiment","task","多机器人数据集合集",[8]],
+["Action Chunking with Transformers (ACT)","ACT","task","经典的动作分块模仿学习架构",[2]],
+["AnyGrasp","AnyGrasp","task","抓取位姿生成器",[6]],
+["EgoAllo","EgoAllo","task","由头和手腕轨迹推断全身姿态",[13]],
+["SONIC","SONIC","task","全身控制器，用于对比方法",[13]]];
+/* ---------- picture kit: every drawing lives in a 120 x 90 box ---------- */
+/* classes: d dashed, g grey, f filled, w white fill, s soft fill, b bold, m moves on hover, u pulses on hover */
+const I=(()=>{const k=c=>c?` class="${c}"`:'',p=(d,c)=>`<path d="${d}"${k(c)}/>`,G=(x,y,s,q,c)=>`<g transform="translate(${x} ${y}) scale(${s||1})"${k(c)}>${q}</g>`;
+const l=(a,b,c,d,q)=>p(`M${a} ${b}L${c} ${d}`,q),c=(x,y,r,q)=>`<circle cx="${x}" cy="${y}" r="${r}"${k(q)}/>`,r=(x,y,w,h,q)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"${k(q)}/>`,t=(s,x,y,q)=>`<text x="${x}" y="${y}"${k(q)}>${s}</text>`;
+const ar=(a,b,c,d,q)=>{const n=Math.atan2(d-b,c-a),h=z=>`M${c} ${d}L${(c-5*Math.cos(n+z)).toFixed(1)} ${(d-5*Math.sin(n+z)).toFixed(1)}`;return l(a,b,c,d,q)+p(h(.5)+h(-.5),(q||'').replace(/[dm]/g,''))};
+const HP='M-7 16V6L-14 -2Q-15 -6 -11 -5L-6 0V-14Q-4 -17 -2.5 -14V-2V-17Q-.5 -20 1.5 -17V-2V-15Q3.5 -18 5.5 -15V-1V-10Q7.5 -13 9 -10V6Q9 12 7 16';
+const hand=(x,y,s,q)=>G(x,y,s,p(HP,'w '+(q||'')));
+const KP=[[0,14],[-6,8],[-10,2],[-13,-4],[-4,0],[-5,-7],[-5,-14],[0,-1],[0,-9],[0,-17],[4,0],[5,-7],[5,-14],[7,2],[9,-4],[10,-10]];
+const kp=(x,y,s)=>G(x,y,s,[1,4,7,10,13].map(i=>p(`M0 14L${KP[i]}L${KP[i+1]}L${KP[i+2]}`)).join('')+KP.map(a=>c(a[0],a[1],1.7,'f')).join(''));
+const gl=(x,y,s)=>G(x,y,s,p('M-17 -5h13v9h-13zM4 -5h13v9h-13z','w')+p('M-4 -2q4 -3 8 0M-17 -4l-5 -3M17 -4l5 -3'));
+const hd=(x,y,s)=>G(x,y,s,c(0,0,11,'w')+p('M-5 10v7M4 10v7')+r(5,-5,8,6,'w')+l(5,-3,-6,-3));
+const pe=(x,y,s,q)=>G(x,y,s,c(0,-17,5,'w')+p('M0 -12V4M0 -8L-8 0M0 -8L8 0M0 4L-6 18M0 4L6 18',q));
+const rb=(x,y,s)=>G(x,y,s,r(-5,-23,10,8,'w')+r(-7,-13,14,15,'w')+p('M-7 -10L-13 -3L-10 4M7 -10L13 -3L10 4M-4 2L-6 10L-5 18M4 2L6 10L5 18M-8 18h5M3 18h5')+c(-13,-3,1.7,'w')+c(13,-3,1.7,'w')+c(-6,10,1.7,'w')+c(6,10,1.7,'w')+c(-2,-19,.8,'f')+c(2,-19,.8,'f'));
+const gp=(x,y,o,s)=>G(x,y,s,p(`M0 -16V-8M-11 -8H11M${-o} -8V4l${o>3?2:0} 3M${o} -8V4l${o>3?-2:0} 3`));
+const am=(a,q)=>p('M'+a.map(v=>v.join(' ')).join('L'),q||'b')+a.map(v=>c(v[0],v[1],2.6,'w')).join('')+l(a[0][0]-8,a[0][1]+3,a[0][0]+8,a[0][1]+3);
+const cm=(x,y,s,a)=>`<g transform="translate(${x} ${y}) rotate(${a||0}) scale(${s||1})">${r(-7,-5,14,10,'w')}${p('M7 -2L13 -5V5L7 2')}</g>`;
+const cup=(x,y,s,q)=>G(x,y,s,p('M-6 -7L-5 7H5L6 -7Z','w '+(q||''))+p('M6 -4q6 1 -.5 7'));
+const ey=(x,y,s)=>G(x,y,s,p('M-13 0Q0 -11 13 0Q0 11 -13 0','w')+c(0,0,4)+c(0,0,1.6,'f'));
+const bx=(x,y,s,q)=>G(x,y,s,p('M-8 -4L0 -8L8 -4V5L0 9L-8 5ZM-8 -4L0 0L8 -4M0 0V9','w '+(q||'')));
+const ax=(x,y,s)=>G(x,y,s,ar(0,0,0,-15)+ar(0,0,14,4)+ar(0,0,-10,9));
+const db=(x,y,w,h)=>p(`M${x-w} ${y-h}V${y+h}A${w} 5 0 0 0 ${x+w} ${y+h}V${y-h}`,'w')+`<ellipse cx="${x}" cy="${y-h}" rx="${w}" ry="5" class="w"/>`+p(`M${x-w} ${y}A${w} 5 0 0 0 ${x+w} ${y}`,'g');
+const nn=(x,y,w,h,s)=>r(x-w/2,y-h/2,w,h,'w')+t(s,x,y+3);
+const fm=(x,y,w,h,q)=>r(x-w/2,y-h/2,w,h,q||'w');
+const film=(x,y,n,f)=>[...Array(n)].map((_,i)=>fm(x+i*24,y,21,17)+(f?f(x+i*24,y,i):'')).join('');
+const bars=(x,y,a,q)=>a.map((v,i)=>l(x+i*7,y,x+i*7,y-v,'b '+(q||''))).join('');
+const dots=(a,q)=>a.map(v=>c(v[0],v[1],1.6,q||'f')).join('');
+const tag=(x,y,s)=>r(x-s,y-s,2*s,2*s,'w')+r(x-s*.6,y-s*.6,s*.6,s*.6,'f')+r(x+s*.05,y+s*.05,s*.55,s*.55,'f')+r(x+s*.2,y-s*.6,s*.35,s*.35,'f');
+const say=(s,x,y,w)=>p(`M${x-w/2} ${y-8}h${w}v14h${-w+9}l-6 6v-6h-3z`,'w')+t(s,x,y+2);
+const no=(x,y,s)=>p(`M${x-s} ${y-s}L${x+s} ${y+s}M${x+s} ${y-s}L${x-s} ${y+s}`,'b'),ok=(x,y,s)=>p(`M${x-s} ${y}l${s*.7} ${s*.8}l${s*1.4} ${-s*1.7}`,'b');
+return{p,G,l,c,r,t,ar,hand,kp,gl,hd,pe,rb,gp,am,cm,cup,ey,bx,ax,db,nn,fm,film,bars,dots,tag,say,no,ok}})();
+const {p,G,l,c,r,t,ar,hand,kp,gl,hd,pe,rb,gp,am,cm,cup,ey,bx,ax,db,nn,fm,film,bars,dots,tag,say,no,ok}=I;
+const plus=(x,y)=>p(`M${x-4} ${y}h8M${x} ${y-4}v8`),table=(y,a,b)=>l(a||10,y,b||110,y);
+/* [term, drawing, plain English, plain Chinese] in the order best for learning */
+const DICT=[
+['The idea','基本概念',[
+['Egocentric vision',hd(20,40)+p('M34 37L62 16M34 37L62 66','d g')+fm(86,41,48,50)+hand(76,56,.8)+cup(97,46)+table(66,62,110),'The world as the wearer sees it: your own hands and what they touch.','戴着相机的人眼里的画面：自己的手，和手正在碰的东西。'],
+['Exocentric view',cm(18,24,1,25)+p('M32 24L64 14M30 34L58 74','d g')+pe(80,46,1.3)+cup(102,48,.8)+table(70,60,112),'The same scene filmed from outside, like a bystander’s camera.','旁观者的视角：相机架在外面，拍到整个人。'],
+['Imitation learning',pe(26,46,1.2)+cup(44,46,.8)+ar(54,46,70,46,'m d')+rb(92,48,1.2)+cup(112,52,.7),'Show the robot how, instead of writing rules for it.','不写规则，做给机器人看，让它照着学。'],
+['Vision-language-action',fm(16,24,22,18)+cup(16,24,.7)+say('pick it up',26,60,44)+ar(48,42,56,42)+nn(70,42,24,26,'VLA')+ar(83,42,91,42,'m d')+gp(104,46,6),'Picture and sentence go in, robot movement comes out.','看一张图、听一句话，直接输出机器人的动作。'],
+['World action model',fm(16,42,22,20)+cup(16,42,.7)+ar(29,42,37,42)+nn(50,42,24,26,'WAM')+ar(63,36,72,24)+ar(63,48,72,62)+film(84,20,2,(x,y,i)=>cup(x,y-i*4,.5))+bars(78,72,[8,14,10,5,9]),'Imagines what will be seen next and the action that causes it, together.','一边想象接下来会看到什么，一边给出造成它的动作。'],
+['Egocentric forecasting',film(18,28,2)+film(66,28,2).replace(/class="w"/g,'class="w d"')+p('M12 68Q36 52 58 62','b')+p('M58 62Q82 72 104 50','d m')+c(58,62,3,'f')+t('now',58,80),'From the last few seconds of first-person video, guess the next few.','根据刚才几秒的第一视角画面，猜佩戴者接下来怎么动。'],
+['Humanoid robot',rb(60,48,1.7),'A robot with a head, two arms and two legs, sized for human spaces.','有头、双臂、双腿的机器人，能用为人设计的环境。'],
+['Bimanual manipulation',hand(30,46,1.1)+G(90,46,1,G(0,0,'-1.1 1.1',p('M-7 16V6L-14 -2Q-15 -6 -11 -5L-6 0V-14Q-4 -17 -2.5 -14V-2V-17Q-.5 -20 1.5 -17V-2V-15Q3.5 -18 5.5 -15V-1V-10Q7.5 -13 9 -10V6Q9 12 7 16','w')))+r(48,30,24,30,'w')+p('M48 36h24'),'Two arms working together, as when opening a jar.','两只手臂配合干活，比如一手扶瓶、一手拧盖。'],
+['Dexterous manipulation',hand(52,48,1.7)+c(74,28,8,'w u')+p('M68 34q6 6 12 0','g'),'Fine work with many fingers, such as turning a small ball in the hand.','用多根手指做精细活，比如在手里转动小球。'],
+['Loco-manipulation',rb(48,44,1.4)+bx(74,48,1.1)+p('M10 72H110')+ar(86,62,106,62,'m d')+p('M16 60h12M12 52h12','g'),'Walking and handling things at the same time.','一边走路、一边搬东西，还要保持平衡。'],
+['Long-horizon task',c(12,44,3,'f')+[30,48,66,84].map(x=>c(x,44,5,'w')).join('')+c(106,44,7)+c(106,44,3,'f')+[15,35,53,71,89].map((x,i)=>ar(x,44,x+(i==4?9:9),44)).join('')+t('bag, open, pack, close',60,68),'A job made of many steps, where an early slip spoils the end.','要连着做很多步的任务，前面错一步，后面全受影响。'],
+['Active vision',bx(74,46,1.4)+r(56,24,6,44,'s')+cm(20,46,.9,0)+p('M30 46H56','d g')+cm(34,14,.9,35)+p('M44 20L70 40','d m')+p('M14 36Q14 22 24 16','g'),'Move the eyes to see better, like leaning to look behind a box.','主动挪动视线去看清楚，像探头看箱子后面。'],
+['Indoor wayfinding',p('M12 14H108V76H12ZM12 44H44M62 44H84M84 14V34M62 44V76')+p('M22 66V54H53V28H72','d m')+c(22,66,3,'f')+c(74,28,5)+c(74,28,2,'f'),'Finding your way to a room inside a building.','在楼里找路，走到想去的房间。'],
+['Social navigation',c(14,66,4,'f')+pe(44,30,.8)+pe(86,66,.75)+p('M18 62Q34 60 48 58T76 42T100 27','d m')+c(104,24,5),'Reaching a place without bumping into or crowding people.','走向目的地，同时不撞到人、不挤到人。'],
+['Interaction-aware navigation',rb(26,52,1)+ar(40,66,104,66,'d')+pe(80,34,.9)+say('hi',100,14,20)+ar(40,34,66,28,'m'),'Keeps walking to the goal but turns to face someone who speaks.','继续往目的地走，但有人说话时会转头看向他。'],
+['Object affordance',p('M30 26H66L62 70H34Z','w')+p('M66 34Q88 34 84 48Q80 58 64 56','b u')+hand(100,46,.8)+t('grab here',88,80),'What an object invites you to do: a handle says “hold me”.','物体“邀请”你怎么用它：杯把意味着可以握。'],
+['Articulated object',r(24,16,40,58,'w')+p('M64 16L92 26V84L64 74','w')+c(86,54,2,'f')+p('M100 30Q104 50 98 70','d m')+c(64,22,2,'f')+c(64,68,2,'f'),'A thing with moving joints, like a cupboard door.','带活动关节的物体，比如柜门、抽屉、折叠椅。'],
+['Skill proficiency estimation',pe(24,48,1.1)+pe(58,48,1.1)+[0,1,2].map(i=>c(18+i*6,78,2,i?'':'f')).join('')+[0,1,2].map(i=>c(52+i*6,78,2,'f')).join('')+p('M80 62V52M90 62V40M100 62V24','b'),'Judging from video how skilled a person is.','看视频判断一个人做得熟不熟练。']]],
+['Recording a person','采集设备',[
+['Smart glasses',gl(60,42,2.1)+c(28,34,2.5,'f u'),'Ordinary-looking glasses with cameras and sensors inside.','看着像普通眼镜，里面装了相机和传感器。'],
+['Project Aria glasses',gl(60,46,2)+c(27,37,2.4,'f')+c(93,37,2.4,'f')+c(36,35,1.6)+l(27,34,18,18,'g')+t('scene',20,14)+l(93,34,100,18,'g')+t('colour',98,14)+l(60,46,60,68,'g')+t('eyes, motion, sound',60,78),'Meta’s research glasses that record many signals at once.','Meta 的研究用眼镜，同时记录画面、眼动、运动和声音。'],
+['Head-mounted camera',c(52,48,18,'w')+p('M34 42H70','b')+cm(76,38,1)+p('M92 34L112 22M92 42L112 58','d g')+p('M44 65v14M60 65v14'),'A camera on the head, so the video follows the wearer’s view.','戴在头上的相机，画面跟着人的视线走。'],
+['Wrist camera',am([[14,72],[34,34],[70,30]])+gp(84,50,7,1.1)+l(70,30,84,32)+cm(100,38,.7,90)+p('M96 50L78 72M104 50L112 72','d g')+bx(86,72,.8),'A small camera on the robot’s wrist for a close look at the grasp.','装在机器人手腕上的小相机，近距离看清抓取。'],
+['Eye-tracking camera',ey(72,44,2)+cm(24,66,1,-28)+p('M36 58L62 48','d m'),'A camera facing inward that watches where the eye points.','朝里拍眼睛的相机，用来判断人在看哪里。'],
+['SLAM / mono scene camera',cm(24,30,1,-15)+cm(24,60,1,15)+p('M38 26L104 8M38 32L104 56M38 58L104 32M38 64L104 82','d g')+dots([[82,30],[88,44],[78,52],[96,38],[92,60]]),'Wide black-and-white cameras used for finding position, not for pretty pictures.','视野很宽的黑白相机，用来定位，不是为了拍得好看。'],
+['Inertial measurement unit',r(44,34,32,24,'w')+p('M48 34v-5M56 34v-5M64 34v-5M72 34v-5M48 58v5M56 58v5M64 58v5M72 58v5','g')+ax(60,48,.6)+p('M26 58A36 36 0 0 1 32 24','m')+p('M94 24A36 36 0 0 1 94 62','m')+t('tilt, turn, shake',60,82),'A chip that feels turning and shaking, like the one in your phone.','能感觉转动和晃动的芯片，手机里也有一个。'],
+['Motion tracker',pe(56,46,1.7)+[[42,46],[70,46],[56,22],[46,76],[66,76]].map(a=>c(a[0],a[1],4,'w u')+c(a[0],a[1],1.5,'f')).join(''),'Small devices strapped on, so a system knows where each body part is.','绑在身上的小装置，让系统知道各部位在哪。'],
+['Data glove',hand(56,46,1.9)+[[48,20],[56,14],[63,18],[69,28],[34,40]].map(a=>c(a[0],a[1],2.3,'f u')).join('')+p('M50 76H64V82H50Z','s')+p('M64 79Q90 82 100 60','g'),'A glove with sensors that records how every finger bends.','带传感器的手套，记录每根手指怎么弯。'],
+['Handheld interface',hand(34,56,1.1)+p('M40 46L64 40','b')+G(78,40,1,p('M-14 0H-4M-4 -11V11M-4 -9H8l3 2M-4 9H8l3 -2'))+cm(66,22,.7)+cup(102,40,.8),'A gripper you hold yourself, so your demo already looks like a robot’s.','人手里拿着夹爪做示范，动作天然像机器人。'],
+['Parallel gripper',gp(60,44,12,1.7)+ar(30,46,38,46,'m')+ar(90,46,82,46,'m')+bx(60,58,.8),'Two straight fingers that open and close. The simplest robot hand.','两根手指一开一合，最简单的机器人手。'],
+['Dexterous robot hand',r(46,50,28,24,'w')+[[48,50,42,32,46,16],[56,50,54,28,56,10],[64,50,66,28,66,12],[72,50,78,34,78,20],[46,62,32,54,28,42]].map(a=>p(`M${a[0]} ${a[1]}L${a[2]} ${a[3]}L${a[4]} ${a[5]}`,'b')+c(a[2],a[3],2.4,'w')+c(a[0],a[1],2.4,'w')).join('')+p('M52 74v10M68 74v10'),'A robot hand with several jointed fingers.','有多根带关节手指的机器人手。'],
+['Perception arm',am([[24,74],[20,44],[42,22]],'')+cm(54,24,1,20)+am([[88,74],[96,46],[80,38]])+gp(76,56,5,.8)+p('M66 32L74 54','d m')+t('looks',22,14)+t('works',98,28),'An extra robot arm that only holds the camera and moves like a head.','专门举着相机的手臂，像人转头一样找视角。'],
+['Unitree G1',rb(60,50,1.6)+t('G1',60,51),'A widely used humanoid robot, about the size of a child.','研究里常用的一款人形机器人，个头接近孩子。'],
+['Franka Panda',am([[40,76],[40,50],[56,26],[82,30]])+gp(84,50,6)+l(82,30,84,36),'A common single robot arm with seven joints, found in many labs.','很多实验室都有的单臂机器人，有七个关节。']]],
+['Seeing in 3D','感知与三维',[
+['SLAM',p('M14 70Q30 30 54 46T100 26','d m')+cm(100,24,.8,-15)+dots([[26,24],[40,18],[62,20],[74,66],[88,58],[50,74],[34,62],[104,50]])+p('M96 28L62 20M96 30L88 58','g'),'Draws a map of an unknown place while tracking where you are in it.','走进陌生地方，一边画地图，一边知道自己在图上哪里。'],
+['Visual-inertial odometry',cm(22,28,.9)+r(12,54,20,14,'w')+t('IMU',22,64)+ar(38,30,54,42)+ar(36,60,54,48)+p('M58 46Q72 24 84 44T110 36','b m'),'Combines the camera with the motion chip to track movement smoothly.','相机加运动芯片一起算，走到哪都跟得稳。'],
+['Hand tracking',fm(40,45,60,60)+hand(40,48,1.3)+ar(74,45,84,45,'m')+kp(100,48,.9),'Turns the hand in a video into its 3D shape, frame by frame.','从视频里逐帧还原手的三维姿势。'],
+['3D hand keypoints',kp(60,46,2)+t('21',100,24),'A hand reduced to dots at the joints, usually 21.','把手简化成一组关节点，通常 21 个。'],
+['Camera pose estimation',bx(84,50,1.8)+cm(22,24,.9,28)+cm(20,68,.9,-14)+p('M34 32L70 46M34 64L70 54','d g')+t('where was I?',50,14),'Works out where the camera stood and which way it faced.','反推拍这张照片时，相机在哪、朝哪。'],
+['Six degrees of freedom',bx(60,46,1.5)+ar(60,28,60,8)+ar(78,50,104,58)+ar(42,50,18,58)+p('M48 14A14 5 0 0 0 72 14','m')+p('M94 44A5 11 0 0 1 90 64','m')+p('M28 44A5 11 0 0 0 32 64','m'),'Move three ways, turn three ways: all a rigid thing can do.','三个方向移动，加三个方向转动，这就是刚体的全部动法。'],
+['Head pose',hd(56,44,1.8)+ar(56,44,102,32,'m')+ar(56,44,56,8,'g')+p('M78 70A34 12 0 0 1 36 72','m'),'Where the head is and which way it faces.','头在哪里、朝哪个方向。'],
+['Point cloud',dots([...Array(20)].map((_,i)=>[60+Math.cos(i*.314)*24,20+Math.sin(i*.314)*6]).concat([0,1,2,3,4].flatMap(k=>[-1,-.6,-.2,.2,.6,1].map(u=>[60+u*(23-k*1.5),30+k*10+(1-u*u)*5])),[[86,30],[93,34],[96,42],[93,50],[84,54]]).map(a=>a.map(v=>+v.toFixed(1)))),'A 3D shape drawn with nothing but dots.','不画线、不画面，只用一堆三维点表示物体。'],
+['Point-based representation',cup(28,44,2)+ar(48,44,60,44,'m')+dots([[78,30],[96,30],[80,44],[94,44],[82,58],[92,58],[104,40]]),'Keeps only a few key points of the object and forgets the pixels.','只留物体上的几个关键点，扔掉像素。'],
+['Fiducial marker',p('M18 66L46 40H104L82 66Z','w')+tag(62,52,8)+cm(24,18,.9,40)+p('M34 26L56 46','d m')+ax(98,30,.7),'A printed black-and-white tag that tells every camera “this is the origin”.','印着黑白图案的标签，告诉所有相机：这里是原点。'],
+['Object pose estimation',fm(38,45,54,54)+cup(38,46,1.6)+ar(70,45,80,45,'m')+cup(98,54,1.1)+ax(98,54,1.1),'Finds where an object is and how it is turned.','算出物体在哪、朝向哪边。'],
+['Cross-view translation',fm(28,45,44,40)+pe(28,46,.9)+ar(54,45,66,45,'m d')+fm(92,45,44,40)+hand(84,54,.7)+cup(102,46,.8)+t('outside',28,80)+t('own eyes',92,80),'Given the outside view, draws what the person would see, or the reverse.','给一段旁观画面，画出当事人眼中的样子，也可以反过来。'],
+['Parametric body',G(28,46,1.5,p('M0 -22a5 5 0 1 0 .1 0M-7 -9Q0 -13 7 -9L12 4M-7 -9L-12 4M-6 -9V6L-5 20M6 -9V6L5 20M0 7L-1 20','w'))+[0,1,2].map(i=>l(62,28+i*16,106,28+i*16,'g')+c(74+i*11,28+i*16,4,'w u')).join('')+t('a few numbers',84,78),'A body shape controlled by a few dials: taller, thinner, arm up.','用几个“旋钮”控制的人体模型：高一点、瘦一点、抬手。'],
+['Spatial audio',c(60,50,13,'w')+p('M46 46q-5 4 0 8M74 46q5 4 0 8')+p('M94 20q6 6 4 14M102 14q9 9 6 24M86 26q3 3 2 7','m')+c(82,34,2.5,'f')+l(80,36,72,44,'d g'),'Sound that keeps its direction, so you can tell where it came from.','保留方向感的声音，能听出声源在哪边。']]],
+['Gaze and attention','注视与意图',[
+['Eye gaze',ey(26,40,1.6)+p('M46 40H88','d m')+cup(100,42,1.2)+c(98,40,13,'g u'),'Where someone is looking. The eyes usually arrive before the hand.','人正在看哪里。眼睛往往比手先到。'],
+['Gaze token',[0,1,2,3].map(i=>[0,1,2].map(j=>r(24+i*18,18+j*18,16,16,i==2&&j==1?'f u':'w')).join('')).join('')+p('M68 44L100 72','g')+t('look',104,82),'Marks the looked-at square of the image as a special input.','把人正在看的那一小块图像标出来，当作特别输入。'],
+['Gaze-centered crop',fm(42,45,64,54)+cup(54,40,.9)+bx(24,58,.8)+r(42,28,24,24,'b')+ar(78,45,86,45,'m')+fm(103,45,28,28)+cup(103,45,1.4),'Cuts out just the part being looked at and zooms in.','只裁下正在看的那部分，放大来看。'],
+['Gaze forecasting',ey(20,42,1.2)+cup(56,58,.9)+bx(96,28,1)+p('M34 44L48 54')+p('M34 40L84 28','d m')+t('next?',74,20),'Guesses what the person will look at next.','猜这个人下一眼会看哪里。'],
+['Active speaker',pe(24,50,1.1)+pe(60,50,1.1)+pe(96,50,1.1)+p('M68 26q4 4 0 9M73 22q7 8 0 16','m')+c(60,31,10,'u'),'Which person in the group is talking right now.','一群人里，现在是谁在说话。'],
+['Reaction window',l(12,50,108,50)+r(40,40,38,20,'s')+l(40,34,40,66)+l(78,34,78,66)+c(40,34,2.5,'f')+t('hello!',40,28)+t('too late',94,76)+t('turn now',61,53),'The short time you have to turn toward a speaker before it feels rude.','别人开口后，必须在这段短时间内转过去看他。']]],
+['Making data','数据采集与标注',[
+['Human demonstrations',cm(16,26,.9,20)+p('M28 30L46 38','d g')+pe(66,46,1.4)+cup(88,44)+table(74,46,108)+c(104,16,3,'f u'),'Recordings of people doing the task, used as lessons.','把人做任务的过程录下来，当教材。'],
+['Teleoperation',pe(24,46,1.2)+r(32,44,12,7,'w')+p('M46 40Q60 22 76 36','d m')+rb(94,48,1.2),'A person remote-controls the robot, and the robot’s motion is recorded.','人远程操控机器人干活，同时把过程录下来。'],
+['Bare-hand',hand(40,46,1.6)+cup(68,40,1.2)+G(98,48,1,gp(0,0,6,.9))+no(98,46,13),'Demonstrate with your own hands, no robot and no special tool.','徒手示范，不需要机器人，也不用拿设备。'],
+['Hand-object trajectory',p('M18 66Q34 14 62 30T106 56','d m')+hand(18,58,.6)+hand(62,30,.6)+cup(106,54,.9)+dots([[30,37],[46,24],[80,46]]),'The path of the hand and of the object through space over time.','手和物体随时间在空间里走过的路线。'],
+['Egocentric data pyramid',p('M36 12L66 76H6Z','w')+l(26,33,46,33)+l(16,55,56,55)+l(44,24,70,24,'g')+l(54,46,70,46,'g')+l(62,68,70,68,'g')+t('robot-like',90,27)+t('hands labelled',95,49)+t('any video',89,71),'A little perfect data on top, a lot of rough data below.','塔尖是少量最好的数据，塔底是大量粗糙的数据。'],
+['Action quality control',p('M20 14H72L52 42V58H40V42Z','w')+dots([[34,20],[46,24],[58,20]])+ar(46,60,46,80,'m')+ok(66,72,6)+p('M80 26q8 14 6 26l6 -14l4 24','g')+no(92,66,6),'Throws out shaky or impossible motion before training.','训练前先筛掉抖动或不可能的动作。'],
+['Narrate-and-act',pe(38,50,1.4)+cup(60,48)+say('now I pour',82,20,50)+table(78,16,76),'People say what they are doing while they do it.','一边做，一边把正在做的事说出来。'],
+['Atomic action description',l(10,56,110,56)+[22,52,82].map((x,i)=>l(x,50,x,62)+t(['reach','grip','lift'][i],x,42)).join('')+t('0:01',22,74)+t('0:02',52,74)+t('0:03',82,74),'One short sentence per tiny action, with its exact time.','给每个小动作写一句话，并标上准确时间。'],
+['Keystep',[0,1,2,3].map(i=>p(`M${16+i*24} ${74-i*14}h24v-14`)).join('')+c(28,68,4,'w')+c(52,54,4,'f u')+c(76,40,4,'w')+c(100,26,4,'w')+t('crack egg',36,24),'One meaningful step in a recipe-like process.','像菜谱里的一步，比如“打鸡蛋”。'],
+['Subtask annotation',l(10,40,110,40)+r(12,32,28,16,'s')+r(42,32,34,16,'w')+r(78,32,30,16,'s')+t('open',26,43)+t('fill',59,43)+t('close',93,43)+t('pack a bag',60,72)+p('M26 52V60H93V52M60 60v4','g'),'Labels showing which part of the job each stretch of video belongs to.','给视频分段贴标签：这段在开、这段在装、这段在关。'],
+['Action supervision',film(18,30,4)+[18,42,66,90].map(x=>ar(x-4,60,x+5,54,'b')).join('')+t('the answer key',56,78),'Training with the correct motion given for every frame.','每一帧都附上正确动作，像带答案的练习册。'],
+['Video-only supervision',film(18,30,4)+[18,42,66,90].map(x=>t('?',x,62)).join('')+t('no answer key',56,78),'Learning only from what happens in the video, with no motion labels.','只有视频、没有动作答案，靠看画面变化来学。'],
+['VRS format',p('M30 8H76L90 22V82H30Z','w')+p('M76 8V22H90')+[34,46,58,70].map((y,i)=>p(`M38 ${y}h44`,'g')+dots([[42+i*7,y],[60+i*5,y]])).join('')+t('VRS',54,24),'One file that keeps all sensor streams lined up in time.','一个文件装下所有传感器数据，并按时间对齐。'],
+['LeRobot format',p('M30 8H76L90 22V82H30Z','w')+p('M76 8V22H90')+gp(50,44,5,.8)+p('M66 36h16M66 44h16M66 52h16M40 66h42','g'),'A shared file layout for robot demos, so tools can read each other’s data.','机器人示范数据的通用格式，大家的工具都能读。']]],
+['Crossing bodies','跨本体迁移',[
+['Human-to-robot transfer',hand(24,46,1.3)+cup(42,34,.8)+ar(54,46,72,46,'b m')+G(94,42,1,gp(0,0,7,1.3))+cup(94,54,.8),'Skills recorded from people end up working on a robot.','从人身上录下的本事，最后在机器人上用起来。'],
+['Embodiment gap',hand(28,46,1.6)+t('≠',60,52,'big')+gp(92,48,9,1.6)+t('5 fingers',28,84)+t('2 fingers',92,84),'A person and a robot have different bodies, so copying is not direct.','人和机器人身体不一样，动作没法直接照抄。'],
+['Cross-embodiment',nn(60,20,40,18,'one brain')+l(50,30,24,42)+l(60,30,60,42)+l(70,30,96,42)+am([[24,78],[18,62],[30,50]])+rb(60,64,.8)+gp(96,64,6),'One policy that can drive many different robots.','一个大脑，能开很多种不同的机器人。'],
+['Embodiment-agnostic',G(24,30,1,hand(0,0,.9))+gp(24,72,5,.9)+ar(42,32,58,42)+ar(42,66,58,52)+c(76,47,14,'w u')+dots([[72,44],[80,44],[76,52]])+t('same code',76,76),'Describes a motion without saying whose body made it.','只描述动作本身，看不出是人做的还是机器人做的。'],
+['Human-robot alignment',fm(30,34,40,34)+hand(30,40,.8)+fm(90,34,40,34)+gp(90,38,5,.9)+p('M30 58V66H90V58','m')+t('view, speed, style',60,80),'Makes human recordings look and move like robot ones before mixing them.','先让人类数据在视角、速度上接近机器人，再混在一起。'],
+['Motion retargeting',am([[22,76],[16,44],[40,26]],'')+t('human',24,88)+ar(50,44,64,44,'m')+am([[84,76],[74,58],[90,40],[104,26]])+t('robot',90,88)+c(40,26,5,'u')+c(104,26,5,'u'),'Rewrites a human motion so that a differently shaped robot reaches the same place.','把人的动作“改写”给身材不同的机器人，让手到达同一处。'],
+['Zero-shot transfer',film(18,30,2,(x,y)=>hand(x,y+2,.35))+ar(56,30,72,30,'m')+rb(94,40,1.1)+ok(110,18,5)+t('0 robot lessons',60,80),'Works on the robot the first time, with no robot practice.','从没在机器人上练过，第一次就能用。'],
+['One-shot adaptation',c(26,42,15,'w')+t('×1',26,46)+ar(46,42,60,42,'m')+rb(86,46,1.3)+ok(108,24,5),'Learns a new task from a single example.','只看一遍示范，就学会新任务。'],
+['Co-training',hand(20,24,.8)+gp(20,68,5,.8)+ar(36,28,52,40)+ar(36,64,52,50)+nn(70,45,32,24,'model')+ar(88,45,104,45,'m'),'Human data and robot data are studied in the same class.','人的数据和机器人的数据放在同一堂课里一起学。'],
+['Motor prior',p('M14 70Q30 20 46 60T78 40','g')+p('M14 74Q34 34 50 62T84 44','g')+p('M14 66Q30 28 48 58T82 42','b')+ar(86,42,104,32,'m')+t('habits',50,84),'Movement habits already learned, so a new task does not start from zero.','已经练出来的动作习惯，学新任务不用从零开始。'],
+['Motion intent',cup(92,46,1.4)+hand(30,28,.8)+gp(30,72,5,.8)+ar(44,30,78,42,'m')+ar(44,64,78,52,'m')+t('same goal',62,16),'What the motion is for. People and robots can share it even if limbs differ.','动作的目的。手脚不同，目的可以相同。'],
+['Unified action space',[0,1,2,3,4,5,6,7].map(i=>r(16+i*11,38,10,14,i<4?'w':i<6?'s':'w g')).join('')+hand(34,20,.55)+gp(76,24,4,.7)+t('one table for all bodies',60,74),'One fixed list of numbers that any body’s action can be written into.','一张固定的表格，不管什么身体，动作都填进同一张表。'],
+['Egocentric canonicalization',hd(24,46,1)+ax(40,42,.9)+hand(84,32,.8)+gp(84,68,5,.8)+p('M46 40L70 34M46 48L72 62','d m'),'Measures everything from the viewer’s own eyes, so “left” means the same for all.','一律从观察者的眼睛出发量位置，大家的“左边”就一致了。'],
+['Object-centric policy',cup(24,60,1.1)+p('M32 50Q56 6 86 44','d m')+cup(92,54,1.1,'u')+hand(58,72,.6,'g')+t('watch the cup',56,14),'Plans how the object should move, and leaves the hand to follow.','只规划物体该怎么动，手跟着配合就行。'],
+['Virtual gripper overlay',hand(60,50,1.7,'g')+p('M46 14V42M74 14V42M46 14H74M60 14V4','b u'),'Draws the same simple gripper over hand and robot, so they look alike.','在人手和机器手上都画同样的夹爪，看起来就一样了。'],
+['Visual masking',fm(30,45,48,48)+hand(30,48,1.1)+ar(58,45,68,45,'m')+fm(94,45,44,48)+r(82,32,24,36,'f')+cup(108,36,.6),'Blacks out the hand or arm, so the model cannot get distracted by it.','把手或机械臂涂黑，让模型别被外观带偏。'],
+['Arm inpainting',fm(28,45,44,44)+hand(28,52,.9)+cup(42,34,.6)+ar(53,45,65,45,'m')+fm(92,45,44,44)+cup(106,34,.6)+p('M80 60Q86 34 94 60','d g'),'Erases the human arm and fills in the background, as if it was never there.','把人的手臂擦掉，再补上背景，像从没出现过。'],
+['Ego-to-robot video',fm(28,45,44,44)+hand(28,50,1)+ar(53,45,65,45,'m')+fm(92,45,44,44)+gp(92,50,7,1.1),'Repaints a human video so it seems a robot did the task.','把人的视频重画一遍，看起来像机器人做的。']]],
+['Moving','动作与控制',[
+['Action chunking',c(16,48,4,'f')+p('M24 34H104V62H24Z','d g')+[32,46,60,74,88].map((x,i)=>ar(x,54-i%2*6,x+10,46+i%2*4,'m')).join('')+t('one decision, many moves',60,80),'Decides a short run of moves at once, not one twitch at a time.','一次决定接下来一小串动作，而不是一步一想。'],
+['Temporal aggregation',p('M14 60Q40 20 70 40','g')+p('M26 52Q52 24 86 44','g')+p('M40 40Q70 30 102 50','g')+p('M14 58Q46 26 72 40T102 50','b m')+t('blend the overlaps',60,78),'Averages overlapping plans so the motion stays smooth.','把几次重叠的计划融合起来，动作更顺。'],
+['End-effector pose',am([[20,76],[24,42],[60,22]])+gp(84,44,7,1.2)+l(60,22,84,25)+ax(84,56,.9)+c(84,56,3,'f u'),'Where the robot’s “hand” is and how it is tilted.','机器人的“手”在哪里、怎么倾斜。'],
+['Joint-space control',am([[30,74],[36,42],[66,30],[92,50]])+p('M48 74A18 18 0 0 0 38 58','m')+p('M48 30A14 14 0 0 1 48 50','m')+p('M80 26A16 16 0 0 1 80 46','m')+t('35°',56,66)+t('60°',64,18),'Tells each joint its angle, instead of telling the hand where to go.','直接告诉每个关节转多少度，而不是告诉手去哪。'],
+['Relative wrist motion',hand(26,56,.8,'g')+hand(52,46,.8,'g')+hand(82,40,.9)+ar(32,34,46,28,'m')+ar(58,24,76,18,'m')+t('+3 cm',42,18)+t('+4 cm',80,10),'Records how far the wrist moved since the last frame, not its position.','只记手腕比上一刻挪了多少，不记绝对位置。'],
+['Gripper aperture',gp(60,40,14,1.5)+l(39,64,81,64)+l(39,60,39,68)+l(81,60,81,68)+t('how wide',60,80),'How far open the gripper is, often read from thumb-to-finger distance.','夹爪张开多大，常用拇指到食指的距离来换算。'],
+['SE(3)',bx(28,56,1.2)+ax(28,56,.9)+p('M40 44Q58 18 80 30','d m')+G(92,40,1,`<g transform="rotate(35)">${bx(0,0,1.2)}${ax(0,0,.9)}</g>`)+t('shift + turn',60,82),'The maths name for “move it here and turn it this way”.','“挪到这里，再转成这样”的数学说法。'],
+['6D rotation representation',c(40,44,24,'g')+ar(40,44,62,34,'b')+ar(40,44,34,20,'b')+ar(40,44,26,60,'d')+t('2 arrows',94,38)+t('give the 3rd',94,54),'Describes a rotation with two arrows. Small turns stay small changes, so it is easier to learn.','用两根箭头描述转动。小转动只带来小变化，网络更好学。'],
+['Proprioception',rb(60,48,1.6)+[[39,43],[81,43],[50,64],[70,64]].map(a=>c(a[0],a[1],5,'u')).join('')+r(54,15,12,5,'w wo')+p('M54.5 18h4M61.5 18h4')+t('eyes closed',60,7),'Knowing where your limbs are with your eyes closed.','闭着眼也知道自己手脚在哪。'],
+['Inverse kinematics',am([[24,74],[34,40],[66,28]],'d')+c(90,40,7)+c(90,40,2.5,'f')+l(66,28,84,38,'d')+t('?',22,46)+t('?',50,20)+t('goal',96,24)+ar(96,60,56,60,'m'),'You know where the hand must be. Solve for the joint angles.','已知手要到哪，反过来求每个关节转多少。'],
+['Forward kinematics',am([[24,74],[34,40],[66,28],[90,42]])+c(90,42,7,'d u')+t('30°',44,58)+t('70°',42,28)+ar(40,84,88,84,'m')+t('?',104,38),'You know the joint angles. Work out where the hand ends up.','已知每个关节的角度，算出手最后在哪。'],
+['Inverse dynamics',am([[26,74],[36,42],[72,34]])+bx(84,46,1)+ar(84,58,84,76,'b m')+p('M22 58A18 18 0 0 1 24 44','b')+t('force?',12,38),'Given the motion, works out how hard each motor must push.','已知要做的动作，算每个电机要出多大力。'],
+['Torque limit',c(44,48,26,'w')+p('M24 62A26 26 0 1 1 64 62')+l(44,48,60,32,'b m')+p('M62 30L68 24','b')+t('max',78,22)+t('motor strength',60,86),'The most a motor can push. Ask for more and the plan fails.','电机最大能使多大劲，超过了就做不到。'],
+['Closed-loop policy',ey(28,26,1.1)+gp(92,34,6,1.1)+p('M44 20Q62 8 78 20','m')+p('M88 56Q60 82 32 44','m')+ar(78,20,80,23)+ar(34,48,31,42)+t('look',28,10)+t('act',108,34),'Look, act, look again. It corrects itself as it goes.','看一眼、动一下、再看一眼，边做边纠正。'],
+['Whole-body control',rb(56,46,1.6)+p('M36 14Q14 46 36 78M76 14Q98 46 76 78','d m')+t('all joints',104,48),'Legs, waist and arms move as one, so lifting does not tip it over.','腿、腰、手一起协调，搬东西也不会摔。'],
+['Trajectory optimization',c(16,66,3,'f')+c(104,30,5)+c(60,50,10,'s')+p('M16 66Q40 70 60 50T104 30','g')+p('M16 66Q30 10 104 30','g')+p('M16 66Q52 22 104 30','b m'),'Tries many paths and keeps the best one that breaks no rule.','试很多条路线，留下不违反限制的最好那条。'],
+['Iterative learning control',p('M14 24H104','g')+p('M14 62Q34 16 54 48T104 40','g')+p('M14 46Q34 18 54 36T104 30','g')+p('M14 30Q34 20 54 28T104 25','b')+t('try 1',20,74)+t('try 3',98,14),'Repeats the same motion and trims the error a little each time.','同一动作反复练，每次把误差修小一点。'],
+['Kinematic reference',G(40,46,1.4,p('M0 -22a5 5 0 1 0 .1 0M0 -12V4M0 -8L-8 0M0 -8L10 -12M0 4L-6 18M0 4L6 18','d g'))+rb(84,46,1.3)+ar(54,46,66,46,'m')+t('a sketch to follow',60,86),'A target motion that shows the pose but ignores balance and force.','只管姿势、不管平衡和用力的动作草图。'],
+['Behavior foundation model',nn(60,42,40,28,'BFM')+l(40,32,22,18)+l(40,52,22,68)+l(80,32,98,18)+l(80,52,98,68)+t('walk',16,14)+t('reach',16,80)+t('squat',104,14)+t('turn',104,80),'A body controller trained on many motions, then reused for new ones.','学过大量动作的“身体控制器”，遇到新动作可以直接用。']]],
+['Learning','学习方法',[
+['Behavior cloning',fm(26,30,30,24)+cup(26,30,.7)+ar(44,30,58,30)+gp(74,34,5,.9)+t('seen this',26,58)+t('do that',74,58)+p('M92 24h14M92 32h14M92 40h14','g')+t('copy, line by line',60,80),'The simplest imitation: for this view, copy that action.','最直接的模仿：看到这个画面，就照抄那个动作。'],
+['Flow matching',dots([[12,24],[18,44],[10,62],[24,34],[22,68],[16,54],[28,20]],'g')+[[24,34,70,44],[18,44,80,34],[22,68,60,56],[28,20,92,28],[16,54,104,30]].map(a=>ar(...a,'m d')).join('')+p('M58 58Q76 24 106 30','b')+t('noise',18,84)+t('action',88,84),'Learns arrows that carry random dots straight onto a good motion.','学会一组箭头，把乱点一路推成一条像样的动作。'],
+['Diffusion policy',[0,1,2,3].map(i=>{const k=(3-i)*5;return p(`M${8+i*28} ${48+k*.8}l5 ${-10-k}l5 ${k*1.6}l5 ${-10-k*.6}l5 ${8+k}`,i==3?'b':'g')}).join('')+[33,61,89].map(x=>t('›',x+2,74)).join('')+t('noisy',18,84)+t('clean',102,84),'Starts from scribble and cleans it step by step into a motion.','从一团乱线开始，一步步擦干净，变成动作。'],
+['World modeling',fm(20,36,26,22)+cup(20,36,.7)+hand(32,44,.4)+ar(36,36,46,36)+c(78,34,28,'d g')+fm(68,34,20,17)+cup(68,31,.5)+fm(92,34,20,17)+cup(92,28,.5)+t('imagine what happens',60,80),'Learns how the world changes, by guessing the next pictures.','靠猜下一张画面，学会世界会怎么变化。'],
+['Scaling law',p('M16 10V74H110')+p('M20 24Q40 58 106 66','b m')+dots([[24,31],[36,46],[54,57],[78,63]])+t('error',34,14)+t('more data',88,84),'More data gives steadily less error, so you can predict the payoff.','数据越多误差越小，而且规律稳定，能提前估算收益。'],
+['Language action',am([[14,70],[20,44],[40,36]])+say('move left 5 cm, close',74,22,82)+ar(60,38,44,46,'m')+t('motion as words',72,72),'Writes the movement as a sentence before doing it.','先把动作写成一句话，再去执行。'],
+['Knowledge insulation',nn(26,44,34,28,'VLM')+nn(96,44,34,28,'action')+ar(45,36,76,36)+p('M76 52H64','m')+p('M60 22V70','b')+no(60,53,4)+t('no back-talk',60,84),'Action training may read the language model but may not disturb it.','动作模块可以读语言模型，但训练时不许改动它。'],
+['Real-to-sim',fm(28,42,44,38)+cup(28,44,1.1)+ar(53,42,65,42,'m')+fm(92,42,44,38)+p('M70 52H114M76 23V61M92 23V61M108 23V61M70 32H114','g')+cup(92,44,1.1)+t('real',28,76)+t('copy inside a computer',84,76),'Rebuilds a real scene inside a simulator, where trying is free.','把真实场景搬进电脑里重建，随便试不怕坏。'],
+['Physics simulation',fm(60,42,92,62)+l(18,62,102,62)+bx(40,54,1.1)+c(76,24,6,'w')+ar(76,34,76,54,'m d')+t('gravity on',40,20),'A virtual world with gravity and contact, for safe practice.','带重力和碰撞的虚拟世界，让机器人安全地练习。']]],
+['Inside the model','模型结构',[
+['Action expert',nn(34,44,40,34,'big model')+nn(80,44,24,20,'act')+ar(55,44,67,44)+ar(93,44,108,44,'b m')+t('small and fast',84,70),'A small part of the network whose only job is producing motion.','网络里专管动作的小模块，小而快。'],
+['Video expert',nn(28,44,34,24,'video')+ar(46,44,54,44)+film(68,44,2,(x,y,i)=>cup(x,y-i*4,.5))+t('pictures the future',64,72),'The part of the network that imagines the next frames.','网络里专门想象后续画面的模块。'],
+['Mixture-of-Transformers',nn(30,24,40,18,'video')+nn(90,24,40,18,'action')+nn(30,66,40,18,'video')+nn(90,66,40,18,'action')+p('M30 33V57M90 33V57')+p('M36 45H84','b m')+t('attention',60,42),'Specialists with their own weights who talk at every layer.','几个专家各有各的参数，但每一层都互相交流。'],
+['Embodiment-specific adapter',nn(60,22,56,18,'shared model')+[24,60,96].map((x,i)=>p(`M60 31L${x} 48`)+p(`M${x-9} 48h18v8h-6v6h-6v-6h-6z`,'w')).join('')+t('arm',24,78)+t('hand',60,78)+t('G1',96,78),'A small plug that fits one shared model to one kind of robot.','像转接头：同一个模型，插上不同的头就能接不同机器人。'],
+['Hierarchical policy',nn(60,18,56,18,'plan: make tea')+l(48,27,26,46)+l(60,27,60,46)+l(72,27,94,46)+nn(26,56,30,16,'reach')+nn(60,56,30,16,'pour')+nn(94,56,30,16,'place'),'A manager picks the steps, and workers carry them out.','上层像经理定步骤，下层像员工去执行。'],
+['Action tokenizer',p('M8 50Q22 14 36 46T62 36','b')+ar(66,42,76,42,'m')+[0,1,2].map(i=>r(80+i*12,34,10,16,i%2?'s':'w')+t('ABC'[i],85+i*12,45)).join('')+t('motion',34,72)+t('words',98,72),'Chops smooth motion into “words” that a language model can read.','把连续动作切成一个个“词”，语言模型才能读。'],
+['Camera conditioning',cm(22,32,1,-20)+p('M12 54Q26 62 38 50','m')+ar(40,36,54,40)+nn(74,42,34,24,'model')+ar(92,42,108,42)+t('“my head moved, not the cup”',60,80),'Tells the model how the camera moved, so it is not fooled by the shake.','告诉模型相机怎么动了，免得把自己晃动当成物体在动。']]],
+['Named tools','常见工具与模型',[
+['Machine Perception Services',gl(24,44,.9)+ar(42,42,54,42)+p('M60 52q-8 -2 -4 -10q0 -10 12 -8q6 -8 14 0q10 0 8 10q0 8 -8 8z','w')+ar(92,40,102,30)+ar(92,48,102,58)+t('path',106,24)+t('hands',104,70),'Meta’s online service: upload an Aria recording, get back path, hands and gaze.','Meta 的云服务：上传 Aria 录像，返回轨迹、手部和注视。'],
+['HaMeR',fm(30,45,46,48)+hand(30,48,1.1)+ar(56,45,66,45,'m')+hand(92,48,1.4)+p('M82 50L100 56M84 40L104 46M88 66L102 60M82 62L102 38','g'),'Turns one photo of a hand into a 3D hand surface.','给一张手的照片，还原出三维的手。'],
+['FoundationPose',fm(34,45,50,48)+cup(34,46,1.4)+r(20,30,32,32,'d')+ar(62,45,72,45,'m')+cup(94,54)+ax(94,54,1.2),'Finds the 3D position and tilt of objects, even ones it has not met.','找出物体的三维位置和朝向，没见过的物体也行。'],
+['AnyGrasp',cup(60,56,2)+[[-28,30],[0,0],[28,30]].map((a,i)=>`<g transform="translate(${60+a[0]*1.1} ${28+a[1]*.5}) rotate(${-a[0]*1.6})" class="${i==1?'':'g'}">${p('M0 -14V-7M-9 -7H9M-9 -7V4M9 -7V4')}</g>`).join('')+ok(88,16,5),'Suggests good ways to grab whatever is on the table.','看一眼桌面，给出几种靠谱的抓法。'],
+['Action Chunking with Transformers',fm(22,42,26,22)+ar(38,42,48,42)+nn(62,42,24,24,'ACT')+ar(75,42,83,42)+[88,95,102,109].map((x,i)=>l(x,50-i%2*5,x+4,38+i%2*3,'b m')).join('')+t('the classic baseline',60,78),'A well-known imitation model that made action chunks popular.','让“动作分块”流行起来的经典模仿学习模型。'],
+['π0',t('π',36,58,'big')+ar(56,46,68,46,'m')+rb(94,48,1.2),'A general robot policy from Physical Intelligence, often the one to beat.','Physical Intelligence 的通用机器人策略，常被拿来作对比。'],
+['FastWAM',nn(52,44,48,24,'WAM')+p('M10 36h12M6 44h16M10 52h12','m')+ar(78,44,104,44,'b m'),'A world action model that others compare against or build on.','一个已有的世界动作模型，后来的工作拿它对比或改进。'],
+['OpenWAM',nn(52,50,48,24,'WAM')+p('M76 38L96 20M76 62L96 80')+c(100,18,4)+c(100,82,4)+c(108,50,4)+l(76,50,104,50),'An existing world action model whose action format others reuse.','一个已有的世界动作模型，它的动作接口被别人沿用。'],
+['UniEgoMotion',hd(22,46,1)+p('M38 42H50','m d')+pe(66,46,1.1,'g')+pe(84,46,1.1,'g')+pe(102,46,1.1),'Generates a person’s body motion from first-person video.','根据第一视角视频，生成佩戴者全身怎么动。'],
+['EgoAllo',hd(26,34,1)+dots([[16,70],[38,70]])+t('head + wrists',28,86)+ar(50,46,62,46,'m')+pe(90,46,1.6),'Knows only head and wrists, and fills in the rest of the body.','只知道头和手腕，猜出整个身体的姿势。'],
+['SONIC',p('M10 62Q24 30 38 56','b')+ar(42,48,54,48)+rb(82,46,1.4)+p('M104 26q6 20 0 40','m')+t('follow the motion',50,84),'A controller that makes a humanoid follow a given whole-body motion.','全身控制器，让人形机器人跟着给定动作走。']]],
+['Datasets and tests','数据集与测试场',[
+['Ego4D',[0,1,2].map(j=>[0,1,2,3].map(i=>fm(24+i*24,24+j*20,21,17)).join('')).join('')+hand(24,26,.35)+cup(48,24,.5)+pe(72,24,.35)+bx(96,44,.6)+cup(24,64,.5)+hand(72,66,.35),'A very large collection of everyday first-person video.','规模很大的日常第一视角视频库。'],
+['Ego-Exo4D',pe(60,46,1.1)+gl(60,27,.4)+cm(16,20,.8,30)+cm(104,20,.8,150)+cm(16,72,.8,-25)+cm(104,72,.8,205)+p('M28 26L48 38M92 26L72 38M28 66L48 56M92 66L72 56','d g'),'The same skill filmed from the person’s eyes and from outside, together.','同一个技能，从本人眼里和从外面同时拍。'],
+['EgoDex',r(38,22,44,20,'w')+p('M38 30H26M82 30H94')+kp(40,64,.8)+kp(80,64,.8)+t('headset',60,35),'First-person clips of table tasks with precise finger tracking.','桌面操作的第一视角视频，带精确的手指追踪。'],
+['EgoVerse',c(60,42,28,'w')+p('M32 42H88M60 14Q40 42 60 70M60 14Q80 42 60 70','g')+[[44,28],[76,34],[52,56],[72,58]].map(a=>c(a[0],a[1],3,'f u')).join('')+t('many labs',60,84),'Human demonstrations gathered by many labs in one shared style.','许多实验室按统一方式一起采集的人类示范。'],
+['Nymeria',pe(60,46,1.8,'b')+gl(60,16,.5)+[[46,46],[74,46],[60,34],[49,78],[71,78]].map(a=>c(a[0],a[1],2.6,'w')).join('')+t('full body',98,50),'Daily life recorded with glasses plus a full-body motion suit.','日常生活记录：智能眼镜加全身动捕服。'],
+['Aria Pilot Dataset',gl(34,40,1)+ar(56,40,68,40)+db(90,42,16,16)+t('sample recordings',60,80),'A public set of example recordings made with Aria glasses.','用 Aria 眼镜录制的公开示例数据。'],
+['EIW Dataset',p('M12 12H72V60H12ZM12 36H38M52 36V60')+p('M20 52V44H46V22H62','d m')+db(96,46,13,14)+t('16.5 hours',60,80),'16.5 hours of people finding their way inside buildings.','16.5 小时的室内找路记录。'],
+['EgoTraj',p('M8 70H112')+p('M20 70V44M14 46Q20 26 26 46Z')+p('M96 70V48M90 50Q96 30 102 50Z')+pe(48,56,.8)+p('M56 74Q70 80 88 74','d m'),'First-person walks outdoors, used to test path prediction.','户外行走的第一视角数据，用来测路线预测。'],
+['HUMOTO',pe(40,46,1.6)+[[27,46],[53,46],[40,32]].map(a=>c(a[0],a[1],2.5,'f')).join('')+p('M66 50H92V80M70 50V80M92 50V26','w')+t('+ object',98,16),'Motion capture of people together with the objects they use.','同时捕捉人和所用物体的动作数据。'],
+['DROID',am([[26,68],[24,44],[46,30]])+gp(56,48,5,.9)+l(46,30,56,34)+db(94,44,14,16)+ar(68,44,78,44),'A large set of single-arm robot demos from many places.','在许多地点采集的大型单臂机器人数据集。'],
+['Open X-Embodiment',db(60,60,20,12)+am([[18,34],[14,20],[26,12]])+rb(60,22,.7)+gp(100,24,5,.9)+ar(28,38,42,50)+ar(60,38,60,46)+ar(94,38,78,50),'Data from many different robots pooled together.','把许多种机器人的数据汇到一起。'],
+['Matterport3D',p('M20 30L60 12L100 30V68L60 82L20 68ZM20 30L60 46L100 30M60 46V82','w')+p('M32 48v20M46 54v20','g')+dots([[74,54],[84,50],[80,66],[92,58]]),'3D scans of real homes and buildings to walk through virtually.','真实房屋的三维扫描，可以在里面虚拟行走。'],
+['RoboDojo',p('M14 26Q60 14 106 26M22 24V72M98 24V72M22 36H98')+rb(60,56,.9)+t('test hall',60,86),'A shared exam hall for robot policies, in simulation and in reality.','机器人的统一考场，仿真和真机都考。'],
+['LIBERO-Plus',fm(28,42,40,36)+cup(28,42)+ar(50,42,62,42,'m')+fm(90,42,44,36)+`<g transform="rotate(14 90 42)">${cup(82,42)}${bx(102,46,.6)}</g>`+t('same task, messed up',60,78),'Changes light, layout or wording to see if a policy still copes.','故意改灯光、摆放、说法，看策略还灵不灵。'],
+['RoboTwin',am([[20,72],[20,46],[42,38]])+am([[100,72],[100,46],[78,38]])+bx(60,50,1.1)+t('shuffled each time',60,86),'A two-arm simulation test where scenes are shuffled at random.','双臂仿真测试，每次场景都随机打乱。']]],
+['Field-specific scores','领域指标',[
+['SPL',c(14,66,3,'f')+c(104,24,5)+l(14,66,104,24,'d')+p('M14 66Q30 14 60 40T104 24','b m')+t('did it arrive, how direct?',60,84),'Did it arrive, and how close was its route to the shortest one?','到了没有？走的路离最短路线差多少？'],
+['ADE / FDE',p('M14 66Q50 60 104 20','b')+p('M14 66Q60 74 104 52','d')+[34,58,82].map((x,i)=>l(x,62-i*11,x,68-i*2,'g')).join('')+l(104,22,104,50,'b u')+t('final gap',88,82),'Average gap along the predicted path, and the gap at its end.','预测路线与真实路线平均差多少、终点差多少。'],
+['MPKPE',pe(50,46,1.7)+G(58,46,1.7,p('M0 -22a5 5 0 1 0 .1 0M0 -12V4M0 -8L-8 0M0 -8L8 0M0 4L-6 18M0 4L6 18','d g'))+t('gap at each joint',60,88),'How far each body point is from where it should be, on average.','身体各个点离该在的位置平均差多远。'],
+['False reach',ey(18,26,1)+cup(88,40,1.4)+p('M32 28L76 38','d g')+hand(50,64,.8)+ar(60,56,76,48,'m')+no(50,64,12),'The person only looked, but the model predicted they would grab.','人只是看了一眼，模型却以为他要伸手去拿。']]]
+];
+
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const NP=PAPERS.length,T=TERMS.map(t=>({en:t[0],zh:t[1],g:t[2],def:t[3],p:t[4],set:new Set(t[4]),s:t[0].replace(/ \(.*\)/,'').split(' / ')[0].replace('Machine Perception Services','Aria MPS').replace(' representation','').replace('Project ','').replace('Inertial measurement unit','IMU').replace(/^SLAM$/,t[0].includes('scene')?'SLAM camera':'SLAM').replace('Human demonstrations','Human demos')}));
+const by=Object.fromEntries(T.map(t=>[t.en,t])),find=s=>T.find(t=>t.en.startsWith(s));
+const OF=PAPERS.map((_,i)=>T.filter(t=>t.set.has(i)));
+const months=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mon=i=>months[+PAPERS[i][1].slice(5)]+' '+PAPERS[i][1].slice(0,4);
+
+/* ---------- the four laws ---------- */
+const LABS=[
+{id:'shift',nav:['From seeing to acting','从看到动'],h:['The focus moves from seeing to acting','重心从“看”移到“动”'],
+ lead:['Early papers ask how to record a person. Recent ones ask how to move a robot.','早期论文问怎样记录人，近期论文问怎样让机器人动起来。'],
+ eq:'share(<span data-p="see">see</span>) = <span data-p="see">sensing terms</span> / <span data-p="lens">all terms in the window</span>',
+ p:['“See” counts devices, 3D perception and gaze. “Act” counts action, learning and policy models. The curves use all 150 terms; the eight rows are examples chosen to show the change.','“看”包括设备、三维感知和注视；“动”包括动作、学习方法与策略模型。曲线用到全部 150 个术语，下面八行只是为展示变化而选的例子。'],
+ hint:['Drag the window through time. Drag its right edge to widen it.','拖动窗口穿越时间，拖右边缘改变宽度。'],
+ law:['As the window moves right, sensing words give way to action words. A narrow window jumps with every paper; a wide one shows the slow trend. Part of this is the reading list itself: the first two papers present a device and a dataset, not a robot.','窗口向右移，“看”的词让位给“动”的词。窗口窄，每篇都让曲线跳动；窗口宽，才看出缓慢的趋势。这也与书单有关：最早两篇讲的是设备和数据集，本来就不是机器人。']},
+{id:'core',nav:['A small core goes far','小核心走得远'],h:['A small core goes far','少数论文覆盖大部分共同词汇'],
+ lead:['Shared words run out quickly. Rare words never do.','共同的词很快学完，冷门的词一直都有。'],
+ eq:'V(k) = | T<sub>1</sub> ∪ … ∪ T<sub>k</sub> | = <span data-p="core">shared</span> + <span data-p="tail">one-off</span>',
+ p:['Each row is a paper, read from top to bottom. The dark bar is the terms met so far that at least two papers share. The pale bar adds terms only one paper uses.','每行是一篇论文，从上往下读。深色是目前遇到的共同术语（至少两篇使用），浅色是只有一篇使用的术语。'],
+ hint:['Drag a paper up or down to change your reading order.','上下拖动论文，改变阅读顺序。'],
+ law:['Whatever the order, the end is the same: 82 shared terms and 68 one-off terms. Only the speed changes. Reading EgoScale, Ego4WAM, EMBODY and ActiveGlasses first meets 65 of the 82 shared terms. The dotted line is the average over random orders.','无论什么顺序，终点都一样：82 个共同术语，68 个独有术语，变的只是速度。先读 EgoScale、Ego4WAM、EMBODY、ActiveGlasses，就能遇到 82 个中的 65 个。虚线是随机顺序的平均。']},
+{id:'pair',nav:['Together or apart','相聚或回避'],h:['Some terms meet, some avoid each other','有的术语成对出现，有的互相回避'],
+ lead:['Two popular words can still live in different papers.','两个都热门的词，也可能活在不同的论文里。'],
+ eq:'expected = <span data-p="a">n<sub>A</sub></span> · <span data-p="b">n<sub>B</sub></span> / 16, &nbsp;compare with <span data-p="both">n<sub>A∩B</sub></span>',
+ p:['Turn either wheel to pick a term used by three or more papers. The middle column holds papers that list both. “Chance” is how often random lists would give an overlap at least this unusual.','转动任一滚轮，选择至少三篇使用的术语。中间一列是同时列出两者的论文。“chance”是随机情况下出现这么极端的重合的概率。'],
+ hint:['Drag a wheel up or down to change its term. Try VLA with World action model.','上下拖动滚轮更换术语。试试 VLA 与 World action model。'],
+ law:['SLAM and flow matching are both common, yet they share only two papers where chance predicts 4.5. VLA and world action model never meet, but with four papers each, chance alone does that about a quarter of the time. Zero is not always evidence.','SLAM 与流匹配都很常见，却只在两篇里相遇，而随机预期是 4.5 篇。VLA 与世界动作模型从不相遇，但两者各只有四篇，单凭巧合也有约四分之一的概率如此。“零”不一定是证据。']},
+{id:'web',nav:['The papers that connect','起连接作用的论文'],h:['A few papers hold the web together','少数论文把整张网连起来'],
+ lead:['Ask for stronger ties and the field falls apart, one paper at a time.','要求更强的联系，这个领域就一篇一篇散开。'],
+ eq:'tie(i, j) = <span data-p="tie">| T<sub>i</sub> ∩ T<sub>j</sub> |</span> ≥ <span data-p="cut">n</span>',
+ p:['Two papers are tied when they share at least n terms. Closer means more alike. A ring grows with the number of ties a paper has.','两篇论文共有至少 n 个术语就连线。越近越相似，圆圈越大表示联系越多。'],
+ hint:['Pull any paper. Drag the ring on the bottom line to demand stronger ties.','拉动任意论文，拖底部横线上的圆环，要求更强的联系。'],
+ law:['WEB','WEB']}
+];
+
+/* ---------- drawings ---------- */
+const shareOf=(g,a,k)=>{let n=0,m=0;for(let i=a;i<a+k;i++){m+=OF[i].length;n+=OF[i].filter(t=>t.g==g).length}return n/m};
+const ROWS=['SLAM','Project Aria','Inertial','Hand tracking','Flow matching','Action chunking','World action','Action expert'].map(find);
+const lnC=(n,k)=>{let s=0;for(let i=1;i<=k;i++)s+=Math.log(n-k+i)-Math.log(i);return s};
+const chance=(a,b,o)=>{const p=x=>x<Math.max(0,a+b-NP)||x>Math.min(a,b)?0:Math.exp(lnC(a,x)+lnC(NP-a,b-x)-lnC(NP,b));let lo=0,hi=0;for(let x=0;x<=o;x++)lo+=p(x);for(let x=o;x<=NP;x++)hi+=p(x);return Math.min(1,o<a*b/NP?lo:hi)};
+const SH=PAPERS.map((_,i)=>PAPERS.map((_,j)=>i==j?0:OF[i].filter(t=>t.set.has(j)).length));
+const groups=n=>{const s=PAPERS.map((_,i)=>i),f=i=>s[i]==i?i:s[i]=f(s[i]);for(let i=0;i<NP;i++)for(let j=0;j<i;j++)if(SH[i][j]>=n)s[f(i)]=f(j);return s.map((_,i)=>f(i))};
+let setPair=null;
+const PLAY={
+shift(w,h,r){const L=w<500?134:150,cw=(w-L-14)/NP,X=i=>L+(i+.5)*cw,top=26,bot=h*.4,rt=h*.5,rh=(h*.9-rt)/7;let a=r()*3|0,k=3,pos=a;
+ const Y=v=>mix(bot,top,v/.62);
+ return{draw(c,t,g){pos+=(a-pos)*.18;const x0=L+pos*cw,x1=x0+k*cw;
+  c.p('lens');c.B(x0,8,x1,h*.93,.055);c.L(x0,8,x0,h*.93,.35);c.L(x1,8,x1,h*.93,.8);c.C(x1,h*.45,6,.9,3);
+  c.p('');c.L(L,bot,w-14,bot,.2);
+  for(const[q,al,d]of[['see',.9,[4,4]],['act',1,null]]){c.p(q);const pts=[];for(let i=0;i+k<=NP;i++)pts.push([L+(i+k/2)*cw,Y(shareOf(q,i,k))]);if(pts.length>1)c.P(pts.slice(0,Math.max(2,Math.ceil(pts.length*g))),al,q=='act'?1.8:1.1,d);
+   const v=shareOf(q,a,k),y=Y(v);c.C((x0+x1)/2,y,5,1,q=='act'?1:3);c.T((q=='see'?'See ':'Act ')+Math.round(v*100)+'%',4,q=='see'?top+24:top+48,1)}
+  ROWS.forEach((q,j)=>{const y=rt+j*rh;c.p(q.g=='see'?'see':'act');c.T(q.s,4,y+5,.85);c.L(L,y,w-14,y,.08);for(let i=0;i<NP;i++)if(q.set.has(i)){const on=i>=a&&i<a+k,b=on?1+Math.sin(t*2+i)*.6:0;c.C(X(i),y,on?6+b:4.5,on?1:.4,q.g=='see'?(on?3:0):1)}});
+  c.p('lens');const nm=k==1?PAPERS[a][0]+', '+mon(a):PAPERS[a][0]+' to '+PAPERS[a+k-1][0]+(w>600?', '+mon(a)+(mon(a)==mon(a+k-1)?'':' to '+mon(a+k-1)):'');c.T(nm,(x0+x1)/2,h-6,1,'center')},
+ hs:()=>[{x:L+(a+k)*cw,y:h*.45,id:'e',rad:22,p:'lens'}],
+ drag(id,x,y,dx){if(id=='e')k=cl(Math.round((x-L)/cw)-a,1,NP-a);else if(id=='*')a=cl(Math.round((x-L)/cw-k/2),0,NP-k);},key(d){a=cl(a+d,0,NP-k)},free:1,part:(x,y)=>y<bot?null:y>rt+3.5*rh?'act':'see'}},
+
+core(w,h,r){const o=[...Array(NP).keys()];for(let i=NP-1;i>0;i--){const j=r()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+ const L=w<500?108:140,rh=(h-34)/NP,Y=i=>24+(i+.5)*rh,S=(w-L-46)/T.length,yy=o.map((_,i)=>Y(o.indexOf(i))),sh=Array(NP).fill(0),tl=Array(NP).fill(0);let held=null,hy0=0;
+ const core=T.filter(t=>t.p.length>1),avg=[...Array(NP)].map((_,k)=>core.reduce((s,t)=>s+1-Math.exp(NP-t.p.length>=k+1?lnC(NP-t.p.length,k+1)-lnC(NP,k+1):-99),0));
+ return{draw(c,t,g){const seen=new Set();c.p('');c.T('shared terms met so far',L,14,.8);
+  o.forEach((p,i)=>{let nw=0;OF[p].forEach(q=>{if(!seen.has(q)){seen.add(q);nw++}});const s=[...seen].filter(q=>q.p.length>1).length,l=seen.size-s;sh[i]+=(s*g-sh[i])*.16;tl[i]+=(l*g-tl[i])*.16;
+   const y=held==p?hy0:(yy[p]+=(Y(i)-yy[p])*.16),b=rh*.3;if(held==p)yy[p]=hy0;
+   c.p('');c.T(PAPERS[p][0],4,y+5,held==p?1:.85);
+   c.p('core');c.B(L,Y(i)-b,L+sh[i]*S,Y(i)+b,.88);c.p('tail');c.B(L+sh[i]*S,Y(i)-b,L+(sh[i]+tl[i])*S,Y(i)+b,.16);
+   if(i<4||i%4==3||w>700){c.p('core');c.T('+'+nw,L+(sh[i]+tl[i])*S+6,Y(i)+5,.8)}});
+  c.p('core');c.P(avg.map((v,i)=>[L+v*S,Y(i)]),.75,1.4,[2,4]);avg.forEach((v,i)=>c.C(L+v*S,Y(i),2,.9,3));
+  const k=(t*.6)%NP|0;c.C(L+sh[k]*S,Y(k),3.5,.9,3)},
+ hs:()=>o.map((p,i)=>({x:L*.45,y:Y(i),id:'p'+p,rad:Math.max(14,rh*.5),rx:L*.5,p:''})),
+ drag(id,x,y){const p=+id.slice(1),i=o.indexOf(p),j=cl(Math.round((y-24)/rh-.5),0,NP-1);held=p;hy0=cl(y,Y(0),Y(NP-1));if(i!=j){o.splice(i,1);o.splice(j,0,p)}},drop(){held=null},part:(x,y)=>x<L?null:x<L+82*S?'core':'tail'}},
+
+pair(w,h,r){const LS=T.filter(t=>t.p.length>=3&&t.p.length<NP);let ia=LS.indexOf(find('SLAM')),ib=LS.indexOf(find('Flow matching')),fa=ia,fb=ib,ac=0,bc=0;const wy=h*.17,st=24,pos=PAPERS.map(()=>[w*r(),h*r()]),wx={a:w*.2,b:w*.8};
+ setPair=t=>{const i=LS.indexOf(t);if(i>=0){ia=i;return 1}};
+ return{draw(c,t){fa+=(ia-fa)*.2;fb+=(ib-fb)*.2;const A=LS[ia],B=LS[ib],cnt={a:0,b:0,both:0,no:0},pl=PAPERS.map((_,i)=>A.set.has(i)?(B.set.has(i)?'both':'a'):B.set.has(i)?'b':'no'),y0=h*.42,gap=Math.min(32,(h*.86-y0)/9);
+  pl.forEach((q,i)=>{const k=cnt[q]++,tx=q=='a'?w*.16:q=='b'?w*.84:q=='both'?w*.5:w*.5+(k-7)*14,ty=q=='no'?h-24:y0+k*gap+(q=='both'?22:0);pos[i][0]+=(tx-pos[i][0])*.1;pos[i][1]+=(ty-pos[i][1])*.1});
+  for(const s of['a','b']){const f=s=='a'?fa:fb;c.p(s);LS.forEach((q,i)=>{const d=i-f;if(Math.abs(d)<2.6)c.T(q.s,wx[s],wy+d*st+5,Math.abs(d)<.5?1:.42-.1*Math.abs(d),'center',Math.abs(d)<.5)});const u=c.M(LS[s=='a'?ia:ib].s)/2+12;c.L(wx[s]-u,wy-13,wx[s]+u,wy-13,.6);c.L(wx[s]-u,wy+14,wx[s]+u,wy+14,.6)}
+  pl.forEach((q,i)=>{const[x,y]=pos[i];c.p(q=='no'?'':q);if(q=='no'){c.C(x,y,3,.4,0);return}
+   for(const s of q=='both'?['a','b']:[q]){const X=wx[s],Y=wy+66,e=[];for(let k=0;k<=18;k++){const u=k/18,m=1-u;e.push([m*m*m*X+3*m*m*u*X+3*m*u*u*x+u*u*u*x,m*m*m*Y+3*m*m*u*mix(Y,y,.6)+3*m*u*u*mix(Y,y,.4)+u*u*u*(y-9)+Math.sin(t+i)*2*u*m*4])}c.P(e,q=='both'?.4:.13,q=='both'?1:.8)}
+   c.T(PAPERS[i][0],x,y+5,q=='both'?1:.72,'center')});
+  const n=cnt.both,ex=A.p.length*B.p.length/NP,pr=ia==ib?0:chance(A.p.length,B.p.length,n);
+  c.p('both');c.T(ia==ib?'the same term':'both: '+n+', expected '+ex.toFixed(1),w*.5,h*.33,1,'center');if(ia!=ib)c.T('chance '+(pr<.01?'under 1%':Math.round(pr*100)+'%'),w*.5,h*.33+20,.75,'center');
+  c.p('');c.T(cnt.no+' list neither',w*.5,h-4,.65,'center')},
+ hs:()=>[{x:wx.a,y:wy,id:'a',rad:60,rx:w*.18,p:'a'},{x:wx.b,y:wy,id:'b',rad:60,rx:w*.18,p:'b'}],
+ drag(id,x,y,dx,dy){if(id=='a'){ac-=dy/st;while(Math.abs(ac)>=1){ia=cl(ia+Math.sign(ac),0,LS.length-1);ac-=Math.sign(ac)}}else{bc-=dy/st;while(Math.abs(bc)>=1){ib=cl(ib+Math.sign(bc),0,LS.length-1);bc-=Math.sign(bc)}}},part:(x,y)=>y<h*.3?null:x<w*.33?'a':x>w*.67?'b':'both'}},
+
+web(w,h,r){let n=6;const mx=14,ax=[w*.12,w*.88],ay=h-34,N=PAPERS.map((_,i)=>{const a=r()*TAU;return{x:w/2+Math.cos(a)*w*.3,y:h*.42+Math.sin(a)*h*.3,vx:0,vy:0,q:0}}),AX=v=>mix(ax[0],ax[1],(v-1)/(mx-1)),H=h-74;let held=-1,ms=0;
+ const step=()=>{const G=groups(n);for(let i=0;i<NP;i++){const a=N[i];let fx=(w/2-a.x)*.006,fy=(H/2-a.y)*.01;for(let j=0;j<NP;j++)if(i!=j){const b=N[j],dx=(b.x-a.x)/(w/h>1?1.35:1),dy=b.y-a.y,d=hy(dx,dy)||1;let f=-4200*(w*h/6e5)/(d*d+300)*1.6;if(SH[i][j]>=n)f+=(d-Math.min(w,h)*(.42-.018*SH[i][j]))*.006;fx+=dx/d*f;fy+=dy/d*f}a.vx=(a.vx+fx)*.86;a.vy=(a.vy+fy)*.86}
+  N.forEach((a,i)=>{if(i!=held){a.x=cl(a.x+a.vx,46,w-46);a.y=cl(a.y+a.vy,20,H-14)}})};for(let k=0;k<260;k++)step();
+ return{draw(c,t,g,fz){if(!fz||held>=0||ms-->0)step();const deg=N.map((_,i)=>SH[i].filter(v=>v>=n).length),G=groups(n),size={};G.forEach(v=>size[v]=(size[v]||0)+1);
+  c.p('tie');for(let i=0;i<NP;i++)for(let j=0;j<i;j++)if(SH[i][j]>=n){const a=N[i],b=N[j],k=Math.sin(t*.7+i+j)*5;c.P([...Array(13)].map((_,q)=>{const u=q/12;return[mix(a.x,b.x,u),mix(a.y,b.y,u)+Math.sin(u*Math.PI)*k]}),cl(.1+(SH[i][j]-n)*.09+n*.02,.1,.85),.6+SH[i][j]*.09)}
+  N.forEach((a,i)=>{a.q+=(4+deg[i]*1.5-a.q)*.12;c.p('tie');c.C(a.x,a.y,a.q,deg[i]?.9:.4,3);if(deg[i])c.C(a.x,a.y,2.5,1,1);c.T(PAPERS[i][0],a.x,a.y-a.q-5,deg[i]?1:.6,'center')});
+  c.p('cut');c.L(ax[0],ay,ax[1],ay,.25);for(let v=1;v<=mx;v++)c.L(AX(v),ay-3,AX(v),ay+3,.35);c.C(AX(n),ay,9,1,3);c.T('at least '+n+' shared term'+(n>1?'s':''),AX(n),ay-16,1,'center');
+  const big=Math.max(...Object.values(size)),alone=Object.values(size).filter(v=>v==1).length;c.T('largest group '+big+' papers, '+alone+' alone',w/2,h-6,.8,'center')},
+ hs:()=>[{x:AX(n),y:ay,id:'n',rad:24,p:'cut'},...N.map((a,i)=>({x:a.x,y:a.y,id:'p'+i,rad:24,p:'tie'}))],
+ drag(id,x,y){ms=140;if(id=='n')n=cl(Math.round(1+(x-ax[0])/(ax[1]-ax[0])*(mx-1)),1,mx);else{held=+id.slice(1);N[held].x=cl(x,30,w-30);N[held].y=cl(y,16,H);N[held].vx=N[held].vy=0}},drop(){held=-1},part:(x,y)=>y>ay-30?'cut':'tie'}}
+};
+/* the law of the web is written from the data */
+{const st=n=>{const G=groups(n),s={};G.forEach(v=>s[v]=(s[v]||0)+1);return[Math.max(...Object.values(s)),Object.values(s).filter(v=>v==1).length]},deg=n=>PAPERS.map((p,i)=>[SH[i].filter(v=>v>=n).length,p[0]]).sort((a,b)=>b[0]-a[0]),d=deg(8),one=st(8);
+LABS[3].law=[`At one shared term, all 16 papers form one group. At eight, the largest group has ${one[0]} papers and ${one[1]} stand alone. ${d[0][1]} and ${d[1][1]} keep the most ties, ${d[0][0]} and ${d[1][0]}. Project Aria and Ego-Exo4D hold on to each other but let go of the robots. Papers with longer term lists find ties more easily.`,`只要求 1 个共同术语时，16 篇连成一片；要求 8 个时，最大一组只剩 ${one[0]} 篇，${one[1]} 篇落单。${d[0][1]} 和 ${d[1][1]} 保留的联系最多，分别为 ${d[0][0]} 和 ${d[1][0]} 条。Project Aria 与 Ego-Exo4D 彼此相连，却和机器人论文断开。术语表较长的论文更容易建立联系。`];window.__law=LABS[3].law[0]}
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,l){Object.assign(this,{sec,id:l.id,law:l.law,hint:l.hint,seed:Math.random()*2**31|0,g:0,t:0,fz:0,foc:null,on:0,mode:Math.random()*3|0});
+  this.cv=$('canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on){this.last=0;this.kick()}},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,down=null,mv=0,l0=[0,0],sel=0;
+  const pick=(x,y)=>{let b=null,bd=1;for(const q of this.pl.hs()){const v=hy((q.x-x)/(q.rx||q.rad||20),(q.y-y)/(q.rad||20));if(v<bd){bd=v;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l0=xy(e);down=[...l0];mv=0;const q=pick(...l0);d=q?q.id:this.pl.free?'*':null;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);if(down){mv=Math.max(mv,hy(x-down[0],y-down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l0[0],y-l0[1]);this.kick()}l0=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':this.pl.free?'ew-resize':'';clearTimeout(this.ht);const p=q?q.p:this.pl.part(x,y);this.ht=setTimeout(()=>this.focus(p),500)}});
+  const up=()=>{if(down&&mv<=3){this.fz=!this.fz;this.say(this.fz)}down=d=null;this.pl?.drop?.();this.kick()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{down=d=null;this.pl?.drop?.()});
+  cv.addEventListener('pointerleave',()=>{clearTimeout(this.ht);this.focus(null)});cv.addEventListener('dblclick',()=>this.reset());
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();if(this.pl.key&&!e.shiftKey)this.pl.key(k[0]||k[1]);else{const H=this.pl.hs(),q=H[sel%H.length],s=this.id=='core'?this.h/NP:this.id=='web'&&q.id=='n'?this.w*.06:this.id=='shift'?this.w/18:25;this.pl.drag(q.id,q.x+k[0]*s,q.y+k[1]*s,k[0]*s,k[1]*s);this.pl.drop?.()}this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=Math.random()*2**31|0;this.fz=0;this.g=still?1:0;this.mode=Math.random()*3|0;this.say(0);this.pl=null;this.size()}
+ size(){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);Object.assign(this,{w,h,q});this.cv.width=w*q;this.cv.height=h*q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;this.g=still?1:Math.min(1,this.g+dt/2.2);if(!this.fz&&!still)this.t+=dt;
+  if(still)for(let i=0;i<40;i++)this.paint();else this.paint();if(this.on&&!still)this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,k=1-e,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#000';
+  const W=(X,Y)=>k<.001?[X,Y]:me.mode==0?[X,mix(Y,h/2,k)]:me.mode==1?[mix(X,w/2,k*.8),Y+Math.sin(X*.02)*k*60]:[X+Math.sin(Y*.018)*k*90,Y+Math.cos(X*.015)*k*70];
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.4));x.lineWidth=l||1;x.setLineDash(d||[])};const F=b=>(b?'500 15px':'italic 14px')+' Lora,Georgia,serif';
+  const c={p(t){K=!me.foc||t===me.foc?1:.16},
+   L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){st(al,l,d);x.beginPath();p.forEach((q,i)=>{const z=W(...q);i?x.lineTo(...z):x.moveTo(...z)});x.stroke()},
+   B(a,b,q,r,al){st(al);[a,b]=W(a,b);[q,r]=W(q,r);x.fillRect(a,b,q-a,r-b)},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   M(s){x.font=F(1);return x.measureText(s).width},
+   T(s,a,b,al,q,bold){st(al);x.font=F(bold);x.textAlign=q||'left';const o=x.measureText(s).width,z=q=='center'?o/2:0;a=cl(a,z+2,w-(o-z)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map((l,i)=>`<section class="lab${i%2?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.h[0]}<span class="cn">${l.h[1]}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p><div>${bi(...l.p)}</div></div></section>`).join('');
+LABS.forEach(l=>new Fig(document.getElementById(l.id),l));
+/* join the drawings to the terms */
+const DL=[];DICT.forEach(g=>g[2].forEach(d=>{const q=T.find(t=>t.en==d[0])||T.find(t=>t.en.startsWith(d[0])&&!t.pic);q.pic=d[1];q.say=d[2];q.cnsay=d[3];q.id='t'+DL.length;DL.push(q)}));window.__miss=T.filter(t=>!t.pic).map(t=>t.en);
+const pic=t=>`<svg class="pic" viewBox="0 0 120 90" role="img" aria-label="${t.s}">${t.pic}</svg>`,FULL=t=>t.en.replace(' / v3','').replace(/&/g,'&amp;');
+const names=t=>t.p.map(i=>PAPERS[i][0]).join(', '),desc=t=>[`${t.en}: ${t.say} In ${t.p.length} of 16 papers.`,`${t.zh}：${t.cnsay}`];
+const cloud=$('#cloud'),tell=$('#tell'),rest=()=>{tell.innerHTML=bi('Size and darkness follow the number of papers. Touch a term to see what it means, who uses it and which terms share its papers.','越大越深，用到它的论文越多。移到术语上，看它的意思、谁在用、哪些术语与它同在。');cloud.classList.remove('foc')};rest();
+T.forEach(t=>{const b=document.createElement('button'),n=t.p.length;b.innerHTML=t.s+`<span class="cn">${t.zh}</span>`;b.style.cssText=`font-size:${14+Math.min(n,9)*1.7}px;color:${n>5?'#000':n>2?'#3a3a3a':n>1?'#5c5c5c':'#767676'}`;t.b=b;
+ const go=()=>{tell.innerHTML=`<div class="in live">${pic(t)}<div>${bi(...desc(t))}<p style="color:var(--soft);font-style:italic;font-size:15px">${names(t)}</p></div></div>`;cloud.classList.add('foc');T.forEach(q=>q.b.classList.toggle('on',q==t||(q.p.length>1&&n>1?q.p.filter(i=>t.set.has(i)).length/new Set([...q.p,...t.p]).size>=.5:q.p.length<=2&&q.p.every(i=>t.set.has(i))&&n<=2)))};
+ b.onpointerenter=b.onfocus=b.onclick=go;b.onblur=rest;cloud.append(b)});cloud.onpointerleave=rest;
+const STEPS=[
+['Record','记录','Egocentric vision','A person wears [Smart glasses|smart glasses] and does a task. The video is [Egocentric vision|egocentric], and the recording is a [Human demonstrations|human demonstration]. [Eye gaze|Gaze] hints at what comes next.','人戴上智能眼镜做一件事，录下的就是第一视角的人类示范。注视则提示了下一步。'],
+['Locate','定位','SLAM','[SLAM|SLAM] tells where the head is, and [Hand tracking|hand tracking] where the fingers are. Every pose is written with [Six degrees of freedom|six degrees of freedom], often helped by an [Inertial measurement unit|IMU].','SLAM 算出头在哪，手部追踪算出手指在哪。每个位姿都用六个自由度表示，IMU 常来帮忙。'],
+['Translate','翻译','Embodiment gap','Human and robot bodies differ: the [Embodiment gap|embodiment gap]. [Motion retargeting|Retargeting] rewrites the motion, [Inverse kinematics|inverse kinematics] finds the joint angles, and a [Unified action space|unified action space] stores both.','人和机器人身体不同，这就是本体差异。重定向改写动作，逆运动学求出关节角，统一动作空间把两者存在一起。'],
+['Learn','学习','Flow matching','[Imitation learning|Imitation learning] fits a model to the data, often by [Co-training|co-training] on both kinds. It is usually a [Vision-language-action|VLA] or a [World action model|world action model], producing motion by [Flow matching|flow matching].','用模仿学习训练模型，常把两种数据一起练。模型多是 VLA 或世界动作模型，用流匹配生成动作。'],
+['Act','行动','Action chunking','The robot outputs an [Action chunking|action chunk] that moves its [End-effector pose|end-effector], looks again as a [Closed-loop policy|closed-loop policy], and hopes for [Zero-shot transfer|zero-shot transfer].','机器人一次输出一小段动作来移动末端执行器，再看一眼、再调整。理想情况是零样本直接能用。']];
+const term=n=>DL.find(t=>t.en==n)||DL.find(t=>t.en.startsWith(n));
+$('#steps').innerHTML=STEPS.map(s=>`<div class="live"><div class="p"></div><h3>${s[0]}<span class="cn">${s[1]}</span></h3><p>${s[3].replace(/\[(.*?)\|(.*?)\]/g,'<button data-t="$1">$2</button>')}</p><p class="cn">${s[4]}</p><div class="now"></div></div>`).join('');
+$$('#steps>div').forEach((d,i)=>{const show=n=>{const t=term(n);$('.p',d).innerHTML=pic(t);$('.now',d).innerHTML=bi(t.say,t.zh+'：'+t.cnsay)};show(STEPS[i][2]);$$('button',d).forEach(b=>{b.onpointerenter=b.onfocus=()=>show(b.dataset.t);b.onclick=()=>show(b.dataset.t)})});
+$('#dict').innerHTML=DICT.map(g=>`<div class="grp"><h3>${g[0]}<span class="cn">${g[1]}</span></h3><div class="items">${g[2].map(d=>{const t=term(d[0]);return`<button class="it" id="${t.id}">${pic(t)}<b>${t.en}<span class="cn">${t.zh}</span></b><span>${t.say}</span><span class="cn" style="margin:0">${t.cnsay}</span><span class="who">${t.p.length} of 16: ${names(t)}</span></button>`}).join('')}</div></div>`).join('');
+$$('.it').forEach(b=>{b.onpointerenter=b.onfocus=()=>b.classList.add('live');b.onpointerleave=b.onblur=()=>b.classList.remove('live');b.onclick=()=>b.classList.toggle('open')});
+$('#thumbs').innerHTML=DICT.map(g=>`<h3>${g[0]}<span class="cn">${g[1]}</span></h3>`+g[2].map(d=>{const t=term(d[0]);return`<button class="th" data-to="${t.id}" title="${t.say}">${pic(t)}${t.s}<span class="cn">${t.zh}</span></button>`}).join('')).join('');
+let hitT,from=null;const move=(el,block)=>el.scrollIntoView({behavior:still?'auto':'smooth',block});
+$$('.th').forEach(b=>{b.onpointerenter=()=>b.classList.add('live');b.onpointerleave=()=>b.classList.remove('live');b.onclick=()=>{const q=$('#q');if(q.value){q.value='';q.oninput({target:q})}
+ const e=document.getElementById(b.dataset.to),D=$('#dict');$$('.it.at').forEach(x=>x.classList.remove('at','live'));e.classList.add('at','open','live');D.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>D.classList.remove('hit'),3200);from=b;$('#back').hidden=false;move(e,'center');e.focus({preventScroll:true})}});
+$('#back').onclick=()=>{$('#back').hidden=true;move(from||$('#index'),'center');from?.focus({preventScroll:true})};
+$('#q').oninput=e=>{const v=e.target.value.trim().toLowerCase();$$('.it').forEach((b,i)=>{const t=DL.find(q=>q.id==b.id);b.hidden=!!v&&!(t.en+t.zh+t.say+t.cnsay).toLowerCase().includes(v)});$$('.grp').forEach(g=>g.hidden=!$('.it:not([hidden])',g))};
+$('#srcs').innerHTML=PAPERS.map(p=>`<a href="https://arxiv.org/abs/${p[2]}" target="_blank" rel="noopener">${p[0].replace('Lend Hands','Lend Me Your Hands')}</a>`).join('');
+const NAV=[['overview','Knowledge map','知识图谱'],['index','Picture index','图片索引'],['start','Start here','先看这里'],...LABS.map(l=>[l.id,...l.nav]),['words','All 150 terms','全部术语'],['pictures','Picture dictionary','图解词典'],['essence','Essence and questions','本质与问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview network ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,S=null;
+ const add=(id,l,html,cls,say,go)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say,go};N.push(n);return n};
+ const jump=id=>()=>document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'});
+ add('goal',0,'Skills from<br>first-person video<span class="cn">从第一视角学技能</span>','g',['One goal, four themes, 150 terms, 16 papers.','一个目标，四个主题，150 个术语，16 篇论文。'],jump('shift'));
+ const FM=[['see','See','看'],['move','Transfer','迁移'],['act','Act','动'],['task','Tasks, data','任务与数据']];
+ FM.forEach(f=>{const q=T.filter(t=>t.g==f[0]);add(f[0],1,f[1]+`<span class="cn">${f[2]}</span>`,'f',[`${f[1]}: ${q.length} terms.`,`${f[2]}：${q.length} 个术语。`],jump('shift'));E.push(['goal',f[0]])});
+ const top=T.filter(t=>t.p.length>=5&&t.p.length<NP);FM.forEach(f=>top.filter(t=>t.g==f[0]).forEach(q=>{add(q.en,2,q.s+`<span class="cn">${q.zh}</span>`,'t',desc(q),()=>{setPair?.(q);jump('pair')()});E.push([f[0],q.en]);q.p.forEach(i=>E.push([q.en,'p'+i]))}));
+ PAPERS.forEach((p,i)=>add('p'+i,3,p[0],'p',[`${p[0]}, ${mon(i)}, ${OF[i].length} terms: ${OF[i].slice(0,9).map(t=>t.s).join(', ')} and more.`,`共 ${OF[i].length} 个术语：${OF[i].slice(0,9).map(t=>t.zh).join('、')}等。`],jump('web')));
+ const id=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:id[e[0]],b:id[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.3}));
+ const near=n=>{const s=new Set([n]),go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);const k=[...s];s.clear();s.add(n);go(n,-1);k.forEach(q=>s.add(q));return s};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820,X=s?[.02,.1,.48,.86]:[.08,.29,.58,.9];for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l);A.forEach((n,i)=>{const gap=h/A.length;n.hx=w*(X[l]+(s?0:(Math.random()-.5)*(l==2?.09:.04)));n.hy=gap*(i+.5)+(Math.random()-.5)*Math.max(0,gap-(document.body.classList.contains('zh')&&l<3?46:30))*.6;if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}n.go()}});
+ cv.addEventListener('dblclick',()=>{g=0;place();N.forEach(n=>{n.vx=(Math.random()-.5)*2400;n.vy=(Math.random()-.5)*1400})});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*4,sy=still?0:Math.cos(t*.6*q.k+q.f)*2.5;if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,vis=a.b.offsetWidth>0,x0=vis?a.X+a.w2:0,x1=b.X-b.w2,y0=vis?a.y:h/2,y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*7,k=(x1-x0)*e.c+(w<820?5:20),P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.75:.04):.2;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=26;i++){const p=P(u*i/26);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.08*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.03):.35;x.beginPath();x.arc(...p,1.3,0,TAU);x.fill()}});
+  if(on&&!still)kick()};
+ const ro=new ResizeObserver(place);ro.observe(box);const io=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io.observe(box);
+ $('#cn').addEventListener('click',()=>setTimeout(place,30));document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
