@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Understanding alignment</title>
+<meta name="claude:search" content="An interactive explainer of what alignment means across AI: point registration, word alignment, dynamic time warping, contrastive embedding, human preference and human-to-gripper transfer. Opens on a layered Bezier knowledge network, then gives each idea one full-screen drawing to drag. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:190px}
+nav:hover,nav:focus-within,nav.on{width:230px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Understanding alignment</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:920px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic}.n.t{color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Alignment means making X and Y agree on Z. Before they agree, most of the difference you measure is only misplacement. After, what remains is the real difference. Overlay and Time show this most directly. The others show how agreement is reached, and how it can be faked. Touch a name to follow its threads, pull it, or click to enter.</p>
+    <p class="cn">对齐，就是让 X 和 Y 在标准 Z 上对得上。对齐之前，你量到的差异大多只是错位；对齐之后，剩下的才是真差异。“叠合”和“时间”最直接地展示这条规律，其余四幅展示一致是怎样达成的，又怎样造假。移到名字上看脉络，可拖动，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:34px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}.txt{align-self:stretch}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}
+ .n{font-size:14px}.n.g{display:none}#overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+.xyz{display:grid;gap:9px}.xyz>div{display:grid;grid-template-columns:90px 1.2fr 1.2fr 1.5fr 1.7fr;gap:20px}.xyz>div:first-child{color:var(--mid);font-style:italic}.xyz .cn{font-size:14px;line-height:1.4}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.xyz>div:first-child{display:none}.xyz>div{grid-template-columns:1fr 1fr;gap:2px 16px}.xyz>div>:first-child{grid-column:1/-1}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>One sentence, six fillings<span class="cn">一句话，六种填法</span></h2><p>Make X and Y agree on Z. When you meet the word again, fill in the blanks. If you can, you understand that alignment.</p><p class="cn">让 X 和 Y 在 Z 上对得上。再见到这个词，就填这三个空。填得出，就懂了。</p></div>
+  <div class="xyz" id="xyz"></div>
+  <div class="three">
+    <div><h3>Find the match<span class="cn">找对应</span></h3><p>Neither side changes. You only ask who goes with whom. Words and time.</p><p class="cn">两边都不变，只问谁配谁。词与时间。</p><p class="when">Closest to a mapping.<span class="cn">最接近“映射”</span></p></div>
+    <div><h3>Move the space<span class="cn">动空间</span></h3><p>One or both sides are moved until distance means something. Overlay and embedding.</p><p class="cn">移动一边或两边，直到“距离”有意义。叠合与嵌入。</p><p class="when">A mapping, plus a test of being right.<span class="cn">映射，再加“对不对”的检验</span></p></div>
+    <div><h3>Change behaviour<span class="cn">改行为</span></h3><p>What the system does is changed until it serves the intent. Goals and bodies.</p><p class="cn">改变系统的行为，直到它符合意图。目标与身体。</p><p class="when">Same spirit, no point-by-point match.<span class="cn">精神相通，但不再逐点对应</span></p></div>
+  </div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, followed by where else it works.</p><p class="cn">先说思想动作，再说它在别处何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>From understanding to a research question<span class="cn">从理解到研究问题</span></h2><p>Three questions for robot learning, each small enough to test in simulation.</p><p class="cn">三个机器人学习的问题，都小到能在仿真里检验。</p></div>
+  <div class="three">
+    <div><h3>Which Z transfers best?<span class="cn">哪个 Z 最能迁移？</span></h3><p>Train the same policy from human video with three targets: fingertips, contacts, object motion. Make the gripper less and less like a hand, and see which target fails last.</p><p class="cn">用同样的人类视频，分别以指尖、接触点、物体运动为目标训练策略。让夹爪越来越不像手，看哪个目标最后失效。</p></div>
+    <div><h3>Can the residue predict failure?<span class="cn">残差能预测失败吗？</span></h3><p>Align human and robot demonstrations in time and space. Test whether the difference left over predicts transfer better than the raw difference does.</p><p class="cn">先在时间和空间上对齐人与机器人的示范，再检验：剩余差异是否比原始差异更能预测迁移效果。</p></div>
+    <div><h3>When does alignment hide a mistake?<span class="cn">对齐何时掩盖了错误？</span></h3><p>A flexible aligner can explain away a real error. Record how hard it had to bend, and test whether that effort is itself a warning.</p><p class="cn">过于灵活的对齐会把真错误解释掉。记录它“弯”了多少，检验这个代价本身能否作为警报。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Links checked 22 December 2026 through search results and abstracts, not full readings. Every drawing computes its law live on a toy model written for this page. The X, Y, Z sentence, the three families and the research questions are this page’s reading, not a standard taxonomy. No search was made to see whether the questions have already been answered.</p><p class="cn">链接于 2026 年 12 月 22 日核对，依据搜索结果与摘要，未通读全文。每幅图都用为本页编写的玩具模型实时计算。X、Y、Z 句式、三类划分和研究问题是本页的解读，不是标准分类。研究问题是否已有人做过，尚未检索。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'overlay',n:'Overlay',c:'叠合',fam:['move'],th:['geom','pair'],
+full:'Overlay: two drawings, one shape',fc:'叠合：两张图，一个形状',
+xyz:[['a drawing','一张图'],['its moved copy','移动过的副本'],['points coincide','点与点重合'],['move only, never bend','只许移动，不许变形']],
+lead:['Do not compare first. Lay one on the other, then compare.','先别比较。先叠上去，再比较。'],
+eq:'min<sub><span data-p="move">R, t</span></sub> Σ<sub>i</sub> ‖ <span data-p="move">R</span> <span data-p="copy">p<sub>i</sub></span> + <span data-p="move">t</span> − q<sub>i</sub> ‖² = <span data-p="left">what remains</span>',
+hint:['Drag the black centre to move the copy, the small ring to turn it. Then pull one corner.','拖黑色中心移动副本，拖小圆环旋转它。然后拉一个角。'],
+law:['Move or turn the copy as far as you like. The upper line grows and shrinks, the lower one never changes, because that part was only misplacement. Pull a single corner and the lower line grows. That part is real.','随你怎么移动、旋转副本：上面那条线忽长忽短，下面那条始终不变，因为变的只是错位。拉动一个角，下面那条才变长，这才是真差异。'],
+f:[['Point registration: find the one rotation and shift that brings two sets of matching points closest together.','点云配准：找到一个旋转加平移，使两组对应点最接近。'],
+['Two depth scans of the same cup from different angles. In raw coordinates nothing matches. After one rigid move, almost everything does.','从不同角度扫描同一个杯子。原始坐标里没有一点对得上，做一次刚体移动，几乎全都对上了。'],
+['Subtract both centres, which removes the shift. The best rotation then has a closed-form answer. The dashed drawing is that answer, solved again at every frame.','两边各减去中心，平移就消掉了，最佳旋转随后有闭式解。虚线图就是这个解，每一帧都重新计算。'],
+['Decide which changes do not count. Here moving and turning do not count, so they are removed before measuring.','先决定哪些变化“不算数”。这里移动和旋转不算，所以在测量前先把它们去掉。'],
+['Robots use it to place a camera relative to an arm, or a scan relative to a known object. Comparing two networks up to a rotation uses the same mathematics.','机器人用它确定相机与手臂、扫描与已知物体的相对位置。在允许旋转的前提下比较两个网络的表示，用的也是同一套数学。'],
+['Before calling two things different, remove every difference you have agreed to ignore.','说两样东西不同之前，先去掉所有约定可以忽略的差异。'],
+['Here we know which corner matches which. When matches are unknown, a wrong first guess can lock in. How should doubt about the matches be carried along?','这里已知哪个角配哪个角。若对应关系未知，最初猜错就可能一路错下去。如何把这种不确定性一直带着走？']],
+src:[['Kabsch-Umeyama, explained by NIST','https://nvlpubs.nist.gov/nistpubs/jres/124/jres.124.028.pdf']]},
+{id:'words',n:'Words',c:'词',fam:['find'],th:['cooc'],
+full:'Words: meaning, not position',fc:'词：按意义，不按位置',
+xyz:[['Chinese words','中文词'],['English words','英文词'],['same meaning','意思相同'],['every English word must be explained','每个英文词都要有来源']],
+lead:['Nobody tells it what a word means. It notices who keeps showing up together.','没人告诉它词义，它只是发现了谁总和谁一起出现。'],
+eq:'<span data-p="link">t(e | f)</span> ∝ Σ<sub>sentences</sub> <span data-p="link">t(e | f)</span> / Σ<sub>f′</sub> <span data-p="link">t(e | f′)</span>',
+hint:['Drag a word along its line. Then drag one into another sentence, or off to the right.','把词在本行里左右拖。再把它拖进另一句，或拖到最右边。'],
+law:['Shuffle a line and every link holds, because position was never used. Take away the sentence that shared a word and the links turn grey: with nothing to compare, all pairings are equally good. Certainty comes from contrast between sentences.','打乱词序，连线不变，因为它从没用过位置。拿走共享某个词的句子，连线就变灰：没有对比，每种配法都一样好。确定性来自句子之间的对比。'],
+f:[['Word alignment: find which word in one language corresponds to which word in the other, given only sentence pairs.','词对齐：只给成对的句子，找出两种语言中哪个词对应哪个词。'],
+['Two sentences share 蓝, and only “blue” appears in both translations. So 蓝 goes with “blue”, and the leftovers pair up by elimination.','两个句子都有“蓝”，两句译文里只有 blue 都出现，所以“蓝”配 blue，剩下的词靠排除法配对。'],
+['Start with every pairing equally likely. Guess the links, count them, turn the counts into new probabilities, guess again. This is expectation-maximisation, running live in the drawing.','一开始所有配对等可能。猜连线、计数、把计数变成新概率、再猜。这就是期望最大化（EM），图中正在实时运行。'],
+['The match is a hidden variable. You never see it, but only one choice explains all sentences at once.','对应关系是隐变量。你看不见它，但只有一种选择能同时解释所有句子。'],
+['IBM’s translation models learned alignment this way. Attention later let a network learn soft links as part of the translation itself.','IBM 的翻译模型就这样学对齐。后来注意力机制让网络在翻译过程中顺带学会了柔性的连线。'],
+['When you cannot label the matches, collect many loose pairs and let contrast do the labelling.','无法标注对应关系时，就收集大量粗略配对，让对比来完成标注。'],
+['Video and narration are loose pairs too. How many contrasting clips does a robot need before “lift” separates from “cup”?','视频与旁白也是粗略配对。机器人要看多少有对比的片段，才能把“拿起”和“杯子”分开？']],
+src:[['Brown et al., 1993','https://aclanthology.org/J93-2003/']]},
+{id:'time',n:'Time',c:'时间',fam:['find'],th:['order','geom'],
+full:'Time: same motion, different speed',fc:'时间：同一动作，快慢不同',
+xyz:[['one recording','一次记录'],['another recording','另一次记录'],['same moment of the action','动作的同一阶段'],['time never runs backwards','时间不能倒流']],
+lead:['Late is not the same as wrong.','慢，不等于错。'],
+eq:'<span data-p="warp">D(i, j)</span> = |a<sub>i</sub> − b<sub>j</sub>| + min{ <span data-p="warp">D(i−1, j), D(i, j−1), D(i−1, j−1)</span> }',
+hint:['Drag a peak of the lower curve sideways to change its timing, then up or down to change the motion.','左右拖动下方曲线的峰，改变快慢；再上下拖，改变动作本身。'],
+law:['Slide a peak sideways and the clock gap jumps, while the gap after warping stays near zero: only the timing changed. Pull the same peak up or down and both gaps grow: now the motion itself changed.','左右移动一个峰，按时钟比的差距猛增，对齐后的差距仍接近零，因为变的只是快慢。上下拉同一个峰，两个差距都增大，因为动作本身变了。'],
+f:[['Dynamic time warping: match two sequences by letting time stretch, but never run backwards.','动态时间规整（DTW）：允许时间拉伸但不许倒流，从而匹配两条序列。'],
+['Two people pour water, one in three seconds and one in five. Second by second they disagree. Phase by phase they do the same thing.','两个人倒水，一个三秒，一个五秒。逐秒比较处处不同，逐阶段比较却是同一件事。'],
+['Fill a table with the cheapest cost of matching each beginning of A to each beginning of B. Every cell needs only three neighbours. Walk back along the cheapest route to read the match.','填一张表，记录 A 的每个开头配 B 的每个开头的最低代价，每格只需看三个邻居。最后沿最便宜的路走回去，就得到对应。'],
+['Ordering is the knowledge. Without it, any point could match any other and every pair of curves would look alike.','顺序本身就是知识。没有它，任何点都能配任何点，所有曲线看起来都会一样。'],
+['Speech recognition grew up on it. In robot learning it matches demonstrations of unequal length. A fixed camera delay is the simplest case, a pure shift.','语音识别靠它起步。在机器人学习中，它用来匹配长短不一的示范。固定的相机延迟是最简单的情形：纯平移。'],
+['Write down what can never happen, then search only what is left.','先写下绝不可能发生的事，再只在剩下的里面搜索。'],
+['Warping forgives too much: it can stretch past a real hesitation. When is slowness itself the information?','规整有时过于宽容，会把真正的犹豫也拉平。什么时候“慢”本身就是信息？']],
+src:[['Sakoe and Chiba, 1978','https://scispace.com/pdf/dynamic-programming-algorithm-optimization-for-spoken-word-35b8wfou4e.pdf']]},
+{id:'space',n:'Space',c:'空间',fam:['move'],th:['pair','guard'],
+full:'Space: where distance means meaning',fc:'空间：让距离等于意义',
+xyz:[['images','图像'],['captions','文字'],['partners sit close','配对者靠近'],['strangers must stay apart','无关者必须分开']],
+lead:['Agreement is easy if everyone says nothing. So something must push back.','人人都不说话，当然容易一致。所以必须有东西往外推。'],
+eq:'L = <span data-p="pull">E ‖x − y‖²</span> + <span data-p="push">λ</span> · log <span data-p="far">E exp(−2 ‖u − v‖²)</span>',
+hint:['Drag the ring in the middle inward until the push is zero. Then open it again.','把中间的圆环往里拖，直到推力为零，再重新拉开。'],
+law:['With no push, every image and caption slides into one point. Partners agree perfectly and the space says nothing. Restore the push and they spread out while partners still meet. Alignment needs a pull toward the right thing and a guard against the easy answer.','没有推力，所有图文都滑到同一点：配对完美一致，空间却什么也没说。恢复推力，它们重新散开，配对者依旧相聚。对齐既要拉向正确，也要防住偷懒的答案。'],
+f:[['Contrastive alignment: train two encoders so that matching items land close together in one shared space.','对比式对齐：训练两个编码器，使匹配的内容在同一空间中彼此靠近。'],
+['CLIP takes a batch of images and texts and learns to pick the true pairs. Afterwards a new image can be named by its nearest text.','CLIP 取一批图像和文本，学习挑出真正的配对。之后，新图像可以用最近的文字来命名。'],
+['Pull each pair together, push different items apart, keep everything on a sphere. The drawing follows that gradient. Fainter pulls between some items stand in for loosely fitting captions.','把每对拉近，把不同内容推开，所有点保持在球面上。图中就在沿这个梯度移动。部分内容间较弱的拉力，代表“勉强也说得通”的文字。'],
+['The match is given; the space is what gets built. That is the reverse of word alignment.','对应关系是给定的，被建造的是空间。与词对齐正好相反。'],
+['Wang and Isola proved that contrastive loss splits, in the limit, into these two parts: alignment and uniformity.','Wang 与 Isola 证明，对比损失在极限下正好分成这两部分：对齐与均匀。'],
+['Whenever you reward agreement, ask what the laziest agreeing answer is, then forbid it.','只要奖励“一致”，就先问最偷懒的一致答案是什么，然后禁止它。'],
+['In CLIP-like models, images and texts still sit in separate regions, the modality gap. If the pairs work anyway, how much alignment is enough?','在 CLIP 类模型中，图像和文字仍分处两片区域，称为模态间隙。既然这样也能用，对齐到什么程度才算够？']],
+src:[['CLIP','https://arxiv.org/abs/2103.00020'],['Alignment and uniformity','https://arxiv.org/abs/2005.10242'],['Modality gap','https://arxiv.org/abs/2203.02053']]},
+{id:'goals',n:'Goals',c:'目标',fam:['act'],th:['pref','guard'],
+full:'Goals: what we meant, what it learned',fc:'目标：我们想要的，它学到的',
+xyz:[['model behaviour','模型行为'],['human intent','人的意图'],['people prefer it','人更喜欢'],['stay near where people judged','别离开人评判过的范围']],
+lead:['It climbs the hill we drew, not the hill we meant.','它爬的是我们画的山，不是我们心里的山。'],
+eq:'<span data-p="pi">π(x)</span> ∝ π<sub>0</sub>(x) · exp( <span data-p="beta">β</span> · <span data-p="proxy">r̂(x)</span> ), &nbsp;hoping for&nbsp; <span data-p="true">r(x)</span>',
+hint:['Drag the lower ring right to optimise harder. Then spread the four judgements on the hill.','把下方圆环向右拖，加大优化力度。再把山上的四个评判点拉开。'],
+law:['Push harder and the learned score keeps rising, while what people truly want rises, turns and falls. The learned hill is only right near the four places people judged. Spread those judgements across the real peak and the two lines travel together again.','越用力优化，学到的分数越高，而人真正想要的先升后降。学到的山只在人评判过的四处附近可靠。把评判点铺过真正的山顶，两条线又会走到一起。'],
+f:[['Value alignment: change what a model does until it serves what people intend.','价值对齐：改变模型的行为，直到它符合人的意图。'],
+['A language model trained to continue text may answer a question with more questions. InstructGPT was tuned on human comparisons to follow instructions instead.','只学过续写的语言模型，可能用更多问题来回答问题。InstructGPT 则用人的比较来调整，使它学会遵循指令。'],
+['People compare outputs. A reward model learns their taste. The policy moves toward high reward, tied to its starting point. In the drawing β loosens that tie.','人比较输出，奖励模型学习人的偏好，策略朝高奖励移动，同时被拴在起点附近。图中的 β 就是在放松这根绳子。'],
+['Z cannot be written down here, so it is learned from samples. Alignment then inherits every error in the learned Z.','这里的 Z 写不出来，只能从样本中学。于是，对齐也继承了学到的 Z 的所有错误。'],
+['Gao and colleagues measured this: optimising a learned reward too far lowers the true one, as Goodhart’s law predicts.','Gao 等人测量过这一点：过度优化学到的奖励，会降低真实奖励，正如古德哈特定律所说。'],
+['Trust a learned judge only near where it was taught, and collect new judgements where the system is heading.','只在学过的地方附近信任学到的裁判；系统往哪走，就去哪收集新的评判。'],
+['Can the model notice that it has left the judged region, and ask before it goes on?','模型能否察觉自己已离开被评判过的区域，并在继续之前先问一问？']],
+src:[['InstructGPT','https://arxiv.org/abs/2203.02155'],['Reward overoptimisation','https://arxiv.org/abs/2210.10760']]},
+{id:'bodies',n:'Bodies',c:'身体',fam:['act'],th:['geom','guard'],
+full:'Bodies: five fingers, two jaws',fc:'身体：五根手指，两个夹爪',
+xyz:[['a human hand','人手'],['a two-jaw gripper','两指夹爪'],['same effect on the object','对物体的效果相同'],['the grip must hold','必须夹得住']],
+lead:['The right Z makes different bodies comparable. The wrong Z makes a perfect copy fail.','Z 选对了，不同的身体也能比较；Z 选错了，照抄得再像也会失败。'],
+eq:'g* = arg min<sub>g</sub> ‖ <span data-p="match">effect(g)</span> − <span data-p="hand">effect(hand)</span> ‖, &nbsp;not&nbsp; <span data-p="copy">g = fingertips</span>',
+hint:['Slide any fingertip around the object. Drag the small square to reshape it.','让任意指尖沿物体滑动，拖小方块改变物体形状。'],
+law:['The dashed grip copies thumb and index finger exactly. It holds only when those two happen to face each other. The black grip keeps what the whole hand achieved, a firm squeeze along the same line, and finds its own contacts. Both are aligned; they differ in Z.','虚线夹爪完全照抄拇指和食指，只有两指恰好相对时才夹得住。黑色夹爪保留的是整只手达到的效果：沿同一方向夹紧，接触点自己找。两者都“对齐”了，区别在于 Z。'],
+f:[['Cross-embodiment alignment: carry a skill between bodies that share no joints and no shape.','跨本体对齐：在关节与形状都不同的身体之间传递技能。'],
+['A person grips a cup with five fingers. A robot has two jaws. No finger-to-finger match exists, but “held firmly from both sides” does.','人用五指握杯，机器人只有两个夹爪。手指之间没有一一对应，但“从两侧牢牢夹住”是对应的。'],
+['A two-contact grip with friction holds when the line between contacts lies close to both surface normals. The black grip searches for such a pair, near the hand’s centre and direction.','有摩擦时，两接触点连线足够接近两侧法线，就能夹住。黑色夹爪在手的中心与方向附近搜索这样的一对点。'],
+['Choosing Z is choosing what counts as the same. That choice is the real design decision.','选择 Z，就是选择“什么算相同”。这才是真正的设计决策。'],
+['Many systems map thumb and index to the jaws. HOGraspFlow’s authors argue this shortcut drops grasp variety and ignores whether contacts oppose each other.','许多系统把拇指和食指直接映射到夹爪。HOGraspFlow 的作者指出，这种捷径丢掉了抓取的多样性，也忽略了接触点是否相对。'],
+['When form cannot be copied, ask what the form achieved and match that.','形式无法照抄时，先问这个形式达成了什么，再去匹配它。'],
+['Here Z was chosen by hand. Can it be discovered from watching many different bodies do one task?','这里的 Z 是人工选的。能否通过观察许多不同身体完成同一任务，自动发现它？']],
+src:[['HOGraspFlow','https://arxiv.org/abs/2509.16871'],['Force closure, Nguyen 1985','https://apps.dtic.mil/sti/pdfs/ADA162635.pdf']]}
+];
+const GOAL=['X and Y agree on Z','让 X 与 Y 在 Z 上一致'];
+const FAM=[['find','Find the match','找对应'],['move','Move the space','动空间'],['act','Change behaviour','改行为']];
+const FS={find:['Leave both sides as they are and ask who goes with whom.','两边都不动，只问谁配谁。'],move:['Shift one or both sides until distance means something.','移动一边或两边，直到距离有意义。'],act:['Change what the system does until it serves the intent.','改变系统的行为，直到符合意图。']};
+const TH=[['geom','Geometry','几何距离'],['pair','Known pairs','已知配对'],['cooc','Co-occurrence','共现'],['order','Order in time','时间顺序'],['pref','Human preference','人的偏好'],['guard','Guard against cheating','防止作弊']];
+const MOVES=[
+['Align before you compare','先对齐，再比较','Before evaluating models, demonstrations or people, remove differences you have agreed to ignore: scale, speed, viewpoint.','适用：评估模型、示范或人之前，先去掉约定忽略的差异，如尺度、速度、视角。','Overlay, Time'],
+['Let contrast do the labelling','让对比来标注','When exact matches are expensive but loose pairs are plentiful: video with narration, code with commit messages.','适用：精确对应昂贵、粗略配对很多，如视频与旁白、代码与提交说明。','Words'],
+['Forbid the impossible first','先排除不可能','When a search is too large but the world has rules: order, contact, conservation.','适用：搜索空间太大，但世界有规则，如顺序、接触、守恒。','Time, Bodies'],
+['Pair every pull with a push','有拉就要有推','Whenever training rewards agreement: self-supervision, distillation, agents that vote.','适用：训练奖励“一致”时，如自监督、蒸馏、多智能体投票。','Space'],
+['Ask where the judge was taught','问裁判是在哪里学的','When a learned score replaces a person: reward models, automatic graders, learned success detectors on robots.','适用：用学到的分数代替人时，如奖励模型、自动评分、机器人成功检测器。','Goals'],
+['Carry the effect, not the form','带走效果，而非形式','When source and target are built differently: bodies, languages, interfaces.','适用：来源与目标构造不同时，如身体、语言、界面。','Bodies']];
+
+/* ---------- figures ---------- */
+const PLAY={
+overlay(w,h,r){const n=9,S=Math.min(w*.17,h*.24),Q=[w*.31,h*.38],q=[...Array(n)].map((_,i)=>{const a=TAU*(i+.35*(r()-.5))/n,k=.55+r()*.65;return[Math.cos(a)*k*S,Math.sin(a)*k*S]});
+ let L=q.map(p=>[p[0]+(r()-.5)*S*.1,p[1]+(r()-.5)*S*.1]),C=[w*.69,h*.42],a=(r()<.5?-1:1)*(.7+r()),own=0,ph=r()*6,A=a,D=C.slice();
+ const W=p=>[D[0]+Math.cos(A)*p[0]-Math.sin(A)*p[1],D[1]+Math.sin(A)*p[0]+Math.cos(A)*p[1]],rh=()=>[D[0]+Math.sin(A)*S*1.45,D[1]-Math.cos(A)*S*1.45];
+ return{draw(c,t){if(!own){A=a+.35*Math.sin(t*.35+ph);D=[C[0]+w*.035*Math.sin(t*.27+ph),C[1]+h*.03*Math.cos(t*.31)]}
+  const P=L.map(W),T=q.map(p=>[Q[0]+p[0],Q[1]+p[1]]),m=X=>[0,1].map(j=>X.reduce((s,v)=>s+v[j],0)/n),mp=m(P),mq=m(T);let s=0,k=0;P.forEach((p,i)=>{const x=p[0]-mp[0],y=p[1]-mp[1],u=T[i][0]-mq[0],v=T[i][1]-mq[1];k+=x*u+y*v;s+=x*v-y*u});const z=Math.atan2(s,k),F=P.map(p=>{const x=p[0]-mp[0],y=p[1]-mp[1];return[mq[0]+Math.cos(z)*x-Math.sin(z)*y,mq[1]+Math.sin(z)*x+Math.cos(z)*y]}),e=X=>Math.sqrt(X.reduce((o,p,i)=>o+(p[0]-T[i][0])**2+(p[1]-T[i][1])**2,0)/n)/S,raw=e(P),res=e(F);this.raw=raw;this.res=res;
+  c.p('copy');P.forEach((p,i)=>c.L(...p,...T[i],.13,.8));
+  c.p('');c.P([...T,T[0]],.45,3);T.forEach(p=>c.C(...p,4,.5,1));
+  c.p('left');c.P([...F,F[0]],.9,1.1,[5,4]);F.forEach((p,i)=>c.L(...p,...T[i],1,2));
+  c.p('copy');c.P([...P,P[0]],.9,1.2);P.forEach(p=>c.C(...p,5,.9,3));
+  c.p('move');const H=rh();c.L(...D,...H,.25,.8);c.C(...D,6,1,1);c.C(...H,7,.9,3);
+  const x0=178,u=(w-x0-10)/4.2;c.p('copy');c.T('gap as it lies '+raw.toFixed(2),4,h-32,.85);c.L(x0,h-37,x0+Math.min(raw,4.2)*u,h-37,.9,1.2);c.p('left');c.T('gap once aligned '+res.toFixed(2),4,h-9,1);c.L(x0,h-14,x0+Math.max(1,Math.min(res,4.2)*u),h-14,1,3)},
+ hs(){const H=rh();return[{x:H[0],y:H[1],id:'R',p:'move'},{x:D[0],y:D[1],id:'C',p:'move'},...L.map((p,i)=>{const v=W(p);return{x:v[0],y:v[1],id:'v'+i,p:'copy'}})]},
+ drag(id,x,y,dx,dy){own=1;if(id=='C')D=[cl(D[0]+dx,10,w-10),cl(D[1]+dy,10,h-60)];else if(id=='R')A=Math.atan2(x-D[0],D[1]-y);else{const u=cl(x,4,w-4)-D[0],v=cl(y,4,h-56)-D[1];L[+id.slice(1)]=[Math.cos(A)*u+Math.sin(A)*v,-Math.sin(A)*u+Math.cos(A)*v]}},
+ part:(x,y)=>y>h-24?'left':x<w*.5?'left':'copy'}},
+words(w,h,r){const V=[[['蓝','blue'],['书','book'],['房子','house'],['旧','old']],[['红','red'],['花','flower'],['杯子','cup'],['大','big']],[['新','new'],['车','car'],['桌子','table'],['小','small']]][r()*3|0],S=[[0,1],[0,2],[3,2]].sort(()=>r()-.5),rh=(h-46)/3,ry=i=>rh*(i+.5)+4,off=w*.84,gap=Math.min(rh*.27,40),K=[];
+ S.forEach((s,i)=>[0,1].forEach(l=>{const o=r()<.5?[0,1]:[1,0];s.forEach((v,j)=>K.push({s:V[v][l],l,x:w*(.23+.36*o[j])+(r()-.5)*w*.05,y:ry(i)+(l?gap:-gap)}))}));
+ let T={},it=0,key='',fr=0,hold=0;const row=k=>k.x>off?-1:cl(Math.round((k.y-(k.l?gap:-gap)-4)/rh-.5),0,2),sent=()=>[0,1,2].map(i=>[0,1].map(l=>K.filter(k=>k.l==l&&row(k)==i)));
+ const start=()=>{T={};it=0;hold=0;sent().forEach(([F,E])=>F.forEach(f=>E.forEach(e=>(T[f.s]??={})[e.s]=1)));for(const f in T){const n=Object.keys(T[f]).length;for(const e in T[f])T[f][e]=1/n}};
+ const em=()=>{const N={};sent().forEach(([F,E])=>E.forEach(e=>{const z=F.reduce((a,f)=>a+T[f.s][e.s],0);F.forEach(f=>{const q=(N[f.s]??={});q[e.s]=(q[e.s]||0)+T[f.s][e.s]/z})}));for(const f in N){const z=Object.values(N[f]).reduce((a,b)=>a+b,0);for(const e in N[f])N[f][e]/=z}T=N;it++};
+ return{step(){em()},draw(c,t,g,fz){const nk=K.map(row).join();if(nk!=key){key=nk;start()}if(!fz&&g>.5&&fr++%16==0){if(it<28)em();else if(++hold>40)start()}
+  c.p('');c.L(off,8,off,h-40,.16,.8,[2,5]);c.T('set aside',(off+w)/2,18,.6,'center');
+  let cs=0,cn=0;sent().forEach(([F,E],i)=>{if(i)c.L(0,rh*i+4,off-12,rh*i+4,.08);c.p('link');E.forEach(e=>{const z=F.reduce((a,f)=>a+T[f.s][e.s],0);let b=0;F.forEach(f=>{const p=T[f.s][e.s]/z;b=Math.max(b,p);const y0=f.y+15,y1=e.y-17,pts=[];for(let q=0;q<=20;q++){const u=q/20,v=u*u*(3-2*u);pts.push([mix(f.x,e.x,v)+Math.sin(t*.8+f.x+u*3)*1.5,mix(y0,y1,u)])}c.P(pts,.07+.85*p**1.5,.6+2.2*p*p)});if(F.length>1){cs+=b;cn++}});c.p('')});
+  K.forEach(k=>c.T(k.s,k.x,k.y+7,k.x>off?.4:1,'center',22));this.sure=cn?cs/cn:0;this.n=cn;
+  c.p('link');c.T(cn?'certainty '+(100*this.sure).toFixed(0)+'%, after '+it+' rounds of guessing':'nothing left to choose between',4,h-9,.9)},
+ hs:()=>K.map((k,i)=>({x:k.x,y:k.y,id:''+i,rad:26,p:'link'})),drag(id,x,y,dx,dy){const k=K[id];k.x=cl(k.x+dx,26,w-26);k.y=cl(k.y+dy,16,h-46)},part:()=>'link'}},
+time(w,h,r){const n=110,x0=w*.04,x1=w*.96,ya=h*.3,yb=h*.71,am=Math.min(h*.17,90),c0=[.2+.05*r(),.5+.05*(r()-.5),.78+.04*r()],m0=[.7+.3*r(),-(.5+.4*r()),.6+.4*r()].map(v=>v*(1)),sg=.07;let s=[...c0],m=[...m0],own=0,ph=r()*6,W=[];s=[c0[0]+.09,c0[1]+.1,c0[2]+.07].map((v,i)=>cl(v,.1+.2*i,.92));const s1=[...s];
+ const f=(u,M)=>c0.reduce((a,c,k)=>a+M[k]*Math.exp(-(((u-c)/sg)**2)),0),inv=v=>{const X=[0,...s,1],Y=[0,...c0,1];let i=0;while(i<3&&v>X[i+1])i++;return mix(Y[i],Y[i+1],(v-X[i])/(X[i+1]-X[i]))},X=u=>mix(x0,x1,u);
+ const B=u=>f(inv(u),m);
+ return{draw(c,t){if(!own)s=s1.map((v,k)=>v+.03*Math.sin(t*.4+ph+k*1.7));const a=[],b=[];for(let i=0;i<n;i++){a.push(f(i/(n-1),m0));b.push(B(i/(n-1)))}
+  const D=new Float64Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const d=Math.abs(a[i]-b[j]);D[i*n+j]=d+(i||j?Math.min(i?D[(i-1)*n+j]:1e9,j?D[i*n+j-1]:1e9,i&&j?D[(i-1)*n+j-1]:1e9):0)}
+  let i=n-1,j=n-1;W=[[i,j]];while(i||j){const p=i&&j?D[(i-1)*n+j-1]:1e9,q=i?D[(i-1)*n+j]:1e9,z=j?D[i*n+j-1]:1e9;if(p<=q&&p<=z){i--;j--}else if(q<=z)i--;else j--;W.push([i,j])}W.reverse();
+  const lock=a.reduce((o,v,k)=>o+Math.abs(v-b[k]),0)/n,war=D[n*n-1]/n;this.raw=lock;this.res=war;const PA=k=>[X(k/(n-1)),ya-a[k]*am],PB=k=>[X(k/(n-1)),yb-b[k]*am];
+  c.p('warp');W.forEach((p,k)=>{if(k%2==0)c.L(...PA(p[0]),...PB(p[1]),.2,.7)});
+  c.p('');c.P(a.map((_,k)=>PA(k)),.5,2.4);c.P(b.map((_,k)=>PB(k)),1,1.3);
+  const u=W[((t*9)%W.length)|0],pa=PA(u[0]),pb=PB(u[1]);c.L(...pa,pa[0],PB(u[0])[1],.45,.8,[3,4]);c.p('warp');c.L(...pa,...pb,.95,1.3);c.C(...pa,4,1,1);c.C(...pb,4,1,1);
+  c.p('');s.forEach((v,k)=>c.C(X(v),yb-m[k]*am,8,.9,0));c.T('first time',x0,16,.7);
+  c.T('gap by the clock '+lock.toFixed(2),4,h-32,.85);c.p('warp');c.T('gap once aligned '+war.toFixed(2),4,h-9,1);const g0=178,g=(w-g0-10)/.6;c.p('');c.L(g0,h-37,g0+Math.min(lock,.6)*g,h-37,.9,1.2);c.p('warp');c.L(g0,h-14,g0+Math.max(1,Math.min(war,.6)*g),h-14,1,3)},
+ hs:()=>s.map((v,k)=>({x:X(v),y:yb-m[k]*am,id:''+k,p:'warp'})),drag(id,x,y,dx,dy){own=1;const k=+id,l=k?s[k-1]+.09:.07,u=k<2?s[k+1]-.09:.93;s[k]=cl(s[k]+dx/(x1-x0),l,u);m[k]=cl(m[k]-dy/am,-1.15,1.3)},part:(x,y)=>y>h*.4&&y<h*.6||y>h-24?'warp':null}},
+space(w,h,r){const NM=['cat','car','cup','tree','boat','key','moon','shoe','rain','bread'].sort(()=>r()-.5),N=w<500?8:10,R=Math.min(w*.42,h*.4),cx=w/2,cy=h*.45,nz=v=>{const d=hy(...v)||1;return v.map(q=>q/d)},U=[...Array(N*2)].map(()=>nz([gauss(r),gauss(r),gauss(r)]));let lam=.62,own=0,yaw=r()*6,tl=.35,held=-1,hf=0;
+ const rot=(v,s=1)=>{const a=yaw*s,c=Math.cos(a),q=Math.sin(a),k=Math.cos(tl),z=Math.sin(tl);if(s>0){const x=c*v[0]+q*v[2],Z=-q*v[0]+c*v[2];return[x,k*v[1]-z*Z,z*v[1]+k*Z]}const y=k*v[1]+z*v[2],Z=-z*v[1]+k*v[2],b=yaw;return[Math.cos(b)*v[0]-Math.sin(b)*Z,y,Math.sin(b)*v[0]+Math.cos(b)*Z]},P=v=>{const q=rot(v);return[cx+q[0]*R,cy+q[1]*R,q[2]]};
+ const grad=()=>{const G=U.map(()=>[0,0,0]),L=lam*26,pull=(i,j,k)=>{for(let q=0;q<3;q++){const d=U[i][q]-U[j][q];G[i][q]+=2*k*d;G[j][q]-=2*k*d}};for(let i=0;i<N;i++){pull(i,i+N,1);if(i<N-1)pull(i,i+1+N,.35);if(i<N-3)pull(i,i+3+N,.35)}
+  const E=[];let Z=0;for(let i=0;i<2*N;i++)for(let j=i+1;j<2*N;j++){if(i%N==j%N)continue;const d=(U[i][0]-U[j][0])**2+(U[i][1]-U[j][1])**2+(U[i][2]-U[j][2])**2,e=Math.exp(-2*d);E.push([i,j,e]);Z+=e}for(const[i,j,e]of E)for(let q=0;q<3;q++){const d=L*e/Z*4*(U[i][q]-U[j][q]);G[i][q]-=d;G[j][q]+=d}
+  U.forEach((u,i)=>{if(i==held&&hf>0)return;const v=u.map((x,q)=>x-cl(G[i][q],-3,3)*.02);const z=nz(v);u[0]=z[0];u[1]=z[1];u[2]=z[2]});if(hf>0)hf--};
+ const meas=()=>{let a=0,b=0,n=0;for(let i=0;i<N;i++){a+=hy(...U[i].map((x,q)=>x-U[i+N][q]));for(let j=0;j<N;j++)if(i!=j){b+=hy(...U[i].map((x,q)=>x-U[j+N][q]));n++}}return[a/N,b/n]};
+ return{step:grad,set(v){lam=v},get m(){return meas()},draw(c,t,g,fz){if(!fz&&g>.15){grad();grad();yaw+=.0016}const[a,b]=meas();
+  c.p('');c.C(cx,cy,R,.3,0);for(const v of[-.5,0,.5]){const p=[];for(let i=0;i<=60;i++){const z=TAU*i/60,k=Math.sqrt(1-v*v);p.push(P([Math.cos(z)*k,v,Math.sin(z)*k]))}c.P(p,.09,.7)}
+  const rr=lam*R*.75;c.p('push');c.C(cx,cy,Math.max(2,rr),.45,0);if(lam>.03)for(let i=0;i<12;i++){const z=TAU*i/12+t*.05,k=1+.12*lam+.03*Math.sin(t*2);c.L(cx+Math.cos(z)*rr,cy+Math.sin(z)*rr,cx+Math.cos(z)*rr*k,cy+Math.sin(z)*rr*k,.5,.8)}
+  const p=U.map(P),fa=z=>.3+.7*(z+1)/2;
+  c.p('pull');for(let i=0;i<N;i++)c.L(p[i][0],p[i][1],p[i+N][0],p[i+N][1],.7*fa(p[i][2]),1);
+  c.p('far');p.forEach((q,i)=>{const o=fa(q[2]);if(i<N)c.R(q[0],q[1],5.5,o);else c.C(q[0],q[1],3.2,o,1)});
+  if(b>.55)for(let i=0;i<N;i++){const q=p[i+N];c.T(NM[i],q[0]+10,q[1]+14,Math.max(.5,fa(q[2])))}else{const q=p[0];c.T('everything means the same',q[0],q[1]+32,1,'center')}
+  c.p('push');c.C(cx+rr,cy,8,1,3);c.T(lam<.03?'no push':'push',cx+rr,cy-15,.9,'center');
+  c.p('pull');c.T('partners are '+a.toFixed(2)+' apart',4,h-32,1);c.p('far');c.T('strangers are '+b.toFixed(2)+' apart',4,h-9,1);c.p('');w<500?c.T('squares: images, dots: captions',4,14,.65):c.T('squares: images, dots: captions',w-4,h-9,.65,'right')},
+ hs:()=>[{x:cx+lam*R*.75,y:cy,id:'P',p:'push'},...U.map((u,i)=>[P(u),i]).filter(q=>q[0][2]>0).map(([p,i])=>({x:p[0],y:p[1],id:'u'+i,p:'pull'}))],
+ drag(id,x,y){if(id=='P')lam=cl((x-cx)/(R*.75));else{let u=(x-cx)/R,v=(y-cy)/R;const d=hy(u,v);if(d>.99){u*=.99/d;v*=.99/d}const i=+id.slice(1);U[i]=nz(rot([u,v,Math.sqrt(Math.max(0,1-u*u-v*v))],-1));held=i;hf=20}},part:(x,y)=>hy(x-cx,y-cy)<R*lam*.75+12?'push':y>h-24?'far':null}},
+goals(w,h,r){const N=140,pk=.5+.05*r(),tr=x=>Math.exp(-(((x-pk)/.19)**2)),x0=w*.05,x1=w*.95,X=u=>mix(x0,x1,u),top=h*.05,b1=h*.52,H1=h*.33,b2=h*.93,H2=h*.27,Bm=9;let J=[.08,.18,.28,.37].map(v=>v+(r()-.5)*.04),be=2.5,own=0,ph=r()*6;const gx=[...Array(N)].map((_,i)=>i/(N-1)),p0=gx.map(x=>Math.exp(-(((x-.2)/.15)**2)/2));
+ const solve=(A,b)=>{const n=b.length;for(let i=0;i<n;i++){let q=i;for(let k=i;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[q][i]))q=k;[A[i],A[q]]=[A[q],A[i]];[b[i],b[q]]=[b[q],b[i]];for(let k=i+1;k<n;k++){const f=A[k][i]/A[i][i];for(let j=i;j<n;j++)A[k][j]-=f*A[i][j];b[k]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){x[i]=(b[i]-A[i].slice(i+1).reduce((s,v,j)=>s+v*x[i+1+j],0))/A[i][i]}return x};
+ const fit=()=>{const y=J.map(tr),mx=J.reduce((a,b)=>a+b)/4,my=y.reduce((a,b)=>a+b)/4,sl=J.reduce((a,x,i)=>a+(x-mx)*(y[i]-my),0)/(J.reduce((a,x)=>a+(x-mx)**2,0)+.002),L=x=>my+sl*(x-mx),k=(a,b)=>Math.exp(-(((a-b)/.13)**2)),al=solve(J.map((a,i)=>J.map((b,j)=>k(a,b)+(i==j?.01:0))),y.map((v,i)=>v-L(J[i])));return x=>L(x)+J.reduce((a,z,i)=>a+al[i]*k(x,z),0)};
+ const run=(R,b)=>{const M=Math.max(...R),p=p0.map((v,i)=>v*Math.exp(b*(R[i]-M)*6)),z=p.reduce((a,v)=>a+v,0);return p.map(v=>v/z)},E=(p,F)=>p.reduce((a,v,i)=>a+v*F[i],0);const TR=gx.map(tr);
+ return{set(j){J=j},curve(){const f=fit(),R=gx.map(f);return[...Array(31)].map((_,i)=>{const p=run(R,Bm*i/30);return[E(p,R),E(p,TR)]})},draw(c,t){if(!own)be=Bm*(.42-.4*Math.cos(t*.3+ph*0));const f=fit(),R=gx.map(f),p=run(R,be),Y=v=>b1-H1*v,cut=1.36;
+  c.p('pi');const pm=Math.max(...p);p.forEach((v,i)=>{if(i%2==0&&v/pm>.01)c.L(X(gx[i]),b1,X(gx[i]),b1-v/pm*H1*.4,.4,1)});c.L(x0,b1,x1,b1,.25);const m=E(p,gx),lf=m>.45;c.T('all possible behaviour',lf?x0:x1,b1+18,.6,lf?'left':'right');c.C(X(m),b1,5,1,1);c.T('the model',X(m),b1+18,.9,'center');
+  c.p('true');c.P(gx.map((x,i)=>[X(x),Y(TR[i])]),.95,1.8);c.T('what we meant',X(pk),Y(1)-10,.9,'center');
+  c.p('proxy');let seg=[];const fl=()=>{c.P(seg,.75,1.2,[6,5]);seg=[]};gx.forEach((x,i)=>{if(R[i]<cut&&R[i]>-.12)seg.push([X(x),Y(R[i])]);else if(seg.length)fl()});if(seg.length)fl();
+  J.forEach(x=>{c.C(X(x),Y(f(x)),8,.95,3)});
+  const cu=this.curve(),bx=b=>X(b/Bm),mxv=Math.max(1,...cu.map(v=>v[0])),by=v=>b2-H2*Math.max(v,-.05)/mxv;c.p('');c.L(x0,b2,x1,b2,.2);
+  c.p('proxy');let q=[];cu.forEach((v,i)=>{q.push([bx(Bm*i/30),by(v[0])])});c.P(q,.75,1.2,[6,5]);c.p('true');c.P(cu.map((v,i)=>[bx(Bm*i/30),by(v[1])]),.95,1.8);
+  const er=E(p,R),et=E(p,TR);c.p('proxy');c.C(bx(be),by(er),4,.9,1);c.p('true');c.C(bx(be),by(et),4,1,1);
+  c.p('beta');c.L(bx(be),b2,bx(be),b2-H2,.16);c.C(bx(be),b2,8,.95,3);c.T('optimise harder',x0,b2+20,.7);c.p('');c.T((w<500?'learned ':'learned score ')+er.toFixed(2)+(w<500?', true ':', true value ')+et.toFixed(2),x1,b2+20,1,'right');this.bx=bx(be);this.f=f},
+ hs(){const f=fit();return[{x:X(be/Bm),y:b2,id:'b',p:'beta'},...J.map((x,i)=>({x:X(x),y:b1-H1*f(x),id:'j'+i,p:'proxy'}))]},
+ drag(id,x,y,dx){if(id=='b'){own=1;be=cl(be+dx/(x1-x0)*Bm,0,Bm)}else{const i=+id[1];J[i]=cl(J[i]+dx/(x1-x0),0,1)}},part:(x,y)=>y>b2-10?'beta':y>h*.45&&y<h*.58?'pi':null}},
+bodies(w,h,r){const cx=w*.5,cy=h*.5,S=Math.min(w,h);let la=S*.27,lb=S*.17,ph=Math.PI/2+(r()-.5)*.7,th=[Math.PI*.98+(r()-.5)*.2,-1.22,-.6,-.02,.55].map((v,i)=>v+(i?(r()-.5)*.12:0)),own=0,best=[0,Math.PI],mu=Math.atan(.5),cu=null;const p0=ph;
+ const ray=a=>{const u=a-ph,c=Math.cos(u)/la,s=Math.sin(u)/lb,d=1/Math.sqrt(c*c+s*s);return[cx+Math.cos(a)*d,cy+Math.sin(a)*d]},nrm=a=>{const p=ray(a),X=p[0]-cx,Y=p[1]-cy,c=Math.cos(ph),s=Math.sin(ph),u=(c*X+s*Y)/la**2,v=(-s*X+c*Y)/lb**2,x=c*u-s*v,y=s*u+c*v,d=hy(x,y);return[-x/d,-y/d]};
+ const slip=(a,b)=>{const p=ray(a),q=ray(b),d=hy(q[0]-p[0],q[1]-p[1]);if(d<4)return Math.PI/2;const u=[(q[0]-p[0])/d,(q[1]-p[1])/d],n=nrm(a),m=nrm(b);return Math.max(Math.acos(cl(u[0]*n[0]+u[1]*n[1],-1,1)),Math.acos(cl(-u[0]*m[0]-u[1]*m[1],-1,1)))};
+ const eff=()=>{const F=th.map(ray),g=[1,2,3,4].reduce((a,i)=>[a[0]+F[i][0]/4,a[1]+F[i][1]/4],[0,0]);return{t:F[0],g,a:Math.atan2(g[1]-F[0][1],g[0]-F[0][0]),m:[(g[0]+F[0][0])/2,(g[1]+F[0][1])/2]}};
+ const find=()=>{const e=eff(),M=72;let b=1e9,B=best;const P=[...Array(M)].map((_,i)=>ray(i/M*TAU));for(let i=0;i<M;i++)for(let j=0;j<M;j++){if(i==j)continue;const p=P[i],q=P[j],z=Math.atan2(q[1]-p[1],q[0]-p[0])-e.a,da=Math.atan2(Math.sin(z),Math.cos(z));if(Math.abs(da)>1.3)continue;const o=slip(i/M*TAU,j/M*TAU),d=hy((p[0]+q[0])/2-e.m[0],(p[1]+q[1])/2-e.m[1])/S,c=da*da+d*d*3+60*Math.max(0,o-mu*.6)**2;if(c<b){b=c;B=[i/M*TAU,j/M*TAU]}}return B};
+ const lerpA=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;let dirty=1,cur=null;
+ return{info(){return[slip(th[0],th[1])/mu,slip(...best)/mu]},draw(c,t,g,fz){if(!own&&!fz){ph=p0+.16*Math.sin(t*.35);dirty=1}if(dirty){best=find();dirty=0}cur=cur?cur.map((a,i)=>lerpA(a,best[i],.14)):best.slice();
+  const O=[...Array(81)].map((_,i)=>ray(i/80*TAU));c.p('');c.P(O,.9,1.4);const ax=[cx+Math.cos(ph)*la,cy+Math.sin(ph)*la];c.R(ax[0]+Math.cos(ph)*16,ax[1]+Math.sin(ph)*16,5,.9);
+  const e=eff(),F=th.map(ray),N=th.map(nrm),palm=[cx-Math.sin(e.a)*S*.0+Math.cos(e.a+Math.PI/2)*-S*.02,cy+S*.6];
+  c.p('hand');F.forEach((p,i)=>{const o=[p[0]-N[i][0]*S*.1,p[1]-N[i][1]*S*.1],b=[mix(o[0],palm[0],.45)+(i?1:-1)*S*.13,mix(o[1],palm[1],.4)],q=[];for(let k=0;k<=24;k++){const u=k/24,v=1-u;q.push([v*v*v*p[0]+3*v*v*u*o[0]+3*v*u*u*b[0]+u*u*u*palm[0],v*v*v*p[1]+3*v*v*u*o[1]+3*v*u*u*b[1]+u*u*u*palm[1]])}c.P(q,.17,i?7:9);c.C(...p,8,.8,3);c.C(...p,2.5,.8,1)});
+  const jaw=(a,b,al,lw,d)=>{const p=ray(a),q=ray(b),z=Math.atan2(q[1]-p[1],q[0]-p[0]),J=S*.075,n=[-Math.sin(z),Math.cos(z)];c.L(...p,...q,al*.5,lw*.7,d||[1,5]);for(const[k,s]of[[p,-1],[q,1]]){c.L(k[0]-n[0]*J,k[1]-n[1]*J,k[0]+n[0]*J,k[1]+n[1]*J,al,lw*1.6,d);c.L(...k,k[0]+Math.cos(z)*s*S*.12,k[1]+Math.sin(z)*s*S*.12,al,lw,d)}};
+  const s1=slip(th[0],th[1]),s2=slip(...cur),deg=v=>(v*180/Math.PI).toFixed(0)+'°';
+  c.p('copy');jaw(th[0],th[1],.6,1.3,[5,4]);c.p('match');jaw(...cur,1,1.9);
+  for(const[a,s]of[[cur[0],1],[cur[1],1]]){const p=ray(a),n=nrm(a),z=Math.atan2(n[1],n[0]);for(const k of[-mu,mu])c.L(...p,p[0]+Math.cos(z+k)*S*.1,p[1]+Math.sin(z+k)*S*.1,.35,.8)}
+  c.p('');['thumb','index'].forEach((s,i)=>{const p=F[i];c.T(s,p[0]-N[i][0]*30,p[1]-N[i][1]*30+(N[i][1]>.5?-6:8),.75,N[i][0]>0?'right':'left')});
+  const v=x=>x<=mu?'holds, ':'slips, ';c.p('copy');c.T('copied fingertips: '+v(s1)+deg(s1)+' off centre',4,18,.85);c.p('match');c.T('matched effect: '+v(s2)+deg(s2)+' off centre',4,40,1);c.p('');c.T('friction allows '+deg(mu),4,62,.6)},
+ hs(){const a=[cx+Math.cos(ph)*(la+16),cy+Math.sin(ph)*(la+16)];return[...th.map((v,i)=>{const p=ray(v);return{x:p[0],y:p[1],id:''+i,p:i<2?'copy':'hand'}}),{x:a[0],y:a[1],id:'S',p:''}]},
+ drag(id,x,y){own=1;dirty=1;const a=Math.atan2(y-cy,x-cx);if(id=='S'){ph=a;la=cl(hy(x-cx,y-cy)-16,S*.12,S*.34)}else th[id]=a},part:(x,y)=>y<26?'copy':y<48?'match':null}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{if(!this.pl)return;const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.4);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&(!still||(this.id=='space'||this.id=='words')&&(this.k=(this.k||0)+1)<600)&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm==1?3:this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+   R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)},
+   T(s,a,b,al,q,z){st(al);x.font=(z?z+'px':'italic 14px')+' Lora,Georgia,"Songti SC","Noto Serif SC",serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+let flip=Math.random()<.5;
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${(flip=!flip)?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.full}<span class="cn">${l.fc}</span></h2><p class="meta">Make ${l.xyz[0][0]} and ${l.xyz[1][0]} agree: ${l.xyz[2][0]}.</p><p class="cn">让${l.xyz[0][1]}和${l.xyz[1][1]}在“${l.xyz[2][1]}”上一致。</p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`).join('');
+const FIGS=self.FIGS={};
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});FIGS[l.id]=new Fig(s,l.id,l.law,l.hint)});
+const two=a=>`<div>${a[0]}<span class="cn">${a[1]}</span></div>`;
+$('#xyz').innerHTML='<div><div></div>'+[['X',''],['Y',''],['Z, the standard','标准'],['What stops cheating','靠什么防作弊']].map(two).join('')+'</div>'+LABS.map(l=>`<div><a href="#${l.id}">${l.n}<span class="cn">${l.c}</span></a>${l.xyz.map(two).join('')}</div>`).join('');
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">Seen in ${m[4]}</p></div>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview network ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[],sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);let w=0,h=0,hot=null,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[];
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say};N.push(n);return n};
+ add('goal',0,GOAL[0]+`<span class="cn">${GOAL[1]}</span>`,'g',['A mapping only says what goes where. Alignment also says when that is right.','映射只说谁到哪里去，对齐还说怎样才算对。']);
+ const fo=sh(FAM);fo.forEach(f=>{add(f[0],1,f[1]+`<span class="cn">${f[2]}</span>`,'f',FS[f[0]]);E.push(['goal',f[0]])});
+ fo.flatMap(f=>sh(LABS.filter(l=>l.fam[0]==f[0]))).forEach(l=>{add(l.id,2,l.n+`<span class="cn">${l.c}</span>`,'l',l.lead);l.fam.forEach(f=>E.push([f,l.id]));l.th.forEach(k=>E.push([l.id,k]))});
+ const TS={geom:['The signal is distance itself.','信号就是距离本身。'],pair:['Someone has told us which items belong together.','有人告诉了我们谁和谁是一对。'],cooc:['Things that keep appearing together probably match.','总是一起出现的，多半相互对应。'],order:['Time can stretch but never run backwards.','时间可以拉伸，但不能倒流。'],pref:['People say which of two results they prefer.','人来说两个结果中更喜欢哪一个。'],guard:['Every alignment has a lazy answer that must be ruled out.','每种对齐都有一个偷懒的答案，必须排除。']};
+ sh(TH).forEach(k=>add(k[0],3,k[1]+`<span class="cn">${k[2]}</span>`,'t',TS[k[0]]));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.3}));
+ const near=n=>{const s=new Set([n]);const go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);const down=[...s];s.clear();s.add(n);go(n,-1);down.forEach(q=>s.add(q));return s};let S=null;
+ const say=n=>{$('#say').innerHTML=n?bi(...n.say):''};
+ const focus=n=>{hot=n;S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));say(n);kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820,X=s?[.02,.13,.43,.86]:[.1,.34,.61,.88];for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l);A.forEach((n,i)=>{const j=A.length>1?(i+.5)/A.length:.5;n.hx=w*(X[l]+(s?0:(Math.random()-.5)*(l==2?.1:.05)));n.hy=h*(.03+.94*j)+(Math.random()-.5)*h*.06;if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(n.l==2)document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;place();N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<70)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*5,sy=still?0:Math.cos(t*.6*q.k+q.f)*4;if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.w2=q.b.offsetWidth/2;q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,vis=a.w2>0,x0=vis?a.X+a.w2:0,x1=b.X-b.w2,y0=vis?a.y:h/2,y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*9,k=(x1-x0)*e.c+(w<820?5:20),P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.24;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.4;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.22*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
