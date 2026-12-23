@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kinematics by hand</title>
+<meta name="claude:search" content="A beginner's interactive page on robot kinematics: six drawings of robot arms you drag to see forward kinematics, inverse kinematics, spare joints, the Jacobian, the difference from dynamics, and copying a human in robot AI. Ends with a short quiz. White page, thin black and grey lines, plain English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:6px 0;white-space:nowrap;width:220px}
+nav:hover,nav:focus-within,nav.on{width:260px;background:linear-gradient(90deg,#fff 78%,#fff0)}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:8px;bottom:8px;font-size:18px;color:var(--mid);background:#fff;padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Kinematics by hand</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:820px;display:grid;gap:4px}.lead{font-weight:500}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:10px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-weight:500}.n.t{color:var(--mid);font-style:italic}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;font-weight:400;line-height:1.3}
+#say{min-height:50px;color:var(--mid)}.zh #say{min-height:76px}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p class="lead">Kinematics answers one question: when the joints turn, where does the hand go?</p>
+    <p>It is only about shape and position. How heavy or how strong comes later. Six drawings, one idea each. Touch a name below, or scroll and start dragging.</p>
+    <p class="cn">运动学只回答一个问题：关节一转，手会到哪？只看形状和位置，不管多重、多大力。六张图，每张一个想法。碰一下名字，或往下滚，直接拖。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(330px,420px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(330px,420px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{height:102px;flex:none;color:var(--mid);font-style:italic;max-width:780px}.zh .cap{height:158px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:16px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s}.eq.foc span[data-p]{opacity:.22}.eq.foc span.on{opacity:1}
+.bit h3{font-size:20px;color:var(--soft)}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap,.zh .cap{height:auto}
+ .n{font-size:14px}.n.g{display:none}#overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:36px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px}.three>div{display:grid;gap:6px;align-content:start}
+.opts{display:flex;flex-wrap:wrap;gap:0 20px}.opts button{padding:9px 0;color:var(--link);text-align:left}.opts button:hover{color:var(--hot)}.done .opts button{color:#a0a0a0}.done .opts button.yes{color:#111;font-weight:500}.opts button.no{text-decoration:line-through}
+.why{min-height:48px;color:var(--mid);font-style:italic}.zh .why{min-height:96px}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}.why,.zh .why{min-height:0}}
+</style>
+<section class="deep" id="check">
+  <div><h2>Did it stick?<span class="cn">真的懂了吗？</span></h2><p id="score" aria-live="polite">Six quick questions. Tap an answer.</p><p class="cn">六个小问题，点一下作答。</p></div>
+  <div class="three" id="quiz"></div>
+</section>
+
+<section class="deep" id="keep">
+  <div><h2>Keep these three lines<span class="cn">只记三句</span></h2></div>
+  <div class="three">
+    <div><h3>Angles to hand is easy<span class="cn">由角度算手，简单</span></h3><p>Forward kinematics, FK. One set of angles gives exactly one hand position.</p><p class="cn">正运动学 FK。一组角度，只对应一个手的位置。</p></div>
+    <div><h3>Hand to angles is hard<span class="cn">由手反推角度，难</span></h3><p>Inverse kinematics, IK. There may be two answers, endless answers, or none.</p><p class="cn">逆运动学 IK。可能两个答案、无数个答案，也可能没有。</p></div>
+    <div><h3>Reachable is not doable<span class="cn">摆得出，不等于做得到</span></h3><p>Kinematics checks the pose. Dynamics checks the strength and balance.</p><p class="cn">运动学检查姿势，动力学检查力气和平衡。</p></div>
+  </div>
+  <div><h2>The one idea underneath<span class="cn">背后的一个本质</span></h2><p>There are two ways to describe the same arm: by its joints, or by its hand. Robots move in the first, tasks are given in the second. Kinematics is the translator. That pattern travels: whenever you control one thing but care about another, ask what the forward map is, whether it can be undone, and where it gets stuck.</p><p class="cn">描述同一条手臂有两种语言：说关节，或者说手。机器人用前者动，任务用后者提，运动学就是翻译。这个套路到处能用：凡是“你能控制的”和“你真正在意的”不是同一个东西，就问三件事：正着怎么算？能不能反过来？在哪会卡住？</p></div>
+  <div class="three">
+    <div><h3>If you go one step further<span class="cn">想再进一步</span></h3><p><a href="https://hades.mech.northwestern.edu/index.php/Modern_Robotics" target="_blank" rel="noopener">Modern Robotics</a>, chapters 4 to 6, a free textbook preprint. <a href="https://manipulation.mit.edu/pick.html" target="_blank" rel="noopener">MIT Robotic Manipulation</a>, the pick and place chapter.</p><p class="cn">先看 Modern Robotics 第 4 到 6 章（免费预印本），再看 MIT 操作课的抓取放置一章。</p></div>
+    <div><h3>If you want to code it<span class="cn">想动手写</span></h3><p><a href="https://pypi.org/project/pytorch-kinematics/" target="_blank" rel="noopener">pytorch-kinematics</a> computes FK and the Jacobian, and lets gradients pass through, so it can sit inside a neural network.</p><p class="cn">pytorch-kinematics 能算 FK 和 Jacobian，梯度也能穿过去，所以能放进神经网络。</p></div>
+    <div><h3>What these drawings leave out<span class="cn">这些图省略了什么</span></h3><p>All arms here are flat, with no joint limits or collisions, and only the hand’s position counts, not which way it points. Real arms work in 3D and need all of that. The numbers assume made-up arm sizes. Links checked 23 December 2026.</p><p class="cn">这里的手臂都是平面的，没有关节限位和碰撞，也只管手的位置、不管朝向。真实机械臂在三维里，这些都要考虑。数字基于假设的臂长。链接核对于 2026 年 12 月 23 日。</p></div>
+  </div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const tr=(a,b)=>document.body.classList.contains('zh')?a+' '+b:a;
+
+/* ---------- content: title, term, lead, word formula, three short bits, drawing hint and law ---------- */
+const LABS=[
+{id:'fk',n:['Turn a joint','转动关节'],term:['Forward kinematics, FK','正运动学'],
+lead:['You know the angles. Where is the hand?','知道角度，手在哪？'],
+eq:'<span data-p="ang">joint angles</span> → <span data-p="hand">hand position</span>',
+bits:[['Start at the shoulder. Follow the first bone, turn, follow the next, turn again. Where you stop is the hand. No guessing, always one answer.','从肩膀出发，沿第一节走，转个弯，再沿下一节走，再转弯。停下来的地方就是手。不用猜，永远只有一个答案。'],
+['Street directions: “go 30 m, turn left, go 20 m”. Follow them and you always end at the same door.','就像指路：“走 30 米，左转，再走 20 米”。照着走，总会到同一扇门。'],
+['A robot’s motors report angles. FK turns those numbers into “my hand is here”.','机器人的电机只会报告角度，FK 把它们变成“我的手在这里”。']],
+hint:['Drag any joint and watch the hand. Try the shoulder first, then the wrist.','拖任意关节，盯着手看。先拖肩，再拖腕。'],
+law:['The same small turn moves the hand a lot at the shoulder and only a little at the wrist. The farther a joint is from the hand, the bigger the sweep. So a tiny error at the shoulder becomes a big miss at the hand.','转同样一点点，肩膀让手动很多，手腕只让手动一点。关节离手越远，扫得越大。所以肩膀差一点点，手就会偏很多。']},
+{id:'ik',n:['Reach the apple','去拿苹果'],term:['Inverse kinematics, IK','逆运动学'],
+lead:['You know where the apple is. Which angles get you there?','知道苹果在哪，关节该怎么转？'],
+eq:'<span data-p="hand">hand position</span> → <span data-p="ang">joint angles</span> <span data-p="cnt">?</span>',
+bits:[['This is FK backwards, and backwards is harder. The elbow can bend up or down and still touch the same apple. Too far away, and no angles work.','这是把 FK 倒过来，倒着就难了。手肘朝上弯或朝下弯，都能碰到同一个苹果。太远的话，怎么转都没用。'],
+['“7 + 5 = ?” has one answer. “? + ? = 12” has many. Undoing loses the certainty.','“7 + 5 = ?”只有一个答案，“? + ? = 12”却有很多。倒着算，就不再唯一。'],
+['An AI often outputs “put the hand here”. IK then works out the joint angles.','AI 常常只说“把手放到这里”，再由 IK 算出关节角。']],
+hint:['Drag the apple. Pull it slowly out across the dashed ring.','拖苹果，慢慢把它拉过虚线圈。'],
+law:['Inside the ring there are two answers, elbow up and elbow down. As the apple nears the ring the two arms close like scissors. On the ring they become one. Outside there are none. Count: 2, 1, 0.','圈内有两个答案：肘朝上和肘朝下。苹果靠近圈时，两条手臂像剪刀一样合拢；正好在圈上时合成一个；出了圈就没有了。数一数：2、1、0。']},
+{id:'spare',n:['Spare joints','多余的关节'],term:['Redundancy','冗余'],
+lead:['Hold the cup still. The arm can still move.','杯子不动，手臂还能动。'],
+eq:'<span data-p="arm">6 joints</span> − <span data-p="cup">2 needed for the hand</span> = 4 to spare',
+bits:[['Placing a hand on a flat page takes two joints. Every extra joint is freedom. So instead of two answers there are endless ones, and the robot must choose.','在平面上把手放到一个点，两个关节就够。多出来的每个关节都是自由。于是答案从两个变成无数个，机器人得自己选。'],
+['Put your palm on the table. Now lift and lower your elbow. Your hand has not moved.','把手掌按在桌上，再抬起、放下手肘。手一动没动。'],
+['Spare joints let a robot reach around an obstacle or keep a comfortable pose. Something still has to pick: a rule, or a learned policy.','多余关节让机器人能绕开障碍、保持舒服的姿势。但总得有人来选：靠规则，或靠学出来的策略。']],
+hint:['Drag any middle joint. Then pull the cup far away.','拖中间任意一个关节，再把杯子拉远。'],
+law:['The faint lines are earlier poses. All of them hold the same cup in the same place. Pull the cup away and the freedom shrinks, until the arm is straight and only one pose is left.','淡淡的线是刚才的姿势，它们都把杯子握在同一处。把杯子拉远，自由就越来越少，直到手臂拉直，只剩一种姿势。']},
+{id:'jac',n:['Stuck directions','卡住的方向'],term:['The Jacobian and singularity','雅可比与奇异点'],
+lead:['Turn the joints a tiny bit. How does the hand respond?','关节转一点点，手会怎么动？'],
+eq:'<span data-p="j">J</span> : <span data-p="turn">tiny turns</span> → <span data-p="blob">tiny hand moves</span>',
+bits:[['The Jacobian is an exchange table: this much turning buys this much hand movement. The table changes with the pose. In some poses one direction costs a fortune. That pose is a singularity.','雅可比就是一张兑换表：转这么多，手动这么多。姿势一变，表也变。某些姿势下，有个方向贵得离谱，这就是奇异点。'],
+['Hold your arm out fully straight and try to push something a little farther away. You can’t. Bend your elbow and it is easy.','把手臂完全伸直，再想把东西往前推一点，推不动。弯一下手肘，就很容易。'],
+['Near such a pose a small hand command asks for wild joint speeds, so robots avoid it. The same table also carries gradients when a network learns through FK.','靠近这种姿势时，手稍微动一点，关节就得狂转，所以机器人会避开。网络穿过 FK 学习时，传递梯度的也是这张表。']],
+hint:['Drag the hand. Then stretch the arm until it is straight.','拖动手，再把手臂拉到完全伸直。'],
+law:['Every dot is one tiny pair of turns, drawn at the place it sends the hand. With a bent elbow the dots spread in all directions. Straighten the arm and they collapse to a sliver: sideways is easy, outward is gone.','每个点都是一次微小转动，画在它把手送到的地方。手肘弯着时，点向四面散开；手臂一伸直，点就压成一条细缝：横着动很容易，往外动没了。']},
+{id:'dyn',n:['Add a weight','加上重量'],term:['Kinematics and dynamics','运动学与动力学'],
+lead:['The pose is possible. Is it possible to hold it?','姿势摆得出来，撑得住吗？'],
+eq:'<span data-p="load">weight</span> × <span data-p="arm">sideways distance</span> ≤ <span data-p="ok">motor strength</span>',
+bits:[['So far nothing had weight. That is kinematics. Add weight, force and speed, and it becomes dynamics.','到现在为止，什么都没有重量，这就是运动学。加上重量、力和速度，就成了动力学。'],
+['Hold a water bottle close to your chest: easy. Hold it out at arm’s length: your shoulder burns. Same bottle, different pose.','水瓶贴着胸口拿，很轻松；伸直手臂平举，肩膀马上酸。瓶子一样，姿势不同。'],
+['A robot can copy the shape of a backflip and still fall. That is why teams convert the motion first, then train a policy in simulation to really do it.','机器人可以照抄后空翻的姿势，却照样摔倒。所以人们先把动作换算过来，再在仿真里训练策略，让它真的做到。']],
+hint:['Drag the hand sideways. Then pull the weight down to make it heavier.','把手往旁边拖，再把重物往下拉让它变重。'],
+law:['Every spot inside the ring can be reached. Only the dark dots can also be held. Make the load heavier and the dark area shrinks toward the line through the shoulder, though the ring never changes. Counted here: only the load’s pull on the shoulder, at rest.','圈内每个位置都够得到，但只有深色的点才撑得住。东西越重，深色区域越缩向肩膀所在的竖线，圈却一点没变。这里只算静止时重物对肩膀的拉力。']},
+{id:'copy',n:['Copy a human','模仿人'],term:['Retargeting, in robot AI','动作重定向'],
+lead:['Copy where the hand goes, not how the joints bend.','学手去哪，别学关节怎么弯。'],
+eq:'<span data-p="goal">same hand path</span>, &nbsp;not&nbsp; <span data-p="ang">same angles</span>',
+bits:[['A robot’s bones are not your length. Copy your angles and its hand lands somewhere else. Copy your hand’s path, then use IK, and it lands right.','机器人的骨头和你不一样长。照抄你的角度，它的手会落到别处；抄你手的路线，再用 IK 解，就对了。'],
+['A child copying a tall adult’s arm angles will not reach the same shelf. Told “touch the shelf”, the child finds a way.','小孩照着高个子大人的手臂角度摆，够不到同一个架子。告诉他“去摸架子”，他自己会想办法。'],
+['Humanoids learn from human motion this way. <a href="https://arxiv.org/abs/2510.02252" target="_blank" rel="noopener">One study</a> found that errors made in this step make the trained policy less robust.','人形机器人就这样向人学动作。一项研究发现，这一步出的错会让训练出的策略更不稳。']],
+hint:['Drag the loop on the left. Then drag the robot’s elbow to change its bones.','拖左边的圈，再拖机器人的手肘改变骨头长度。'],
+law:['The human draws a circle. The dashed shape is what the robot draws with the human’s angles: moved and bent out of shape. The solid circle comes from copying the hand path and solving IK. Give the robot bones of the human’s length and the two shapes meet.','人画了一个圆。虚线是机器人照抄角度画出来的：位置偏了，形状也歪了。实线圆是抄手的路线、再用 IK 解出来的。把机器人的骨头调得和人一样长，两个形状就会重合。']}
+];
+const BIT=[['In plain words','大白话'],['Try it yourself','生活例子'],['In robot AI','在 Robot AI 里']];
+const QUIZ=[
+['Motors read 30° and 45°. Where is the hand?','电机读数是 30° 和 45°，手在哪？',[['FK',1],['IK',0]],'Angles in, hand out: forward.','由角度算手，是正着算。'],
+['The robot sees an apple. How should its joints turn?','机器人看到苹果，关节该怎么转？',[['FK 正',0],['IK 逆',1]],'Hand known, angles wanted: inverse.','手的目标已知，反推角度，是逆着算。'],
+['A two-bone arm, an apple well within reach. How many ways?','两节手臂，苹果够得着，有几种够法？',[['One 一种',0],['Two 两种',1],['Endless 无数种',0]],'Elbow up or elbow down. Endless needs spare joints.','肘朝上或朝下。要无数种，得有多余的关节。'],
+['The arm is fully straight. Which move is stuck?','手臂完全伸直，哪个方向卡住了？',[['Sideways 横着',0],['Outward 往外',1]],'That is a singularity.','这就是奇异点。'],
+['The pose is reachable, but the arm drops the box. Which field?','姿势够得到，箱子却掉了，该问谁？',[['Kinematics 运动学',0],['Dynamics 动力学',1]],'Strength and weight belong to dynamics.','力气和重量归动力学管。'],
+['A robot has shorter arms than you. What should it copy?','机器人手臂比你短，它该抄什么？',[['Your joint angles 关节角',0],['Your hand’s path 手的路线',1]],'Then IK finds its own angles.','再用 IK 解出它自己的角度。']];
+
+/* ---------- figures ---------- */
+/* two-bone solver: s picks which way the elbow bends; returns joint angles, or points straight when out of reach */
+const two=(b,L,x,y,s)=>{const d=cl(hy(x-b[0],y-b[1]),Math.abs(L[0]-L[1])+.01,L[0]+L[1]),q=Math.atan2(y-b[1],x-b[0]),z=Math.acos(cl((L[0]**2+d*d-L[1]**2)/(2*L[0]*d),-1,1)),a=q+s*z,e=[b[0]+Math.cos(a)*L[0],b[1]+Math.sin(a)*L[0]];return[a,Math.atan2(b[1]+Math.sin(q)*d-e[1],b[0]+Math.cos(q)*d-e[0])]};
+const fk2=(b,L,q)=>{const e=[b[0]+Math.cos(q[0])*L[0],b[1]+Math.sin(q[0])*L[0]];return[b,e,[e[0]+Math.cos(q[1])*L[1],e[1]+Math.sin(q[1])*L[1]]]};
+const ring=(x,y,r)=>[...Array(73)].map((_,i)=>[x+Math.cos(i/72*TAU)*r,y+Math.sin(i/72*TAU)*r]);
+const bone=(c,p,al,w,d)=>{c.P(p,al,w,d);if(!d)p.slice(0,-1).forEach((q,i)=>c.C(...q,i?6:5,al,i?3:1))};
+const PLAY={
+fk(w,h,r){const R=Math.min(w*.45,h*.74),L=[.45*R,.33*R,.22*R],b=[w*(.42+.16*r()),h*.86],N=[['shoulder','肩'],['elbow','肘'],['wrist','腕']],f=[r()*9,r()*9,r()*9];let th=[-1.75+r()*.5,.3+r()*.7,.2+r()*.7],act=0,P=[],now=th;if(r()<.5)th=[-Math.PI-th[0],-th[1],-th[2]];
+ const solve=t=>{now=th.map((v,i)=>v+Math.sin(t*(.5+i*.17)+f[i])*.05);let a=0;P=[b];now.forEach((v,i)=>{a+=v;P.push([P[i][0]+Math.cos(a)*L[i],P[i][1]+Math.sin(a)*L[i]])})};solve(0);
+ return{draw(c,t){solve(t);const H=P[3];
+  c.p('hand');for(let i=0;i<3;i++){const d=hy(H[0]-P[i][0],H[1]-P[i][1]);c.P(ring(...P[i],d),i==act?.42:.09,i==act?1:.7,i==act?[]:[3,5])}
+  const q=P[act],d=hy(H[0]-q[0],H[1]-q[1]),a=Math.atan2(H[1]-q[1],H[0]-q[0]),arc=[];for(let i=-10;i<=10;i++)arc.push([q[0]+Math.cos(a+i/10*.175)*d,q[1]+Math.sin(a+i/10*.175)*d]);c.P(arc,1,4);c.L(...q,...H,.3,.8,[2,5]);
+  c.p('ang');c.L(b[0]-30,b[1]+6,b[0]+30,b[1]+6,.6);bone(c,P,1,2.6);c.C(...q,13+Math.sin(t*2),.45,0);
+  P.slice(0,3).forEach((p,i)=>c.T(tr(...N[i]),p[0]+(i?14:20),p[1]+(i?-10:-4),i==act?1:.55));
+  c.p('hand');c.C(...H,8,1,1);c.T(tr('hand','手'),H[0]+14,H[1]-8,1);
+  {const v=(d/R*60*.1745).toFixed(1)+' cm';c.S(`turn the ${N[act][0]} 10°: the hand moves ${v}`,`${N[act][1]}转 10°，手动 ${v}`)}},
+ hs:()=>P.slice(1).map((p,i)=>({x:p[0],y:p[1],id:i,p:'ang'})),
+ drag(i,x,y,dx,dy){act=i;const o=P[i],u=P[i+1],d=Math.atan2(u[1]+dy-o[1],u[0]+dx-o[0])-Math.atan2(u[1]-o[1],u[0]-o[0]);th[i]+=Math.atan2(Math.sin(d),Math.cos(d));solve(0)},
+ part:(x,y)=>hy(x-P[3][0],y-P[3][1])<40?'hand':'ang'}},
+ik(w,h,r){const R=Math.min(w*.46,h*.6),L=[.55*R,.45*R],b=[w/2,h*.66],s=r()<.5?1:-1,ph=r()*9;let T=null,cur=null;
+ const want=t=>T||[b[0]+R*.62*Math.sin(t*.3+ph),b[1]-R*(.5+.16*Math.sin(t*.47+ph))];cur=want(0);
+ return{draw(c,t,_,fz){const g=want(t),k=still||fz?1:.25;cur=[mix(cur[0],g[0],k),mix(cur[1],g[1],k)];if(hy(cur[0]-g[0],cur[1]-g[1])<.5)cur=g.slice();const d=hy(cur[0]-b[0],cur[1]-b[1]),n=d>R+3||d<.1*R-1?0:d>R-3?1:2,A=fk2(b,L,two(b,L,...cur,s)),B=fk2(b,L,two(b,L,...cur,-s));
+  c.p('cnt');c.P(ring(...b,R),.4,.9,[4,6]);c.T(tr('as far as it reaches','最远能到这'),b[0],b[1]-R-9,.65,'center');
+  c.p('ang');c.L(b[0]-34,b[1]+6,b[0]+34,b[1]+6,.6);if(n==2)bone(c,B,.34,2);bone(c,A,n?1:.4,2.8);c.C(...A[2],5,n?1:.4,1);if(!n)c.L(...A[2],...cur,.7,1,[2,5]);
+  c.p('hand');c.C(...cur,14,1,0);c.L(cur[0],cur[1]-13,cur[0]+5,cur[1]-22,1,1.4);c.T(tr('apple','苹果'),cur[0]+20,cur[1]-8,.9);
+  c.p('cnt');c.S(...[['0 ways: out of reach','0 种：够不着'],['1 way: fully straight','1 种：完全伸直'],['2 ways: elbow this side or that side','2 种：肘在这边或那边']][n])},
+ hs:()=>[{x:cur[0],y:cur[1],id:'T',rad:24,p:'hand'}],drag(_,x,y){let d=hy(x-b[0],y-b[1]);if(Math.abs(d-R)<7){x=b[0]+(x-b[0])*R/d;y=b[1]+(y-b[1])*R/d}T=[cl(x,16,w-16),cl(y,26,h-16)]},
+ part:(x,y)=>Math.abs(hy(x-b[0],y-b[1])-R)<18?'cnt':'ang'}},
+spare(w,h,r){const n=6,b=[w*.17,h*.74],cup=[w*.72,h*(.42+.2*r())],l=hy(cup[0]-b[0],cup[1]-b[1])*1.4/n,S=l*n,gh=[];let p=[...Array(n+1)].map((_,i)=>[mix(b[0],cup[0],i/n),mix(b[1],cup[1],i/n)-Math.sin(i/n*Math.PI)*h*.3+(r()-.5)*30]),held=0,tk=0,i0=3,dir=1;
+ const fix=()=>{for(let k=0;k<50;k++){p[n]=cup.slice();for(let i=n-1;i>=0;i--){const e=hy(p[i][0]-p[i+1][0],p[i][1]-p[i+1][1])||1;p[i]=[p[i+1][0]+(p[i][0]-p[i+1][0])/e*l,p[i+1][1]+(p[i][1]-p[i+1][1])/e*l]}p[0]=b.slice();for(let i=1;i<=n;i++){const e=hy(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])||1;p[i]=[p[i-1][0]+(p[i][0]-p[i-1][0])/e*l,p[i-1][1]+(p[i][1]-p[i-1][1])/e*l]}}};fix();
+ const keep=()=>{for(const q of p)if(q[1]<12||q[1]>h-34||q[0]<8||q[0]>w-8){q[0]=cl(q[0],8,w-8);q[1]=cl(q[1],12,h-34)}};
+ return{draw(c,t,g,fz){if(!fz&&!still){tk++;held=Math.max(0,held-1);if(!held){if(tk%200==0){i0=1+(Math.random()*(n-1)|0);dir=-dir}p[i0][1]+=dir*.7;p[i0][0]+=Math.sin(t)*.4;keep();fix()}if(tk%36==0){const q=gh[gh.length-1];if(!q||q.some((v,i)=>hy(v[0]-p[i][0],v[1]-p[i][1])>9)){gh.push(p.map(v=>v.slice()));if(gh.length>12)gh.shift()}}}
+  c.p('arm');gh.forEach((q,i)=>c.P(q,.05+.14*i/gh.length,.9));c.L(b[0]-28,b[1]+6,b[0]+28,b[1]+6,.6);bone(c,p,1,2.6);
+  c.p('cup');const[x,y]=cup;c.P([[x-2,y-17],[x+4,y+17],[x+24,y+17],[x+30,y-17],[x-2,y-17]],1,1.3);c.P([...Array(13)].map((_,i)=>{const a=-1.3+2.6*i/12;return[x+27+Math.cos(a)*9,y-1+Math.sin(a)*9]}),1,1.3);c.C(x,y,5,1,1);c.T(tr('the cup stays','杯子不动'),x+14,y+38,.8,'center');
+  const sl=1-hy(x-b[0],y-b[1])/S;c.p('arm');sl<.02?c.S('no freedom left','没有自由了'):c.S(`slack left in the arm: ${(sl*100).toFixed(0)}%`,`手臂还剩余量 ${(sl*100).toFixed(0)}%`)},
+ hs:()=>[...p.slice(1,n).map((q,i)=>({x:q[0],y:q[1],id:i+1,p:'arm'})),{x:cup[0]+14,y:cup[1],id:'c',rad:26,p:'cup'}],
+ drag(id,x,y,dx,dy){held=150;if(id=='c'){let X=cl(cup[0]+dx,20,w-42),Y=cl(cup[1]+dy,24,h-46),d=hy(X-b[0],Y-b[1]),k=Math.min(1,S*.995/d);cup[0]=b[0]+(X-b[0])*k;cup[1]=b[1]+(Y-b[1])*k;gh.length=0}else p[id]=[x,y];fix()},
+ part:(x,y)=>hy(x-cup[0]-14,y-cup[1])<46?'cup':'arm'}},
+jac(w,h,r){const R=Math.min(w*.46,h*.62),L=[.54*R,.46*R],b=[w*.5,h*.72],s=r()<.5?1:-1,ph=r()*9,U=[...Array(w<500?110:190)].map(()=>{const a=r()*TAU,q=Math.sqrt(r());return[Math.cos(a)*q,Math.sin(a)*q]}),E=.2;let H=null,cur=[b[0],b[1]-R*.6];
+ const want=t=>H||[b[0]+R*.5*Math.sin(t*.33+ph),b[1]-R*(.56+.18*Math.cos(t*.41+ph))];cur=want(0);
+ return{draw(c,t,_,fz){const g=want(t),k=still||fz?1:.25;cur=[mix(cur[0],g[0],k),mix(cur[1],g[1],k)];const q=two(b,L,...cur,s),A=fk2(b,L,q),to=(u,v)=>fk2(b,L,[q[0]+u*E,q[1]+(u+v)*E])[2];
+  const x=A[2][0]-b[0],y=A[2][1]-b[1],x2=A[2][0]-A[1][0],y2=A[2][1]-A[1][1],m=y*y+y2*y2,n=x*x+x2*x2,o=-(x*y+x2*y2),hh=(m+n)/2,wd=hy((m-n)/2,o),hi=Math.sqrt(hh+wd),lo=Math.sqrt(Math.max(0,hh-wd)),rt=hi/Math.max(lo,1e-6);
+  c.p('blob');U.forEach(u=>c.C(...to(...u),1.6,.6,1));c.P(ring(0,0,1).map(u=>to(...u)),.7,1);
+  c.p('j');c.P(ring(...b,R),.13,.8,[3,6]);c.L(b[0]-30,b[1]+6,b[0]+30,b[1]+6,.6);bone(c,A,.9,2.6);
+  const v=[Math.cos(t*1.1)*.95,Math.sin(t*1.1)*.95],ir=Math.min(46,w*.1),ix=ir+8,iy=h-ir-30;
+  c.p('turn');c.C(ix,iy,ir,.7,0);U.forEach(u=>c.C(ix+u[0]*ir,iy-u[1]*ir,1.1,.45,1));c.C(ix+v[0]*ir,iy-v[1]*ir,5,1,1);c.T(tr('tiny turns','微小转动'),ix,h-8,.8,'center');
+  c.p('blob');const z=to(...v);c.C(...z,5,1,1);c.C(...A[2],7,1,3);
+  rt>40?c.S('one direction is gone','有个方向没了'):c.S(`the easiest direction is ${rt.toFixed(1)}× faster than the hardest`,`最容易的方向比最难的快 ${rt.toFixed(1)} 倍`)},
+ hs:()=>[{x:cur[0],y:cur[1],id:'H',rad:24,p:'blob'}],drag(_,x,y){const d=hy(x-b[0],y-b[1])||1,k=cl(d,.12*R,R)/d;let X=b[0]+(x-b[0])*k,Y=b[1]+(y-b[1])*k;if(d>R*.985){X=b[0]+(x-b[0])*R/d;Y=b[1]+(y-b[1])*R/d}H=[X,Y]},
+ part:(x,y)=>hy(x-cur[0],y-cur[1])<70?'blob':x<110&&y>h-130?'turn':'j'}},
+dyn(w,h,r){const R=Math.min(w*.43,h*.43),L=[.53*R,.47*R],b=[w/2,h*.48],s=1,ph=r()*9,mp=.8/R,lim=30,G=9.8;let H=null,m=5+r()*1.5,cur=[b[0]+R*.5,b[1]-R*.3];
+ const want=t=>H||[b[0]+R*(.55+.35*Math.sin(t*.35+ph)),b[1]-R*(.3+.3*Math.cos(t*.3+ph))],eff=x=>m*G*Math.abs(x-b[0])*mp/lim;
+ const side=x=>x>=b[0]?-s:s,rad=()=>9+m*2.4,st=Math.max(15,R/13),D=[];for(let y=-R;y<=R;y+=st)for(let x=-R;x<=R;x+=st)if(hy(x,y)<R&&hy(x,y)>.07*R)D.push([b[0]+x+(r()-.5)*3,b[1]+y+(r()-.5)*3]);cur=want(0);
+ return{draw(c,t,_,fz){const g=want(t),k=still||fz?1:.25;cur=[mix(cur[0],g[0],k),mix(cur[1],g[1],k)];
+  c.p('ok');D.forEach(d=>{const e=eff(d[0]);e<=1?c.C(...d,3,.62,1):c.C(...d,1.2,.3,1)});
+  c.p('arm');c.P(ring(...b,R),.35,.9,[4,6]);const A=fk2(b,L,two(b,L,...cur,side(cur[0]))),T=A[2],e=eff(T[0]);
+  c.L(b[0],b[1],b[0],T[1],.3,.8,[2,5]);c.L(b[0],T[1],...T,.6,1,[2,5]);bone(c,A,1,3);
+  c.p('load');const q=rad(),y=T[1]+12+q;c.L(...T,T[0],T[1]+12,1,1.2);c.C(T[0],y,q,1,2);c.C(T[0],y,q,1,0);c.C(...T,6,1,1);c.T(m.toFixed(1)+' kg',T[0]+q+8,y+5,1);
+  c.p('ok');{const v=(e*100).toFixed(0)+'%';e>1?c.S(`reachable, but too heavy: needs ${v} of motor strength`,`够得到，但太重：要用电机力气的 ${v}`):c.S(`can hold it: needs ${v} of motor strength`,`撑得住：要用电机力气的 ${v}`)};
+  c.T(tr('dark dots: poses it can hold','深色点：撑得住的位置'),4,h-8,.75)},
+ hs:()=>[{x:cur[0],y:cur[1],id:'H',p:'arm'},{x:cur[0],y:cur[1]+14+rad()*1.5,id:'m',rad:Math.max(20,rad()),p:'load'}],
+ drag(id,x,y,dx,dy){if(id=='m'){H=H||cur.slice();m=cl(m+dy*.05,.5,10)}else{const d=hy(x-b[0],y-b[1])||1,k=cl(d,.08*R,R)/d;H=[b[0]+(x-b[0])*k,b[1]+(y-b[1])*k]}},
+ part:(x,y)=>hy(x-cur[0],y-cur[1]-20)<50?'load':'ok'}},
+copy(w,h,r){const u=Math.min(w*.2,h*.36),b=[w*.23,h*.86],B=[w*.73,h*.86],L=[u,u*.86],M=[u*(.68+.1*r()),0],tot=L[0]+L[1],rho=u*.34,s=-1;M[1]=tot-M[0];let C=[u*(.05+.25*r()),-u*(1.2+.12*r())],P=[],q0=null;
+ const K=72,calc=()=>{P=[...Array(K+1)].map((_,i)=>{const a=i/K*TAU,x=C[0]+Math.cos(a)*rho,y=C[1]+Math.sin(a)*rho,q=two(b,L,b[0]+x,b[1]+y,s),g=[B[0]+x,B[1]+y];return{H:fk2(b,L,q),A:fk2(B,M,q),G:fk2(B,M,two(B,M,...g,s)),g}})};calc();
+ return{draw(c,t){const i=Math.floor(t*9)%K,p=P[i];q0=p;const er=k=>P.reduce((a,o)=>a+hy(o[k][2][0]-o.g[0],o[k][2][1]-o.g[1]),0)/P.length/u*30;
+  c.p('');c.P(P.map(o=>o.H[2]),.6,1.3);c.P(p.H,.55,5);c.C(...p.H[1],6,.8,3);c.C(...p.H[2],6,1,1);c.C(b[0]+C[0],b[1]+C[1],7,.6,0);
+  c.p('ang');c.P(P.map(o=>o.A[2]),.7,1.3,[5,5]);c.P(p.A,.4,1.2,[5,5]);c.C(...p.A[2],4,.7,0);
+  c.p('goal');c.P(P.map(o=>o.G[2]),1,1.6);c.P(p.G,1,2.4);c.C(...p.G[1],8,1,3);c.C(...p.G[2],6,1,1);
+  c.p('');for(const o of[b,B]){c.L(o[0]-28,o[1]+4,o[0]+28,o[1]+4,.6);c.C(...o,5,1,1)}c.T(tr('human','人'),b[0],h*.96,.85,'center');c.T(tr('robot','机器人'),B[0],h*.96,.85,'center');
+  const e=er('G');const a=er('A').toFixed(1)+' cm',o=e.toFixed(1)+' cm',z=document.body.classList.contains('zh');c.p('ang');c.S('dashed, same angles: off by '+a,'虚线，抄角度：偏 '+a);c.p('goal');c.S('solid, same hand path: off by '+o+(e>.05?', cannot reach':''),'实线，抄路线：偏 '+o+(e>.05?'，够不着':''),z?64:42)},
+ hs:()=>[{x:b[0]+C[0],y:b[1]+C[1],id:'C',rad:rho,p:'goal'},{x:(q0||P[0]).G[1][0],y:(q0||P[0]).G[1][1],id:'E',rad:26,p:'ang'}],
+ drag(id,x,y,dx,dy){if(id=='C'){let X=cl(C[0]+dx,-u*.6,u*.75),Y=Math.min(C[1]+dy,-u*.55),d=hy(X,Y),k=Math.min(1,(tot*.99-rho)/d);C=[X*k,Y*k]}else{M[0]=cl(hy(x-B[0],y-B[1]),tot*.3,tot*.7);M[1]=tot-M[0]}calc()},
+ part:(x,y)=>y<50?(y<28?'ang':'goal'):x>w*.5?'goal':null}}
+};
+
+/* ---------- engine ---------- */
+const FIGS=[];
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:9+Math.random()*12});FIGS.push(this);
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?30:22);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!==null&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);const k=v?this.law:[this.hint[0]+' Click the drawing to see why.',this.hint[1]+'单击图看原因。'];this.cap.innerHTML=bi(...k)}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=14+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0&&!this.down&&this.gm!=1)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.035,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f>=2){x.save();x.globalAlpha=1;x.fillStyle=f==2?'#f1f1f1':'#fff';x.fill();x.restore();if(f==3)x.stroke()}else x.stroke()},
+   T(s,a,b,al,q){st(al);x.font='italic 15px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,Math.max(L0+2,w-(o-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b,w-4);x.restore();x.fillText(s,a,b,w-4)}};
+  c.S=(en,zh,y=20)=>{c.T(en,4,y,1);if(document.body.classList.contains('zh'))c.T(zh,4,y+22,.8)};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map((l,i)=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.n[0]}<span class="cn">${l.n[1]}</span></h2><p class="meta">${l.term[0]}<span class="cn">${l.term[1]}</span></p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+${l.bits.map((b,j)=>`<div class="bit"><h3>${BIT[j][0]}<span class="cn">${BIT[j][1]}</span></h3>${bi(...b)}</div>`).join('')}</div></section>`).join('');
+LABS.forEach(l=>new Fig(document.getElementById(l.id),l.id,l.law,l.hint));
+let right=0,asked=0;
+$('#quiz').innerHTML=QUIZ.map((q,i)=>`<div data-i="${i}">${bi(q[0],q[1])}<div class="opts">${q[2].map((o,j)=>`<button data-j="${j}">${o[0].split(/ (?=[^\x00-\x7f])/).map((s,k)=>k?`<span class="cn">${s}</span>`:s).join('')}</button>`).join('')}</div><div class="why" aria-live="polite"></div></div>`).join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('[data-i]');if(d.classList.contains('done'))return;const q=QUIZ[d.dataset.i],ok=q[2][b.dataset.j][1];d.classList.add('done');$$('button',d).forEach((x,j)=>{if(q[2][j][1])x.classList.add('yes')});if(!ok)b.classList.add('no');asked++;right+=ok;$('.why',d).innerHTML=bi((ok?'Yes. ':'Not quite. ')+q[3],(ok?'对。':'不对。')+q[4]);$('#score').textContent=asked<6?`${right} right out of ${asked}.`:right==6?'All six. You have the core of kinematics.':`${right} out of 6. Go back to the drawings you missed and drag them once more.`};
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,...l.n]),['check','Did it stick?','小测验'],['keep','Keep three lines','只记三句']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z);FIGS.forEach(f=>f.kick())};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview network: question, three maps, what surprises, where AI uses it ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,S=null;
+ const D=[['goal',0,'Where is the hand?','手在哪？','g','fk','Joints turn, the hand moves. Everything here follows from that.','关节转，手就动。后面的一切都由此而来。'],
+ ['a',1,'Angles to hand','角度 → 手','f','fk','FK. Add up the turns. Always one answer.','正运动学 FK：一路加过去，永远一个答案。'],
+ ['b',1,'Hand to angles','手 → 角度','f','ik','IK. Work backwards. Sometimes two answers, sometimes none.','逆运动学 IK：倒着算，有时两个答案，有时没有。'],
+ ['c',1,'Small turn to small move','小转动 → 小移动','f','jac','The Jacobian. An exchange table that changes with the pose.','雅可比：一张随姿势变化的兑换表。'],
+ ['d',2,'Spare joints','多余的关节','l','spare','The hand stays still while the arm moves.','手不动，手臂还能动。'],
+ ['e',2,'Stuck directions','卡住的方向','l','jac','A straight arm cannot push farther out.','手臂伸直，就没法再往外推。'],
+ ['f',2,'Out of reach','够不着','l','ik','Beyond the ring there is no answer at all.','出了圈，一个答案都没有。'],
+ ['g',2,'Weight and strength','重量和力气','l','dyn','Dynamics. Reachable does not mean holdable.','动力学：够得到，不等于撑得住。'],
+ ['h',3,'AI picks a hand goal','AI 选手的目标','t','ik','The network says where. IK says how.','网络说去哪，IK 说怎么去。'],
+ ['i',3,'Copy a human','模仿人','t','copy','Copy the hand’s path, not the angles.','抄手的路线，别抄角度。'],
+ ['j',3,'Learn through the arm','穿过手臂学习','t','jac','FK is smooth, so errors at the hand can teach a network about angles.','FK 是光滑的，手上的误差可以反过来教网络调角度。']];
+ D.forEach(([id,l,en,zh,cls,go,s1,s2])=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=en+`<span class="cn">${zh}</span>`;box.append(b);N.push({id,l,b,go,say:[s1,s2],x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6})});
+ 'goal-a goal-b goal-c a-g b-d b-f c-e b-g e-j d-h f-h g-i d-i'.split(' ').forEach(s=>E.push(s.split('-')));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.3}));
+ const near=n=>{const out=new Set([n]),go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q){out.add(b);go(b,d)}});go(n,1);go(n,-1);return out};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const ORD={1:['a','b','c'],2:['g','f','d','e'],3:['i','h','j']};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820,X=s?[.02,.2,.5,.8]:[.1,.35,.62,.88];N.forEach(n=>{const A=ORD[n.l],j=A?(A.indexOf(n.id)+.5)/A.length:.5;n.hx=w*(X[n.l]+(s?0:(Math.random()-.5)*.05));n.hy=s?h*(.04+.92*Math.max(0,'agibfhdcej'.indexOf(n.id))/9):h*(.04+.92*j)+(Math.random()-.5)*h*.08;if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.go).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=still?1:0;place();N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*5,sy=still?0:Math.cos(t*.6*q.k+q.f)*4;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,Math.max(q.w2,w-q.w2));q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,vis=a.b.offsetWidth>0,x0=vis?a.X+a.w2:0,x1=b.X-b.w2,y0=vis?a.y:h/2,y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*9,k=(x1-x0)*e.c+(w<820?5:20),P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.3;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.5;x.beginPath();x.arc(...p,1.6,0,TAU);x.fill()}});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ const mo=new MutationObserver(()=>N.forEach(n=>n.w2=n.b.offsetWidth/2));mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
