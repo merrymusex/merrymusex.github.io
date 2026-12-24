@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D Augmentation</title>
+<meta name="claude:search" content="An interactive bilingual study page on 3D augmentation for robot learning. Opens on a knowledge network that can be turned in space, then gives six ideas one full-screen drawing each: point-cloud cups, a grasp that follows or is left behind, a coverage map, chained displacements, a physical validity check and the EgoZero ablation. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx,.site{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:190px}
+nav:hover,nav:focus-within,nav.on{width:320px;background:linear-gradient(90deg,#fff 84%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">3D Augmentation</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:900px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0;cursor:grab}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic}.n.t{color:var(--mid)}.few .n.t,.tiny .n.g{display:none}.tiny .n{font-size:15px}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Change the scene, change the action with it, and one demonstration becomes many. The aim is to learn how actions should move when the world moves, not to memorise one arrangement.</p>
+    <p class="cn">改变场景，动作也随之改变，一条示范就变成许多条。目标是学会“世界变了，动作该怎么变”，而不是记住某一种摆放。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;grid-template-rows:minmax(0,1fr);height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:760px;transition:opacity .4s}.zh .cap{min-height:162px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:14px;padding-bottom:20px}
+.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:19px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap,.zh .cap{min-height:0}.txt{align-self:stretch}
+ #overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:38px;align-content:start;padding-top:calc(var(--head) + 7vh);padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}.deep>div>p{max-width:900px}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>What it really is<span class="cn">它的本质</span></h2>
+  <p>We already know some rules of space: move a cup and the right grasp moves with it. Augmentation writes that knowledge into the data, so the network does not have to discover it from thousands of recordings. This is a geometric prior.</p>
+  <p class="cn">空间的一些规律我们早就知道：杯子移动，正确的抓法跟着移动。增强就是把这份知识写进数据，网络不必再从成千上万条录像里自己发现。这就是几何先验。</p></div>
+  <div class="moves">
+    <div><h3>Data efficiency<span class="cn">数据效率</span></h3><p>One recorded demonstration is reused across many valid arrangements.</p><p class="cn">一条示范，可在许多合理的摆放中重复使用。</p></div>
+    <div><h3>Spatial generalisation<span class="cn">空间泛化</span></h3><p>Training covers more places and headings than anyone recorded.</p><p class="cn">训练覆盖的位置与朝向，比实际录到的更多。</p></div>
+    <div><h3>Robustness<span class="cn">鲁棒性</span></h3><p>Small errors in the measured points stop being a surprise.</p><p class="cn">测量点的小误差，不再让模型措手不及。</p></div>
+    <div><h3>Zero-shot transfer<span class="cn">零样本迁移</span></h3><p>The policy leans less on where things happened to be in training.</p><p class="cn">策略不再依赖训练时物体恰好在哪里。</p></div>
+  </div>
+  <div><h2>How it differs from image augmentation<span class="cn">与图像增强的区别</span></h2>
+  <p>Cropping, colour jitter and blur change how a picture looks; the answer usually stays the same. A 3D transform changes where things are, so the answer has to change too. The first teaches a model what to ignore. The second teaches it what to follow.</p>
+  <p class="cn">裁剪、色彩扰动、模糊改变的是画面外观，答案通常不变。三维变换改变的是物体在哪里，答案必须跟着变。前者教模型该忽略什么，后者教模型该跟随什么。</p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move you can reuse, followed by the situation where it works.</p><p class="cn">先说可复用的做法，再说它在什么情形下有效。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Questions small enough to test<span class="cn">小到可以检验的问题</span></h2></div>
+  <div class="three">
+    <div><h3>Data or architecture?<span class="cn">写进数据，还是写进结构？</span></h3><p>The same symmetry can be taught by augmentation or built into an equivariant network. Train both on 5, 20 and 100 demonstrations and find where they meet.</p><p class="cn">同一种对称性，既可用增强教会，也可直接做进等变网络。分别用 5、20、100 条示范训练，看两者在哪里交汇。</p></div>
+    <div><h3>How far should each range go?<span class="cn">范围该多大？</span></h3><p>Ranges are usually set by hand. Let the policy’s own errors widen or narrow them, and compare with a fixed range.</p><p class="cn">增强范围通常靠手工设定。让策略自身的误差来放宽或收紧它，并与固定范围比较。</p></div>
+    <div><h3>Can the filter be learned?<span class="cn">有效性能否学出来？</span></h3><p>Reject impossible samples with a small learned world model instead of hand-written rules. Measure how many good samples it throws away.</p><p class="cn">用小型世界模型代替手写规则来剔除不可能的样本，并统计它误删了多少好样本。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2>
+  <p>Paper settings and trial counts were checked against the EgoZero workshop paper on 23 December 2026. The other figures are toy models written for this page: they compute real geometry, but they are not physics simulations or EgoZero code. “Essence”, “Reuse” and “Open question” are this page’s reading, not the authors’ claims.</p>
+  <p class="cn">论文设置与试验次数于 2026 年 12 月 23 日对照 EgoZero 研讨会论文核查。其余图形是为本页写的玩具模型：几何是真算的，但不是物理仿真，也不是 EgoZero 的代码。“本质”“可复用”“可创新”是本页的解读，不是作者的说法。</p></div>
+  <div><h2>Sources<span class="cn">参考资料</span></h2>
+  <p><a href="https://arxiv.org/abs/2505.20290" target="_blank" rel="noopener">EgoZero: Robot Learning from Smart Glasses</a>, arXiv, 2025</p>
+  <p><a href="https://rss25-roboreps.github.io/papers/12_EgoZero_Robot_Learning_from.pdf#page=5" target="_blank" rel="noopener">Workshop paper: augmentation method and ablations</a>, sections III and IV</p>
+  <p><a href="https://egozero-robot.github.io/" target="_blank" rel="noopener">Project page</a>, overview and videos</p></div>
+  <p class="when">merry muse · Robot AI · Learning Notes</p>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'transform',n:'Transformations',c:'几何变换',
+lead:['Four ways to move a cloud of points. Each one keeps something.','移动一团点的四种方式，每一种都保住了某样东西。'],
+eq:'p′ = <span data-p="s">s</span> <span data-p="R">R</span> p + <span data-p="t">t</span> + <span data-p="e">ε</span>',
+hint:['Drag the ring on any cup. Watch the two measured lines, a and b.','拖动任一杯子上的圆环，留意 a、b 两条测量线。'],
+law:['Rotate or move, and both lengths stay at exactly 1. Scale, and both change by the same factor. Add noise, and each changes on its own. So the first two keep the object, the third keeps only its shape, and the fourth keeps neither exactly.','旋转或平移，两条长度都恰好是 1；缩放，两条按同一倍数变化；加噪声，两条各变各的。所以前两种保住了物体本身，第三种只保住形状，第四种什么都没有严格保住。'],
+f:[['p is an original point. R turns it, t shifts it, s resizes it, and ε is a small random error added to each point separately.','p 是原始点。R 让它转，t 让它移，s 改变大小，ε 是给每个点单独加的小误差。'],
+['A cup recorded facing the camera can also be trained on turned by 30°, moved 20 cm to the left, or with points a few millimetres off.','录制时正对相机的杯子，训练时也可以是转了 30°、左移 20 厘米，或点位偏了几毫米的样子。'],
+['One R, one t and one s are drawn for the whole scene and applied to every point. Noise is different: it is drawn afresh for each point.','整个场景共用同一组 R、t、s，作用在每个点上。噪声不同：每个点各抽一次。'],
+['A transform is defined by what it leaves alone. Distances kept: still the same object. Ratios kept: the same shape at another size.','变换由它“不改变什么”来定义。距离不变，还是同一个物体；比例不变，是同一形状的另一尺寸。'],
+['Before augmenting any data, name the quantity that must survive. Then allow only the changes that keep it.','增强任何数据之前，先说清哪个量必须保住，再只允许保得住它的变化。'],
+['Objects with joints or cloth keep neither distances nor ratios. What is the right thing to preserve for a towel?','带关节的物体或布料，距离和比例都保不住。对一条毛巾，该保住的是什么？']]},
+{id:'action',n:'State and action',c:'状态与动作',
+lead:['Move the cup, and the right grasp moves with it.','杯子动了，正确的抓法也跟着动。'],
+eq:'(s, a) → (<span data-p="s">T s</span>, <span data-p="a">T<sub>A</sub> a</span>), &nbsp;not&nbsp; (<span data-p="s">T s</span>, <span data-p="b">a</span>)',
+hint:['Drag the cup’s base to move it, the ring on the floor to turn it, the ring on top to resize it.','拖杯底移动，拖地面圆环旋转，拖顶部圆环缩放。'],
+law:['The solid gripper went through the same transform as the cup, so it still meets the handle. The dashed one kept its old numbers and now teaches a wrong lesson. Even turning the cup on the spot is enough to make it miss.','实线夹爪与杯子做了同样的变换，仍对准把手。虚线夹爪保留旧坐标，教的就成了错误示范。哪怕杯子只是原地转一下，它也会抓空。'],
+f:[['Each training example is a pair: what the robot sees (state) and what it should do (action). A 3D transform must act on both.','每个训练样本是一对：机器人看到的（状态）和该做的（动作）。三维变换必须同时作用于两者。'],
+['“Pick up the cup” is still the same task after the cup has moved. The task name is invariant; the grasp pose is equivariant.','杯子移动后，“拿起杯子”还是同一个任务。任务名称不变，叫不变性；抓取位姿跟着变，叫等变性。'],
+['For a task that allows it, a good policy satisfies π(T s) ≈ T<sub>A</sub> π(s): act after the change, or change after the act, and you arrive at the same place.','在适用的任务里，好策略满足 π(T s) ≈ T<sub>A</sub> π(s)：先变换再行动，与先行动再变换，到达同一处。'],
+['What is learned is the relation between hand and object. The location was only ever an example of it.','学到的是手与物体的关系，具体位置只是这个关系的一个例子。'],
+['Whenever you change an input, ask whether the label should stay or move. Mirror a road photo and the steering label must flip.','每次改动输入，都问一句：标签该不变，还是该跟着变？把道路照片左右翻转，转向标签也必须取反。'],
+['Augmentation only encourages equivariance on sampled cases. How large is the gap between the two sides of the equation on unseen ones?','增强只是在采样到的情形上鼓励等变性。遇到没见过的情形，等式两边差多少？']]},
+{id:'steps',n:'Displacements',c:'位移',
+lead:['A place gets moved. A step only gets turned.','位置要平移，步子只要转向。'],
+eq:'(<span data-p="g">Rg + t</span>) − (<span data-p="g">Rh + t</span>) = <span data-p="d">R d</span>, &nbsp;not&nbsp; <span data-p="w">R d + t</span>',
+hint:['Drag the new start to move it, its far end to turn it. Drag any dot of the grey path to reshape it.','拖新起点来移动，拖新终点来旋转，拖灰色路径上的点改变形状。'],
+law:['Both paths begin at the same new start. Turn each step and the path arrives. Add the shift to each step as well and the error compounds: one t after the first step, five t after the fifth. Make the shift zero and the bug disappears from view, which is why it is easy to miss.','两条路径从同一个新起点出发。只旋转每一步，就能到达；若每一步还多加一次平移，误差就会累积：第一步差一个 t，第五步差五个 t。平移为零时错误完全看不出来，所以这个 bug 很容易漏掉。'],
+f:[['Actions come in two kinds. An absolute target is a place in space. A displacement is the difference between two places.','动作有两种：绝对目标是空间中的一个位置，位移是两个位置之差。'],
+['“Go to the handle” takes the full transform. “Move 5 cm forward” only turns, because forward now points elsewhere.','“去把手那里”要做完整变换；“向前 5 厘米”只需旋转，因为“前”的方向变了。'],
+['Subtract two transformed points and the shift t cancels. If scaling is justified, a displacement is scaled too.','两个变换后的点相减，平移 t 就抵消了。如果缩放是合理的，位移也要一起缩放。'],
+['Points and vectors look alike, both three numbers, but they obey different rules.','点和向量看起来一样，都是三个数，却遵守不同的规则。'],
+['Write the type beside every array of numbers: place, step, direction or size. The correct transform follows from the type.','给每组数字标明类型：位置、步子、方向还是尺寸。类型定了，正确的变换也就定了。'],
+['Which action format gains more from augmentation when demonstrations are few: absolute targets or displacements?','示范很少时，哪种动作格式从增强中获益更多：绝对目标还是位移？']]},
+{id:'coverage',n:'Coverage',c:'数据覆盖',
+lead:['Spread the samples too little and most of the table is unknown. Too much and it is thin everywhere.','撒得太窄，桌面大半是未知；撒得太宽，处处都稀薄。'],
+eq:'x′ = x + t, &nbsp;t ~ U(−<span data-p="r">r</span>, <span data-p="r">r</span>)²',
+hint:['Drag the ring on the square to change the range r. Drag the cluster to record somewhere else.','拖方框上的圆环改变范围 r，拖动中心换一个录制地点。'],
+law:['The number of samples never changes, only their spread. The shaded area grows, peaks, then shrinks, because samples become sparse and some land beyond the arm’s reach. The curve below shows it for every r. Drag the cluster toward an edge and even the best r covers less.','样本数量始终不变，变的只是分散程度。阴影面积先增大，到顶后缩小，因为样本变稀，还有一部分落到手臂够不到的地方。下方曲线画出了每个 r 的结果。把中心拖向边缘，连最好的 r 也覆盖得更少。'],
+f:[['Human demonstrations cluster in a small part of the workspace. Augmentation spreads copies of them over a wider one.','人类示范往往集中在工作空间的一小块，增强把它们的副本铺到更大的范围。'],
+['Here 28 recorded placements (rings) become 168 shifted copies (dots). A spot is shaded if a copy lies within 5 cm of it.','这里 28 个录制位置（圆环）变成 168 个平移副本（黑点）。某处 5 厘米内有副本，就画上阴影。'],
+['A learned policy is most reliable near its training data. Coverage asks how much of the reachable table counts as near.','学出来的策略在训练数据附近最可靠。覆盖率问的是：够得着的桌面里，有多少算“附近”？'],
+['Turning a guess outside the data into a guess between the data.','把“向外推断”变成“在中间插值”。'],
+['Match the spread of training data to where you will deploy, not to the widest range you can generate.','训练数据的分布应对准部署的地方，而不是你能生成的最大范围。'],
+['Uniform ranges waste samples. Could they be placed where the policy is least sure?','均匀撒点会浪费样本。能否把它们放在策略最没把握的地方？']]},
+{id:'valid',n:'Validity',c:'有效性',
+lead:['Geometry says yes to everything. The world does not.','几何什么都答应，现实世界不会。'],
+eq:'valid = <span data-p="reach">reach</span> ∧ <span data-p="support">support</span> ∧ <span data-p="contact">contact</span> ∧ <span data-p="fit">fit</span>',
+hint:['Drag the cup anywhere. Pull the ring above it to tilt, the ring beside it to resize.','随意拖动杯子，拉上方圆环倾斜，拉旁边圆环缩放。'],
+law:['Every pose you can drag to is a legal transform, yet most fail at least one test. Too far, floating, tipping, inside the post, or wider than the gripper opens: each would be a confident lesson about something impossible.','你能拖出的每个姿态都是合法的几何变换，但多数至少有一项不合格。太远、悬空、倾倒、嵌进立柱、比夹爪还宽：每一种都会自信地教给模型一件不可能的事。'],
+f:[['A transformed example is useful only if a robot could meet it. Four checks catch most bad ones.','变换后的样本，只有机器人真可能遇到才有用。四项检查能拦下大部分坏样本。'],
+['A cup enlarged by half has a perfect shape and a perfect grasp label, and no longer fits an 80 mm gripper.','放大一半的杯子，形状完美，抓取标签也完美，但 80 毫米的夹爪已经夹不住了。'],
+['Reach: is the grasp inside the workspace? Support: does the object rest stably? Contact: does it pass through anything? Fit: does the task still make sense at this size?','可达：抓取点在工作空间内吗？支撑：物体放得稳吗？接触：有没有穿过别的东西？尺寸：这个大小下任务还成立吗？'],
+['Gravity and bodies break the symmetry of empty space. Turning about the vertical axis is safe; tilting is not.','重力和身体打破了空旷空间的对称性。绕竖直轴旋转是安全的，倾斜则不是。'],
+['Generate freely, then filter by the rules of the real system. It is the same pattern as proposing and verifying.','先自由生成，再按真实系统的规则筛选，这就是“提出—验证”的模式。'],
+['Some impossible samples may still help by smoothing the policy. Which checks actually matter?','有些不可能的样本或许仍有帮助，能让策略更平滑。哪几项检查才真正重要？']]},
+{id:'egozero',n:'EgoZero',full:'EgoZero, from smart glasses',c:'从智能眼镜学习',
+lead:['The same human videos, trained without 3D augmentation, gave no success at all.','同样的人类视频，去掉三维增强后，一次也没成功。'],
+eq:'<span data-p="w">74 / 105</span> &nbsp;→&nbsp; <span data-p="o">0 / 105</span>',
+hint:['Drag the vertical line. Left of it, trials with augmentation; right of it, the same tasks without.','拖动竖线：左边是有增强的试验，右边是同样任务去掉增强。'],
+law:['Seven tasks, fifteen trials each. Removing augmentation empties every row. But replacing the triangulated depth with a monocular estimate also gave zero, so augmentation was necessary here, not sufficient: transforming badly measured points does not repair them.','七个任务，每个 15 次试验。去掉增强，每一行都空了。但把三角测量深度换成单目估计，结果同样是零。所以增强在这里是必要的，却不充分：点本身测得不准，再怎么变换也修不好。'],
+fac:[['What','概念'],['Settings','论文设置'],['Pipeline','流程'],['Evidence','证据'],['Limits','局限'],['Open question','可创新']],
+f:[['EgoZero (2025) trains a robot from people wearing smart glasses, with no robot data. The scene and the action are both reduced to 3D points, a form that hand and gripper can share.','EgoZero（2025）用戴智能眼镜的人来教机器人，不需要机器人数据。场景和动作都化为三维点，人手与夹爪可以共用这种形式。'],
+['Rotation: random, −30° to +30°. Translation: random, −0.5 to +0.5 m. Noise: added to object points; no size is given. Scaling is not listed among its augmentations.','旋转：−30° 到 +30° 随机。平移：−0.5 到 +0.5 米随机。噪声：加在物体点上，未给出大小。论文列出的增强中没有缩放。'],
+['Human demonstrations → 3D state and action points → random transforms on both → policy. 100 demonstrations per task, about 20 minutes of recording.','人类示范 → 三维状态与动作点 → 对两者共同做随机变换 → 策略。每个任务 100 条示范，约 20 分钟录制。'],
+['About 70% zero-shot success with augmentation, 0% without. <a href="https://rss25-roboreps.github.io/papers/12_EgoZero_Robot_Learning_from.pdf#page=5" target="_blank" rel="noopener">Table I and sections III–IV</a>. Dots within a row are in random order; the paper gives totals.','有增强时零样本成功率约 70%，去掉后为 0%。每行内圆点顺序是随机排的，论文只给出总数。'],
+['Finding matching points between scenes is the largest source of error. Objects are assumed still while they are located, and hand estimates are off by 1 to 2 cm, which rules out very precise tasks.','在不同场景间找对应点是最大的误差来源。定位时假设物体静止；手部估计有 1 到 2 厘米误差，做不了很精细的任务。'],
+['Only all or nothing was compared. Is it rotation, translation or noise that carries the result?','论文只比较了“全有”与“全无”。真正起作用的是旋转、平移，还是噪声？']]}
+];
+const FAM=[['prior','Geometric prior','几何先验',['Knowledge about space we can give the model for free.','关于空间的知识，可以直接送给模型。'],['transform','action','steps']],
+['dist','Data distribution','数据分布',['Where the training examples lie, and where they do not.','训练样本在哪里，又不在哪里。'],['coverage','egozero']],
+['phys','Physical limits','物理限制',['What gravity, reach and contact will not allow.','重力、可达范围和接触不允许的事。'],['valid','coverage']]];
+const TH=[['inv','Invariance','不变性',['transform','action'],'The task stays “pick up the cup”, wherever the cup is.','杯子在哪里，任务都还是“拿起杯子”。'],
+['equi','Equivariance','等变性',['action','steps'],'The action changes in step with the scene.','动作与场景同步变化。'],
+['eff','Data efficiency','数据效率',['transform','coverage','egozero'],'One demonstration, many valid variations.','一条示范，多种合理变体。'],
+['gen','Spatial generalisation','空间泛化',['action','coverage'],'More places and headings than were recorded.','覆盖的位置与朝向多于录制所得。'],
+['rob','Robustness','鲁棒性',['transform','valid'],'Small measurement errors stop mattering.','测量小误差不再要紧。'],
+['zero','Zero-shot transfer','零样本迁移',['egozero','valid'],'Works on a robot that never gave a demonstration.','在从未提供示范的机器人上也能用。']];
+const MOVES=[
+['Move the label with the input','让标签跟着输入走','When the answer lives in the same space as the input: driving, pose estimation, molecular forces.','适用：答案与输入在同一空间，如驾驶、姿态估计、分子受力。'],
+['Name what must survive','先说清什么必须保住','When you design augmentation for a new kind of data: audio, code, language.','适用：为新的数据类型设计增强，如音频、代码、语言。'],
+['Tell places from differences','分清位置与差值','When mixing absolute and relative quantities: time stamps and durations, prices and returns.','适用：绝对量与相对量混用时，如时刻与时长、价格与收益率。'],
+['Spread to where you will deploy','撒到将来要用的地方','When collecting is costly and use will differ from recording in ways you can list.','适用：采集昂贵，且能列出使用时与录制时的差别。'],
+['Generate freely, filter strictly','自由生成，严格筛选','When samples are cheap to make and rules are cheap to check: synthetic data, program search.','适用：样本易造、规则易查，如合成数据、程序搜索。'],
+['Find a form that bodies share','找到不同身体共用的形式','When the learner and the teacher have different sensors or limbs, as with a hand and a gripper.','适用：学习者与示范者的传感器或肢体不同，如人手与夹爪。']];
+
+/* ---------- 3D helpers ---------- */
+const CUP=[];for(let j=0;j<=9;j++)for(let k=0;k<30;k++){const a=k*TAU/30+j*.1;CUP.push([.073*Math.cos(a),j*.0187,.073*Math.sin(a)])}
+for(let j=0;j<6;j++)for(let k=0;k<20;k++){const q=-1.75+3.5*k/19,u=TAU*j/6,R=.05+.008*Math.cos(u);CUP.push([.07+R*Math.cos(q),.086+R*Math.sin(q),.008*Math.sin(u)])}
+const CA=Math.cos(.55),SA=Math.sin(.55);
+const proj=(ox,oy,z)=>p=>[ox+z*(p[0]*CA-p[2]*SA),oy-z*(p[1]+(p[0]*SA+p[2]*CA)*.53)];
+const unproj=(dx,dy,z)=>{const u=dx/z,v=-dy/(z*.53);return[u*CA+v*SA,-u*SA+v*CA]};
+const T3=(p,s,a,x,z)=>[(p[0]*Math.cos(a)-p[2]*Math.sin(a))*s+x,p[1]*s,(p[0]*Math.sin(a)+p[2]*Math.cos(a))*s+z];
+const d3=(a,b)=>hy(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+
+/* ---------- figures ---------- */
+const PLAY={
+transform(w,h,r){const Z=Math.min(w/2/.42,h/2/.36),cx=[w*.25,w*.75],oy=[h*.33,h*.86],NM=CUP.map(()=>[0,1,2].map(()=>r()*TAU));
+ const A=[[.073,.168,0],[-.073,.02,0]],B=[[0,.168,.073],[.12,.086,0]],an=[...A,...B].map(()=>[0,1,2].map(()=>r()*TAU)),ph=r()*9;
+ const C=[{k:'R',v:0,n:'rotate'},{k:'t',v:[0,0],n:'move'},{k:'s',v:1,n:'resize'},{k:'e',v:.012,n:'noise'}].map((c,i)=>({...c,P:proj(cx[i%2],oy[i>>1],Z),own:0,h:[0,0]}));
+ const jit=(p,n,e,t)=>p.map((v,j)=>v+e*Math.sin(t*.9+n[j]));
+ return{draw(c,t){C.forEach(q=>{const o=q.own;if(q.k=='R'&&!o)q.v=.75*Math.sin(t*.45+ph);if(q.k=='t'&&!o)q.v=[.05*Math.cos(t*.4+ph),.05*Math.sin(t*.55+ph)];if(q.k=='s'&&!o)q.v=1+.16*Math.sin(t*.5+ph);if(q.k=='e'&&!o)q.v=.013+.008*Math.sin(t*.35+ph);
+   const f=(p,n)=>q.k=='R'?T3(p,1,q.v,0,0):q.k=='t'?T3(p,1,0,...q.v):q.k=='s'?T3(p,q.v,0,0,0):jit(p,n,q.v,t);
+   c.p(q.k);c.D(CUP.map(q.P),1,.2);c.D(CUP.map((p,i)=>q.P(f(p,NM[i]))),1.7,.62);
+   const m=[A,B].map((s,i)=>{const e=s.map((p,j)=>f(p,an[i*2+j])),x=e.map(q.P);c.L(...x[0],...x[1],1,1.3);x.forEach(z=>c.C(...z,2.6,1,1));const l=mix(.5,.22,i);c.T('ab'[i],mix(x[0][0],x[1][0],l)+7,mix(x[0][1],x[1][1],l)-5,1);return d3(...e)/d3(...s)});
+   const X=q.P([0,0,0])[0],Y=q.P([0,0,0])[1]+Z*.075;c.T(q.n+'   a × '+m[0].toFixed(2)+'   b × '+m[1].toFixed(2),X,Math.min(h-6,Y),.9,'center');
+   q.h=q.k=='R'?q.P(T3([.16,.086,0],1,q.v,0,0)):q.k=='t'?q.P(T3([0,.084,0],1,0,...q.v)):q.k=='s'?q.P([0,.245*q.v,0]):[q.P([-.073,.12,0])[0]-q.v*Z*2.2,q.P([-.073,.12,0])[1]];
+   if(q.k=='e')c.L(...q.P([-.073,.12,0]),...q.h,.5,1,[2,4]);c.C(...q.h,8,.95,3)})},
+ hs:()=>C.map((q,i)=>({x:q.h[0],y:q.h[1],id:i,p:q.k})),
+ drag(i,x,y,dx,dy){const q=C[i];q.own=1;if(q.k=='R')q.v+=dx*.012-dy*.004;else if(q.k=='t'){const u=unproj(dx,dy,Z);q.v=[cl(q.v[0]+u[0],-.12,.12),cl(q.v[1]+u[1],-.12,.12)]}else if(q.k=='s')q.v=cl(q.v-dy/Z/.2,.5,1.45);else q.v=cl(q.v-dx/Z/2.2,0,.045)},
+ part:(x,y)=>C[(x>w/2?1:0)+(y>h*.46?2:0)].k}},
+action(w,h,r){const Z=Math.min(w/1.3,h/.86),P=proj(w*.5,h*.6,Z);let v={a:(r()<.5?-1:1)*(.5+r()*.7),x:(r()<.5?-1:1)*(.16+r()*.1),z:(r()-.5)*.3,s:1},own=0,ph=r()*9;
+ const G=[[[.3,.086,0],[.2,.086,0]],[[.2,.086,-.035],[.2,.086,.035]],[[.2,.086,-.035],[.115,.086,-.035]],[[.2,.086,.035],[.115,.086,.035]]],gp=[.133,.086,0];
+ let cur=v;const f=p=>T3(p,cur.s,cur.a,cur.x,cur.z);
+ return{draw(c,t){cur=own?v:{...v,a:v.a+.12*Math.sin(t*.5+ph),x:v.x+.03*Math.sin(t*.37+ph)};
+  c.p('');for(let i=-6;i<=6;i++){const d=i*.1;c.L(...P([d,0,-.6]),...P([d,0,.6]),.09,.8);c.L(...P([-.6,0,d]),...P([.6,0,d]),.09,.8)}
+  c.p('b');c.D(CUP.map(P),1.2,.2);G.forEach(s=>c.L(...P(s[0]),...P(s[1]),.6,1.4,[4,4]));
+  c.p('s');c.D(CUP.map(p=>P(f(p))),1.9,.7);
+  const ring=[];for(let i=0;i<=60;i++){const a=i/60*TAU;ring.push(P(f([.2*Math.cos(a)/cur.s,0,.2*Math.sin(a)/cur.s])))}c.P(ring,.28,.8);
+  c.p('a');G.forEach(s=>c.L(...P(f(s[0])),...P(f(s[1])),1,2.4));
+  const g=f(gp),mm=Math.round(d3(g,gp)*1000);c.p('b');if(mm>3){const a=P(g),b=P(gp);c.L(...a,...b,.6,1,[1,5])}c.L(6,47,44,47,.7,1.4,[4,4]);c.T(mm>3?'action left behind, misses by '+mm+' mm':'action left behind, no difference yet',54,52,.9)
+  c.p('a');c.L(6,21,44,21,1,2.4);c.T('action moved with the cup',54,26,1);
+  c.p('s');this.hs().forEach(q=>c.C(q.x,q.y,8,.95,3))},
+ hs(){const a=P(f([0,0,0])),b=P(f([-.2/cur.s,0,0])),c=P(f([0,.21,0]));return[{x:a[0],y:a[1],id:'m'},{x:b[0],y:b[1],id:'r'},{x:c[0],y:c[1],id:'s'}]},
+ drag(id,x,y,dx,dy){if(!own){v={...cur};own=1}if(id=='m'){const u=unproj(dx,dy,Z);v.x=cl(v.x+u[0],-.5,.5);v.z=cl(v.z+u[1],-.5,.5)}else if(id=='r'){const o=P([v.x,0,v.z]),u=unproj(x-o[0],y-o[1],Z);v.a=Math.atan2(-u[1],-u[0])}else v.s=cl(v.s-dy/Z/.21,.6,1.5);cur=v},
+ part(x,y){const a=P(f([.2,.086,0])),b=P([.2,.086,0]);return hy(x-a[0],y-a[1])<46?'a':hy(x-b[0],y-b[1])<46?'b':'s'}}},
+steps(w,h,r){const n=5,U=Math.min(w,h*1.2);let H=[w*.07,h*.7],q=[H];for(let i=1;i<=n;i++)q.push([H[0]+U*.058*i,H[1]+U*.075*Math.sin(i*1.25+r()*1.2)]);
+ let t0=[U*(.075+r()*.03),-U*(.04+r()*.03)],a=-.2-r()*.4,own=0,ph=r()*9,aa=a;
+ const R=(d)=>[d[0]*Math.cos(aa)-d[1]*Math.sin(aa),d[0]*Math.sin(aa)+d[1]*Math.cos(aa)];let good=[],bad=[];
+ const calc=()=>{const s=[q[0][0]+t0[0],q[0][1]+t0[1]];good=[s];bad=[s];for(let i=0;i<n;i++){const d=R([q[i+1][0]-q[i][0],q[i+1][1]-q[i][1]]),g=good[i],b=bad[i];good.push([g[0]+d[0],g[1]+d[1]]);bad.push([b[0]+d[0]+t0[0],b[1]+d[1]+t0[1]])}};calc();
+ const arrow=(c,p,z,al,l,ds)=>{const g=Math.atan2(z[1]-p[1],z[0]-p[0]);c.L(...p,...z,al,l,ds);for(const s of[-.42,.42])c.L(...z,z[0]-9*Math.cos(g+s),z[1]-9*Math.sin(g+s),al,l)};
+ return{draw(c,t){aa=own?a:a+.07*Math.sin(t*.5+ph);calc();const u=(t*.55)%(n+1),k=Math.min(n-1,u|0),e=cl(u-k),wk=p=>[mix(p[k][0],p[k+1][0],e),mix(p[k][1],p[k+1][1],e)];
+  c.p('g');for(let i=0;i<n;i++)arrow(c,q[i],q[i+1],.4,1);q.forEach(p=>c.C(...p,4,.55,3));c.T('recorded',q[0][0]-8,q[0][1]+32,.75);
+  c.L(...q[0],...good[0],.7,1,[2,4]);c.T('t',mix(q[0][0],good[0][0],.5)-12,mix(q[0][1],good[0][1],.5)-6,1);
+  c.p('w');for(let i=0;i<n;i++)arrow(c,bad[i],bad[i+1],.6,1.2,[5,5]);for(let i=1;i<=n;i++){c.L(...good[i],...bad[i],.16,.8);const b=bad[i];if(i%2&&b[0]<w-40&&b[1]>40&&b[1]<h-10&&Math.min(...good.map(p=>hy(p[0]-b[0]-30,p[1]-b[1]+14)))>44)c.T('off by '+(i>1?i:'')+'t',b[0]-4,b[1]-16,.85,'center')}c.C(...wk(bad),4,.6,1);
+  c.p('d');for(let i=0;i<n;i++)arrow(c,good[i],good[i+1],1,2);c.C(...wk(good),5,1,1);c.T('turned only: arrives',good[n][0]+4,good[n][1]+34,1);
+  c.p('g');c.C(...good[0],9,1,3);c.C(...good[0],3,1,1);c.p('d');c.C(...good[n],9,1,3)},
+ hs:()=>[{x:good[0][0],y:good[0][1],id:'t',p:'g'},{x:good[n][0],y:good[n][1],id:'a',p:'d'},...q.slice(1).map((p,i)=>({x:p[0],y:p[1],id:i+1,p:'g'}))],
+ drag(id,x,y,dx,dy){if(!own){a=aa;own=1}if(id=='t'){const s=[cl(x,10,w*.8),cl(y,30,h-30)];t0=[s[0]-q[0][0],s[1]-q[0][1]];if(hy(...t0)<9)t0=[0,0]}else if(id=='a')a=Math.atan2(y-good[0][1],x-good[0][0])-Math.atan2(q[n][1]-q[0][1],q[n][0]-q[0][0]);else q[id]=[cl(x,8,w-8),cl(y,24,h-24)];aa=a;calc()},
+ part(x,y){const D=p=>Math.min(...p.map(z=>hy(x-z[0],y-z[1])));const d=[['g',D(q)],['d',D(good)],['w',D(bad)]].sort((a,b)=>a[1]-b[1])[0];return d[1]<60?d[0]:null}}},
+coverage(w,h,r){const V=.66,sz=Math.min(w*.98,h*.7),s=sz/(2*V),ox=w/2,oy=sz/2+4,X=p=>[ox+p[0]*s,oy+p[1]*s],base=[0,.72],RE=1.02,N=w<500?21:27,rm=.95;let c0=[(r()-.5)*.25,.02+(r()-.5)*.2],rr=.12+r()*.1,own=0,ph=r()*9;
+ const D=[...Array(28)].map(()=>{const q=.105*Math.sqrt(r()),a=r()*TAU;return[q*Math.cos(a),q*Math.sin(a)]}),J=D.flatMap(d=>[...Array(6)].map(()=>[d,r()*2-1,r()*2-1]));
+ const cells=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const p=[-V+(i+.5)*2*V/N,-V+(j+.5)*2*V/N];if(hy(p[0]-base[0],p[1]-base[1])<RE)cells.push(p)}
+ const run=R=>{const S=J.map(j=>[c0[0]+j[0][0]+j[1]*R,c0[1]+j[0][1]+j[2]*R]),ok=S.filter(p=>hy(p[0]-base[0],p[1]-base[1])<RE),hit=[];for(const q of cells){let m=9;for(const p of ok){const a=p[0]-q[0],b=p[1]-q[1],d=a*a+b*b;if(d<m)m=d}hit.push(m<.0025)}return{S,hit,out:S.length-ok.length,f:hit.filter(Boolean).length/cells.length}};
+ let st,cur=[],lastR=-1;const curve=()=>{cur=[...Array(33)].map((_,i)=>run(i/32*rm).f)};curve();
+ const gx=ox-sz/2+4,gw=sz-8,gb=h-24,gh=Math.max(40,h-24-sz-42),live=t=>own?rr:rr+.06*Math.sin(t*.35+ph);let R=rr;
+ return{draw(c,t){R=cl(live(t),0,rm);if(Math.abs(R-lastR)>.0015){st=run(R);lastR=R}const cs=sz/N*.5+.25;
+  c.p('r');cells.forEach((q,i)=>{if(st.hit[i])c.R(...X(q),cs,.13,1)});
+  c.p('');const arc=[];for(let i=0;i<=80;i++){const a=Math.PI+Math.PI*i/80,p=[base[0]+Math.cos(a)*RE,base[1]+Math.sin(a)*RE];if(Math.abs(p[0])<=V&&p[1]>=-V)arc.push(X(p));else if(arc.length){c.P(arc,.6,1,[3,5]);arc.length=0}}c.P(arc,.6,1,[3,5]);
+  c.T('arm’s reach',ox,X([0,base[1]-RE])[1]-9,.75,'center');
+  st.S.forEach(p=>{const z=X(p);if(Math.abs(p[0])<V&&Math.abs(p[1])<V)hy(p[0]-base[0],p[1]-base[1])<RE?c.C(...z,1.8,.85,1):c.C(...z,1.8,.35,0)});
+  D.forEach(d=>c.C(...X([c0[0]+d[0],c0[1]+d[1]]),4,.6,0));
+  c.p('r');const e=cl(R+.1,0,9),K=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(k=>X([cl(c0[0]+k[0]*e,-V,V),cl(c0[1]+k[1]*e,-V,V)]));c.P(K,.7,1);const hh=this.hs();c.C(hh[0].x,hh[0].y,8,1,3);c.C(hh[1].x,hh[1].y,8,1,3);
+  c.p('r');c.L(gx,gb,gx+gw,gb,.2);c.P(cur.map((f,i)=>[gx+gw*i/32,gb-gh*f]),.9,1.3);const px=gx+gw*R/rm;c.L(px,gb,px,gb-gh*st.f,.4);c.C(px,gb-gh*st.f,5,1,1);
+  c.T('covered '+Math.round(st.f*100)+'%'+(st.out?', '+st.out+' of 168 out of reach':''),px,gb-gh*Math.max(...cur)-14,1,'center');c.T('r = '+R.toFixed(2)+' m',px,gb+18,.85,'center')},
+ hs(){const a=X([Math.min(V,c0[0]+R+.1),cl(c0[1],-V,V)]),b=X(c0),e=gx+gw*R/rm;return[{x:a[0],y:a[1],id:'r'},{x:b[0],y:b[1],id:'c'},{x:e,y:gb-gh*(st?st.f:0),id:'g'}]},
+ drag(id,x,y,dx,dy){if(!own){rr=R;own=1}if(id=='c'){c0=[cl(c0[0]+dx/s,-.5,.5),cl(c0[1]+dy/s,-.5,.5)];curve()}else rr=id=='g'?cl(rr+dx/gw*rm,0,rm):cl(rr+dx/s,0,rm);R=rr;st=run(R);lastR=R},part:()=>null}},
+valid(w,h,r){const S=Math.min(w/.74,h/.62),ty=h*.88,X0=(w-.74*S)/2,X=p=>[X0+p[0]*S,ty-p[1]*S],b=[.09,.13],L=[.23,.21],po=[.37,.4,.13],rad=.03,ht=.1;let q={x:.2+r()*.1,y:0,a:0,s:.9+r()*.2};
+ const loc=(p)=>[q.x+(p[0]*Math.cos(q.a)+p[1]*Math.sin(q.a))*q.s,q.y+(-p[0]*Math.sin(q.a)+p[1]*Math.cos(q.a))*q.s],cor=()=>[[-rad,0],[-rad,ht],[rad,ht],[rad,0]].map(loc);
+ const floor=()=>{const m=Math.min(...cor().map(p=>p[1]));if(m<.006)q.y-=m};
+ const test=()=>{const c=cor(),m=Math.min(...c.map(p=>p[1])),tg=loc([0,ht*.62]),tip=Math.abs(q.a),lim=Math.atan(rad/(ht/2)),D=hy(tg[0]-b[0],tg[1]-b[1]);let hit=false;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){const p=loc([mix(-rad,rad,i/8),ht*j/8]);if(p[0]>po[0]&&p[0]<po[1]&&p[1]<po[2])hit=true}for(const y of[0,.03,.06,.09,po[2]])for(const x of[po[0],po[1]]){const u=x-q.x,v=y-q.y,lx=(u*Math.cos(q.a)-v*Math.sin(q.a))/q.s,ly=(u*Math.sin(q.a)+v*Math.cos(q.a))/q.s;if(Math.abs(lx)<rad&&ly>0&&ly<ht)hit=true}
+  const d=2*rad*q.s;return[['reach',D<=L[0]+L[1],'within reach','beyond reach'],['support',m<.004&&tip<.04,'stands on the table',m>=.004?'floats in the air':tip>lim?'tips over':'rocks back upright'],['contact',!hit,'touches nothing else','inside the post'],['fit',d<=.08,Math.round(d*1000)+' mm wide, fits',Math.round(d*1000)+' mm wide, gripper opens 80']]};
+ let tip=null,op=.08;
+ return{draw(c,t){floor();const C=cor(),K=test(),tg=loc([0,ht*.62]),ok=K[0][1],D=hy(tg[0]-b[0],tg[1]-b[1])||1,full=L[0]+L[1],e=ok?tg:[b[0]+(tg[0]-b[0])/D*full,b[1]+(tg[1]-b[1])/D*full];tip=tip?[mix(tip[0],e[0],.16),mix(tip[1],e[1],.16)]:e.slice();const dx=tip[0]-b[0],dy=tip[1]-b[1],dd=cl(hy(dx,dy),.03,full-.0005),g=Math.atan2(dy,dx),z=Math.acos(cl((L[0]**2+dd*dd-L[1]**2)/(2*L[0]*dd),-1,1)),el=[b[0]+Math.cos(g+z)*L[0],b[1]+Math.sin(g+z)*L[0]],en=[b[0]+Math.cos(g)*dd,b[1]+Math.sin(g)*dd];
+  c.p('support');c.L(...X([-.02,0]),...X([.76,0]),.8,1);for(let i=0;i<38;i++){const p=X([i*.02,0]);c.L(p[0],p[1],p[0]-7,p[1]+8,.16,.8)}
+  c.p('reach');const arc=[];for(let i=0;i<=70;i++){const a=-.32+i/70*3,p=[b[0]+Math.cos(a)*full,b[1]+Math.sin(a)*full];if(p[1]>=0&&p[0]>-.01)arc.push(X(p))}c.P(arc,.4,1,[3,6]);
+  c.p('contact');c.P([X([po[0],0]),X([po[0],po[2]]),X([po[1],po[2]]),X([po[1],0])],.8,1);for(let i=1;i<9;i++)c.L(...X([po[0],po[2]*i/9-.012]),...X([po[0]+.03,po[2]*i/9+.008]),.25,.8);
+  c.p('fit');const Q=C.map(X);c.P(Q.concat([Q[0]]),1,1.8);for(let i=1;i<7;i++)c.L(...X(loc([-rad,ht*i/7])),...X(loc([rad,ht*i/7])),.16,.8);
+  const hd=[];for(let i=0;i<=16;i++){const a=-1.35+2.7*i/16;hd.push(X(loc([rad-.004+.022*Math.cos(a),ht*.5+.026*Math.sin(a)])))}c.P(hd,.9,1.6);
+  c.p('reach');c.P([X([b[0],0]),X(b),X(el),X(en)],.95,2.4);c.C(...X(b),6,1,3);c.C(...X(el),6,1,3);
+  op=mix(op,Math.min(.08,2*rad*q.s+.008+.004*Math.sin(t*1.5)),.15);const px=[Math.cos(q.a),-Math.sin(q.a)],up=[Math.sin(q.a),Math.cos(q.a)],F=(u,v)=>X([en[0]+px[0]*u+up[0]*v,en[1]+px[1]*u+up[1]*v]);c.p('fit');c.P([F(-op/2,-.02),F(-op/2,.058),F(op/2,.058),F(op/2,-.02)],1,2.2);c.p('reach');c.L(...X(en),...F(0,.058),.5,1.2);
+  c.p('');const T=X(loc([0,ht+.05])),W=X(loc([rad+.05,.02]));c.L(...X(loc([0,ht])),...T,.3,.8,[2,4]);c.C(...T,8,1,3);c.C(...W,8,1,3);
+  const bad=K.filter(k=>!k[1]).length,lx=w-Math.min(250,w*.66);K.forEach((k,i)=>{c.p(k[0]);const y=22+i*23;c.C(lx,y-5,4,k[1]?.55:1,k[1]?0:1);c.T(k[k[1]?2:3],lx+13,y,k[1]?.62:1)});c.p('');c.T(bad?'reject this sample':'keep this sample',lx+13,22+4*23+4,1)},
+ hs:()=>{const T=X(loc([0,ht+.05])),W=X(loc([rad+.05,.02])),M=X(loc([0,ht*.45]));return[{x:T[0],y:T[1],id:'a'},{x:W[0],y:W[1],id:'s',p:'fit'},{x:M[0],y:M[1],id:'m',rad:rad*S}]},
+ drag(id,x,y,dx,dy){if(id=='m'){q.x=cl(q.x+dx/S,.02,.72);const lift=q.y-dy/S;q.y=cl(lift,0,.42);if(q.a==0&&q.y<.006)q.y=0}else if(id=='a'){const m=X([q.x,q.y]);q.a=cl(Math.atan2(x-m[0],m[1]-y),-1.6,1.6);if(Math.abs(q.a)<.05){q.a=0;if(q.y<.012)q.y=0}}else q.s=cl(q.s+dx/S/.08,.5,1.7);if(q.y<.05&&id=='a')q.y=0;floor()},
+ part:(x,y)=>x>w-Math.min(250,w*.66)&&y<112?['reach','support','contact','fit'][cl((y-6)/23|0,0,3)]:null}},
+egozero(w,h,r){const K=[['open oven door',13],['put bread on plate',11],['sweep with broom',9],['erase board',11],['sort fruit into bowl',11],['fold towel',10],['insert book in shelf',9]].map(k=>{const o=[...Array(15).keys()].map(i=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]).slice(0,k[1]);return[...k,new Set(o),[...Array(15)].map(()=>r()*TAU)]}),nar=w<620,lx=nar?6:170,x0=lx+(nar?10:12),x1=w-24,top=46,bot=h-34,Y=i=>mix(top,bot,(i+(nar?.72:.5))/7),X=j=>mix(x0,x1,(j+.5)/15),R=Math.min((x1-x0)/15*.32,(bot-top)/7*(nar?.2:.3));let cut=.62+r()*.2,own=0,ph=r()*9,cu=cut;
+ return{draw(c,t){cu=own?cut:cut+.09*Math.sin(t*.4+ph);const cx=mix(x0,x1,cu);let L=0;K.forEach((k,i)=>{c.p('');if(nar)c.T(k[0],lx,Y(i)-R-6,.75);else c.T(k[0],lx-14,Y(i)+5,.85,'right');for(let j=0;j<15;j++){const s=cl((cx-X(j))/14+.5),on=k[2].has(j),p=[X(j),Y(i)];c.p('o');c.C(...p,R,.28,0);if(on&&s>0){c.p('w');c.C(...p,R*s*(.93+.07*Math.sin(t*1.1+k[3][j])),.92,1)}}});
+  c.p('');c.L(cx,top-14,cx,bot+6,.8,1);c.C(cx,bot+6,9,1,3);c.p('w');if(cx-x0>150)c.T('with augmentation',cx-14,20,1,'right');c.p('o');if(x1-cx>60)c.T('without',cx+14,20,1);
+  c.p('w');c.T('filled: success',lx,h-6,.75)},
+ hs:()=>[{x:mix(x0,x1,cu),y:bot+6,id:'c'}],drag(id,x){own=1;cut=cl((x-x0)/(x1-x0));cu=cut},free:'mouse',part:x=>x<mix(x0,x1,cu)?'w':'o'}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:9+Math.random()*14});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:(this.pl.free&&e.pointerType!='touch')?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!==null&&mv>3){clearTimeout(this.ht);if(this.foc)this.focus(null);this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick();l=[x,y]}}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q&&this.pl.part(x,y)!=this.foc)this.focus(null)}});
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null});
+  cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;const S=$$('span[data-p]',this.eq),any=S.some(s=>s.dataset.p==p);this.eq.classList.toggle('foc',any);S.forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.paint();this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else if(this.on)this.g=Math.min(1,this.g+dt/2.4);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=12+Math.random()*18;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   D(p,r,al){st(al);for(const q of p){const[X,Y]=W(q[0],q[1]);x.fillRect(X-r/2,Y-r/2,r,r)}},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+   R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);if(f)x.fillRect(a-r,b-r,r*2,r*2);else x.strokeRect(a-r,b-r,r*2,r*2)},
+   T(s,a,b,al,q){st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,Math.max(L0+2,w-(o-L0)-2));b=cl(b,14,h-3);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.full||l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${(l.fac||FAC).map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div></div></section>`).join('');
+const FIGS={};
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});FIGS[l.id]=new Fig(s,l.id,l.law,l.hint)});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['essence','What it really is','本质'],['transfer','Ideas that travel','迁移'],['next','Questions and sources','问题与来源']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: a layered network that is itself a 3D object ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[],sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,yaw=0,gap=60,want=(Math.random()<.5?-1:1)*.3,turned=0;
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,z:Math.random()*2-1,f:Math.random()*9,k:.4+Math.random()*.6,say};N.push(n);return n};
+ const REST=['Turn the whole network by dragging the empty space: every place changes, no thread breaks. That is the idea of this page. Click a name to enter.','在空白处拖动，可以转动整张网络：每个位置都变了，连线一条没断。这就是本页的核心。单击名字进入。'];
+ add('root',0,'3D Augmentation<span class="cn">三维数据增强</span>','g',['Transform the geometry, preserve the task.','变换空间几何，保持任务语义。']);
+ const F=sh(FAM);F.forEach(f=>{add(f[0],1,f[1]+`<span class="cn">${f[2]}</span>`,'f',f[3]);E.push(['root',f[0]])});
+ const rank=LABS.map(l=>[F.findIndex(f=>f[4][0]==l.id||f[4].includes(l.id))+Math.random()*.5,l]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ rank.forEach(l=>{add(l.id,2,l.n+`<span class="cn">${l.c}</span>`,'l',l.lead);F.forEach(f=>f[4].includes(l.id)&&E.push([f[0],l.id]))});
+ const pos=k=>k[3].reduce((a,i)=>a+rank.findIndex(l=>l.id==i),0)/k[3].length;
+ TH.map(k=>[pos(k)+Math.random()*.6,k]).sort((a,b)=>a[0]-b[0]).forEach(([,k])=>{add(k[0],3,k[1]+`<span class="cn">${k[2]}</span>`,'t',[k[4],k[5]]);k[3].forEach(i=>E.push([i,k[0]]))});
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.3}));
+ const near=n=>{const s=new Set([n]);const go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);const down=[...s];s.clear();s.add(n);go(n,-1);down.forEach(q=>s.add(q));return s};let S=null;
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=bi(...(n?n.say:REST));kick()};
+ const place=()=>{const b=box.getBoundingClientRect();if(b.width<40||b.height<40)return;w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);box.classList.toggle('few',w<720);box.classList.toggle('tiny',w<500);
+  /* columns follow the measured label widths, so gaps stay equal and names never collide */
+  const W=[0,1,2,3].map(l=>Math.max(...N.filter(n=>n.l==l).map(n=>n.b.offsetWidth))),vis=W.filter(v=>v).length,pad=w<720?0:w*.03,lead=W[0]?0:w*.1;gap=(w-2*pad-lead-W.reduce((a,v)=>a+v,0))/(vis-1);
+  const X=[];let at=pad+lead;W.forEach(v=>{X.push(v?at+v/2:0);if(v)at+=v+gap});
+  for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l);A.forEach((n,i)=>{const j=A.length>1?(i+.5)/A.length:.5;n.hx=X[l];n.hy=h*(.03+.94*j)+(n.k-.7)*h*.05;if(!n.x||!isFinite(n.x+n.y+n.vx+n.vy)){n.vx=n.vy=0;n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5;kick()};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}const id=n.l==2?n.id:n.l==3?'essence':null;if(id)document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ let dn=null;cv.onpointerdown=e=>{dn=e.clientX;turned=1;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dn===null)return;want=cl(want+(e.clientX-dn)/w*1.6,-.5,.5);dn=e.clientX;kick()};cv.onpointerup=cv.onpointercancel=()=>dn=null;
+ cv.ondblclick=()=>{g=still?1:0;turned=0;N.forEach(n=>{n.z=Math.random()*2-1;n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500});place()};
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const bez=(x0,y0,x1,y1,c,wv)=>{const k=(x1-x0)*c+Math.min(20,gap*.15);return s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]}};
+ const frame=n=>{raf=0;if(!w)return;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  const aim=turned||still?want:want*Math.cos(t*.3);yaw=still?aim:yaw+(aim-yaw)*Math.min(1,dt*4);const ca=Math.cos(yaw),sa=Math.sin(yaw),D=cl(gap*.55,6,w*.115);
+  N.forEach(q=>{const dep=q.z*ca*.5-(q.hx/w-.5)*sa*1.6,px=1+dep*.1,tx=w/2+(q.hx-w/2)*ca+q.z*D*sa,ty=h/2+(q.hy-h/2)*px*.96,sx=still?0:Math.sin(t*.5*q.k+q.f)*4,sy=still?0:Math.cos(t*.6*q.k+q.f)*3;if(!q.drag){if(still){q.x=tx;q.y=ty}else{q.vx+=((tx+sx-q.x)*26-q.vx*7.5)*dt;q.vy+=((ty+sy-q.y)*26-q.vy*7.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  if(turned&&w>=720&&!S){x.setLineDash([1,5]);x.lineWidth=.7;x.globalAlpha=.3*g;ED.forEach(e=>{const P=bez(e.a.hx+e.a.w2,e.a.hy,e.b.hx-e.b.w2,e.b.hy,e.c,0);x.beginPath();for(let i=0;i<=20;i++){const p=P(i/20);i?x.lineTo(...p):x.moveTo(...p)}x.stroke()});x.setLineDash([])}
+  ED.forEach(e=>{if(!e.b.b.offsetWidth)return;const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,vis=a.b.offsetWidth>0,P=bez(vis?a.X+a.w2:0,vis?a.y:h/2,b.X-b.w2,b.y,e.c,still?0:Math.sin(t*.7+e.f)*8);
+   x.globalAlpha=S?(f?.85:.05):.34;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.45;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  if(on&&!still)kick()};
+ place();focus(null);
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ $('#cn').addEventListener('click',place);document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
