@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vision only</title>
+<meta name="claude:search" content="An interactive knowledge page on the vision-only debate in self-driving and robotics: cameras alone, or cameras with lidar and radar. Opens on a Bezier knowledge network drawn around an eye, then a picture index, then eight full-screen drawings to drag, on depth, occupancy, scaling, observability, hidden risk, bottleneck, fusion and redundancy. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,"Noto Serif SC","Songti SC",serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:190px}
+nav:hover,nav:focus-within,nav.on{width:230px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Vision only</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:900px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.f{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.t{color:var(--mid);font-style:italic}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Can a machine drive by sight alone? Tesla says yes. Waymo adds lidar and radar. Beneath the quarrel lie eight ideas that hold for any robot. Touch a name to follow its threads. Pull one. Click to enter.</p>
+    <p class="cn">机器只靠“看”能开车吗？特斯拉说能，Waymo 则加上激光雷达和毫米波雷达。争论之下，是对任何机器人都成立的八个思想。移到名字上看脉络，拖动可拉扯，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+#pics{display:grid;align-content:center;gap:18px}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 40px}
+#grid a{color:var(--ink);display:grid;gap:4px;transition:opacity .6s}#grid:hover a:not(:hover){opacity:.3}#grid a:hover b{color:var(--hot)}
+#grid canvas{height:auto;aspect-ratio:3/2;touch-action:auto}
+#grid b{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}#grid i{color:var(--mid);line-height:1.35;font-size:15px}
+@media(max-width:860px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}#pics{padding-bottom:50px}}
+</style>
+<section id="pics"><h2>Picture index<span class="cn">图片索引</span></h2><div id="grid"></div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{height:128px;flex:none;color:var(--mid);font-style:italic;transition:opacity .4s}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+@media(max-width:1340px){.cap{height:176px}}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{height:auto}
+ .n{font-size:14px}.n.f{font-size:19px}.n.t{display:none}#overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:center;padding-bottom:50px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+.srcs{columns:3;column-gap:44px}.srcs p{break-inside:avoid;margin-bottom:8px}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.srcs{columns:1}}
+</style>
+<section class="deep" id="bets">
+  <div><h2>Two bets on the same road<span class="cn">同一条路上的两种押注</span></h2>
+  <p>The split is not intelligence against sensing. Both companies learn from data. They differ in what they refuse to leave to inference.</p><p class="cn">分歧不是“智能”对“感知”，两家都靠数据学习。差别在于：哪些东西不肯交给模型去推断。</p></div>
+  <div class="three">
+    <div><h3>Tesla: infer it<span class="cn">特斯拉：推断出来</span></h3><p>Cameras only. Depth, speed and free space come out of a network. Musk’s argument is <a href="https://electrek.co/2025/08/28/elon-musk-lying-tesla-self-driving-dms-prove-it/" target="_blank" rel="noopener">sensor contention</a>: when two sensors disagree, which wins? In late 2026 he again said radar <a href="https://www.tikr.com/blog/musk-says-adding-radar-reduces-self-drivings-signal-waymo-is-betting-the-opposite-way" target="_blank" rel="noopener">lowers effective signal to noise</a>.</p><p class="cn">只用摄像头，深度、速度、可通行空间都由网络推出。马斯克的理由是传感器冲突：两者不一致时听谁的？2026 年末他再次表示，雷达会降低有效信噪比。</p><p class="when">Strong when cost and fleet scale decide.<span class="cn">优势：成本与车队规模</span></p></div>
+    <div><h3>Waymo: measure it<span class="cn">Waymo：直接测量</span></h3><p>The sixth-generation car carries <a href="https://www.automotiveworld.com/news/waymos-6th-gen-driver-goes-live-with-42-fewer-sensors/" target="_blank" rel="noopener">13 cameras, 4 lidars and 6 radars</a>, 42% fewer sensors than before. Waymo says lidar and radar <a href="https://waymo.com/blog/2026/02/ro-on-6th-gen-waymo-driver" target="_blank" rel="noopener">hold perception up</a> when a camera’s view is limited.</p><p class="cn">第六代车有 13 个摄像头、4 个激光雷达、6 个毫米波雷达，传感器总数比上一代少 42%。Waymo 称，摄像头视野受限时由后两者维持感知。</p><p class="when">Strong when no human is there to take over.<span class="cn">优势：没有人能接管的时候</span></p></div>
+    <div><h3>“People drive with eyes”<span class="cn">“人也是靠眼睛开车”</span></h3><p>True, and incomplete. People also turn their heads, squint, slow down, feel the car move, and know when they cannot see. That last skill is under test: US regulators are examining whether Tesla’s system <a href="https://electrek.co/2026/03/19/nhtsa-upgrades-tesla-fsd-visibility-investigation-3-2-million-vehicles/" target="_blank" rel="noopener">notices its own blindness</a> in glare, fog and dust.</p><p class="cn">说得对，但不完整。人还会转头、眯眼、减速、感受车身运动，并且知道自己看不清。最后这一点正受检验：美国监管机构在调查，特斯拉的系统能否察觉自己在强光、雾和扬尘中“看不见”。</p></div>
+  </div>
+  <div class="three">
+    <div><h3>What they share<span class="cn">共同的本质</span></h3><p>Every system fills the gap between what is sensed and what must be known with a prior. The bet is on how large a gap a learned prior may safely carry.</p><p class="cn">任何系统都要用先验去填补“感知到的”与“必须知道的”之间的缺口。押注的是：学到的先验能安全承担多大的缺口。</p></div>
+    <div><h3>Where end-to-end fits<span class="cn">端到端在哪里</span></h3><p>End-to-end learning maps sensors to action in one trained system. It is a separate choice: it works with cameras alone or with every sensor on the car.</p><p class="cn">端到端把“传感器到动作”放进一个整体来训练。它是另一个维度的选择，与用不用雷达无关。</p></div>
+    <div><h3>Where world models fit<span class="cn">世界模型在哪里</span></h3><p>A world model carries belief through time, so what was seen a moment ago still counts when a truck hides it. It extends memory. It does not create evidence.</p><p class="cn">世界模型让信念随时间延续：刚才看见的人，被卡车挡住后仍然算数。它延长了记忆，却不能凭空产生证据。</p></div>
+  </div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move you can make elsewhere, then the situation where it works.</p><p class="cn">先说思想动作，再说在什么场景下有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>From debate to research question<span class="cn">从争论到研究问题</span></h2><p>“Which side is right?” cannot be tested. These can, on one machine and in simulation.</p><p class="cn">“谁对谁错”无法检验，下面三个可以，而且一台机器加仿真就够。</p></div>
+  <div class="three">
+    <div><h3>Where is the floor?<span class="cn">地板在哪里？</span></h3><p>Train depth or occupancy models of growing size on clear, glare and fog images. Fit each curve. Does the gap close with scale, or does each condition keep its own floor?</p><p class="cn">用晴天、强光、雾天图像训练不同规模的深度或占用模型，分别拟合曲线。差距会随规模缩小，还是每种条件各有一个地板？</p></div>
+    <div><h3>Can it know it is blind?<span class="cn">它知道自己看不见吗？</span></h3><p>Hide part of the scene. Score a policy on whether it slows or looks again, not only on success. Compare stated confidence with real error.</p><p class="cn">遮住部分场景。除成功率外，还要看策略会不会减速或再看一眼，并比较它自报的置信度与真实误差。</p></div>
+    <div><h3>Which second sense is worth it?<span class="cn">第二种感官值不值？</span></h3><p>For a gripper, add touch, depth or a second camera, one at a time. Rank them by how differently they fail, then test whether that rank predicts the gain.</p><p class="cn">给机械手依次加触觉、深度或第二个相机，按“失效方式有多不同”排序，再看这个排序能否预测实际收益。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 26 December 2026. Sensor counts and performance claims come from the companies. Every drawing is a toy model written for this page: it computes its law but uses no car’s data, and its numbers are illustrative. Essence, transfer and research questions are this page’s reading. No public, like-for-like safety comparison of the two approaches was found in the sources checked, so this page names no winner.</p><p class="cn">核查于 2026 年 12 月 26 日。传感器数量与性能说法来自公司自述。所有图形都是为本页写的玩具模型：规律是真算出来的，但没有用任何车辆数据，数值仅作示意。本质、迁移与研究问题是本页的解读。所查资料中没有找到两条路线公开且同口径的安全对比，因此本页不判胜负。</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'depth',n:'Depth from sight',c:'由视觉得深度',meta:'The heart of the vision-only bet',metac:'纯视觉路线的核心',fam:['infer'],th:['e2e','emb'],
+lead:['One eye sees a direction. Distance has to be worked out.','一只眼睛只看见方向，距离要靠推断。'],
+eq:'<span data-p="z">δZ</span> ≈ <span data-p="p">Z²</span> · δθ / <span data-p="b">B</span>',
+hint:['Drag the right eye toward the left one. Then drag the black dot far away.','把右眼拖向左眼，再把黑点拖远。'],
+law:['The thick bar is every distance that fits both views. Bring the eyes together and it stretches without end: a small thing nearby and a large thing far away make the same picture. Move the target away and the bar grows with the square of distance.','粗线是同时符合两个视角的所有距离。两眼靠拢，它就无限拉长：近处的小物与远处的大物，在画面上一模一样。目标越远，不确定范围按距离的平方增长。'],
+f:[['Vision-only driving uses cameras and a network to recover depth, motion and free space, with no direct range measurement.','纯视觉驾驶只用摄像头和神经网络恢复深度、运动和可通行空间，不直接测距。'],
+['Tesla began removing radar in 2021 and relies on cameras alone. A phone’s portrait mode solves a small version of the same problem.','特斯拉从 2021 年开始去掉雷达，只用摄像头。手机的人像模式也在解决这个问题的小型版本。'],
+['Three sources of depth: two viewpoints, motion over time, and learned knowledge of how big things usually are. A network blends all three.','深度有三个来源：两个视角、随时间的运动，以及“东西通常多大”的经验。网络把三者混合使用。'],
+['A picture is a projection, and projection throws distance away. Whatever comes back is geometry or memory.','图像是投影，投影丢掉了距离。能找回来的，要么靠几何，要么靠经验。'],
+['An inverse problem solved with a learned prior, like filling in a missing word or sharpening a blurred image.','这是用学到的先验求解逆问题，与补全缺词、修复模糊图像同类。'],
+['When a direct measurement is costly, ask which cheaper signals determine it once they are combined.','直接测量太贵时，先问哪些便宜信号合起来就能确定它。'],
+['How can a model report whether its depth came from geometry or from habit? The second fails on unfamiliar objects.','模型能否说明，它的深度来自几何还是来自习惯？后者遇到陌生物体就会出错。']],
+src:[['Tesla’s move to vision','https://electrek.co/2025/08/28/elon-musk-lying-tesla-self-driving-dms-prove-it/'],['IEEE Spectrum','https://spectrum.ieee.org/tesla-places-big-bet-vision-only-self-driving']]},
+{id:'occ',n:'Occupancy',c:'占用网络',meta:'Space first, names later',metac:'先问有没有东西，再问是什么',fam:['infer','limit'],th:['wm','emb'],
+lead:['Do not ask what it is. Ask whether the space is taken.','先别问那是什么，先问那里有没有被占。'],
+eq:'<span data-p="f">f<sub>θ</sub>(x, y, z)</span> → p(<span data-p="o">occupied</span>), &nbsp;else <span data-p="u">unknown</span>',
+hint:['Drag the eye, or drag any block.','拖动眼睛，或拖动任意方块。'],
+law:['Dots are space seen to be empty. Dark cells are surfaces seen. Slanted strokes are neither: no light from there reached the eye. Move the eye and the unknown swings like a shadow. A safe planner must treat unknown differently from empty.','小点是看到的空地，深色格是看到的表面，斜线两者都不是：那里没有光到达眼睛。移动眼睛，未知区就像影子一样转动。安全的规划必须把“未知”与“空”区别对待。'],
+f:[['A representation that answers one question at any point in space: is something here? It needs no list of object classes.','一种表示方式，对空间中任意一点只回答一个问题：这里有东西吗？不需要预先列出物体类别。'],
+['A fallen ladder on the road may match no trained category. It still fills space, and that is enough to avoid it.','路上掉落的梯子可能不属于任何训练过的类别，但它占据空间，这就足以让车避开。'],
+['The 2019 paper represents a 3D surface as the decision boundary of a neural classifier. Driving systems predict a similar volume around the car from camera features.','2019 年的论文把三维表面表示为神经分类器的决策边界。驾驶系统用相机特征预测车身周围类似的占用体。'],
+['Describe the world by what it permits. For motion, free or blocked matters before car or cat.','用“允许做什么”来描述世界。对运动来说，能不能过，比是车还是猫更优先。'],
+['The same step as neural fields: store a scene as a function you can query, not a list of parts.','与神经场是同一步：把场景存成可查询的函数，而不是零件清单。'],
+['Replace a closed list of labels with a question that any case can answer.','用任何情形都能回答的问题，取代封闭的标签清单。'],
+['Where nothing was seen, a network still outputs a number. How do we make it say “unknown” and mean it?','没看到的地方，网络照样会输出一个数。怎样让它说“不知道”，而且是真的不知道？']],
+src:[['Occupancy Networks paper','https://arxiv.org/abs/1812.03828']]},
+{id:'scale',n:'Scaling and its floor',c:'规模定律与地板',meta:'What more data can and cannot buy',metac:'更多数据能换来什么、换不来什么',fam:['infer','limit'],th:['scal'],
+lead:['More data sharpens the guess. It never shows what was hidden.','更多数据让猜测更准，却不会让看不见的东西现身。'],
+eq:'error(<span data-p="n">n</span>) = <span data-p="q">hidden</span> + <span data-p="n">c · n<sup>−β</sup></span>',
+hint:['Drag the dark dot along the curve. Drag the ring to raise what is hidden.','沿曲线拖动黑点增减数据，拖圆环改变“隐藏”的比例。'],
+law:['A learner is really fitted here, from 4 to 4,096 examples. The error falls fast, then lies down on a floor set by the part of the answer that never appears in the input. Raise the floor and no amount of data gets below it. Only a new input lowers it.','这里真的在拟合一个学习器，样本从 4 个到 4096 个。误差先快速下降，随后贴在一条地板上，高度由“输入中从未出现的那部分答案”决定。抬高地板，再多数据也降不下去；只有新的输入才能让它下降。'],
+f:[['Scaling laws describe how test loss falls, often as a power law, when data, compute and parameters grow.','规模定律描述：当数据、算力、参数增长时，测试损失往往按幂律下降。'],
+['The vision-only bet leans on this: a large fleet gives many examples, so the network should read more out of the same cameras.','纯视觉路线依赖它：庞大的车队带来海量样本，网络就能从同样的摄像头里读出更多信息。'],
+['Total error splits in two. One part comes from limited learning and shrinks. The other comes from missing input and stays.','总误差分两部分：学得不够造成的会缩小，输入缺失造成的不会。'],
+['Learning moves you toward the limit of your evidence. Sensing moves the limit.','学习让你逼近证据的极限，感知移动的是极限本身。'],
+['Later scaling work fits a power law plus a constant. The constant is read as the entropy of the data itself.','后续的规模定律用“幂律加常数”来拟合，这个常数被解读为数据本身的熵。'],
+['Before scaling, estimate the floor. If the curve is already flat, buy a new signal instead of more data.','扩大规模之前先估计地板。曲线已经变平，就该换新信号，而不是加数据。'],
+['How do you tell a real floor from a plateau that a better architecture would break?','怎样区分真正的地板，与换个更好架构就能突破的平台？']],
+src:[['Scaling laws paper','https://arxiv.org/abs/2001.08361'],['Power law plus constant','https://arxiv.org/abs/2010.14701']]},
+{id:'obs',n:'Observability',c:'可观测性',meta:'The idea most worth keeping from this debate',metac:'这场争论中最值得留下的概念',fam:['limit','act'],th:['emb','wm'],
+lead:['Two different worlds, one identical view. Move, and they part.','两个不同的世界，看上去完全相同。动一动，就分开了。'],
+eq:'<span data-p="g">x ≠ x′</span> &nbsp;but&nbsp; h(x<sub>t</sub>) = h(x′<sub>t</sub>) for all t, &nbsp;until <span data-p="m">you turn</span>',
+hint:['Pull the ring on the lower path to bend your route.','拉动下方路径上的圆环，让你的路线弯曲。'],
+law:['You sail the lower line and measure only the direction to a moving target. Go straight at steady speed and every pale track explains all your sightings perfectly. Bend your path and the false tracks fail one by one. No better camera was needed, only a better movement.','你沿下方路线行进，只能测到目标的方向。匀速直行时，每条浅色轨迹都能完美解释全部观测。让路线弯一下，假轨迹就逐条被排除。不需要更好的相机，只需要更好的动作。'],
+f:[['A state is observable if the history of measurements is enough to determine it. The idea comes from control theory.','如果观测历史足以确定某个状态，这个状态就是可观测的。概念来自控制论。'],
+['Tracking a ship by bearing alone. A navigator who holds course cannot tell its range; one who turns can.','只凭方位追踪一艘船：保持航向的人无法判断距离，转了弯的人就可以。'],
+['Ask whether two different states could produce the same measurements for ever. If they can, no estimator separates them.','问一个问题：两个不同状态，会不会永远产生相同的观测？如果会，任何估计器都分不开它们。'],
+['It is a property of the setup, not of the algorithm. It can be checked before training anything.','它是系统设置的性质，不是算法的性质，在训练之前就能检查。'],
+['Identifiability in statistics and causal inference is the same question in other clothes.','统计与因果推断中的“可识别性”，是同一个问题换了件衣服。'],
+['When a model will not improve, look for two situations with identical inputs and different right answers.','模型怎么都不进步时，去找两个输入相同、正确答案却不同的情形。'],
+['Can a policy learn to move in order to make its own state observable, without being told to explore?','策略能否自己学会“为了看清而移动”，而无需被要求去探索？']],
+src:[['Observability','https://en.wikipedia.org/wiki/Observability'],['Active Perception, 1988','https://doi.org/10.1109/5.5968']]},
+{id:'hid',n:'Acting on the unseen',c:'部分可观测',meta:'Partial observability and belief',metac:'部分可观测性与信念',fam:['limit','act'],th:['wm','safe'],
+lead:['A good driver slows for the child nobody has seen.','好司机会为一个谁也没看见的孩子减速。'],
+eq:'<span data-p="v">v<sub>safe</sub></span> = 2a ( <span data-p="g">gap</span> / v<sub>walk</sub> − τ )',
+hint:['Drag the parked truck closer to the lane, then away from it.','把停着的卡车拖近车道，再拖远。'],
+law:['Hollow rings are people who might be there; each disappears once the car can see its place. Someone may step out at any moment, so the car must always be able either to stop or to be past already. The speed that guarantees this depends on the gap beside the truck, not on how clever the driver is.','空心圆是“可能在那里”的人，车一旦看清那个位置，它就消失。随时可能有人走出来，所以车必须时刻做到：要么停得住，要么已经过去。能保证这一点的速度，取决于卡车旁的间隙，而不是司机有多聪明。'],
+f:[['The agent never holds the true state, only observations. It must act on a belief: a distribution over what may be true.','智能体拿不到真实状态，只有观测。它必须依据信念行动，也就是对“可能为真的情况”的概率分布。'],
+['A parked truck, a blind corner, the back of a cupboard, an opponent’s hand of cards.','停着的卡车、视线死角、橱柜深处、对手的手牌。'],
+['Predict how the belief spreads, correct it with each observation, and choose the action that is best on average over that belief. This is a POMDP.','预测信念如何扩散，用每次观测修正，再选在该信念下平均最优的动作。这就是 POMDP。'],
+['Not knowing is itself information, and it should change what you do.','“不知道”本身就是信息，而且应当改变行为。'],
+['Recurrent state, context windows and world models all serve as compressed belief.','循环状态、上下文窗口、世界模型，都是压缩后的信念。'],
+['Plan for the worst case your evidence still allows, not for the case it makes likely.','按证据仍然允许的最坏情况来规划，而不是按最可能的情况。'],
+['Drivers slow down without solving a POMDP. What shortcut do they use, and can it be learned from video?','人类司机并没有求解 POMDP，却会减速。他们用的捷径是什么，能从视频中学到吗？']],
+src:[['Planning in partially observable domains, 1998','https://doi.org/10.1016/S0004-3702(98)00023-X'],['World Models paper','https://arxiv.org/abs/1803.10122']]},
+{id:'ib',n:'Information bottleneck',c:'信息瓶颈',meta:'What to keep after seeing',metac:'看见之后，该留下什么',fam:['infer','limit'],th:['e2e','scal'],
+lead:['You may keep one number. Choose the one that matters, not the loudest.','只能留下一个数。留重要的，别留最响亮的。'],
+eq:'max I(<span data-p="m">T ; Y</span>) − β I(<span data-p="d">X ; T</span>)',
+hint:['Drag the end of the line around the circle.','拖动直线的端点绕圆转动。'],
+law:['Every point is squeezed onto your line. Along the long axis you keep most of the detail, yet black and white mix and the meaning is gone. Turn toward the short axis: most detail is lost and the two sides fall apart cleanly. This loss is a choice. It is a different loss from what the sensor never caught.','每个点都被压到你的直线上。沿长轴，保留了大部分细节，黑白却混在一起，意义没了。转向短轴，细节大多丢失，两类却清楚分开。这种丢失是选择，与“传感器根本没捕捉到”是两回事。'],
+f:[['A principle for representation: compress the input as far as possible while keeping what predicts the target.','关于表示的原则：尽量压缩输入，同时保留能预测目标的部分。'],
+['For braking, the colour of a car is detail and its closing speed is meaning.','对刹车而言，车的颜色是细节，接近速度才是意义。'],
+['Trade two mutual informations against each other. The weight β decides how hard to squeeze.','在两个互信息之间权衡，β 决定压缩的力度。'],
+['Understanding is forgetting the right things.','理解，就是忘掉该忘的东西。'],
+['Links to variational encoders, to JEPA-style prediction in latent space, and to why end-to-end training can beat hand-made interfaces.','与变分编码器、JEPA 式的表征空间预测相关，也解释了端到端训练为何可能胜过人工设计的接口。'],
+['Judge a representation by the decision it supports, not by how well it redraws the input.','评价表示，看它支撑的决策，而不是看它能多好地重画输入。'],
+['A robot has many future tasks. What should it keep when the target Y is not yet known?','机器人未来任务很多，当目标 Y 还不知道时，该保留什么？']],
+src:[['Information bottleneck paper','https://arxiv.org/abs/physics/0004057']]},
+{id:'fuse',n:'Sensor fusion',c:'多传感器融合',meta:'Is Musk’s objection right?',metac:'马斯克的反对有道理吗',fam:['measure'],th:['safe','e2e'],
+lead:['Two honest witnesses beat one. A liar ruins both.','两个诚实的证人胜过一个，一个说谎的会毁掉两个。'],
+eq:'1/<span data-p="f">σ²</span> = 1/<span data-p="a">σ<sub>cam</sub>²</span> + 1/<span data-p="b">σ<sub>rad</sub>²</span>',
+hint:['Drag a peak to move what a sensor says. Drag its side ring to change how sure it claims to be.','拖峰顶改变传感器的读数，拖侧面圆环改变它自称的把握。'],
+law:['While both report honest uncertainty, the dark fused curve is always narrower than either: a noisy sensor adds a little and takes nothing away. Pull them far apart and the fused answer becomes sure of a place neither one believes in. So the objection holds for blind averaging, not for fusion that notices conflict.','只要双方如实报告不确定性，深色融合曲线总比任何一条都窄：嘈杂的传感器也只会多给一点，不会拿走什么。把两者拉远，融合结果就会对一个双方都不相信的位置充满信心。所以这个反对意见只对盲目平均成立，对能察觉冲突的融合不成立。'],
+f:[['Combining different sensors into one estimate, each weighted by how much it deserves trust.','把不同传感器合成一个估计，按各自可信程度加权。'],
+['Radar gives range and speed in most weather but little shape. Cameras give rich meaning but no direct range. Lidar gives precise geometry.','毫米波雷达在多数天气下给出距离和速度，但形状粗糙；摄像头语义丰富，却不直接测距；激光雷达几何精确。'],
+['Weight each reading by its inverse variance. Modern systems learn this weighting inside a network, often on a shared top-down feature map.','按方差的倒数加权。现代系统把这种加权放进网络里学习，常在共享的俯视特征图上完成。'],
+['Independent errors cancel. The value of a second opinion is that it is wrong in different places.','独立的误差会相互抵消。第二意见的价值，在于它错在别处。'],
+['Attention, ensembles and multimodal models are all ways to weigh sources case by case.','注意力、模型集成、多模态模型，都是逐例权衡来源的方法。'],
+['When sources conflict, treat the conflict as a signal. Do not average it away.','来源冲突时，把冲突当作信号，不要用平均把它抹掉。'],
+['Learned confidence is often wrong in rare cases, exactly where fusion matters. How can it stay honest there?','学到的置信度在罕见情形中常常失准，而那正是最需要融合的地方。怎样让它保持诚实？']],
+src:[['Musk on contention','https://electrek.co/2025/08/28/elon-musk-lying-tesla-self-driving-dms-prove-it/'],['Musk on radar noise, 2026','https://www.tikr.com/blog/musk-says-adding-radar-reduces-self-drivings-signal-waymo-is-betting-the-opposite-way'],['Waymo sensors','https://waymo.com/blog/2026/02/ro-on-6th-gen-waymo-driver']]},
+{id:'red',n:'Redundancy',c:'传感器冗余',meta:'Why eight cameras can count as one',metac:'为什么八个摄像头可能只算一个',fam:['measure'],th:['safe'],
+lead:['Spare eyes help little when the same fog blinds them all.','同一场雾能遮住所有眼睛时，多几只也没用。'],
+eq:'P(blind) = Π<sub>i</sub> ( 1 − <span data-p="c">p<sub>i</sub>(weather)</span> ), &nbsp;with one <span data-p="r">different</span> sense',
+hint:['Drag any ring sideways to change when that sensor gives up.','左右拖动任意圆环，改变该传感器失效的时刻。'],
+law:['The three pale curves are cameras. They fail together, so stacking them adds only a sliver. The dashed curve is another kind of sensor, failing for another reason. Slide it right and the dark system curve follows it far into bad weather. Drag it back among the cameras and its worth disappears.','三条浅色曲线是摄像头，它们同时失效，叠加只多出一条窄边。虚线是另一类传感器，失效原因不同。把它向右拖，深色的系统曲线就跟着深入恶劣天气；把它拖回摄像头中间，价值也随之消失。'],
+f:[['Carrying more than one way to know the same thing, so that one failure does not end the task.','用不止一种方式获知同一件事，让一次失效不至于终结任务。'],
+['Aircraft carry duplicate instruments. If identical ones share a design fault, they can all be wrong together.','飞机装有重复的仪表。但若同型号仪表有共同的设计缺陷，就可能一起出错。'],
+['Multiply failure chances only when the causes are independent. Under a shared cause, the product is far too hopeful.','只有原因独立时，失效概率才能相乘。存在共同原因时，乘积会过于乐观。'],
+['Count causes, not copies.','要数的是原因，不是副本。'],
+['An ensemble of similar networks trained on the same data shares its blind spots for the same reason.','用同样数据训练的相似网络，集成后仍共享盲区，道理相同。'],
+['Before adding a backup, write down what would break both. Then choose one with a shorter list.','加备份之前，先写下什么会让两者同时坏掉，再选清单更短的那个。'],
+['Can difference in failure be measured before deployment, and used as a training objective?','能否在部署前就测出“失效方式的差异”，并把它当作训练目标？']],
+src:[['Waymo sensors','https://waymo.com/blog/2026/02/ro-on-6th-gen-waymo-driver'],['US visibility investigation','https://electrek.co/2026/03/19/nhtsa-upgrades-tesla-fsd-visibility-investigation-3-2-million-vehicles/'],['NHTSA closing summary','https://static.nhtsa.gov/odi/inv/2024/INCLA-PE24031-87755.pdf']]}
+];
+const FAM=[['infer','Infer','推断'],['limit','Limits','极限'],['act','Act','行动'],['measure','Measure','测量']];
+const FS={infer:['Get more out of the light you already have.','从已有的光里读出更多。'],limit:['Know what no model could recover.','知道哪些东西任何模型都找不回来。'],act:['Move, slow down or look again, so that the unknown shrinks.','移动、减速、再看一眼，让未知变小。'],measure:['Bring in a second sense that fails differently.','引入一种失效方式不同的感官。']};
+const TH=[['e2e','End-to-end learning','端到端学习'],['scal','Scaling','规模化'],['wm','World models','世界模型'],['emb','Embodied AI','具身智能'],['safe','Safety','安全']];
+const MOVES=[
+['Ask what the input cannot contain','先问输入里不可能有什么','Before training a larger model on a stubborn problem: medical images, forecasting, robot grasping.','适用：打算用更大模型攻克顽固问题之前，如医学影像、预测、机器人抓取。','Observability, Scaling'],
+['Buy a new signal when the curve goes flat','曲线变平时，换信号而不是加数据','When doubling the data no longer pays.','适用：数据翻倍已换不来提升。','Scaling and its floor'],
+['Act in order to know','为了知道而行动','When you control where to look: robots, experiments, asking a user one good question.','适用：你能决定往哪里看，如机器人、做实验、向用户问一个好问题。','Observability'],
+['Keep unknown apart from no','把“未知”与“没有”分开','When silence could be mistaken for safety: maps, databases, test coverage.','适用：沉默会被误当成安全，如地图、数据库、测试覆盖率。','Occupancy'],
+['Let doubt change the action','让不确定性改变行为','When an agent can slow, ask or decline: language agents, triage, autonomous tools.','适用：智能体可以放慢、询问或拒绝，如语言智能体、分诊、自主工具。','Acting on the unseen'],
+['Read conflict as a signal','把冲突当信号','When two sources disagree: retrieval against model memory, two annotators, two models.','适用：两个来源不一致，如检索与模型记忆、两位标注者、两个模型。','Sensor fusion'],
+['Count causes, not copies','数原因，不数副本','When building ensembles, backups or evaluation panels.','适用：搭建模型集成、备份系统或评审组。','Redundancy'],
+['Judge by the decision, not the redraw','以决策而非重建来评判','When choosing what a representation should keep.','适用：决定表示该保留什么。','Information bottleneck']];
+
+/* ---------- figures: each returns {draw,hs,drag,part} ---------- */
+const PLAY={
+depth(w,h,r){const y0=h*.88,A=[w*(.16+.1*r()),y0],e=.017;let bx=A[0]+w*(.3+.15*r()),P=[w*(.5+.15*r()),h*(.3+.15*r())];
+ const cut=(a,ta,b,tb)=>{const D=Math.sin(tb-ta);if(Math.abs(D)<1e-5)return 1e5;const t=((b[0]-a[0])*Math.sin(tb)-(b[1]-a[1])*Math.cos(tb))/D;return t>0?t:1e5};
+ return{draw(c,t){const B=[bx,y0],ta=Math.atan2(P[1]-A[1],P[0]-A[0]),tb=Math.atan2(P[1]-B[1],P[0]-B[0]),R=hy(P[0]-A[0],P[1]-A[1]),u=[Math.cos(ta),Math.sin(ta)],far=2.6*Math.max(w,h);
+  let n=cut(A,ta,B,tb-e),f=cut(A,ta,B,tb+e);if(n>f)[n,f]=[f,n];const same=bx-A[0]<6;if(same){n=20;f=1e5}
+  const at=(o,a,l)=>[o[0]+Math.cos(a)*l,o[1]+Math.sin(a)*l];
+  c.p('b');for(const s of[-1,1]){c.L(...A,...at(A,ta+s*e,far),.28);c.L(...B,...at(B,tb+s*e,far),.28)}
+  c.L(A[0],y0+22,B[0],y0+22,.6);c.L(A[0],y0+17,A[0],y0+27,.6);c.L(B[0],y0+17,B[0],y0+27,.6);
+  c.p('p');for(const k of[.28,.45,.68,1,1.4,1.85]){const d=R*k,on=d>=n*.985&&d<=f*1.015;c.C(A[0]+u[0]*d,A[1]+u[1]*d,d*.075,on?.85:.13,0)}
+  c.p('z');c.L(...at(A,ta,n),...at(A,ta,Math.min(f,far)),1,5);
+  const bl=Math.pow(Math.max(0,Math.sin(t*.9)),40);for(const o of[A,B]){const k=1-bl*.9,an=o==A?ta:tb,q=[],q2=[];for(let i=0;i<=20;i++){const s=i/20*2-1;q.push([o[0]+s*20,o[1]-(1-s*s)*11*k]);q2.push([o[0]+s*20,o[1]+(1-s*s)*8*k])}c.p('b');c.P(q,.95,1.3);c.P(q2,.95,1.3);if(k>.4)c.C(o[0]+Math.cos(an)*5,o[1]+Math.sin(an)*4,4.5,1,1)}
+  c.C(...B,25,.35,0);c.p('p');c.C(...P,6,1,1);c.C(...P,13+Math.sin(t*2),.5,0);
+  const er=(f-n)/2/R;c.p('z');c.T(f>far||er>3?'distance: anyone’s guess':'distance known to ± '+(er*100).toFixed(er<.1?1:0)+'%',w*.02,20,1)},
+ hs:()=>[{x:P[0],y:P[1],id:'P',p:'p'},{x:bx,y:y0,id:'B',p:'b',rad:28}],drag(id,x,y,dx){if(id=='P')P=[cl(x,20,w-20),cl(y,30,h*.74)];else bx=cl(bx+dx,A[0],w*.95)},part:(x,y)=>y>h*.75?'b':hy(x-P[0],y-P[1])<60?'p':'z'}},
+occ(w,h,r){const s=Math.max(13,Math.min(24,w/34)),nx=w/s|0,ny=h/s|0,ox=(w-nx*s)/2,oy=(h-ny*s)/2;let E=[w*(.4+.2*r()),h*.93],mine=0,ph=r()*6;
+ const B=[...Array(5)].map((_,i)=>({x:w*(.14+.18*i+.05*r()),y:h*(.18+.45*r()),a:s*(1+r()*1.8),b:s*(1+r()*1.4)}));
+ const hit=(px,py,b)=>{let t0=0,t1=1;for(const[o,d,c,z]of[[E[0],px-E[0],b.x,b.a],[E[1],py-E[1],b.y,b.b]]){if(Math.abs(d)<1e-6){if(Math.abs(o-c)>z)return 9;continue}let a=(c-z-o)/d,q=(c+z-o)/d;if(a>q)[a,q]=[q,a];t0=Math.max(t0,a);t1=Math.min(t1,q)}return t0<t1?t0:9};
+ return{draw(c,t){if(!mine)E[0]=w*(.5+.3*Math.sin(t*.22+ph));let un=0;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=ox+(i+.5)*s,y=oy+(j+.5)*s,D=hy(x-E[0],y-E[1]);let q=9,inn=0;for(const b of B){q=Math.min(q,hit(x,y,b));if(Math.abs(x-b.x)<b.a&&Math.abs(y-b.y)<b.b)inn=1}
+   if(q>=1){c.p('f');c.C(x,y,1.1,.35,1)}else if(inn&&(1-q)*D<s*1.05){c.p('o');c.R(x,y,s*.42,.88,1)}else{un++;c.p('u');c.L(x-s*.27,y+s*.27,x+s*.27,y-s*.27,.33,.8)}}
+  c.p('o');for(const b of B)c.P([[b.x-b.a,b.y-b.b],[b.x+b.a,b.y-b.b],[b.x+b.a,b.y+b.b],[b.x-b.a,b.y+b.b],[b.x-b.a,b.y-b.b]],.55,1);
+  c.p('f');for(let k=0;k<3;k++){const q=(t*.22+k/3)%1;c.C(...E,q*Math.min(w,h)*.8,.16*(1-q),0)}c.C(...E,13,.9,3);c.C(...E,5,1,1);
+  c.p('u');c.T('unknown '+Math.round(un/nx/ny*100)+'%',w-8,20,1,'right')},
+ hs:()=>[{x:E[0],y:E[1],id:'E',p:'f'},...B.map((b,i)=>({x:b.x,y:b.y,id:'b'+i,rad:Math.max(b.a,b.b)+4,p:'o'}))],drag(id,x,y,dx,dy){if(id=='E'){mine=1;E=[cl(x,8,w-8),cl(y,8,h-8)]}else{const b=B[id[1]];b.x=cl(b.x+dx,b.a,w-b.a);b.y=cl(b.y+dy,b.b,h-b.b)}},part:(x,y)=>B.some(b=>Math.abs(x-b.x)<b.a&&Math.abs(y-b.y)<b.b)?'o':B.some(b=>hit(x,y,b)<1)?'u':'f'}},
+scale(w,h,r){const N=4096,X=new Float32Array(N).map(()=>r()),Z=new Float32Array(N).map(()=>gauss(r)),ph=r()*6,fn=x=>1.35*Math.sin(7.5*x+ph),K=[...Array(11)].map((_,i)=>2**(i+2));let q=.12+.12*r(),k=2.2,er=[],fit=[];
+ const L=44,Rr=w-26,top=h*.5,bot=h*.93,mx=1.6,xs=v=>mix(L,Rr,v/10),ys=e=>mix(bot,top,cl(e/mx)),gx=x=>mix(L,Rr,x),gy=y=>h*.21-y*h*.062;
+ const est=(n,off,g)=>{const H=.42*n**-.38,o=[];for(let i=0;i<g;i++){const x=(i+.5)/g;let a=0,b=0,bd=9,bv=0;for(let j=0;j<n;j++){const m=(j+off)%N,d=Math.abs(X[m]-x);if(d<bd){bd=d;bv=m}if(d<H){a+=Math.sqrt(1-q)*fn(X[m])+Math.sqrt(q)*Z[m];b++}}o.push(b?a/b:Math.sqrt(1-q)*fn(X[bv])+Math.sqrt(q)*Z[bv])}return o};
+ const calc=()=>{er=K.map(n=>{let s=0,c=0;const reps=n<200?14:n<2000?3:1;for(let v=0;v<reps;v++)est(n,v*283,40).forEach((y,i)=>{s+=(y-Math.sqrt(1-q)*fn((i+.5)/40))**2;c++});return q+s/c})},cf=()=>{fit=est(Math.round(2**(k+2)),0,90)};calc();cf();
+ const eAt=v=>{const i=Math.min(9,v|0);return mix(er[i],er[i+1],v-i)};
+ return{draw(c,t){const n=Math.round(2**(k+2)),sh=Math.min(n,700);c.p('q');for(let j=0;j<sh;j++)c.C(gx(X[j]),gy(Math.sqrt(1-q)*fn(X[j])+Math.sqrt(q)*Z[j]*(1+.05*Math.sin(t*1.3+j))),1.7,n>200?.28:.55,1);
+  c.p('n');c.P(fit.map((y,i)=>[gx((i+.5)/90),gy(y)]),1,1.8);c.T(n.toLocaleString('en')+' examples',L,h*.445,.9);
+  c.p('');c.L(L,bot,Rr,bot,.35);c.L(L,top,L,bot,.2);c.T('more data',Rr,bot+20,.7,'right');c.T('error',L-6,top-8,.7);
+  c.p('q');for(let i=0;i<46;i++){const x=mix(L,Rr,i/46);c.L(x,bot,x+10,ys(q),.16,.8)}c.L(L,ys(q),Rr,ys(q),.9,1,[6,5]);c.C(Rr,ys(q),9,.95,3);q>.1?c.T('hidden from the input',L+14,ys(q)+19,.85):c.T('hidden from the input',Rr-18,ys(q)-16,.85,'right');
+  c.p('n');c.P(er.map((e,i)=>[xs(i),ys(e)]),1,1.5);c.C(xs(k),ys(eAt(k)),7,1,1);c.C(xs(k),ys(eAt(k)),13+Math.sin(t*2),.5,0)},
+ hs:()=>[{x:xs(k),y:ys(eAt(k)),id:'k',p:'n'},{x:Rr,y:ys(q),id:'q',p:'q'}],drag(id,x,y,dx,dy){if(id=='k'){k=cl((x-L)/(Rr-L)*10,0,10)}else{q=cl((bot-y)/(bot-top)*mx,.01,.85);calc()}cf()},part:(x,y)=>y>ys(q)&&y<bot?'q':'n'}},
+obs(w,h,r){const S=[w*.08,h*.84],E=[w*.82,h*.84],n=15;let b=0,T0=[w*(.16+.08*r()),h*(.36+.06*r())],T1=[w*(.7+.12*r()),h*(.26+.1*r())],sk=r()<.5?1:-1;
+ const own=u=>[mix(S[0],E[0],u),S[1]+b*4*u*(1-u)],tar=u=>[mix(T0[0],T1[0],u),mix(T0[1],T1[1],u)],lam=[.4,.5,.6,.7,.8,.9,1,1.1,1.2,1.3,1.4,1.5,1.6];let G=[];
+ const calc=()=>{G=lam.map(l=>{const o0=own(0),p=[o0[0]+l*(T0[0]-o0[0]),o0[1]+l*(T0[1]-o0[1])];let a=0,bb=0,d=0,e=0,f=0;const nn=[];for(let i=1;i<n;i++){const u=i/(n-1),o=own(u),q=tar(u),dx=q[0]-o[0],dy=q[1]-o[1],m=hy(dx,dy)||1,N=[-dy/m,dx/m],c=-(N[0]*(p[0]-o[0])+N[1]*(p[1]-o[1]));nn.push([N,u,o]);a+=N[0]*N[0]*u*u;bb+=N[0]*N[1]*u*u;d+=N[1]*N[1]*u*u;e+=N[0]*u*c;f+=N[1]*u*c}
+   const D=a*d-bb*bb||1e-9,v=[(d*e-bb*f)/D,(a*f-bb*e)/D];let s=0;for(const[N,u,o]of nn){const x=p[0]+v[0]*u-o[0],y=p[1]+v[1]*u-o[1];s+=((N[0]*x+N[1]*y)/(hy(x,y)||1))**2}return{l,p,v,k:Math.exp(-s/nn.length/(2*.0025**2))}})};calc();
+ return{draw(c,t){const u=.5-.5*Math.cos(t*.35),pt=i=>[own(i/(n-1)),tar(i/(n-1))];
+  c.p('');for(let i=0;i<n;i++)if(i%2==0)c.L(...pt(i)[0],...pt(i)[1],.1);
+  c.p('g');for(const g of G){if(g.l==1)continue;const q=[g.p[0]+g.v[0],g.p[1]+g.v[1]],al=.05+.6*g.k;c.L(...g.p,...q,al,1,g.k>.05?0:[2,6]);if(g.k>.03)c.C(g.p[0]+g.v[0]*u,g.p[1]+g.v[1]*u,4.5,g.k*.8,0)}
+  c.L(...T0,...T1,1,1.8);c.C(...T0,8,.8,3);c.C(...T1,8,.8,3);const q=tar(u);c.C(...q,5.5,1,1);
+  c.p('m');c.P([...Array(41)].map((_,i)=>own(i/40)),.95,1.6);const o=own(u);c.L(...o,...q,.75,1,[3,4]);c.C(...o,6,1,1);const m=own(.5);c.C(...m,11+Math.sin(t*2),1,3);c.T('you',S[0],S[1]+24,.85);
+  const k=G.filter(g=>g.k>.1).length;c.p('g');c.T(k==1?'only the true track still fits':k+' tracks fit every sighting',w*.02,20,1)},
+ hs:()=>[{x:own(.5)[0],y:own(.5)[1],id:'m',p:'m',rad:26},{x:T0[0],y:T0[1],id:'0',p:'g'},{x:T1[0],y:T1[1],id:'1',p:'g'}],drag(id,x,y){if(id=='m'){b=cl(y-S[1],-h*.36,h*.11);if(Math.abs(b)<4)b=0}else{const q=[cl(x,12,w-12),cl(y,34,h*.6)];if(id=='0')T0=q;else T1=q}calc()},part:(x,y)=>y>h*.62?'m':'g'}},
+hid(w,h,r){const m=Math.max(11,Math.min(w/32,h/22)),yc=h*.36,hw=1,A=7,tau=.5,vp=1.5,LW=3.6;let tx=w*(.45+.1*r()),gp=1.4+r()*1,cx=-20,lt=0,v=0;const a=3*m,b=1.15*m,ty=()=>yc+(hw+gp)*m+b;
+ const Q=[...Array(w<500?46:90)].map(()=>[r(),r(),r()*6]);
+ const hidd=(x,y)=>{const e=[cx,yc];let t0=0,t1=1;for(const[o,d,c,z]of[[e[0],x-e[0],tx,a],[e[1],y-e[1],ty(),b]]){if(Math.abs(d)<1e-6){if(Math.abs(o-c)>z)return 0;continue}let p=(c-z-o)/d,q=(c+z-o)/d;if(p>q)[p,q]=[q,p];t0=Math.max(t0,p);t1=Math.min(t1,q)}return t0<t1};
+ return{draw(c,t){const dt=cl(t-lt,0,.05);lt=t;v=Math.max(1.4,2*A*(gp/vp-tau));cx+=Math.min(v,26)*m*dt*.42;if(cx>w+50)cx=-40;
+  c.p('');c.L(0,yc-LW*.5*m,w,yc-LW*.5*m,.55);const ye=yc+(hw+.25)*m;for(let x=-((t*0)%30);x<w;x+=26)c.L(x,ye,x+12,ye,.3);
+  c.p('g');const T=ty(),y0=T-b;for(let y=T-b;y<h;y+=9)for(let x=6;x<w;x+=9)if(hidd(x,y)&&!(Math.abs(x-tx)<a&&Math.abs(y-T)<b))c.L(x-2.5,y+2.5,x+2.5,y-2.5,.2,.7);
+  for(const q of Q){const x=mix(tx-a*1.1,Math.min(w-8,tx+a*3.2),q[0])+Math.sin(t*.8+q[2])*5,y=mix(T-b+4,Math.min(h-8,T+b*6),q[1])+Math.cos(t*.7+q[2])*4;if(Math.abs(x-tx)<a+4&&Math.abs(y-T)<b+4)continue;if(hidd(x,y))c.C(x,y,4,.85,3)}
+  c.p('');c.P([[tx-a,T-b],[tx+a,T-b],[tx+a,T+b],[tx-a,T+b],[tx-a,T-b]],1,1.6);c.L(tx+a*.55,T-b,tx+a*.55,T+b,.7);c.T('parked truck',tx-a*.2,T+5,.85,'center');
+  const cr=[tx+a,T-b];if(cx<cr[0]){const k=(w*1.5)/Math.max(6,cr[0]-cx);c.p('g');c.L(cx,yc,cx+(cr[0]-cx)*k,yc+(cr[1]-yc)*k,.6,1,[4,4])}
+  c.p('g');const gx=tx+a+14;c.L(gx,yc+hw*m,gx,T-b,.95);c.L(gx-4,yc+hw*m,gx+4,yc+hw*m,.95);c.L(gx-4,T-b,gx+4,T-b,.95);c.T('gap '+gp.toFixed(1)+' m',gx+9,(yc+hw*m+T-b)/2+5,1);
+  c.p('v');const l=2.2*m,z=.9*m;c.P([[cx-l,yc-z],[cx+l*.7,yc-z],[cx+l,yc-z*.5],[cx+l,yc+z*.5],[cx+l*.7,yc+z],[cx-l,yc+z],[cx-l,yc-z]],1,1.6);c.C(cx,yc,3.5,1,1);
+  const sd=(v*tau+v*v/2/A)*m;c.L(cx+l,yc,cx+l+sd,yc,.9,2.4);c.L(cx+l+sd,yc-7,cx+l+sd,yc+7,.9,1.4);
+  c.T('safe speed '+(v<=1.5?'5':Math.round(v*3.6))+' km/h',w*.02,20,1);c.T('thick line: distance needed to stop',w*.02,40,.7)},
+ hs:()=>[{x:tx,y:ty(),id:'T',rad:a,p:'g'}],drag(id,x,y,dx,dy){tx=cl(tx+dx,a+4,w-a-90);gp=cl(gp+dy/m,.3,3.6)},part:(x,y)=>Math.abs(y-yc)<m*1.3?'v':'g'}},
+ib(w,h,r){const cx=w*.5,cy=h*.37,R=Math.min(w*.42,h*.33),d=r()*Math.PI,n=130;let an=d+Math.PI/2+.25,own=0;
+ const D=[...Array(n*2)].map((_,i)=>{const k=i<n?1:-1,u=k*.2+gauss(r)*.075,v=cl(gauss(r)*.36,-.88,.88);return{k,x:u*Math.cos(d)-v*Math.sin(d),y:u*Math.sin(d)+v*Math.cos(d),f:r()*6}}),tot=D.reduce((a,p)=>a+p.x*p.x+p.y*p.y,0),nb=30;
+ return{draw(c,t){if(!own)an+=.0011;const ux=Math.cos(an),uy=Math.sin(an),H=[new Array(nb).fill(0),new Array(nb).fill(0)];let kept=0;
+  for(const p of D){const s=p.x*ux+p.y*uy;kept+=s*s;H[p.k>0?0:1][cl((s+1)/2*nb|0,0,nb-1)]++;p.s=s}
+  let I=0;for(let i=0;i<nb;i++){const a=H[0][i]/n/2,b=H[1][i]/n/2,s=a+b;if(a)I+=a*Math.log2(a/s/.5);if(b)I+=b*Math.log2(b/s/.5)}
+  c.p('d');c.C(cx,cy,R,.14,0);for(const p of D){const x=cx+p.x*R+Math.sin(t+p.f)*1.2,y=cy+p.y*R+Math.cos(t*.9+p.f)*1.2;c.L(x,y,cx+p.s*ux*R,cy+p.s*uy*R,.07)}
+  c.p('m');for(const p of D){const x=cx+p.x*R+Math.sin(t+p.f)*1.2,y=cy+p.y*R+Math.cos(t*.9+p.f)*1.2;c.C(x,y,3.2,.85,p.k>0?1:3)}
+  c.p('d');c.L(cx-ux*R,cy-uy*R,cx+ux*R,cy+uy*R,1,1.6);c.C(cx+ux*R,cy+uy*R,10,1,3);c.C(cx+ux*R,cy+uy*R,3,1,1);
+  c.p('m');const by=h*.855,W=Math.min(w*.8,560),bw=W/nb,mx=Math.max(...H[0],...H[1],24);for(let i=0;i<nb;i++){const x=w/2-W/2+(i+.5)*bw;if(H[0][i])c.L(x,by-3,x,by-3-H[0][i]/mx*h*.1,.95,Math.max(2,bw*.55));if(H[1][i])c.L(x,by+3,x,by+3+H[1][i]/mx*h*.1,.38,Math.max(2,bw*.55))}c.L(w/2-W/2,by,w/2+W/2,by,.5);
+  c.p('d');c.T('detail kept '+Math.round(kept/tot*100)+'%',w*.02,20,.95);c.p('m');c.T('meaning kept '+Math.max(0,I).toFixed(2)+' of 1 bit',w*.98,h<420?40:20,1,'right')},
+ hs:()=>[{x:cx+Math.cos(an)*R,y:cy+Math.sin(an)*R,id:'a',p:'d',rad:28}],drag(id,x,y){own=1;an=Math.atan2(y-cy,x-cx)},part:(x,y)=>y>h*.73?'m':'d'}},
+fuse(w,h,r){const by=h*.86,lo=w*.045,hi=w*.17;let S=[{m:w*(.4+.04*r()),s:w*(.075+.02*r()),n:'camera',p:'a'},{m:w*(.52+.06*r()),s:w*(.1+.03*r()),n:'radar',p:'b'}];const smin=lo/Math.SQRT2,H=h*.68,g=(x,m,s)=>H*smin/s*Math.exp(-((x-m)**2)/2/s/s);let ph=r()*6;
+ const pk=o=>by-H*smin/o.s,dr=o=>{const d=o==S[0]?-1:1,x=o.m+d*o.s;return x<w*.12||x>w*.88?-d:d},sd=o=>[o.m+o.s*dr(o),by-H*smin/o.s*.6065];
+ return{draw(c,t){const X=[...Array(141)].map((_,i)=>w*i/140),w0=1/S[0].s**2,w1=1/S[1].s**2,s=1/Math.sqrt(w0+w1),m=(S[0].m*w0+S[1].m*w1)/(w0+w1),z=Math.abs(S[0].m-S[1].m)/hy(S[0].s,S[1].s);
+  c.p('');c.L(0,by,w,by,.5);for(let i=1;i<10;i++){c.L(w*i/10,by,w*i/10,by+5,.5);if(i%2)c.T(i*10+' m',w*i/10,by+22,.6,'center')}
+  c.p('f');for(let i=0;i<=60;i++){const x=m+(i/30-1)*3*s;c.L(x,by,x,by-g(x,m,s),.16,.8)}c.P(X.concat([m]).sort((a,b)=>a-b).map(x=>[x,by-g(x,m,s)]),1,2.2);c.T('fused',m,by-g(m,m,s)-10,1,'center');
+  S.forEach((o,i)=>{c.p(o.p);c.P(X.map(x=>[x,by-g(x,o.m,o.s)]),.75,1.1,i?[6,4]:0);const q=sd(o);c.C(o.m,pk(o),8,1,3);c.C(o.m,pk(o),2.5,1,1);c.C(...q,6,.9,3);c.T(o.n,q[0]+14*dr(o),q[1]+4,.9,dr(o)>0?'left':'right');
+   for(let k=0;k<7;k++){const u=(t*.17+k/7+i*.07)%1,a=Math.sin(k*12.9+i*7+Math.floor(t*.17+k/7+i*.07)*4.1);c.C(o.m+a*o.s*1.3,mix(h*.02,by,u*u),1.8,.5*Math.sin(Math.PI*u),i?0:1)}});
+  c.p('f');c.T('sure to ± '+(s/w*100).toFixed(1)+' m',w*.02,20,1);c.T(z>2.5?'they conflict: '+z.toFixed(1)+' σ apart, do not average':'they agree: '+z.toFixed(1)+' σ apart',w*.02,40,z>2.5?1:.7)},
+ hs:()=>S.flatMap((o,i)=>[{x:o.m,y:pk(o),id:'m'+i,p:o.p},{x:sd(o)[0],y:sd(o)[1],id:'s'+i,p:o.p}]),drag(id,x,y,dx){const o=S[id[1]];if(id[0]=='m')o.m=cl(o.m+dx,w*.08,w*.92);else o.s=cl(Math.abs(x-o.m),lo,hi)},part:(x,y)=>{const f=S.map(o=>g(x,o.m,o.s));return f[0]>f[1]*2?'a':f[1]>f[0]*2?'b':'f'}}},
+red(w,h,r){const L=34,Rr=w-14,top=h*.36,bot=h*.86,k=.035,c0=.36+.06*r();let M=[c0,c0+.045,c0-.04,.74+.05*r()];const p=(x,m)=>1/(1+Math.exp((x-m)/k)),X=u=>mix(L,Rr,u),Y=v=>mix(bot,top,v),sys=(x,a)=>1-a.reduce((q,m)=>q*(1-p(x,m)),1),D=[...Array(w<500?160:340)].map(()=>[r(),r(),r()]),area=a=>{let s=0;for(let i=0;i<100;i++)s+=sys((i+.5)/100,a);return Math.round(s)};
+ return{draw(c,t){c.p('');for(const d of D){const x=Math.pow(d[0],.55),y=(d[1]+t*(.12+.2*d[2]))%1,l=5+13*x;if(d[2]>x*1.05)continue;const a=X(x)-y*22,b=y*(top-38);c.L(a,b,a-l*.35,b+l,.12+.5*x*(1-Math.abs(y-.5)))}
+  c.T('clear',L,h*.31,.8);c.T('whiteout',Rr,h*.31,.8,'right');
+  c.L(L,bot,Rr,bot,.4);c.L(L,top,L,bot,.2);
+  const cur=f=>[...Array(121)].map((_,i)=>[X(i/120),Y(f(i/120))]),only=x=>sys(x,M.slice(0,3)),all=x=>sys(x,M);
+  c.p('r');for(let i=0;i<=120;i++){const x=i/120,a=only(x),b=all(x);if(b-a>.01)c.L(X(x),Y(a),X(x),Y(b),.2,.8)}
+  c.p('c');M.slice(0,3).forEach(m=>c.P(cur(x=>p(x,m)),.42,1));c.p('r');c.P(cur(x=>p(x,M[3])),.9,1.1,[6,4]);
+  c.p('');c.P(cur(x=>all(x)*1.012),1,2.4);
+  M.forEach((m,i)=>{c.p(i<3?'c':'r');c.C(X(m),Y(.5-(i<3?(i-1)*.2:0)),i<3?7:10+Math.sin(t*2),1,3)});
+  c.p('c');c.T('cameras',X(Math.min(...M.slice(0,3)))-16,Y(.5)+5,.9,'right');c.p('r');c.T('other physics',X(M[3])+(M[3]>.72?-18:18),Y(.24),1,M[3]>.72?'right':'left');
+  c.p('');c.T('cameras alone: sight in '+area(M.slice(0,3))+'% of this range',L,h-24,.75);c.T('with the other sense: '+area(M)+'%',L,h-5,1)},
+ hs:()=>M.map((m,i)=>({x:X(m),y:Y(.5-(i<3?(i-1)*.2:0)),id:''+i,p:i<3?'c':'r'})),drag(id,x,y,dx){M[id]=cl(M[id]+dx/(Rr-L),.08,.94)},part:x=>(x-L)/(Rr-L)>.55?'r':'c'}}
+};
+
+/* ---------- drawing pen, shared by the figures and the picture index ---------- */
+const pen=(x,w,o)=>{let K=1;const W=o.warp,fade=o.fade,st=(a,l,d)=>{x.globalAlpha=cl(a*K*fade);x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';x.lineCap='butt';x.lineJoin='round';
+ return{p(t){K=!o.foc||t===o.foc?1:.13},
+  L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+  P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+  C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+  R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.fillRect(a-r,b-r,r*2,r*2)},
+  T(s,a,b,al,q){if(o.mute)return;st(al);x.font='italic '+(w<500?13:15)+'px Lora,Georgia,serif';x.textAlign=q||'left';const m=x.measureText(s).width,L0=q=='center'?m/2:q=='right'?m:0;a=cl(a,L0+2,Math.max(L0+2,w-(m-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=5;x.globalAlpha=Math.min(1,fade*K*.92);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}}};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick();l=[x,y]}}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.t=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=10+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const warp=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  this.pl.draw(pen(x,w,{warp,fade:Math.min(1,e*1.5),foc:this.foc}),this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.n}<span class="cn">${l.c}</span></h2><p class="meta">${l.meta}</p><p class="cn">${l.metac}</p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`).join('');
+const figs=LABS.map(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});return new Fig(s,l.id,l.law,l.hint)});
+$('#grid').innerHTML=LABS.map(l=>`<a href="#${l.id}"><canvas width="1080" height="720" aria-hidden="true"></canvas><b>${l.n}<span class="cn">${l.c}</span></b><i>${l.lead[0]}</i><span class="cn" style="margin:0">${l.lead[1]}</span></a>`).join('');
+/* picture index: a still from each figure; it moves while hovered */
+$$('#grid a').forEach((a,i)=>{const x=$('canvas',a).getContext('2d'),id=LABS[i].id,W=540,H=360,pl=PLAY[id](W,H,rng(seed()));let t=2+Math.random()*3,on=0;const shot=()=>{x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);pl.draw(pen(x,W,{warp:(a,b)=>[a,b],fade:1,mute:1}),t,1,0)};
+ for(let k=0;k<(id=='hid'?110:1);k++){t+=.05;shot()}const go=()=>{if(!on)return;t+=.016;shot();requestAnimationFrame(go)};a.onpointerenter=e=>{if(e.pointerType=='mouse'&&!still){on=1;go()}};a.onpointerleave=()=>on=0});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From ${m[4]}</p></div>`).join('');
+{const seen=new Set(),A=[...LABS.flatMap(l=>l.src),['End-to-end driving paper, 2016','https://arxiv.org/abs/1604.07316'],['Waymo sensor counts','https://www.automotiveworld.com/news/waymos-6th-gen-driver-goes-live-with-42-fewer-sensors/'],['Former Autopilot head on vision-only','https://electrek.co/2026/10/29/ex-tesla-autopilot-head-vision-only-weird-religious-stance/']].filter(s=>!seen.has(s[1])&&seen.add(s[1]));$('#srcs').innerHTML=A.map(s=>`<p><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></p>`).join('')}
+const NAV=[['overview','Overview','总览'],['pics','Picture index','图片索引'],...LABS.map(l=>[l.id,l.n,l.c]),['bets','Two bets','两种押注'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: threads of light leaving an eye ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[],sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,look=[1,0],eye=[0,0],er=60;
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);N.push({id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say})};
+ const up=Math.random()<.5,FO=up?FAM:[...FAM].reverse();
+ FO.forEach(f=>add(f[0],1,f[1]+`<span class="cn">${f[2]}</span>`,'f',FS[f[0]]));
+ const pos=l=>l.fam.reduce((s,f)=>s+FO.findIndex(q=>q[0]==f),0)/l.fam.length+Math.random()*.4;
+ LABS.map(l=>[pos(l),l]).sort((a,b)=>a[0]-b[0]).forEach(([,l])=>{add(l.id,2,l.n+`<span class="cn">${l.c}</span>`,'l',l.lead);l.fam.forEach(f=>E.push([f,l.id]));l.th.forEach(k=>E.push([l.id,k]))});
+ sh(TH).forEach(k=>add(k[0],3,k[1]+`<span class="cn">${k[2]}</span>`,'t',[k[1]+': '+LABS.filter(l=>l.th.includes(k[0])).map(l=>l.n).join(', ')+'.',k[2]+'：'+LABS.filter(l=>l.th.includes(k[0])).map(l=>l.c).join('、')]));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=[...FAM.map(f=>[null,f[0]]),...E].map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.3}));
+ const near=n=>{const s=new Set([n]),go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&b&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);go(n,-1);return s};let S=null;
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820;er=s?26:Math.min(78,h*.14);eye=[s?er+2:w*.085,h*.5];const X=s?[0,.33,.76]:[0,.3,.6,.9],bul=s?.02:.085;
+  for(let l=1;l<4;l++){const A=N.filter(n=>n.l==l);A.forEach((n,i)=>{const j=(i+.5)/A.length,z=2*j-1,sp=l==1?.66:.95;n.hx=w*(X[l]-bul*z*z*l*.75+(s?0:(Math.random()-.5)*.03));n.hy=h*(.5+z*sp*.5)+(Math.random()-.5)*h*.025;if(!n.x){n.x=still?n.hx:eye[0];n.y=still?n.hy:eye[1]}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(n.l==2)document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.x=eye[0];n.y=eye[1];n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*900});kick()}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect();m=[e.clientX-b.left,e.clientY-b.top]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*5,sy=still?0:Math.cos(t*.6*q.k+q.f)*4;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*18-q.vx*6)*dt;q.vy+=((q.hy+sy-q.y)*18-q.vy*6)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  const aim=m?[m[0]-eye[0],m[1]-eye[1]]:[Math.cos(t*.3)*200+120,Math.sin(t*.43)*160],am=hy(...aim)||1,k0=Math.min(1,am/160);look=[mix(look[0],aim[0]/am*k0,.08),mix(look[1],aim[1]/am*k0,.08)];
+  const ir=er*.42,ic=[eye[0]+look[0]*er*.3,eye[1]+look[1]*er*.16];
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.b)&&(!e.a||S.has(e.a));if(!u||!e.b.b.offsetWidth)return;const a=e.a,b=e.b,x0=a?a.X+a.w2:ic[0]+ir,x1=b.X-b.w2,y0=a?a.y:ic[1],y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*9,k=(x1-x0)*e.c+(w<820?5:20),P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.26;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P(1-(t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.45;x.beginPath();x.arc(...p,1.5,0,TAU);x.fill()}});
+  /* the eye */
+  const bl=still?1:1-.95*Math.pow(Math.max(0,Math.sin(t*.55+1)),90),lid=(s,o)=>{x.beginPath();for(let i=0;i<=30;i++){const z=i/15-1;x.lineTo(eye[0]+z*er,eye[1]+s*(1-z*z)*er*.55*bl*o)}};
+  x.save();x.globalAlpha=1;x.beginPath();for(let i=0;i<=30;i++){const z=i/15-1;x.lineTo(eye[0]+z*er,eye[1]-(1-z*z)*er*.55*bl)}for(let i=30;i>=0;i--){const z=i/15-1;x.lineTo(eye[0]+z*er,eye[1]+(1-z*z)*er*.55*bl)}x.fillStyle='#fff';x.fill();x.clip();x.fillStyle='#000';x.lineWidth=.7;
+  for(let i=0;i<64;i++){const a=i/64*TAU,j=.42+.12*Math.sin(i*7.1+t*.8);x.globalAlpha=.4;x.beginPath();x.moveTo(ic[0]+Math.cos(a)*ir*j,ic[1]+Math.sin(a)*ir*j);x.lineTo(ic[0]+Math.cos(a)*ir,ic[1]+Math.sin(a)*ir);x.stroke()}
+  x.globalAlpha=.9;x.beginPath();x.arc(...ic,ir,0,TAU);x.stroke();x.beginPath();x.arc(...ic,ir*(.38+.05*Math.sin(t*.9)),0,TAU);x.fill();x.restore();x.globalAlpha=1;x.lineWidth=1.3;lid(-1,1);x.stroke();lid(1,1);x.stroke();x.globalAlpha=.3;x.lineWidth=.8;lid(-1,1.28);x.stroke();
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
