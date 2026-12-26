@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scaling law</title>
+<meta name="claude:search" content="An interactive explainer of scaling laws in AI, from power laws and extrapolation to Chinchilla, long-tail skills, robot data diversity and test-time compute. Opens on a concept map laid along a power-law curve that bends when pulled, then gives each idea one full-screen drawing to drag. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:230px}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;right:84px;top:0;height:var(--head);font-size:18px;color:var(--mid);padding:10px}#cn{width:80px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Scaling law</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:820px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;text-align:center;line-height:1.2}
+.n.k{cursor:grab;background:#ffffffe0;padding:3px 6px}.n.l{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic;color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2;font-family:Lora,serif}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Give a learning system more, and it gets better by a rule you can measure. The ideas below sit on that rule. Pull one to bend it. Click to enter.</p>
+    <p class="cn">给学习系统更多资源，它会按一条可以测量的规律变好。下面的概念就排在这条曲线上：拉动任意一个就能弯曲它，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:100px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(60vh,460px)}.cap{min-height:0}
+ .n.l,.n.f{display:none}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}.wide{max-width:1000px;display:grid;gap:6px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 28px;align-items:end}.five>div{display:grid;gap:4px;border-top:1px solid #111;padding-top:10px}
+@media(max-width:860px){.three,.moves,.five{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="history">
+  <div class="wide"><h2>Three papers, one correction<span class="cn">三篇论文，一次修正</span></h2>
+  <p>The usual story is a smooth line from discovery to use. The interesting part is that the second step gave advice the third step overturned.</p><p class="cn">常见的讲法是一条平滑的演进线。真正有意思的是：第二步给出的建议，被第三步推翻了。</p></div>
+  <div class="three">
+    <div><h3>2017, the pattern is found<span class="cn">发现规律</span></h3><p>Hestness and colleagues saw power-law learning curves in translation, language, images and speech. Better models moved the curve but did not seem to change its slope.</p><p class="cn">Hestness 等人在翻译、语言、图像、语音中都看到幂律学习曲线。更好的模型会平移曲线，却似乎不改变斜率。</p><p><a href="https://arxiv.org/abs/1712.00409" target="_blank" rel="noopener">Deep Learning Scaling is Predictable, Empirically</a></p></div>
+    <div><h3>2020, it is measured<span class="cn">量化规律</span></h3><p>Kaplan and colleagues fitted language-model loss against size, data and compute over more than seven orders of magnitude. Their advice: spend mostly on a bigger model.</p><p class="cn">Kaplan 等人拟合了语言模型损失与规模、数据、算力的关系，跨越七个数量级以上。他们的建议是：主要把算力花在更大的模型上。</p><p><a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models</a></p></div>
+    <div><h3>2022, the advice is reversed<span class="cn">修正建议</span></h3><p>Hoffmann and colleagues trained over 400 models and found that size and data should grow together. Double one, double the other. The large models of the day were undertrained.</p><p class="cn">Hoffmann 等人训练了 400 多个模型，发现参数与数据应同步增长：一个翻倍，另一个也翻倍。当时的大模型普遍训练不足。</p><p><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a></p></div>
+  </div>
+  <div class="wide"><h2>The lesson<span class="cn">启示</span></h2><p>A scaling law is a fit, and a fit inherits the choices of the experiment behind it. The curve can be clean and the advice still wrong.</p><p class="cn">规模定律是拟合出来的，拟合会继承实验本身的选择。曲线可以很漂亮，建议仍可能是错的。</p></div>
+</section>
+
+<section class="deep" id="essence">
+  <div class="wide"><h2>What it is, underneath<span class="cn">往下看，它本质是什么</span></h2>
+  <p>Every scaling law answers one question: what does the next unit of resource buy? Three things decide the answer. The resource sets where you stand. The mechanism sets how steep the path is. The environment sets the floor.</p><p class="cn">每条规模定律都在回答一个问题：下一份资源能换来什么？三样东西决定答案：资源决定你站在哪里，机制决定路有多陡，环境决定底在哪里。</p>
+  <p class="eq">L(R) = L<sub>∞</sub>(environment) + A(mechanism) · R<sup> −α(mechanism)</sup></p></div>
+  <div class="five">
+    <div><h3>Observe<span class="cn">观察</span></h3><p>Does more help?</p><p class="cn">扩大有用吗？</p></div>
+    <div><h3>Quantify<span class="cn">量化</span></h3><p>By how much?</p><p class="cn">有多大用？</p></div>
+    <div><h3>Predict<span class="cn">预测</span></h3><p>What comes next?</p><p class="cn">再扩大会怎样？</p></div>
+    <div><h3>Optimise<span class="cn">优化</span></h3><p>Where should the next unit go?</p><p class="cn">下一份该投到哪？</p></div>
+    <div><h3>Change the law<span class="cn">改变规律</span></h3><p>Can the path itself be steeper?</p><p class="cn">能让路本身更陡吗？</p></div>
+  </div>
+  <div class="wide"><p>The first four levels use a law. Only the last one makes a new one, and that is where algorithm research lives.</p><p class="cn">前四层是在使用规律，只有最后一层在创造新规律。算法创新就在这里。</p>
+  <p class="when">Not every system follows a power law. Carry the way of asking, not the shape of the curve.<span class="cn">并非所有系统都服从幂律。可迁移的是提问方式，不是曲线形状。</span></p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div class="wide"><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move you can make elsewhere, and the situation where it works.</p><p class="cn">每一条都是可以搬到别处的做法，以及它适用的场景。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div class="wide"><h2>Questions small enough to test<span class="cn">小到可以检验的问题</span></h2><p>All three can start in simulation, and all three ask about slope, not size.</p><p class="cn">三个问题都能从仿真开始，问的都是斜率，而不是规模。</p></div>
+  <div class="three">
+    <div><h3>Which axis of diversity is steepest?<span class="cn">哪种多样性斜率最大？</span></h3><p>Fix the number of demonstrations. Vary objects, rooms, tasks and robot bodies one at a time. Fit α for each, and compare slopes instead of single scores.</p><p class="cn">固定示范总数，分别只改变物体、房间、任务、本体，各自拟合 α，比较斜率而不是单点成绩。</p></div>
+    <div><h3>Does a world model change α?<span class="cn">世界模型能改变 α 吗？</span></h3><p>Train the same policy with and without predicting the future, at five data sizes. A constant gap in log space is a shift. A widening gap is a new slope.</p><p class="cn">同一策略，加与不加“预测未来”，各在五种数据量下训练。对数坐标里差距恒定，是平移；差距拉大，才是新的斜率。</p></div>
+    <div><h3>Can adaptation speed scale?<span class="cn">适应速度能随规模提升吗？</span></h3><p>Measure how many demonstrations a new task needs, as the number of earlier tasks grows. If that count falls as a power law, generalisation itself has a scaling law.</p><p class="cn">随着学过的任务增多，新任务需要多少条示范？如果这个数按幂律下降，泛化本身就有规模定律。</p></div>
+  </div>
+  <div class="wide"><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 26 December 2026 against abstracts and, for the balance and diversity figures, text from the papers. The balance figure uses the constants published with Chinchilla, a fit that places the best model somewhat smaller than Chinchilla itself. Every other figure runs a small toy model written for this page. The three-part formula, the five levels, the transfer ideas and these questions are interpretation, not established results.</p><p class="cn">核查于 2026 年 12 月 26 日，依据论文摘要；“平衡”与“多样性”两图另外核对了正文。“平衡”图使用 Chinchilla 论文公布的常数，按这组拟合，最优模型比 Chinchilla 本身略小；其余图形都是为本页编写的小型玩具模型。三要素公式、五个层次、迁移思想和研究问题属于解读，不是定论。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2,lg=Math.log10;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const big=v=>v<10?v.toFixed(1):v<1e4?Math.round(v).toLocaleString('en'):v.toExponential(0).replace('e+','e');
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','例子'],['Why','原理'],['Essence','本质'],['Reuse','可复用'],['Open question','可创新']];
+const A=(n,u)=>[n,u],KAP=A('Kaplan 2020','https://arxiv.org/abs/2001.08361'),CHI=A('Chinchilla 2022','https://arxiv.org/abs/2203.15556'),HES=A('Hestness 2017','https://arxiv.org/abs/1712.00409'),BAH=A('Bahri 2021','https://arxiv.org/abs/2102.06701'),QUA=A('Quantization model 2023','https://arxiv.org/abs/2303.13506'),MIR=A('Emergence as a mirage 2023','https://arxiv.org/abs/2304.15004'),ROB=A('Robot data scaling, ICLR 2025','https://arxiv.org/abs/2410.18647'),SNE=A('Snell 2024','https://arxiv.org/abs/2408.03314'),AMD=A("Amdahl's law",'https://en.wikipedia.org/wiki/Amdahl%27s_law');
+const LABS=[
+{id:'power',n:'The power law',c:'幂律',lv:['obs','qua'],to:['pre','rl'],
+lead:['Each halving costs the same multiple, never the same amount.','每减半一次，代价是同样的倍数，而不是同样的数量。'],
+eq:'L(S) = <span data-p="F">L<sub>∞</sub></span> + A · <span data-p="S">S</span><sup> −</sup><span data-p="a"><sup>α</sup></span>',
+hint:['Drag the lower line’s end to tilt it. Drag the dashed floor.','拖动下方直线的末端改变斜率，拖动虚线改变下限。'],
+law:['Above is the world as you pay for it. Below are the same points on logarithmic axes, where the curve becomes a line and every halving is an equal stride. The stride is 2 to the power 1/α. At α = 0.3 that is about ten times the resources for each halving.','上图是你真实付出的代价；下图是同一批点放在对数坐标上，曲线变成直线，每次减半都是等长的一步。步长是 2 的 1/α 次方。α = 0.3 时，每减半一次约需 10 倍资源。'],
+f:[['Loss falls as resource grows, by a power law: S is data, parameters or compute, α is how efficiently growth pays, L∞ is a floor that growth alone cannot pass.','资源越多，损失按幂律下降。S 是数据、参数或算力；α 是规模效率；L∞ 是单靠扩大规模跨不过的下限。'],
+['Kaplan and colleagues found this shape for language models in size, data and compute, over more than seven orders of magnitude.','Kaplan 等人发现，语言模型的损失对参数量、数据量、算力都呈这种形状，跨越七个数量级以上。'],
+['A power law has no preferred scale. Zoom in by ten anywhere and it looks the same, so what you learn small stays true large.','幂律没有“特殊尺度”：在任何位置放大十倍，形状都一样。所以小规模学到的规律，在大规模仍然成立。'],
+['Progress is counted in multiplications. Diminishing returns are not a failure; they are the law itself.','进步以“乘法”计数。边际收益递减不是出了问题，它就是规律本身。'],
+['Plot any effort against any result on log axes first. A straight line means one mechanism; a bend means something else has taken over.','先把投入与结果画在对数坐标上。直线说明是同一种机制，弯折说明换了另一个因素在起作用。'],
+['Why do such different systems share one shape, and what fixes α? There are several partial theories and no complete one.','为什么如此不同的系统形状相同？α 由什么决定？已有几种局部理论，还没有完整答案。']],src:[KAP,BAH]},
+{id:'predict',n:'Prediction',c:'外推预测',lv:['pred'],to:['pre','sw'],
+lead:['Small runs can foresee large ones, until the ground bends.','小实验能预见大实验，直到地面开始弯曲。'],
+eq:'<span data-p="fit">log L̂ = a − α log S</span>, &nbsp;fitted on&nbsp; <span data-p="m">S ≤ S<sub>max</sub></span>, &nbsp;truth has&nbsp; <span data-p="F">L<sub>∞</sub></span>',
+hint:['Drag the vertical line to run larger experiments. Drag the ring at the far right to raise the floor.','拖动竖线做更大的实验，拖动最右的圆环抬高下限。'],
+law:['Dots are experiments you paid for. The fan is what they promise. With no floor, a few cheap runs point almost exactly at the far end. Raise the floor and every small run still looks perfectly straight, yet the promise is wrong. Extrapolation fails silently, so spend one run far out to check.','圆点是你做过的实验，扇形是它们给出的预测。没有下限时，几次便宜的小实验几乎能准确指向远端。抬高下限，小实验看起来仍是直线，预测却错了。外推失败时不会报警，所以要留一次远处的实验来验证。'],
+f:[['Fit the law on small, cheap experiments, then read off the result of a large one before paying for it.','先在便宜的小实验上拟合规律，在花大钱之前就读出大实验的结果。'],
+['Hestness and colleagues suggest using learning curves to set accuracy targets, plan data growth and debug models.','Hestness 等人建议用学习曲线来设定精度目标、规划数据增长、排查模型问题。'],
+['A line needs two numbers, so few runs pin it down. But small errors in slope are multiplied by distance.','直线只需两个数，几次实验就能确定。但斜率上的小误差，会随距离被放大。'],
+['It turns trial and error into planning: the experiment is replaced by its forecast.','它把试错变成规划：先看预报，再决定要不要做实验。'],
+['Never compare two methods at one size. Compare them at three or more and look at where the lines are heading.','不要只在一个规模上比较两种方法。至少取三个规模，看两条线各自走向哪里。'],
+['Can a model notice, from small runs alone, that its own law is about to break?','只凭小规模实验，能否提前察觉规律即将失效？']],src:[HES,KAP]},
+{id:'cover',n:'Coverage',c:'数据覆盖',lv:['qua'],to:['rob','hum'],
+lead:['More data helps because fewer questions are far from an answer.','数据之所以有用，是因为离答案很远的问题变少了。'],
+eq:'<span data-p="gap">typical gap</span> ≈ ½ · <span data-p="n">N</span><sup> −1/d</sup>, &nbsp;here d = 2',
+hint:['Draw on the field to scatter data. Try one corner first, then everywhere.','在画面上划过，撒下数据。先只撒一个角落，再撒满全场。'],
+law:['Every hair runs from a question to its nearest data point. Spread data widely and your trace follows the dashed law. Pile it in one corner and N climbs while the gap hardly moves. In more dimensions the exponent shrinks to 1/d, which is why rich worlds are so hungry for data.','每根细线连接一个问题和离它最近的数据。撒得开，轨迹就贴着虚线走；堆在一个角落，N 一直涨，差距却几乎不动。维度越高，指数越小，变成 1/d，所以越丰富的世界越“吃”数据。'],
+f:[['A learner answers a new case by leaning on similar ones it has seen. Data lowers error by shrinking the distance to the nearest example.','学习者靠见过的相似例子回答新问题。数据降低误差，是因为缩短了到最近例子的距离。'],
+['A robot trained in one room may memorise the room. Trained across many layouts, it can pick up what navigation is.','只在一个房间训练的机器人，可能只记住了房间。见过许多布局，才可能学会导航本身。'],
+['Bahri and colleagues call one version of this the resolution-limited regime: the model resolves a smooth data manifold more finely. A second, variance-limited regime comes from noise.','Bahri 等人把其中一种称为“分辨率受限”：模型越来越精细地分辨平滑的数据流形。另一种“方差受限”来自噪声。'],
+['Learning as focus. More data and a larger model sharpen the picture of the same world.','学习就像对焦：更多数据、更大模型，让同一个世界的图像更清晰。'],
+['Before collecting more, ask where the longest hair is. The next example belongs there.','继续收集之前，先问哪根线最长。下一条数据就该放在那里。'],
+['Good representations lower the dimension that matters. Can we measure that dimension and choose representations by it?','好的表征会降低真正重要的维度。能否测出这个维度，并据此挑选表征？']],src:[BAH]},
+{id:'tail',n:'The long tail',c:'长尾与涌现',lv:['obs','pred'],to:['pre','hum'],
+lead:['Each skill arrives in a jump. Together they arrive as a curve.','每项技能都是突然学会的，合在一起却是一条平滑曲线。'],
+eq:'<span data-p="loss">L(n)</span> = Σ<sub>k</sub> <span data-p="k">p<sub>k</sub></span> · [ skill k not yet met ], &nbsp;p<sub>k</sub> ∝ k<sup> −1.2</sup>',
+hint:['Drag the ring on the lower curve to add experience. Drag the small square to follow one skill.','拖动下方曲线上的圆环增加经验，拖动小方块跟踪某一项技能。'],
+law:['Each line above is a skill, common on the left, rare on the right. It turns black the moment it is first met. Follow one and you see a cliff. Add them all, weighted by how often they matter, and the cliffs melt into a smooth decline. Sudden abilities and smooth laws can be the same event.','上方每条线是一项技能，左边常见，右边罕见，第一次遇到时变黑。只看一项，是一道悬崖；按重要程度加总，悬崖就融成平滑下降。突然的能力和平滑的规律，可以是同一件事。'],
+f:[['Knowledge is uneven: a few patterns are everywhere, most are rare. Scale mainly buys the rare ones.','知识分布不均：少数模式随处可见，多数很罕见。扩大规模，买到的主要是罕见的那些。'],
+['The quantization model treats knowledge as discrete chunks learned in order of use. If use follows a power law, so does loss.','“量子化模型”把知识看作一块块离散单元，按使用频率依次学会。频率服从幂律，损失也就服从幂律。'],
+['Common skills are met early. Each new factor of ten in experience reaches further down the list, and each skill there is worth less.','常见技能很早就遇到。经验每多十倍，就能触及更靠后的技能，而它们各自的价值更小。'],
+['Smoothness can be a property of the sum and not of the parts.','平滑可以只是总和的性质，而不是每个部分的性质。'],
+['When an average improves steadily, look underneath for the cases that flipped. When one test jumps, check a finer metric.','平均值稳步上升时，去看底下是哪些个例翻转了。某项测试突然跳升时，换个更细的指标再看。'],
+['Some reported emergence comes from the choice of metric. How much is left once the metric is smooth?','部分“涌现”源于评测指标的选择。换成平滑指标后，还剩多少？']],src:[QUA,MIR]},
+{id:'balance',n:'Balance',c:'资源配比',lv:['opt'],to:['pre'],
+lead:['With a fixed budget, the best model is not the biggest.','预算固定时，最好的模型不是最大的那个。'],
+eq:'L = 1.69 + 406.4 <span data-p="N">N</span><sup> −0.34</sup> + 410.7 <span data-p="D">D</span><sup> −0.28</sup>, &nbsp;<span data-p="C">C = 6ND</span>',
+hint:['Slide the black dot along its budget line. Drag the ring to change the budget.','沿预算线滑动黑点，拖动圆环改变预算。'],
+law:['Every point on the slanted line costs the same compute. Go up and the model is large but undertrained; go down and it is well read but too small. The best point lies in the valley, and as the budget grows it moves almost diagonally. The dashed path is the older advice, which climbs toward size.','斜线上每个点花费的算力相同。往上，模型大但没训练够；往下，读得多但容量不足。最优点在谷底，预算增加时几乎沿对角线移动。虚线是更早的建议，偏向扩大模型。'],
+f:[['Two resources, one budget. Loss has a term for limited size and a term for limited data, and the larger term is the one worth paying for.','两种资源，一份预算。损失里一项来自规模不足，一项来自数据不足；哪项更大，就该先投哪项。'],
+['Chinchilla used the same compute budget as Gopher with a quarter of the parameters, 70B against 280B, and four times the data. It did better on many tasks.','Chinchilla 与 Gopher 算力预算相同，参数只有四分之一（70B 对 280B），数据却是四倍，在许多任务上更好。'],
+['At the optimum, moving a little compute from one side to the other changes nothing. Until then, one side is overfed.','在最优点，把一点算力从一边挪到另一边，结果不变。没到这一点，就说明有一边投多了。'],
+['Efficiency is a ratio, not an amount.','效率是一种比例，不是一个数量。'],
+['With any two inputs, equalise what the last unit buys: time between reading and practice, money between people and tools.','任何两种投入，都让“最后一份”换来的收益相等：读书与练习的时间，人力与工具的钱。'],
+['Robots add a third axis, real interaction. What is the right ratio of video, simulation and robot data?','机器人多了第三个维度：真实交互。视频、仿真、真机数据的最佳比例是多少？']],src:[CHI,KAP]},
+{id:'limit',n:'Bottleneck',c:'瓶颈',lv:['opt'],to:['sw','hum'],
+lead:['What cannot be shared decides how far sharing can go.','不能分担的那部分，决定了分担能走多远。'],
+eq:'speed-up = 1 / ( <span data-p="s">s</span> + (1 − s) / <span data-p="n">n</span> ) &nbsp;≤&nbsp; <span data-p="s">1 / s</span>',
+hint:['Pull the finish line left by adding workers. Then drag the knot to shorten the part done alone.','把终点线往左拉，增加工人；再拖动绳结，缩短无法分担的部分。'],
+law:['The single thread must be done alone; the rest splits among workers. Pull the finish line left and the crowd grows, but it never passes the knot. Move the knot instead and the whole ceiling rises. Past a point, adding is worth less than redesigning.','单股线只能独自完成，其余可以分给众人。把终点往左拉，人越来越多，却永远越不过绳结。移动绳结，整个上限才会抬高。过了某一点，增加资源不如重新设计。'],
+f:[['Amdahl’s law. If a share s of the work is serial, no number of workers makes it more than 1/s times faster.','阿姆达尔定律：若有比例 s 的工作只能串行，再多工人也快不过 1/s 倍。'],
+['Ten times the servers rarely gives ten times the throughput. A lock, one database or network chatter becomes the knot.','服务器加十倍，吞吐很少涨十倍。锁、单一数据库或网络通信，就成了那个绳结。'],
+['Growth shrinks only the part it touches. What it does not touch becomes, in time, nearly everything.','扩张只缩短它碰得到的部分。碰不到的部分，最后几乎成了全部。'],
+['A floor is a bottleneck seen from far away. This is L∞ in another costume.','下限，就是从远处看到的瓶颈。它就是换了装的 L∞。'],
+['Before adding, name the part that will not shrink. In study it is often attention or feedback, not hours.','增加之前，先说出哪部分不会缩短。学习中，它往往是注意力或反馈，而不是时长。'],
+['In robot learning, is the knot data, contact physics or evaluation time on real hardware?','在机器人学习里，绳结是数据、接触物理，还是真机评测的时间？']],src:[AMD]},
+{id:'diverse',n:'Diversity',c:'多样性',lv:['opt','qua'],to:['rob'],
+lead:['The same effort, spread wider, teaches more.','同样的功夫，铺得更开，学到更多。'],
+eq:'<span data-p="E">environments</span> × <span data-p="m">demos in each</span> = 1,600, &nbsp;<span data-p="gap">gap</span> = E<sup> −½</sup> + 4.4 / m',
+hint:['Drag sideways on the field, or drag the ring on the curve.','在画面上左右拖动，或拖动曲线上的圆环。'],
+law:['The dots never change in number, only in where they are gathered. One crowded room teaches that room. Split them and the gap to an unseen room falls fast. Split too far and each room is seen too few times. The mark shows the paper’s advice: about 32 settings, 50 demonstrations each.','点的总数从不改变，只是聚在哪里不同。挤在一间房，只学会那间房。分散开，到陌生房间的差距迅速缩小；分得太散，每间又看得太少。标记处是论文的建议：约 32 个场景，每个 50 条示范。'],
+f:[['For robot imitation, generalisation follows a rough power law in the number of environments and objects, not in the number of demonstrations.','在机器人模仿学习中，泛化能力与环境数、物体数大致呈幂律，与示范条数则不是。'],
+['So 100 rooms with 100 demonstrations each should beat one room with 10,000. The study used over 40,000 demonstrations and 15,000 real trials.','所以 100 个房间各 100 条，应当胜过 1 个房间 1 万条。该研究用了四万多条示范、一万五千多次真机测试。'],
+['Repeats in one place soon say the same thing. Performance levelled off at roughly 50 demonstrations per environment and object pair.','在同一处重复，很快就只是在说同样的话。每个“环境-物体”组合约 50 条示范后，性能趋于平稳。'],
+['Count independent situations, not samples.','要数的是独立的情形，不是样本数。'],
+['One object per place, many places. The same holds for test sets, user interviews and practice problems.','一个地点一个物体，多换地点。测试集、用户访谈、练习题也是同理。'],
+['The result covers single tasks. Do tasks and robot bodies have their own exponents, and do they add or multiply?','这一结论针对单任务。任务和本体是否各有指数？它们是相加还是相乘？']],src:[ROB]},
+{id:'think',n:'Thinking longer',c:'推理时扩展',lv:['opt'],to:['pre','hum','rl'],
+lead:['Spend thought where it changes the answer.','把思考花在能改变答案的地方。'],
+eq:'solved = Σ<sub>i</sub> 1 − (1 − <span data-p="p">p<sub>i</sub></span>)<sup><span data-p="k">k<sub>i</sub></span></sup>, &nbsp;<span data-p="k">Σ k<sub>i</sub></span> fixed',
+hint:['Pull any column up. The others pay for it. Thick ticks mark the best split.','拉高任意一列，其他列会为它买单。粗横线是最优分配。'],
+law:['Questions run from easy to nearly hopeless. Each stroke is one attempt, and the circle below fills as success becomes likely. Easy ones need one try. Hopeless ones swallow the budget. The best split feeds the middle, and beats an equal share with no extra compute.','问题从容易排到几乎无望。每一短横是一次尝试，下方圆圈随成功概率变满。容易的一次就够，无望的会吞掉预算。最优分配偏向中间，不加算力也胜过平均分。'],
+f:[['Test-time scaling: instead of a larger model, let the same model search, check and revise while answering.','推理时扩展：不换更大的模型，而让同一个模型在回答时多搜索、检查、修改。'],
+['Snell and colleagues report over 4 times better efficiency than plain best-of-N when compute is matched to difficulty.','Snell 等人报告：按难度分配算力，效率比普通的 best-of-N 高出 4 倍以上。'],
+['Each attempt has a shrinking chance of being the one that matters. When that chance is equal everywhere, stop moving budget.','每多一次尝试，它恰好起作用的机会都在变小。当各处机会相等时，就不必再挪动预算。'],
+['Compute is attention. Its value depends on where it lands.','算力就是注意力，价值取决于落在哪里。'],
+['Triage. Skip what is settled, set aside what is hopeless, and work on what could go either way.','分诊：已定的跳过，无望的放下，把力气用在两可之间。'],
+['The figure knows each difficulty. A real model must guess it first. How cheaply can it know what it does not know?','图中难度是已知的，真实模型必须先猜。它能以多低的代价知道自己不知道什么？']],src:[SNE]},
+{id:'slope',n:'A steeper line',c:'改变斜率',lv:['chg'],to:['rob','rl','sw'],
+lead:['A better start wins today. A better slope wins eventually.','起点好，赢在今天；斜率好，赢在最后。'],
+eq:'<span data-p="x">S*</span> = ( <span data-p="b">A<sub>new</sub></span> / <span data-p="o">A<sub>old</sub></span> )<sup> 1 / (α<sub>new</sub> − α<sub>old</sub>)</sup>',
+hint:['Take either end of the black line. Lift its start, or lower its finish.','抓住黑线的任意一端：抬高起点，或压低终点。'],
+law:['Grey is the established method, black is yours. If the lines are parallel you save the same factor at every size, which is useful but bounded. If yours is steeper, it can look worse in every small test and still win. Left of the crossing, an honest benchmark would reject it.','灰线是现有方法，黑线是你的。两线平行，则在任何规模都节省同样的倍数，有用但有限。若你的更陡，它可能在所有小测试中都更差，最终却胜出。在交点左侧，公正的评测也会淘汰它。'],
+f:[['Two ways to improve: shift the line down, or tilt it. A shift saves a fixed factor. A tilt saves more the further you go.','改进有两种：把线往下移，或把线变陡。平移省下固定倍数，变陡则走得越远省得越多。'],
+['Hestness and colleagues saw model improvements shift the curve without appearing to change the exponent. A true change of slope is rare.','Hestness 等人观察到，模型改进会平移曲线，却似乎不改变指数。真正改变斜率的很少见。'],
+['Tuning reduces waste, which lowers A. Changing what is learned, such as a better representation, may change α.','调优减少浪费，降低的是 A。改变“学什么”，比如更好的表征，才可能改变 α。'],
+['Innovation is a change of exponent.','创新，就是改变指数。'],
+['Report new ideas as slopes. Three sizes and two lines say more than one table of best scores.','用斜率来汇报新想法。三个规模、两条线，胜过一张最好成绩表。'],
+['Which priors change the slope for robots: world models, geometry, memory, or practice in imagination?','对机器人来说，哪种先验能改变斜率：世界模型、几何、记忆，还是在想象中练习？']],src:[HES,KAP]}
+];
+const LV=[['obs','Observe','观察',['Does more help at all?','扩大规模有用吗？']],['qua','Quantify','量化',['How much does each unit buy?','每一份投入换来多少？']],['pred','Predict','预测',['What happens at a size nobody has tried?','没人试过的规模会怎样？']],['opt','Optimise','优化',['Where should the next unit go?','下一份资源该投到哪里？']],['chg','Change the law','改变规律',['Can the path itself be made steeper?','能让这条路本身更陡吗？']]];
+const TO=[['pre','Pre-training','预训练'],['hum','Human learning','人类学习'],['sw','Software systems','软件架构'],['rl','Reinforcement learning','强化学习'],['rob','Robot learning','机器人学习']];
+const MOVES=[
+['Compare lines, not points','比较直线，不比单点','When two methods will be used at a size you cannot afford to test: models, databases, teaching methods.','适用：方法将用于你测不起的规模，如模型、数据库、教学法。'],
+['Equalise the last unit','让最后一份收益相等','When several inputs share one budget: model and data, reading and practice, people and tools.','适用：多种投入共用一份预算，如模型与数据、阅读与练习、人与工具。'],
+['Find the knot before adding hands','加人之前先找绳结','When growth has started to disappoint: servers, teams, study hours.','适用：扩张开始不见效，如服务器、团队、学习时长。'],
+['Put the next sample at the longest gap','把下一个样本放在最大的空白处','When collecting is expensive: robot demonstrations, medical images, user interviews.','适用：收集很贵，如机器人示范、医学影像、用户访谈。'],
+['Count situations, not samples','数情形，不数样本','When the goal is to handle what has not been seen: generalisation, testing, hiring exercises.','适用：目标是应对没见过的情况，如泛化、测试、选拔。'],
+['Match effort to doubt','力气与不确定性相匹配','When cases differ widely in difficulty: reasoning models, code review, exam strategy.','适用：个案难度差异很大，如推理模型、代码评审、考试策略。']];
+
+/* ---------- figures ---------- */
+const PLAY={
+power(w,h,r){let al=.24+r()*.22,F=.08+r()*.14,S=null,ph=r()*6;const x0=w*.07,x1=w*.95,t0=h*.05,t1=h*.5,b0=h*.63,b1=h*.93,DX=3,DY=2.05,W=x1-x0;
+ const LX=s=>x0+W*(s-1)/999,LY=v=>mix(t1,t0,v),GX=l=>x0+W*l/DX,GY=e=>b0+(b1-b0)*e/DY;let ls=1;
+ return{draw(c,t){ls=S??1.5+1.25*Math.sin(t*.3+ph);const st=[];for(let k=0;k*Math.LOG10E*Math.LN2/al<=DX&&k<9;k++)st.push(k*lg(2)/al);
+  c.p('');c.L(x0,t1,x1,t1,.25);c.L(x0,t0,x0,t1,.25);c.T('loss',x0+6,t0+8,.7);c.T('resource, as you pay for it',x1,t1+19,.7,'right');
+  c.p('S');st.forEach((l,k)=>{const e=2**-k,X=LX(10**l),Y=LY(F+(1-F)*e),gx=GX(l),gy=GY(al*l);const p=[];for(let i=0;i<=22;i++){const u=i/22,v=u*u*(3-2*u);p.push([mix(X,gx,v),mix(Y,gy,u)])}c.P(p,.2,.7);c.L(X,Y,X,t1,.35,.7);c.C(X,Y,4,.9,3);c.C(gx,gy,4,.9,3);if(k){const a=GX(st[k-1]);c.L(a,GY(al*st[k-1]),gx,GY(al*st[k-1]),.55,1);c.L(gx,GY(al*st[k-1]),gx,gy,.55,1)}});
+  c.p('a');c.P([...Array(121)].map((_,i)=>{const l=DX*i/120;return[LX(10**l),LY(F+(1-F)*10**(-al*l))]}),.95,1.4);
+  c.P([[GX(0),GY(0)],[GX(DX),GY(al*DX)]],.95,1.4);c.C(GX(DX),GY(al*DX),9,.9,3);
+  c.p('F');c.L(x0,LY(F),x1,LY(F),.7,1,[5,5]);c.C(x0+W*.8,LY(F),7,.8,3);c.T('floor',x0+W*.8+14,LY(F)-6,.75);
+  c.p('S');const e=(1-F)*10**(-al*ls);c.C(LX(10**ls),LY(F+e),6,1,1);c.C(GX(ls),GY(al*ls),6,1,1);
+  c.p('');c.T(w<500?'on log axes':'same points, logarithmic axes',x0,b0-16,.7);c.p('a');c.T('each halving costs ×'+big(2**(1/al)),x1,b0-16,1,'right');c.T('α = '+al.toFixed(2),x1,t0+8,.9,'right')},
+ hs:()=>[{x:GX(DX),y:GY(al*DX),id:'a',p:'a'},{x:x0+W*.8,y:LY(F),id:'F',p:'F'},{x:GX(ls),y:GY(al*ls),id:'S',p:'S'}],
+ drag(id,x,y,dx,dy){if(id=='a')al=cl(al+dy/(b1-b0)*DY/DX,.12,.68);else if(id=='F')F=cl(F-dy/(t1-t0),0,.6);else S=cl(ls+dx/W*DX,0,DX)},part:(x,y)=>y<t1&&Math.abs(y-LY(F))<14?'F':y>h*.55?'a':'S'}},
+
+predict(w,h,r){let al=.2+r()*.07,F=.03+r()*.04,m=1.6+r()*.5,own=0,fr=0;const noise=[...Array(19)].map(()=>gauss(r)*.012),x0=w*.06,x1=w*.92,y0=h*.07,y1=h*.88,DX=6,DY=1.75,X=l=>x0+(x1-x0)*l/DX,Y=v=>y0+(y1-y0)*-v/DY,tr=l=>lg(F+(1-F)*10**(-al*l));
+ const rs=[...Array(26)].map(()=>[...Array(19)].map(()=>gauss(r)*.014));
+ const fit=(q,e)=>{let n=0,a=0,b=0,c=0,d=0;for(let i=0;i<19;i++){const l=i/3;if(l>q+1e-6)break;const v=tr(l)+noise[i]+(e?e[i]:0);n++;a+=l;b+=v;c+=l*l;d+=l*v}const s=(n*d-a*b)/(n*c-a*a||1);return[(b-s*a)/n,s]};
+ return{draw(c,t){c.p('');c.L(x0,y1,x1,y1,.3);for(let i=0;i<=6;i++){c.L(X(i),y1,X(i),y1+5,.5);c.T(i?'10^'+i:'1',X(i),y1+22,.65,'center')}c.T('loss, log scale',x0,y0-8,.7);
+  const q=Math.max(m,.68);c.p('fit');rs.forEach((e,j)=>{const f=fit(q,e),s=f[1]+Math.sin(t*.8+j*2.4)*.0012;c.L(X(0),Y(f[0]),X(DX),Math.min(h*1.1,Y(f[0]+s*DX)),.13,.8)});const f=fit(q);c.L(X(0),Y(f[0]),X(DX),Y(f[0]+f[1]*DX),.95,1.3);
+  c.p('F');c.P([...Array(61)].map((_,i)=>[X(m+(DX-m)*i/60),Y(tr(m+(DX-m)*i/60))]),.75,1.3,[2,5]);
+  const P=10**(f[0]+f[1]*DX),R=10**tr(DX);c.C(X(DX),Y(tr(DX)),10,.95,3);c.T('what happens: '+R.toFixed(3),X(DX)+w*.05,Y(tr(DX))-20,.95,'right');
+  c.p('fit');c.C(X(DX),Y(f[0]+f[1]*DX),4,1,1);
+  c.p('m');for(let i=0;i<19;i++){const l=i/3;if(l<=q+1e-6)c.C(X(l),Y(tr(l)+noise[i]),4.5,1,1)}
+  c.L(X(m),y0,X(m),y1,.8,1);c.C(X(m),y0+18,8,.95,3);c.T('largest run so far',X(m)+14,y0+23,.8);
+  const o=P/R;c.p('fit');c.T('forecast: '+P.toFixed(3)+(Math.abs(o-1)<.08?', right':', '+(o<1?'too hopeful by ':'too gloomy by ')+Math.round(Math.abs(1-o)*100)+'%'),x0,h*.985,1)},
+ hs:()=>[{x:X(m),y:y0+18,id:'m',p:'m'},{x:X(DX),y:Y(tr(DX)),id:'F',p:'F'}],drag(id,x,y,dx,dy){if(id=='m')m=cl(m+dx/(x1-x0)*DX,.68,DX-.1);else{const v=10**cl(-(y-y0)/(y1-y0)*DY,-DY,-.3),b=10**(-al*DX);F=cl((v-b)/(1-b),0,.4)}},part:(x,y)=>x>X(m)+30?(y<Y(tr(cl((x-x0)/(x1-x0)*DX,0,DX)))?'F':'fit'):'m'}},
+
+cover(w,h,r){const H=h*.64,ar=w/H,gx=w<500?17:34,gy=Math.max(8,Math.round(gx/ar)),Q=[];for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)Q.push({x:(i+.2+.6*r())/gx*w,y:(j+.2+.6*r())/gy*H,d:1e9,n:null,f:r()*6});
+ const U=Math.sqrt(w*H),D=[],tr=[],x0=w*.07,x1=w*.95,b0=h*.72,b1=h*.93;let last=null,auto=14,fr=0;
+ const X=n=>x0+(x1-x0)*lg(n)/3,Y=g=>cl(b0+(b1-b0)*(-lg(g)-.1)/1.75,b0-14,b1),add=(x,y)=>{if(D.length>=1000)return;D.push([x,y]);let s=0;for(const q of Q){const d=hy(q.x-x,q.y-y);if(d<q.d){q.d=d;q.n=D.length-1}s+=q.d}tr.push([D.length,s/Q.length/U])};
+ for(let i=0;i<3;i++)add(r()*w,r()*H);
+ return{draw(c,t,g,fz){if(!fz&&auto&&++fr%22==0){auto--;add(r()*w,r()*H)}
+  c.p('gap');for(const q of Q){const p=D[q.n],k=1+(still?0:.03*Math.sin(t*1.3+q.f)),a=cl(.12+q.d/U*2.2,.12,.75);c.L(q.x,q.y,mix(q.x,p[0],k*.96),mix(q.y,p[1],k*.96),a,.8);c.C(q.x,q.y,1,.5,1)}
+  c.p('n');const rr=D.length>250?2:3.2;for(const p of D)c.C(p[0],p[1],rr,1,1);
+  c.p('');c.L(x0,b1,x1,b1,.3);c.P([[X(1),Y(.5)],[X(1000),Y(.5/Math.sqrt(1000))]],.6,1,[4,5]);c.T('spread evenly',X(1)+(x1-x0)*.7,Y(.5/Math.sqrt(125))-8,.75);
+  const e=tr[tr.length-1];c.p('gap');c.P(tr.map(p=>[X(p[0]),Y(p[1])]),1,1.6);c.C(X(e[0]),Y(e[1]),5,1,1);c.T('typical gap '+e[1].toFixed(3),x0,h*.985,1);c.p('n');c.T('N = '+e[0],x1,h*.985,1,'right')},
+ hs:()=>[],drag(id,x,y){auto=0;if(y>H||y<0||x<0||x>w)return;if(!last||hy(x-last[0],y-last[1])>11){last=[x,y];add(x+(r()-.5)*16,cl(y+(r()-.5)*16,0,H))}},free:1,part:(x,y)=>y>H?null:D.some(p=>hy(p[0]-x,p[1]-y)<14)?'n':'gap'}},
+
+tail(w,h,r){const K=w<500?64:130,p=[...Array(K)].map((_,k)=>(k+1)**-1.2),Z=p.reduce((a,b)=>a+b,0);p.forEach((_,i)=>p[i]/=Z);const T=p.map(q=>lg(-Math.log(1-r()*.98-.01)/q)),x0=w*.05,x1=w*.96,t0=h*.05,t1=h*.5,b0=h*.6,b1=h*.92,XD=4.2;let n=null,cur=.5,k0=Math.floor(K*(.25+.3*r())),ph=r()*6;
+ const KX=k=>x0+(x1-x0)*(k+.5)/K,KH=k=>(t1-t0)*Math.pow(p[k]/p[0],.33),NX=l=>x0+(x1-x0)*l/XD,NY=v=>mix(b1,b0,v),ev=T.map((t,k)=>[t,p[k]]).sort((a,b)=>a[0]-b[0]),loss=l=>p.reduce((a,q,k)=>a+(T[k]>l?q:0),0);
+ return{draw(c,t){cur=n??2.1+1.9*Math.sin(t*.22+ph);c.p('k');for(let k=0;k<K;k++){const on=T[k]<=cur,H=KH(k)*(on?1:1+.05*Math.sin(t*1.6+k)),X=KX(k);c.L(X,t1,X,t1-H,on?.95:.2,on?1.5:.8);if(on)c.C(X,t1-H,2,.9,1)}
+  c.R(KX(k0),t1-KH(k0),6,1);c.T(T[k0]<=cur?'this skill: learned':'this skill: not yet',KX(k0)+(KX(k0)>w*.6?-14:14),t1-KH(k0)-14,.95,KX(k0)>w*.6?'right':'left');c.p('');c.L(x0,t1,x1,t1,.25);c.T('common',x0,t1+19,.7);c.T('rare',x1,t1+19,.7,'right');
+  c.L(x0,b1,x1,b1,.3);c.T('experience, log scale',x1,b1+20,.7,'right');
+  c.p('k');const j=NX(cl(T[k0],0,XD));c.P([[x0,b0],[j,b0],[j,b1],[x1,b1]],.55,1,[4,4]);
+  c.p('loss');let v=1;const s=[[x0,b0]];for(const e of ev){if(e[0]>XD)break;const X=NX(Math.max(0,e[0]));s.push([X,NY(v)]);v-=e[1];s.push([X,NY(v)])}s.push([x1,NY(v)]);c.P(s,.95,1.4);const L=loss(cur);c.C(NX(cur),NY(L),9,1,3);c.C(NX(cur),NY(L),3,1,1);c.T(T.filter(q=>q<=cur).length+' of '+K+' skills, loss '+L.toFixed(2),x0,b1+20,1)},
+ hs:()=>[{x:NX(cur),y:NY(loss(cur)),id:'n',p:'loss'},{x:KX(k0),y:t1-KH(k0),id:'k',p:'k'}],drag(id,x){if(id=='n')n=cl((x-x0)/(x1-x0)*XD,0,XD);else k0=cl(((x-x0)/(x1-x0)*K)|0,0,K-1)},part:(x,y)=>y<h*.55?'k':'loss'}},
+
+balance(w,h,r){const x0=w*.09,x1=w*.97,y0=h*.03,y1=h*.9,a=10.2,b=13.4,nA=9,nB=12.2,X=d=>x0+(x1-x0)*(d-a)/(b-a),Y=n=>y1-(y1-y0)*(n-nA)/(nB-nA),E=1.69,Lo=(n,d)=>E+406.4*10**(-.34*n)+410.7*10**(-.28*d),six=lg(6);let C=lg(6*280e9*300e9),d=11.35+r()*.2,own=0,ph=r()*6;
+ const opt=C=>{let l=8,u=15;for(let i=0;i<50;i++){const p=l+(u-l)*.382,q=l+(u-l)*.618;Lo(C-six-p,p)<Lo(C-six-q,q)?u=q:l=p}return(l+u)/2},LV=[];for(let L=1.96;L<2.9;L*=1.022)LV.push(L);
+ const con=LV.map(L=>{const p=[];for(let i=0;i<=90;i++){const D=a+(b-a)*i/90,k=L-E-410.7*10**(-.28*D);if(k<=0)continue;const n=lg(406.4/k)/.34;if(n>nA&&n<nB)p.push([X(D),Y(n)])}return p});
+ const path=[...Array(30)].map((_,i)=>{const c=20.2+i*.19,q=opt(c);return[q,c-six-q]}).filter(p=>p[0]>a&&p[0]<b&&p[1]>nA&&p[1]<nB),kp=opt(21.3),kn=21.3-six-kp;let dd=d;
+ const rng=()=>[Math.max(a,C-six-nB),Math.min(b,C-six-nA)];
+ return{draw(c,t){const R=rng(),q=opt(C);dd=cl(own?d:q+(d-q)*Math.cos(t*.45),...R);if(!own&&0)dd=d;
+  c.p('');con.forEach((p,i)=>c.P(p,.12+.1*(i%3==0),.8));c.L(x0,y1,x1,y1,.4);c.L(x0,y0,x0,y1,.4);for(const[v,s]of[[11,'100B'],[12,'1T'],[13,'10T']])c.T(s,X(v),y1+18,.65,'center');for(const[v,s]of[[9,'1B'],[10,'10B'],[11,'100B'],[12,'1T']])c.T(s,x0-6,Y(v)+4,.65,'right');
+  c.p('D');c.T('training tokens D',x1,y1-9,.85,'right');c.p('N');c.T('parameters N',x0+8,y0+12,.85);
+  c.p('');c.P(path.map(p=>[X(p[0]),Y(p[1])]),.55,2.4);const K=[];for(let s=-1;s<=1.6;s+=.1){const D=kp+s*.27,n=kn+s*.73;if(n>nA&&n<nB)K.push([X(D),Y(n)])}c.P(K,.6,1.1,[4,5]);if(K.length)c.T('2020 advice',K[K.length-1][0]-8,K[K.length-1][1]+4,.75,'right');
+  c.p('C');c.L(X(R[0]),Y(C-six-R[0]),X(R[1]),Y(C-six-R[1]),1,1.2);c.C(X(q),Y(C-six-q),12,1,0);
+  c.p('');for(const[s,n,D,z]of[['Gopher',280e9,300e9,1],['GPT-3',175e9,300e9,1],['Chinchilla',70e9,1.4e12,0]]){c.R(X(lg(D)),Y(lg(n)),4,.9);c.T(s,X(lg(D))+(z?-10:12),Y(lg(n))+(z?5:-8),.9,z?'right':'left')}
+  c.p('C');c.C(X(dd),Y(C-six-dd),6.5,1,1);c.T('here '+Lo(C-six-dd,dd).toFixed(3)+', best on this line '+Lo(C-six-q,q).toFixed(3),x0,h*.99,1)},
+ hs:()=>{const q=opt(C);return[{x:X(dd),y:Y(C-six-dd),id:'d',p:'C'},{x:X(q),y:Y(C-six-q),id:'C',p:'C'}]},
+ drag(id,x,y,dx,dy){if(!own){own=1;d=dd}const u=dx/(x1-x0)*(b-a),v=-dy/(y1-y0)*(nB-nA);if(id=='d')d=cl(d+(u-v)/2,...rng());else{const q0=opt(C);C=cl(C+u+v,21,25);d=cl(d+opt(C)-q0,...rng())}},part:(x,y)=>x<x0+40?'N':y>y1-40?'D':'C'}},
+
+limit(w,h,r){const x0=w*.05,x1=w*.94,W=x1-x0,my=h*.31,sp=h*.26,b0=h*.7,b1=h*.93;let s=.06+r()*.14,n=2+r()*5,own=0;const X=t=>x0+W*t,T=()=>s+(1-s)/n,U=l=>x0+W*l/9;
+ return{draw(c,t,g,fz){if(!own&&!fz&&!still)n=2**(2.7+2.3*Math.sin(t*.28));const N=Math.min(Math.round(n),90),e=T(),f=(t*.35)%1;
+  const st=i=>{const y=N<2?my:my+(i/(N-1)*2-1)*sp*Math.min(1,.25+N/14);return q=>{const v=Math.min(1,q*1.6),k=v*v*(3-2*v);return[mix(X(s),X(e),q),mix(my,y,k)]}};
+  c.p('n');for(let i=0;i<N;i++){const S=st(i);c.P([...Array(15)].map((_,j)=>S(j/14)),N>40?.4:.7,.9);if(f*1>s/e){const q=cl((f*e-s)/(e-s));c.C(...S(q),N>40?1.5:2.6,1,1)}}
+  c.p('s');c.L(X(0),my,X(s),my,1,3);if(f<=s/e)c.C(X(f*e),my,6,1,1);c.C(X(s),my,9,1,3);c.L(X(s),my-sp*1.1,X(s),my+sp*1.1,.35,1,[3,5]);c.T('alone',X(0),my-14,.8);
+  c.p('n');c.L(X(e),my-sp*1.1,X(e),my+sp*1.1,1,1.4);c.C(X(e),my-sp*1.1,8,1,3);c.T('finish',X(e)+14,my-sp*1.1+5,.9);
+  c.p('');c.L(X(1),my-sp*.5,X(1),my+sp*.5,.3);c.T('one worker',X(1),my+sp*.5+20,.7,'right');c.L(x0,b1,x1,b1,.3);c.T('workers, doubling',x1,b1+19,.7,'right');
+  const M=1/s,Y=v=>mix(b1,b0,v/M);c.p('s');c.L(x0,b0,x1,b0,.7,1,[4,5]);c.T('ceiling ×'+big(M),x1,b0-8,.95,'right');
+  c.p('n');c.P([...Array(61)].map((_,i)=>[U(9*i/60),Y(1/(s+(1-s)/2**(9*i/60)))]),.95,1.4);c.C(U(Math.log2(n)),Y(1/e),6,1,1);c.T(Math.round(n)+' workers, ×'+big(1/e)+' faster',x0,b1+19,1)},
+ hs:()=>[{x:X(T()),y:my-sp*1.1,id:'T',p:'n'},{x:X(s),y:my,id:'s',p:'s'},{x:U(Math.log2(n)),y:mix(b1,b0,s/T()),id:'n',p:'n'}],
+ drag(id,x,y,dx){own=1;if(id=='T'){const v=(x-x0)/W;n=cl((1-s)/Math.max(1e-4,v-s),1,512)}else if(id=='n')n=2**cl((x-x0)/W*9,0,9);else s=cl(s+dx/W,.01,.7)},part:(x,y)=>x<X(s)+12&&y<h*.6?'s':'n'}},
+
+diverse(w,h,r){const TT=1600,H=h*.62,x0=w*.06,x1=w*.95,b0=h*.7,b1=h*.92,GA=2.39996,P=[...Array(TT)].map(()=>({x:w*r(),y:H*r()})),LE=lg(TT);let l=r()*.7,own=0,E=0,tg=[],rot=r()*6;const gap=E=>Math.min(1,1/Math.sqrt(E)+4.4*E/TT),X=v=>x0+(x1-x0)*v/LE,Y=g=>mix(b1,b0,g);
+ const lay=()=>{const R=[],cx=w/2,cy=H/2,k=Math.min(1,E/6);for(let i=0;i<E;i++){const a=i*GA+rot,q=Math.sqrt((i+.5)/E)*(E<2?0:1);R.push([cx+Math.cos(a)*q*w*.43,cy+Math.sin(a)*q*H*.43])}const m=TT/E,rad=Math.min(Math.min(w,H)*.4,.38*Math.sqrt(w*H*.55/E));tg=P.map((_,i)=>{const e=i%E,j=(i/E)|0,a=j*GA,q=Math.sqrt((j+.3)/m)*rad;return[R[e][0]+Math.cos(a)*q,R[e][1]+Math.sin(a)*q]})};
+ return{draw(c,t,g,fz){if(!own&&!fz&&!still)l=LE*(.5-.42*Math.cos(t*.2));const e=Math.max(1,Math.round(10**l));if(e!=E){E=e;lay()}const m=TT/E;
+  c.p('m');P.forEach((p,i)=>{const q=tg[i],k=still?1:.09;p.x+=(q[0]-p.x)*k;p.y+=(q[1]-p.y)*k;c.C(p.x,p.y,w<500?1:1.35,.75,1)});
+  c.p('');c.L(x0,b1,x1,b1,.3);c.L(X(lg(32)),Y(gap(32)),X(lg(32)),b1,.6,1,[3,4]);c.T('32 × 50',X(lg(32)),Y(gap(32))-12,.9,'center');
+  c.p('gap');c.P([...Array(81)].map((_,i)=>[X(LE*i/80),Y(gap(10**(LE*i/80)))]),.95,1.4);c.T('gap in a new room',x0+8,b0-8,.8);c.C(X(l),Y(gap(10**l)),9,1,3);c.C(X(l),Y(gap(10**l)),3,1,1);
+  c.p('E');c.T(E+(E>1?' rooms':' room')+' × '+(m<10?m.toFixed(1):Math.round(m))+' demos',x0,b1+20,1);c.T('more rooms, fewer repeats',x1,b1+20,.7,'right')},
+ hs:()=>[{x:X(l),y:Y(gap(10**l)),id:'E',p:'gap'}],drag(id,x,y,dx){own=1;l=id=='E'?cl((x-x0)/(x1-x0)*LE,0,LE):cl(l+dx/w*LE,0,LE)},free:1,part:(x,y)=>y>h*.66?'gap':'m'}},
+
+think(w,h,r){const Q=w<500?9:14,B=Q*8,p=[...Array(Q)].map((_,i)=>10**mix(-.12,-3.3,(i+.15+.7*r())/Q)),k=Array(Q).fill(8),x0=w*.05,x1=w*.96,y1=h*.8,y0=h*.08,X=i=>x0+(x1-x0)*(i+.5)/Q,mx=B*.36,Y=v=>y1-(y1-y0)*Math.min(v,mx)/mx,sv=k=>k.reduce((a,v,i)=>a+1-(1-p[i])**v,0),o=Array(Q).fill(0);
+ for(let n=0;n<B;n++){let b=0,j=0;p.forEach((q,i)=>{const g=q*(1-q)**o[i];if(g>b){b=g;j=i}});o[j]++}const even=sv(k),best=sv(o),s=k.slice();
+ return{draw(c,t){const bw=(x1-x0)/Q*.32;k.forEach((v,i)=>{s[i]+=(v-s[i])*.2;const n=Math.round(s[i]);c.p('k');for(let j=0;j<n&&j<mx;j++){const y=Y(j+.7),z=bw*(1+.14*Math.sin(t*2-j*.45+i));c.L(X(i)-z,y,X(i)+z,y,.35+.55*(1-p[i])**j,1.1)}c.L(X(i)-bw*1.5,Y(o[i]),X(i)+bw*1.5,Y(o[i]),1,2.4);c.C(X(i),Y(s[i])-9,6,.9,3);
+   c.p('p');const q=1-(1-p[i])**s[i],R=Math.min(bw*1.2,15);c.C(X(i),y1+24,R,.6,0);c.C(X(i),y1+24,R*Math.sqrt(q),1,1)});
+  c.p('');c.L(x0,y1,x1,y1,.3);c.p('p');c.T('easy',x0,y1+62,.75);c.T('nearly hopeless',x1,y1+62,.75,'right');
+  c.p('k');c.T('solved: yours '+sv(k).toFixed(1)+', equal '+even.toFixed(1)+', best '+best.toFixed(1)+' of '+Q,x0,h*.985,1);c.T('thick tick: best split',x1,y0-8,.75,'right')},
+ hs:()=>k.map((v,i)=>({x:X(i),y:Y(s[i])-9,id:''+i,p:'k'})),drag(id,x,y){const i=+id,v=cl((y1-y-9)/(y1-y0)*mx,0,mx),R=B-k[i];if(R<=.01){k.forEach((_,j)=>{if(j!=i)k[j]=(B-v)/(Q-1)})}else k.forEach((q,j)=>{if(j!=i)k[j]=q*(B-v)/R});k[i]=v},part:(x,y)=>y>y1?'p':'k'}},
+
+slope(w,h,r){const x0=w*.07,x1=w*.94,y0=h*.1,y1=h*.86,DX=8,o=[.08,.62],n=[.0+(-.0)+.0,.0],X=l=>x0+(x1-x0)*l/DX,Y=v=>mix(y0,y1,v);o[0]=.22+.05*r();o[1]=.62+.06*r();n[0]=o[0]-.08-.1*r();n[1]=o[1]+.12+.12*r();let pl=[0,0];
+ const str=(c,a,b,al,lw,t,f,am)=>c.P([...Array(61)].map((_,i)=>{const u=i/60;return[X(DX*u),Y(mix(a,b,u))+Math.sin(Math.PI*u*f)*Math.sin(t*3.1*f)*am]}),al,lw);
+ return{draw(c,t){pl[0]*=.985;const am=still?0:1+pl[0],ds=(n[1]-n[0])-(o[1]-o[0]),u=(o[0]-n[0])/ds,cr=u>0&&u<1&&Math.abs(ds)>.004;
+  c.p('');c.L(x0,y1+14,x1,y1+14,.3);for(let i=0;i<=8;i+=2)c.T(i?'10^'+i:'1',X(i),y1+33,.65,'center');c.T('loss, log scale',x0,y0-16,.7);
+  if(cr){c.p('x');const q=u*DX;for(let i=0;i<=q*7;i++){const v=i/7/DX,a=Y(mix(o[0],o[1],v)),b=Y(mix(n[0],n[1],v));c.L(X(i/7),a,X(i/7),b,.16,.8)}const y=Y(mix(o[0],o[1],u));c.L(X(q),y,X(q),y1+14,.6,1,[3,4]);c.C(X(q),y,11+Math.sin(t*2),1,0)}
+  c.p('o');str(c,o[0],o[1],.4,3,t,1,am);c.T('established',X(DX*.1),Y(mix(o[0],o[1],.1))+(n[0]<o[0]?28:-16),.75,'center');
+  c.p('b');str(c,n[0],n[1],1,1.6,t+1,2,am);c.C(X(0),Y(n[0]),9,1,3);c.C(X(DX),Y(n[1]),9,1,3);c.T('yours',X(DX)-16,Y(n[1])+(n[1]>o[1]?22:-14),1,'right');
+  c.p('x');const sv=(n[0]-o[0]+n[1]-o[1])/2;let s;if(cr)s=(ds>0?'yours wins beyond 10^':'yours wins only up to 10^')+(u*DX).toFixed(1);else if(Math.abs(ds)<.03&&sv>0)s='nearly parallel: saves about ×'+big(10**(sv/(o[1]-o[0])*DX))+' at every size';else s=sv>0?'yours wins at every size shown':'yours loses at every size shown';c.T(s,x0,h*.985,1)},
+ hs:()=>[{x:X(0),y:Y(n[0]),id:'0',p:'b'},{x:X(DX),y:Y(n[1]),id:'1',p:'b'}],drag(id,x,y,dx,dy){const i=+id;n[i]=cl(n[i]+dy/(y1-y0),0,1);if(n[1]<n[0]+.02)n[i]=i?n[0]+.02:n[1]-.02;pl[0]=5},part:(x,y)=>{const v=(x-x0)/(x1-x0);return Math.abs(y-Y(mix(o[0],o[1],v)))<16?'o':Math.abs(y-Y(mix(n[0],n[1],v)))<16?'b':'x'}}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:false,foc:null,on:0,m:null,mode:Math.random()*4|0});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[e.length-1].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=touch?30:22;if(v<R&&v<bd){bd=v;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&(pick(x,y,1)||this.pl.free&&y<this.h*.62))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);l=[x,y];this.kick()}}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key],H=this.pl.hs();if(k){e.preventDefault();if(H.length){const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1]+(this.id=='think'?0:0),...k)}else this.pl.drag('*',Math.random()*this.w,Math.random()*this.h*.6,0,0);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=false;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;this.g=still?1:Math.min(1,this.g+dt/2.2);if(!this.fz&&!still)this.t+=dt;
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k)=>{const md=me.mode;if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e);if(m&&!me.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)},
+   T(s,a,b,al,q){st(al);const f='italic 14px Lora,Georgia,serif',P=String(s).split(/\^([\d.]+)/);x.font=f;x.textAlign='left';let o=0;const seg=P.map((v,i)=>{x.font=i%2?f.replace(14,11):f;const z=[v,o,i%2?-6:0,x.font];o+=x.measureText(v).width;return z});a-=q=='center'?o/2:q=='right'?o:0;a=cl(a,2,Math.max(2,w-o-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);seg.forEach(z=>{x.font=z[3];x.strokeText(z[0],a+z[1],b+z[2])});x.restore();seg.forEach(z=>{x.font=z[3];x.fillText(z[0],a+z[1],b+z[2])})}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`).join('');
+const FIG={};LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});FIG[l.id]=new Fig(s,l.id,l.law,l.hint)});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['history','Three papers','三篇论文'],['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: concepts sit on a power law ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,S=null,on=1,t=0,g=still?1:0,last=0,raf=0,al=.55+Math.random()*.4,av=0,goal=al,held=0,ink=[],m=null;
+ const sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+ const add=(id,cls,a,b,say)=>{const e=document.createElement('button');e.className='n '+cls;e.innerHTML=a+`<span class="cn">${b}</span>`;box.append(e);const n={id,cls,b:e,x:0,y:0,f:Math.random()*9,jx:Math.random()-.5,jy:Math.random()-.5,say};N.push(n);return n};
+ LV.forEach(l=>add(l[0],'l',l[1],l[2],l[3]));LABS.forEach(l=>add(l.id,'k',l.n,l.c,l.lead));sh(TO).forEach(l=>add(l[0],'f',l[1],l[2],[l[1]+': '+LABS.filter(q=>q.to.includes(l[0])).map(q=>q.n.toLowerCase()).join(', ')+'.',l[2]+'：'+LABS.filter(q=>q.to.includes(l[0])).map(q=>q.c).join('、')]));
+ const by=Object.fromEntries(N.map(n=>[n.id,n]));LABS.forEach(l=>{l.lv.forEach(v=>E.push([by[v],by[l.id]]));l.to.forEach(v=>E.push([by[l.id],by[v]]))});const ED=E.map(e=>({a:e[0],b:e[1],f:Math.random()*9,d:Math.random()*.5}));
+ const V=N.filter(n=>n.cls=='l'),K=N.filter(n=>n.cls=='k'),Fd=N.filter(n=>n.cls=='f');
+ const cy=u=>{const s=1+u*14;return s**-al},sm=()=>w<820;
+ const near=n=>{const s=new Set([n]);ED.forEach(e=>{if(e.a==n)s.add(e.b);if(e.b==n)s.add(e.a)});return s};
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const at=u=>sm()?[w*(.16+.62*cy(u)),h*(.04+.92*u)]:[w*(.07+.85*u),h*(.7-.6*cy(u))];
+ const curve=u=>sm()?at(u):[w*(.07+.85*u),h*(.7-.6*cy(u))];
+ const place=()=>{const b=box.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);w=b.width;h=b.height;cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);N.forEach(n=>n.w2=n.b.offsetWidth/2);kick()};
+ // the curve falls downward on screen: loss is high at the left
+ const pos=n=>{const wv=still?0:1;if(n.cls=='k'){const i=K.indexOf(n),u=i/(K.length-1),p=sm()?at(u):[w*(.07+.85*u),h*(.68-.6*cy(u))];return p}
+  if(n.cls=='l'){const i=V.indexOf(n);return[w*(.3+.155*i)+n.jx*30+Math.sin(t*.4+n.f)*5*wv,h*(.09+.045*(i%2))+n.jy*14+Math.cos(t*.5+n.f)*4*wv]}
+  const i=Fd.indexOf(n);return[w*(.12+.19*i)+n.jx*40+Math.sin(t*.35+n.f)*5*wv,h*.93+n.jy*12+Math.cos(t*.45+n.f)*3*wv]};
+ K.forEach((n,i)=>{let y=0,mv=0;n.b.onpointerdown=e=>{y=sm()?e.clientX:e.clientY;mv=0;held=n;n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(held!=n)return;const c=sm()?e.clientX:e.clientY,d=c-y;y=c;mv+=Math.abs(d);const u=Math.max(.12,i/(K.length-1));goal=cl(goal-d/(sm()?w*.5:-h*.5)*2.2*(sm()?1:1)/(.6+Math.log(1+u*14)*.35),.12,1.7);kick()};n.b.onpointerup=n.b.onpointercancel=()=>{held=0;n.moved=mv>5};n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ N.forEach(n=>{n.b.onpointerenter=()=>{if(!held)focus(n)};n.b.onpointerleave=()=>{if(!held)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null)});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){goal=.3+Math.random()*1.1;av=(Math.random()-.5)*14;g=0;kick()}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>10&&ink.length<50)ink.push({x:X,y:Y,k:.3+Math.random()*1.5,s:.6+Math.random()*1.6,l:1,q:0,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);if(still)al=goal;else{av+=((goal+Math.sin(t*.5)*.03-al)*38-av*6)*dt;al+=av*dt}x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  x.globalAlpha=S?.35:.9;x.lineWidth=1.2;x.beginPath();const q=1-(1-g)**3;for(let i=0;i<=120*q;i++){const u=i/120,p=sm()?at(u):[w*(.07+.85*u),h*(.68-.6*cy(u))+16];i?x.lineTo(...p):x.moveTo(...p)}if(!sm())x.stroke();
+  N.forEach(k=>{const p=pos(k);k.x=cl(p[0],k.w2,w-k.w2);k.y=p[1];k.b.style.left=k.x+'px';k.b.style.top=k.y+'px'});
+  if(!sm())ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,dn=b.y>a.y?1:-1,y0=a.y+dn*18,y1=b.y-dn*18,k=Math.max(30,Math.abs(y1-y0)*.55)*dn,wv=still?0:Math.sin(t*.6+e.f)*12,P=s=>{const i=1-s;return[i*i*i*a.x+3*i*i*s*(a.x+wv)+3*i*s*s*(b.x-wv)+s*s*s*b.x,i*i*i*y0+3*i*i*s*(y0+k)+3*i*s*s*(y1-k)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.2;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();if(u>=1&&!still){x.globalAlpha=S?(f?.9:.04):.4;x.beginPath();x.arc(...P((t*.1+e.f)%1),1.4,0,TAU);x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.5;i.q+=i.s*.02;i.p.push([i.x+i.q*60,i.y+70*(1-(1+i.q*3)**-i.k)]);x.globalAlpha=.25*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;last=0;if(on)kick()});io2.observe(box);document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
