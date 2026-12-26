@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strong logical thinking</title>
+<meta name="claude:search" content="An interactive atlas of logical thinking: 23 ideas from definition and deduction to paradox and self-correction, each with one full-screen drawing you drag until its law appears, plus a picture index of 72 terms. Opens on a ring of Bezier threads joining the ideas. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:70px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,"Songti SC","Noto Serif SC",serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:12px 28px 0;pointer-events:none;background:linear-gradient(#fff 80%,#fff0)}
+header a{color:var(--ink);pointer-events:auto;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 12px #fff}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:1vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:0;line-height:1.32;white-space:nowrap;width:200px}
+nav i{display:block;height:10px}
+nav:hover,nav:focus-within,nav.on{width:240px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+header,nav,.fig,#net{user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:12px;bottom:8px;font-size:18px;color:var(--mid);background:#ffffffd9;padding:10px}nav.on{padding-left:18px;padding-bottom:60px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Strong logical thinking</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:640px;display:flex;flex-direction:column}
+#net{position:relative;flex:1}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;white-space:nowrap;padding:5px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;line-height:1.2;transform:translate(-50%,-50%);text-align:center}
+.n.r{transform:translate(0,-50%);text-align:left}.n.l{transform:translate(-100%,-50%);text-align:right}
+.n.f{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif;background:radial-gradient(closest-side,#fff 60%,#fff0)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;line-height:1.2}
+#say{min-height:50px;color:var(--mid);max-width:900px}
+</style>
+<section id="overview">
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+#terms{display:flex;flex-direction:column;gap:12px;min-height:100svh}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:4px 10px;align-content:space-between;flex:1}
+#grid button{display:grid;justify-items:center;align-content:start;gap:0;font-size:14px;line-height:1.2;color:var(--mid);padding:2px 0;transition:opacity .5s,color .4s}
+#grid svg{width:78px;height:52px}#grid:hover button{opacity:.42}#grid button:hover,#grid button:focus-visible{opacity:1!important;color:#111}
+#grid .cn{margin:0;font-size:13px;line-height:1.2}
+svg.g{fill:none;stroke:#111;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+svg.g .d{fill:#111;stroke:none}svg.g .h{stroke-dasharray:2.5 3;opacity:.7}svg.g text{fill:#111;stroke:none;font:italic 15px Lora,Georgia,serif;text-anchor:middle}
+@keyframes ink{from{stroke-dasharray:0 90}to{stroke-dasharray:90 0}}@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.35)}}
+#grid button:hover .s,.term .s{animation:ink 1.3s ease-out}#grid button:hover .d,.term .d{animation:pop .9s;transform-box:fill-box;transform-origin:center}
+#tsay{min-height:76px;color:var(--ink);max-width:980px}
+</style>
+<section id="terms">
+  <div><h2>Every term, one picture<span class="cn">一词一图</span></h2></div>
+  <div id="grid"></div>
+  <div id="tsay" aria-live="polite"></div>
+</section>
+
+<style>
+.lab{height:100vh;height:100svh;min-height:720px;padding:0;overflow:hidden}
+.fig{position:absolute;inset:0 calc(var(--tw) + 40px) 0 0;display:flex;flex-direction:column;padding:var(--head) 0 0 34px;--tw:clamp(360px,31vw,470px)}
+.txt{position:absolute;right:36px;top:0;bottom:0;width:clamp(360px,31vw,470px);display:flex;flex-direction:column;gap:13px;padding:66px 0 16px;justify-content:center}
+.lab.flip .fig{inset:0 0 0 calc(var(--tw) + 40px);padding:var(--head) 34px 0 0}.lab.flip .txt{right:auto;left:42px}
+.lab.up .txt{justify-content:flex-start;padding-top:12vh}.lab.low .txt{justify-content:flex-end;padding-bottom:7vh}
+.zh .lab .txt{justify-content:center;padding:66px 0 12px;gap:9px}
+.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:98px;color:var(--mid);font-style:italic;max-width:720px;padding:8px 0 10px}.cap.law{color:var(--ink);font-style:normal}
+.zh .cap{min-height:150px}.cap .cn{font-style:normal}
+.lead{font-weight:500}.lead .cn{font-weight:400;color:#111}
+.eq{font-style:italic;font-size:18px;line-height:1.6}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.facets{display:flex;flex-wrap:wrap;gap:0 16px;font-size:18px}.facets button{color:var(--soft);padding:4px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.terms{display:flex;flex-wrap:wrap;gap:0 14px;font-style:italic;font-size:15px}.terms button{color:var(--soft);padding:3px 0}.terms button:hover{color:var(--hot)}.terms button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .5s}.panes>.on{visibility:visible;opacity:1}
+.term{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:start}.term svg{width:84px;height:56px;margin-top:4px}.panes>div:not(.on) *{animation:none}
+.src{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0;}h1{font-size:36px}#cn{width:64px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:12px;padding:var(--head) 20px 48px}
+ .fig,.lab.flip .fig{position:static;padding:0}.txt,.lab .txt,.lab.flip .txt,.zh .lab .txt{position:static;width:auto;padding:0;gap:12px}
+ .fig .stage{flex:none;height:min(60vh,470px)}.cap,.zh .cap{min-height:0}
+ .facets button,.terms button{padding:9px 0}.n{font-size:14px}.n.f{display:none}#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+}
+@media(min-width:861px) and (max-height:800px){.zh .lab .cn{font-size:13.5px;line-height:1.45}}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:30px;align-content:center;padding-bottom:50px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 44px}.three>div,.moves>div{display:grid;gap:5px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 56px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}.five>div{display:grid;gap:6px;align-content:start}
+.when{color:var(--mid);font-style:italic}
+@media(max-width:1000px){.five{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:860px){.three,.moves,.five{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>Five words to keep<span class="cn">最精简的骨架</span></h2><p>If everything else is forgotten, these five remain. The first three make one act of thinking. The fourth carries it elsewhere. The fifth repairs it.</p><p class="cn">忘掉其余一切，仍要留下这五个词。前三个完成一次思考，第四个把它带到别处，第五个修正它。</p></div>
+  <div class="five">
+    <div><h3>Precision<span class="cn">精确</span></h3><p>Say exactly what you mean, and where it stops being true.</p><p class="cn">准确说出你的意思，以及它在哪里不再成立。</p><p class="when">Missing it, people argue about different things.<span class="cn">缺了它，人们争论的不是同一件事。</span></p></div>
+    <div><h3>Reasoning<span class="cn">推理</span></h3><p>Move only as far as the evidence can carry you.</p><p class="cn">证据能带你走多远，就只走多远。</p><p class="when">Missing it, facts pile up and lead nowhere.<span class="cn">缺了它，事实堆积如山却得不出结论。</span></p></div>
+    <div><h3>Rigour<span class="cn">严谨</span></h3><p>Try to break the conclusion before someone else does.</p><p class="cn">在别人动手之前，先试着推翻自己的结论。</p><p class="when">Missing it, sounding right replaces being right.<span class="cn">缺了它，“听起来对”就取代了“真的对”。</span></p></div>
+    <div><h3>Abstraction<span class="cn">抽象</span></h3><p>Find the structure, then solve every problem that has it.</p><p class="cn">找到结构，就解决了所有拥有它的问题。</p><p class="when">Missing it, each problem is new again.<span class="cn">缺了它，每个问题都要从头来过。</span></p></div>
+    <div><h3>Meta-reasoning<span class="cn">元推理</span></h3><p>Ask whether this was the right question, asked the right way.</p><p class="cn">问一问：这是不是对的问题，问法对不对。</p><p class="when">Missing it, you go very fast in the wrong direction.<span class="cn">缺了它，你会在错误的方向上飞快前进。</span></p></div>
+  </div>
+  <div><h2>What they share<span class="cn">共同的本质</span></h2><p>Every figure here does the same thing in a different costume: it rules possibilities out. A definition removes objects, a premise removes worlds, evidence removes explanations, an invariant removes routes. To think logically is to know exactly what you have excluded, and to claim nothing more.</p><p class="cn">这里的每个图形都换着装束做同一件事：排除可能性。定义排除对象，前提排除世界，证据排除解释，不变量排除路径。逻辑思考，就是清楚自己排除了什么，并且不多说一句。</p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move first, then the situation where it earns its keep.</p><p class="cn">先说动作，再说它在什么情形下值得用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Three questions small enough to test<span class="cn">三个小到可以检验的研究问题</span></h2><p>Each takes one idea from this page into AI, with a result that could prove it wrong.</p><p class="cn">每个问题都把本页的一个想法带进 AI，并且有可能被结果推翻。</p></div>
+  <div class="three">
+    <div><h3>Does a robot know its assumptions?<span class="cn">机器人知道自己的假设吗？</span></h3><p>Train a policy, then ask a model to list what it relies on: friction, lighting, object weight. Break each one in simulation. Score the list by how well it predicts which breaks matter.</p><p class="cn">训练一个策略，再让模型列出它依赖的条件：摩擦、光照、物体重量。在仿真中逐个打破，看这份清单能否预测哪些会出问题。</p><p class="when">Fails if the list is no better than a random one.<span class="cn">若清单不比随机更好，则不成立。</span></p></div>
+    <div><h3>Can a test be chosen for surprise?<span class="cn">能否按“意外”来选检验？</span></h3><p>Give an agent two causal stories of a scene. Let it choose one push. Compare choosing for confirmation, at random, and for the largest expected disagreement between the two.</p><p class="cn">给智能体同一场景的两种因果解释，让它只推一次。比较三种选法：求证实、随机、选两种解释分歧最大的那次。</p><p class="when">Fails if random pushes learn as fast.<span class="cn">若随机推动学得一样快，则不成立。</span></p></div>
+    <div><h3>Where should the check go?<span class="cn">检查该放在哪里？</span></h3><p>In a ten-step plan, allow a verifier to look only twice. Compare evenly spaced checks with checks placed right after the least certain steps, at equal cost.</p><p class="cn">在十步计划中，只允许验证器看两次。成本相同，比较均匀放置与放在最没把握的步骤之后，哪个更好。</p><p class="when">Fails if the model’s doubt does not match its errors.<span class="cn">若模型的不确定与其错误不相符，则不成立。</span></p></div>
+  </div>
+  <div><h2>Fields behind the page<span class="cn">对应学科</span></h2></div>
+  <div class="three" id="fields"></div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Written 25 December 2026. The framework of five layers comes from the reader’s own notes, not from a standard textbook. Five things in the notes were changed: deduction is defined by necessity, not by “general to particular”; “rain means the ground may be wet” is no longer an example of implication; analogy appears once; confirmation bias is treated as a bias of attention; a hidden assumption is an error only when false. Paper results were checked against their abstracts. Encyclopedia links are for further reading. Drawings are small computed models, and the ice cream data are simulated. Threads, essence and open questions are this page’s reading.</p><p class="cn">写于 2026 年 12 月 25 日。五层框架来自读者自己的笔记，而非某本标准教材。笔记中有五处作了修改：演绎以“必然性”定义，而不是“从一般到具体”；“下雨意味着地面可能变湿”不再作为蕴含的例子；类比只出现一次；确认偏误归为注意力偏差；隐含假设只有为假时才算错误。论文结论已对照摘要核实，百科链接供延伸阅读。图形都是真实计算的小模型，冰淇淋数据为模拟。连线、本质与开放问题是本页的解读。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const go=(id)=>document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'});
+
+/* ---------- content ---------- */
+const FAC=[['Meaning','含义'],['Example','经典例子'],['Why it holds','为什么成立'],['Essence','本质'],['In AI','与 AI 的联系'],['Reuse','复用与迁移'],['Open question','可创新']];
+const FAM=[
+['rep','Represent','表征','Say exactly what is being discussed, and how the pieces relate.','说清楚在谈什么，以及各部分之间是什么关系。'],
+['rea','Reason','推理','Move from what is known to something new.','从已知走向未知。'],
+['eva','Evaluate','检验','Ask whether the conclusion deserves belief, and how much.','问结论值不值得相信，该信几分。'],
+['abs','Abstract','抽象','Drop the surface. Keep the structure that decides the problem.','去掉表面，留下决定问题的结构。'],
+['met','Meta-reason','元推理','Turn the same tools on your own thinking.','把同一套工具用在自己的思考上。']];
+const SEP='https://plato.stanford.edu/entries/',AX='https://arxiv.org/abs/';
+const LABS=[
+{id:'define',n:'Definition',nc:'概念与定义',fam:'rep',
+lead:['A definition is a border. Every condition you add shuts something out.','定义是一条边界。每加一个条件，就有东西被挡在外面。'],
+eq:'square = { q : <span data-p="s">sides equal</span> ∧ <span data-p="a">angles equal</span> }',
+hint:['Drag either line to loosen or tighten a condition.','拖动任一条线，放宽或收紧条件。'],
+law:['Tighten one condition and the class shrinks but still holds impostors: rhombuses on one edge, rectangles on another. Only both together leave the squares in the corner. Each condition is necessary; the pair is sufficient.','只收紧一个条件，类会变小，但仍混着冒充者：一边是菱形，一边是矩形。两个条件一起，才只剩角落里的正方形。每个条件都必要，合起来才充分。'],
+f:[['A concept is a way of grouping. A definition states the test for membership, so that two people sort the same things the same way.','概念是一种归类方式。定义给出归入的检验标准，让两个人能把同样的东西分到同一类。'],
+['“Man is a featherless biped.” As the ancient story goes, Diogenes answered with a plucked chicken: the definition was too wide.','“人是没有羽毛的两足动物。”相传第欧根尼拿来一只拔了毛的鸡：定义太宽了。'],
+['Conditions joined by “and” are intersections of sets, and an intersection is never larger than its parts. So more content always means fewer or equal members.','用“且”连接的条件就是集合求交，交集不会大于任何一部分。所以内涵越多，外延只会更小或不变。'],
+['To define is to choose which differences count. Everything else is allowed to vary.','下定义，就是选择哪些差别算数，其余都允许变化。'],
+['A classifier learns a border from examples instead of stating it. Label guidelines are the definition; when annotators disagree, the definition is often what is broken.','分类器从样本中学边界，而不是写出边界。标注规范就是定义；标注者意见不一时，出问题的往往是定义。'],
+['Test any definition from both sides: find a case it wrongly admits, then one it wrongly refuses. Works for contracts, API types, metrics and research scope.','从两侧检验定义：找一个误放进来的，再找一个误挡在外的。适用于合同、接口类型、评测指标和研究范围。'],
+['Many real concepts have fuzzy borders. Can a model report “the definition does not decide this case” instead of forcing a label?','许多真实概念边界模糊。模型能否报告“定义无法判定此例”，而不是硬贴标签？']],
+src:[['SEP: Definitions',SEP+'definitions/']]},
+{id:'scope',n:'Scope',nc:'命题、假设与适用范围',fam:'rep',
+lead:['True everywhere you looked is not true everywhere.','在你看过的地方都成立，不等于处处成立。'],
+eq:'<span data-p="a">α + β + γ</span> = <span data-p="f">180°</span> + <span data-p="e">area / R²</span> (in radians)',
+hint:['Drag the corners of the triangle across the sphere.','在球面上拖动三角形的三个顶点。'],
+law:['Keep the triangle small and its angles add up to almost 180°. Spread it out and the sum climbs. The rule was never wrong; it carried a silent assumption, that the surface is flat. The excess is exactly the area covered.','三角形很小时，内角和几乎是 180°；把它张大，和就上升。规则没有错，只是带着一个没说出口的假设：表面是平的。多出来的部分，正好等于覆盖的面积。'],
+f:[['A proposition can be true or false. Its premises are what you state; its assumptions are what you forget to state; its scope is where they all hold.','命题可以判断真假。前提是你说出来的，假设是你忘了说的，适用范围是它们都成立的地方。'],
+['“The angles of a triangle add up to 180°.” True on paper. A ship sailing from the pole to the equator, a quarter turn along it and back makes three right angles: 270°.','“三角形内角和 180°。”纸上成立。从极点航行到赤道，沿赤道走四分之一圈再返回，得到三个直角：270°。'],
+['The flat proof uses one parallel line through a point. On a sphere there are none, so the step fails. Girard’s theorem says what replaces it: sum = 180° + area / R².','平面证明用到“过一点有一条平行线”。球面上没有平行线，这一步就断了。吉拉尔定理给出替代：内角和 = 180° + 面积 / R²。'],
+['An assumption is a condition that never varied in your experience, so you did not notice it was one.','假设，是在你的经验中从未变化过的条件，所以你没意识到它是条件。'],
+['A trained model’s scope is its training distribution. Distribution shift is this sphere: the rule is unchanged, the surface under it is not.','模型的适用范围就是训练分布。分布偏移就像这个球面：规则没变，脚下的表面变了。'],
+['Write every claim as “if these hold, then”. Then push one condition to its extreme and see whether the claim bends. Use it for papers, benchmarks and system limits.','把每个结论写成“若这些成立，则……”，再把一个条件推到极端，看结论是否变形。可用于论文、基准测试和系统上限。'],
+['Can a model list the assumptions its answer rests on, and can we score the list by breaking each one?','模型能否列出答案所依赖的假设？能否通过逐个打破来给这份清单打分？']],
+src:[['Invariant Risk Minimization',AX+'1907.02893']]},
+{id:'conditions',n:'Conditions',nc:'充分、必要与蕴含',fam:'rep',
+lead:['“If” is a circle inside a circle.','“如果……那么”，就是一个圆落在另一个圆里。'],
+eq:'<span data-p="A">A</span> → <span data-p="B">B</span> &nbsp;⇔&nbsp; <span data-p="A">A</span> ⊆ <span data-p="B">B</span> &nbsp;⇔&nbsp; ¬<span data-p="B">B</span> → ¬<span data-p="A">A</span>',
+hint:['Drag a circle, or pull its rim. Watch the relation change its name.','拖动圆，或拉它的边缘，看关系如何改名。'],
+law:['Subsumption, implication, equivalence and exclusion are one picture in different positions. Inside means sufficient; around means necessary; both at once means equivalent; apart means exclusive. One ringed case in A but outside B is enough to break “if A then B”.','包含、蕴含、等价、互斥是同一幅图的不同位置。在里面是充分，在外面包着是必要，互相包含是等价，分开是互斥。只要有一个带圈的点在 A 内却在 B 外，“若 A 则 B”就破了。'],
+f:[['A is sufficient for B when A never comes without B. B is then necessary for A. The same fact, read from two ends.','只要有 A 就一定有 B，A 就是 B 的充分条件，同时 B 是 A 的必要条件。同一件事，从两头读。'],
+['Divisible by 4 is sufficient for even, not necessary: 6 is even too. Rain and wet ground is looser: under a roof the ground stays dry, so “rain → wet” needs an extra condition.','能被 4 整除是偶数的充分条件，但不必要：6 也是偶数。“下雨与地湿”更松：屋檐下仍是干的，所以还缺一个条件才算蕴含。'],
+['A → B only forbids one case: A true, B false. Forbidding “in A, outside B” is the same as forbidding “outside B, in A”. That is why the contrapositive is equivalent and the converse is not.','A → B 只禁止一种情况：A 真 B 假。禁止“在 A 内、B 外”，与禁止“在 B 外、A 内”是一回事。所以逆否命题等价，逆命题不等价。'],
+['Implication is not about time or cause. It is about which combinations are allowed to exist.','蕴含不讲时间，也不讲因果，只讲哪些组合允许存在。'],
+['Models trained on “A is B” often fail to answer “B is A”. In one test GPT-4 named a celebrity’s parent 79% of the time, but the child from the parent only 33%.','模型学过“A 是 B”，却常答不出“B 是 A”。有测试中，GPT-4 由名人说出父母的正确率为 79%，由父母反推名人只有 33%。'],
+['When someone says “you need X”, ask: necessary or sufficient? Most failed plans treat a necessary step as if it were enough.','别人说“你需要 X”时，问一句：是必要还是充分？许多失败的计划，都把必要条件当成了充分条件。'],
+['Reversal fails because text is stored in a direction. Which training signal would make a model store the relation instead of the sentence?','反向失败，是因为文本按方向存储。什么训练信号能让模型存下关系，而不是句子？']],
+src:[['SEP: Necessary and sufficient conditions',SEP+'necessary-sufficient/'],['Reversal Curse',AX+'2309.12288']]},
+{id:'cause',n:'Cause',nc:'相关与因果',fam:'rep',
+lead:['Hold the hidden thing still, and the false link lets go.','按住那个隐藏的东西，虚假的联系就松开了。'],
+eq:'corr(<span data-p="i">ice cream</span>, <span data-p="i">drowning</span>) > 0, &nbsp;corr( · | <span data-p="t">heat</span>) ≈ 0',
+hint:['Drag the two ends of the heat band below. Make it narrow.','拖动下方温度区间的两端，把它收窄。'],
+law:['Across all days, more ice cream goes with more drowning. Among days equally hot, the link almost disappears. Neither causes the other; heat moves both. The data here are simulated so that this is true by construction.','把所有日子放在一起，冰淇淋越多，溺水越多。只看同样热的日子，联系几乎消失。两者互不为因，是气温同时推动了它们。这里的数据是模拟的，按此规律生成。'],
+f:[['Correlation: two things vary together. Causation: changing one would change the other. The second is a claim about an action you may never have taken.','相关：两者一起变化。因果：改变一个，另一个就会变。后者说的是一个你可能从未做过的动作。'],
+['Ice cream and drowning, with heat behind both. Banning ice cream would save no swimmer.','冰淇淋与溺水，背后都是气温。禁掉冰淇淋，救不了一个游泳的人。'],
+['If heat causes both, then given heat they are independent, so the correlation inside a thin band goes to zero. Beware the reverse: fixing a common effect can create a link that was not there.','若气温是共同原因，给定气温后两者独立，窄区间内相关趋于零。注意反面：固定一个共同结果，反而会制造出本不存在的联系。'],
+['Seeing is not doing. A cause is what still works when you reach in and set it by hand.','看见不等于做到。原因，是你亲手去设定它时，仍然起作用的那个东西。'],
+['Models learn shortcuts: whatever correlates in training. The CLadder benchmark, with 10,000 formal causal questions, was reported as highly challenging for language models.','模型会学捷径：训练中什么相关就用什么。含一万道形式化因果题的 CLadder 基准，据作者报告对语言模型非常困难。'],
+['Before acting on a pattern, ask three things: could it be reversed, could a third thing drive both, could the sample have been selected?','依据规律行动前，问三件事：会不会反了？会不会有第三者？样本是不是被挑过？'],
+['Can an agent choose the one intervention that best separates two causal stories, instead of collecting more of the same data?','智能体能否选出最能区分两种因果解释的那一次干预，而不是继续收集同样的数据？']],
+src:[['SEP: Causal models',SEP+'causal-models/'],['CLadder',AX+'2312.04350']]},
+{id:'depend',n:'Dependency',nc:'依赖、整体与时序',fam:'rep',
+lead:['Not every delay is late. Only the longest chain sets the end.','不是每次拖延都会误期，只有最长的那条链决定终点。'],
+eq:'start(j) = max <span data-p="b">finish(i)</span>, &nbsp;<span data-p="s">slack</span> = latest − earliest',
+hint:['Drag the right end of any bar to make a task longer or shorter.','拖动任一条的右端，让任务变长或变短。'],
+law:['Stretch a grey bar and nothing happens until its dotted slack runs out. Then the dark chain jumps to a new route, and that task suddenly matters. Importance belongs to a position in the structure, not to the task itself.','拉长灰条，在虚线余量用完前什么都不会发生；一旦用完，深色链突然换道，这个任务立刻变得关键。重要性属于结构中的位置，而不属于任务本身。'],
+f:[['B depends on A when B cannot proceed without A. Part and whole is different: a wheel is in a car, yet a wheel does not wait for a car.','没有 A，B 就无法进行，这叫 B 依赖 A。局部与整体不同：车轮在汽车里，但车轮并不等待汽车。'],
+['Building a product: hardware and software run side by side, but testing waits for whichever comes last.','做一个产品：硬件和软件并行推进，但测试要等最后完成的那一个。'],
+['A task starts when its last prerequisite ends, a maximum. A maximum ignores every input but the largest, which is why slack exists. This is the critical path method.','任务在最后一个前置完成时开始，这是取最大值。最大值只看最大的输入，忽略其余，所以才有余量。这就是关键路径法。'],
+['Order in time is weaker than dependency, and dependency is weaker than cause. “After” does not mean “because”.','时间先后弱于依赖，依赖又弱于因果。“在之后”不等于“因为”。'],
+['A computation graph is a dependency graph. Parallel hardware shortens everything except the longest chain, and step-by-step generation is one long chain.','计算图就是依赖图。并行硬件能缩短一切，除了最长的那条链；而逐步生成恰好是一条长链。'],
+['Draw arrows before making plans. Improve only what lies on the longest path. Works for schedules, compilers, proofs and course prerequisites.','先画箭头，再做计划，只优化最长路径上的东西。适用于排期、编译器、证明和课程先修。'],
+['How much of a reasoning chain truly depends on the step before it, and could the rest be thought in parallel?','一条推理链里，有多少步真的依赖上一步？其余的能否并行思考？']],
+src:[['SEP: Mereology (parts and wholes)',SEP+'mereology/']]},
+
+{id:'deduce',n:'Deduction',nc:'演绎与推理规则',fam:'rea',
+lead:['Truth flows forward. Falsehood flows back.','真向前流，假向后流。'],
+eq:'<span data-p="t">P, P→Q ⊢ Q</span> &nbsp;and&nbsp; <span data-p="f">¬Q, P→Q ⊢ ¬P</span>',
+hint:['Lift a shape to call it true. Push it down to call it false.','把一个图形往上拖表示为真，往下拖表示为假。'],
+law:['Lift “rectangle” and everything after it rises; “square” stays unknown. Push “rectangle” down and everything before it falls; the rest stays unknown. Lift one and push down a later one, and the chain cannot hold: something you assumed must go. That is proof by contradiction.','把“矩形”抬起，它后面的全都升起，“正方形”仍未知。把“矩形”压下，它前面的全都落下，其余仍未知。若抬起一个又压下它后面的一个，链条就撑不住：你假设的东西必有一个要放弃。这就是反证法。'],
+f:[['An inference is deductive when true premises leave no room for a false conclusion. “From general to particular” is only a common case, not the definition.','前提全真时，结论不可能为假，这才是演绎。“从一般到具体”只是常见情形，并不是定义。'],
+['All men are mortal. Socrates is a man. So Socrates is mortal. Two links of a chain, joined.','人都会死，苏格拉底是人，所以苏格拉底会死。把链条的两环接在一起。'],
+['Every link forbids “left true, right false”. If the left is true the right must be. If the right is false the left must be. If the left is false, nothing follows, which is where most errors live.','每一环都禁止“左真右假”。左真则右必真，右假则左必假；而左假时什么也推不出，大多数错误就出在这里。'],
+['Deduction adds no new facts. It shows what you had already agreed to.','演绎不增加新事实，只让你看到自己早已同意了什么。'],
+['Language models imitate steps. Adding one irrelevant clause to a school maths problem cut accuracy by up to 65% in one study, which a rule-follower would not notice.','语言模型在模仿步骤。有研究发现，往小学数学题里加一句无关的话，正确率最多下降 65%；真正按规则推理就不会受影响。'],
+['To prove, push truth forward from what you know. To debug, push falsehood backward from what broke. The second is usually faster.','要证明，就从已知把真往前推；要排错，就从故障把假往回推。后者通常更快。'],
+['Pair a fluent model that proposes steps with a small checker that only accepts valid ones. How weak can the checker be and still help?','让流畅的模型提出步骤，让小型检查器只放行有效的。检查器最弱可以弱到什么程度仍然有用？']],
+src:[['GSM-Symbolic',AX+'2410.05229'],['SEP: Classical logic',SEP+'logic-classical/']]},
+{id:'induce',n:'Induction',nc:'归纳',fam:'rea',
+lead:['A thousand white swans make a habit. One black swan ends a law.','一千只白天鹅养成一种习惯，一只黑天鹅终结一条定律。'],
+eq:'<span data-p="n">P(next is white) = (n+1)/(n+2)</span>, &nbsp;<span data-p="u">P(all N white) = (n+1)/(N+1)</span>',
+hint:['Drag the dot to see more swans. Move the black swan earlier or later.','拖动圆点看更多天鹅，再把黑天鹅往前或往后移。'],
+law:['Confidence in the next swan rises almost at once. Confidence that all 400 are white climbs only in step with how many you have checked. When the black swan arrives, the first barely moves and the second drops to zero and stays there.','对“下一只是白的”的信心几乎立刻升高；对“400 只全是白的”的信心，只随检查过的比例慢慢爬升。黑天鹅出现时，前者几乎不动，后者跌到零，再不回升。'],
+f:[['Induction goes from cases seen to cases unseen. It can be strong or weak, but never certain.','归纳从见过的走向没见过的。它有强弱之分，但永远不确定。'],
+['Europeans took “all swans are white” for granted until black swans were met in Australia.','欧洲人曾理所当然地认为天鹅都是白的，直到在澳大利亚见到黑天鹅。'],
+['Hume’s problem: induction trusts that the future resembles the past, and the only support for that is past success, which is itself induction. Laplace’s rule here needs a starting assumption too: every mixture equally likely.','休谟问题：归纳相信未来像过去，而支持这一点的只有过去的成功，这本身又是归纳。图中的拉普拉斯规则也需要起始假设：各种比例同等可能。'],
+['Prediction and law are different purchases. A few cases buy the first; only all cases, or a mechanism, buy the second.','预测与定律是两回事。少量案例就能换来预测，而定律需要全部案例，或一个机制。'],
+['All machine learning is induction. Its silent premise is that test data come from the same source as training data.','机器学习全是归纳。它没说出口的前提，是测试数据与训练数据来自同一来源。'],
+['Say “has always, so far” instead of “always”. Then ask how varied the cases were, not only how many.','用“到目前为止一直”代替“总是”。再问案例有多不同，而不只是有多少。'],
+['Which priors let a learner jump from few cases to a law, as people do, and still let go at the first exception?','什么样的先验，能让学习者像人一样从少数案例跳到规律，又能在第一个例外前放手？']],
+src:[['SEP: The problem of induction',SEP+'induction-problem/']]},
+{id:'abduce',n:'Abduction',nc:'溯因',fam:'rea',
+lead:['Many stories fit. Pay for each extra twist.','能讲通的故事很多，每多一个转折都要付费。'],
+eq:'score = <span data-p="m">misfit / σ²</span> + <span data-p="k">k ln n</span>',
+hint:['Drag any observation up or down.','上下拖动任意一个观测点。'],
+law:['The wiggliest curve always touches the points best and seldom wins, because each bend costs. Pull one point far enough and the price becomes worth paying: the favourite explanation changes. Best means best on balance, not true.','最弯的曲线总是最贴近数据，却很少获胜，因为每个弯都要付费。把一个点拉得够远，这笔费用就值得了，最佳解释随之改变。“最佳”是权衡后的最佳，不等于真。'],
+f:[['From a surprising fact, infer the explanation that would make it least surprising.','面对意外的事实，推断出能让它最不意外的那个解释。'],
+['Wet grass in the morning: rain, a sprinkler or dew. The dry street outside rules one out. Doctors, mechanics and detectives work this way.','清晨草地湿了：下雨、洒水器还是露水？门外的路是干的，排除一个。医生、技工和侦探都这样工作。'],
+['Without a price on complexity, the most flexible story wins every time, since it can fit anything. This score (BIC with known noise σ) charges ln n for each free number.','如果复杂不收费，最灵活的故事永远赢，因为它什么都能拟合。这里的评分（噪声 σ 已知的 BIC）对每个自由参数收取 ln n。'],
+['It is the only one of the four that invents. Deduction unfolds, induction extends, abduction proposes.','四种推理中只有它在发明。演绎是展开，归纳是延伸，溯因是提出。'],
+['Weight decay and other regularisers charge for complexity too. A hallucination is abduction without the check: a fluent story that explains, never tested.','权重衰减等正则化也在为复杂度收费。幻觉就是缺少检验的溯因：讲得通顺，却从未被检验。'],
+['Always write down at least two rival explanations, then look for the one observation on which they disagree.','至少写下两个互相竞争的解释，再去找它们预测不同的那个观测。'],
+['The best explanation is only best among those you thought of. How can a system notice that the true one is missing from its list?','最佳解释只是“你想到的里面”最佳。系统如何察觉真正的解释根本不在名单上？']],
+src:[['SEP: Abduction',SEP+'abduction/']]},
+{id:'analogy',n:'Analogy',nc:'类比与迁移',fam:'rea',
+lead:['Same equation, same dance, until the likeness runs out.','方程相同，舞步就相同，直到相似之处用尽。'],
+eq:'<span data-p="p">θ″ = −ω² sin θ</span> &nbsp;≈&nbsp; <span data-p="q">q″ = −ω² q</span>',
+hint:['Pull the pendulum a little, then pull it very high.','先把摆拉开一点，再把它拉得很高。'],
+law:['For small swings, a pendulum and a charge in a circuit keep perfect time, though they share no material. Swing high and the pendulum falls behind. The analogy was between equations, and the equations agree only while sin θ ≈ θ.','小幅摆动时，摆与电路中的电荷步调一致，尽管材料毫无共同之处。摆得很高时，摆就落后了。类比发生在方程之间，而两个方程只在 sin θ ≈ θ 时一致。'],
+f:[['If two things share a structure, what follows from the structure in one also follows in the other.','两件事若有相同结构，在一边由结构推出的结论，在另一边也成立。'],
+['Pendulum and circuit: position ↔ charge, speed ↔ current, inertia ↔ inductance. Compare the weak kind: “the brain is a computer”, where nobody lists the mapping.','摆与电路：位置↔电荷，速度↔电流，惯性↔电感。对比弱类比“大脑是计算机”，没人列出对应关系。'],
+['The mapping must carry relations, not looks. A result transfers only if every step of its derivation uses relations that survive the mapping.','映射必须搬运关系，而不是外表。只有当推导的每一步都只用到保留下来的关系，结论才能迁移。'],
+['An analogy is a hypothesis about structure. Its breaking point tells you as much as its success.','类比是关于结构的假说。它在哪里失效，和它在哪里成功同样有信息。'],
+['Transfer learning is analogy by weights: early structure is kept, the last part is relearned. It hurts when the shared structure was imagined.','迁移学习是用权重做类比：保留底层结构，重学最后部分。若共同结构只是想象，迁移反而有害。'],
+['Write the mapping as a two-column table. Then look for the row with nothing on the other side: that is where it will fail.','把映射写成两列表格，再找另一侧空着的那一行，它就是会失效的地方。'],
+['Can a model state its own mapping and predict where it will break before trying it?','模型能否说出自己的映射，并在尝试之前预测它会在哪里失效？']],
+src:[['SEP: Analogy and analogical reasoning',SEP+'reasoning-analogy/']]},
+{id:'counter',n:'Counterfactual',nc:'反事实',fam:'rea',
+lead:['Same world, one thing moved. What would have happened?','同一个世界，只挪动一样东西，会发生什么？'],
+eq:'<span data-p="f">Y(x)</span> &nbsp;vs&nbsp; <span data-p="c">Y(x′)</span>, &nbsp;same start u',
+hint:['Move any peg. The dashed path is what really happened.','移动任意一颗钉子。虚线是真实发生过的路径。'],
+law:['Move a peg the ball never comes near and history is unchanged. Move one it struck and every later bounce is different. A cause of this outcome is something whose change would have changed it, and the earlier it sits, the further its effect spreads.','移动一颗球从未靠近的钉子，历史不变。移动它撞过的一颗，之后每次弹跳都不同。对这个结果而言，原因就是“改变它，结果就会变”的东西；它越靠前，影响传得越远。'],
+f:[['A counterfactual keeps the background fixed, changes one fact and replays the consequences.','反事实推理固定背景，只改一个事实，然后重演后果。'],
+['“Had I left five minutes earlier, I would have caught the train.” You keep the traffic and the timetable, and change only your departure.','“要是早走五分钟，就能赶上火车。”路况和时刻表不变，只改出发时间。'],
+['Three steps: infer the hidden conditions from what happened, set the one variable by hand, run the mechanism again. Without a mechanism there is nothing to rerun.','三步：由已发生的事推断隐藏条件，亲手设定那个变量，再运行一次机制。没有机制，就无从重演。'],
+['It is the reasoning behind blame, regret and credit. None of them can be read off data alone.','责备、后悔与归功，背后都是它。这些都无法单从数据中读出。'],
+['Used for explanations (“the loan would pass if income were higher”) and for credit in learning: which action, if changed, would have changed the reward?','可用于解释（“若收入更高，贷款就会通过”），也可用于学习中的功劳分配：改变哪个动作，奖励会不同？'],
+['In a review, rerun history with one change at a time. Changes that leave the result alone were not the reason, however striking they looked.','复盘时，每次只改一处重演历史。改了也不影响结果的，就不是原因，无论它看上去多显眼。'],
+['A learned world model can replay. How do we know its replay keeps the same hidden conditions, rather than imagining a new day?','学到的世界模型可以重演。如何确认它保留了同样的隐藏条件，而不是想象了新的一天？']],
+src:[['SEP: Causal models',SEP+'causal-models/']]},
+{id:'bayes',n:'Probability',nc:'概率与信念更新',fam:'rea',
+lead:['Evidence does not speak alone. It answers to how common the thing was.','证据不会独自说话，它要先问这件事本来有多常见。'],
+eq:'P(H | E) = <span data-p="h">P(E | H)</span> <span data-p="p">P(H)</span> / <span data-p="e">P(E)</span>',
+hint:['Drag the wall to change how common it is. Drag either ceiling to change the test.','拖动竖墙改变常见程度，拖动两侧横线改变检测。'],
+law:['The strip below gathers everyone who tested positive. Make the condition rare and false alarms fill the strip, even when the test is good. Lowering false alarms helps a rare case far more than catching a few more true ones.','下方长条汇集所有检测阳性的人。当情况罕见时，即使检测很准，误报也会填满长条。对罕见情况，降低误报远比多抓几个真的更有用。'],
+f:[['Belief comes in degrees, and evidence moves it by a fixed rule.','信念有程度之分，而证据按固定规则推动它。'],
+['A thing affects 1 in 100. A test catches 90% and wrongly flags 9%. A positive result means about 9%, not 90%.','某事发生率为 1%。检测能抓到 90%，误报 9%。阳性意味着约 9% 的可能，而不是 90%。'],
+['Count the areas. True positives are prior × hit rate. False positives are the rest × false alarm rate. Belief after evidence is the first over the sum.','数面积即可。真阳性 = 先验 × 命中率，假阳性 = 其余 × 误报率。得到证据后的信念，就是前者除以两者之和。'],
+['Learning is reweighting. Evidence is strong when it is much more likely under one story than the other, not merely when it fits.','学习就是重新加权。证据强，在于它在一个故事下远比另一个更可能出现，而不只是“符合”。'],
+['Spam filters, trackers and diagnosis systems use this directly. Deploy a classifier where the thing is rarer, and its alarms become mostly false.','垃圾邮件过滤、目标跟踪和诊断系统直接使用它。把分类器用到更罕见的场景，警报就会大多是假的。'],
+['Ask first “how common is it?”, then “how much more likely is this evidence if true?”. In that order.','先问“它本来有多常见？”，再问“若为真，这个证据出现的可能大多少？”。顺序不能反。'],
+['Models often answer with the test accuracy and forget the prior. Can a prompt-free training signal teach them to ask for the base rate?','模型常直接报出检测准确率而忘了先验。能否不靠提示，而用训练信号教它主动询问基础概率？']],
+src:[['SEP: Bayesian epistemology',SEP+'epistemology-bayesian/']]},
+
+{id:'valid',n:'Validity',nc:'有效、真实与健全',fam:'eva',
+lead:['Validity asks about every possible world. Truth asks about this one.','有效性问的是所有可能世界，真实性只问这一个。'],
+eq:'valid ⇔ <span data-p="p">‖P₁‖ ∩ ‖P₂‖</span> ⊆ <span data-p="c">‖C‖</span>, &nbsp;sound = valid + <span data-p="w">true here</span>',
+hint:['Each point is a possible world. Drag a line’s end, or the star, which is our world.','每个点是一个可能世界。拖动直线端点，或拖动代表现实的星点。'],
+law:['The grey area is every world where both premises hold. If all of it lies on the conclusion’s side, the argument is valid, wherever the star is. Dark worlds are counterexamples. Move the star out of the grey and the argument stays valid but is no longer sound.','灰色区域是两个前提都成立的所有世界。只要它全在结论一侧，论证就有效，与星点位置无关。深色部分是反例世界。把星点移出灰区，论证仍然有效，但不再健全。'],
+f:[['Valid: the conclusion cannot be false if the premises are true. Sound: valid, and the premises are true. A valid argument can have a false conclusion.','有效：前提真时结论不可能假。健全：有效，且前提为真。有效的论证，结论也可以是假的。'],
+['All fish can fly. A salmon is a fish. So a salmon can fly. Perfectly valid, plainly unsound.','所有鱼都会飞，三文鱼是鱼，所以三文鱼会飞。完全有效，显然不健全。'],
+['Each premise deletes worlds. An argument is valid when the deletions already remove every world where the conclusion fails. Adding a premise can never undo that.','每个前提都会删掉一些世界。如果删完之后，已经没有结论为假的世界，论证就有效。再加前提也不会破坏它。'],
+['Form and fact are checked separately, by different means: one by thought, the other by looking.','形式与事实要分开检查，方法也不同：一个靠思考，一个靠观察。'],
+['Language models, like people, judge an argument partly by whether the conclusion sounds true. They do better when content agrees with logic.','语言模型和人一样，会部分地依据“结论听起来对不对”来判断论证；内容与逻辑一致时表现更好。'],
+['When you dislike a conclusion, say which: is a premise false, or does the step not follow? Anything else is not yet an objection.','不同意某个结论时，说清是哪一种：前提为假，还是推不出来？其他都还算不上反驳。'],
+['Train on arguments with invented words, so belief cannot help. Does the skill carry back to real topics?','用生造词的论证来训练，使常识帮不上忙。这种能力能否带回真实话题？']],
+src:[['Content effects on reasoning',AX+'2207.07051'],['SEP: Logical consequence',SEP+'logical-consequence/']]},
+{id:'evidence',n:'Evidence',nc:'证据强度与校准',fam:'eva',
+lead:['Small samples shout. Large samples settle.','小样本大声嚷嚷，大样本慢慢平静。'],
+eq:'<span data-p="b">half-width</span> ≈ 1.96 √( <span data-p="p">p(1−p)</span> / <span data-p="n">n</span> )',
+hint:['Drag the upright line to change sample size. Drag the ring to change the truth.','拖动竖线改变样本量，拖动圆环改变真实比例。'],
+law:['Every thin line is one honest study of the same truth. Early on they disagree wildly. To halve the spread you need four times the data, so the first hundred cases teach more than the next hundred. Bold claims from few cases are what chance looks like.','每条细线都是对同一事实的一次诚实研究，开始时分歧极大。要让分歧减半，需要四倍数据，所以头一百个案例比后一百个教得更多。从少量案例得出的大胆结论，往往就是偶然的样子。'],
+f:[['Evidence supports a claim by degrees. Sufficient means enough for this decision, at this cost of being wrong.','证据对结论的支持有程度。“充分”是指：对这个决定、这个犯错代价来说，已经够了。'],
+['The best and the worst schools in a country are often small ones. Not because small is good or bad, but because small averages swing.','一个地区最好和最差的学校，常常都是小学校。不是小就好或坏，而是小样本的平均值波动大。'],
+['Independent errors partly cancel. Their sum grows like √n while the count grows like n, so the average error shrinks like 1/√n. Copied or biased data do not cancel.','独立误差会互相抵消：总误差按 √n 增长，数量按 n 增长，所以平均误差按 1/√n 缩小。重复或有偏的数据不会抵消。'],
+['Calibration: of the things you call 80% sure, about 80% should be true. Confidence is a claim that can itself be checked.','校准：你说“八成把握”的事，约有八成应该是真的。信心本身也是一个可以检验的主张。'],
+['Modern neural networks were found to be poorly calibrated. Dividing the logits by one learned temperature repairs much of it.','研究发现现代神经网络校准很差。只用一个学到的温度去除 logits，就能修复大部分。'],
+['Report the interval, not only the number. When comparing two systems, ask if their gap is wider than the wobble between random seeds.','报告区间，而不只是数字。比较两个系统时，问差距是否大于随机种子之间的抖动。'],
+['A chain of ten steps at 95% each is about 60% sure if errors are independent. How should a model carry doubt along its own reasoning?','十步推理每步 95%，若误差独立，合起来只有约 60%。模型该如何把怀疑沿着推理链传下去？']],
+src:[['On Calibration of Modern Neural Networks',AX+'1706.04599']]},
+{id:'consist',n:'Consistency',nc:'一致与连贯',fam:'eva',
+lead:['Every belief can be fine, and the circle still impossible.','每个信念单独看都没问题，绕成一圈却不可能。'],
+eq:'can all agree ⇔ number of <span data-p="o">oppositions</span> is even',
+hint:['Pull a belief out (true) or in (false). Pull a link’s middle out to make it an opposition.','把信念向外拉为真、向内推为假；把连线中点向外拉，变成“相反”。'],
+law:['Fix one broken link and the trouble moves to a neighbour. With an odd number of oppositions it can never leave, whatever you choose. No single belief is the culprit; the loop is. Change one link and peace appears at once.','修好一处冲突，麻烦就挪到邻居那里。只要“相反”的连线是奇数，怎么选都赶不走它。错不在某个信念，而在这个环。改动一条连线，立刻就能和解。'],
+f:[['Consistent: all of it could be true together. Coherent: the parts also support one another. Consistency is the minimum, not a sign of truth.','一致：全部可以同时为真。连贯：各部分还互相支持。一致只是最低要求，并不表示为真。'],
+['“This sentence is false” is the smallest loop: one belief, one opposition with itself. Odd, so impossible.','“这句话是假的”是最小的环：一个信念，与自己相反。奇数，所以不可能。'],
+['Walk once round the loop. Each opposition flips the value, and you must return to where you began. Only an even number of flips does that.','沿环走一圈，每遇到一次“相反”就翻转一次，最后必须回到起点的值。只有偶数次翻转才行。'],
+['Contradiction is a property of a set, not of a member. That is why each side of a dispute can sound reasonable.','矛盾是集合的性质，而不是某个成员的性质。所以争论的每一方听起来都可能有道理。'],
+['Ask a model the same thing several ways. Agreement does not prove it right, but disagreement proves that at least one answer is wrong.','用几种方式问模型同一件事。一致不能证明它对，但不一致能证明至少有一个答案是错的。'],
+['When stuck between requirements, count the oppositions in the loop before trying more combinations. If odd, negotiate a link, not a node.','被几条要求卡住时，先数一数环里的“相反”，再决定要不要继续试组合。若是奇数，就该谈判连线，而不是节点。'],
+['Local checks miss long loops. Can we find the shortest contradictory loop in a model’s beliefs automatically?','局部检查会漏掉长环。能否自动找出模型信念中最短的矛盾环？']],
+src:[['SEP: Liar paradox',SEP+'liar-paradox/']]},
+{id:'falsify',n:'Falsification',nc:'反例与证伪',fam:'eva',
+lead:['Do not look for what agrees. Turn over what could refuse.','别找赞同的，去翻那张可能反对的。'],
+eq:'<span data-p="r">∀x (V → E)</span> &nbsp;falls to one&nbsp; <span data-p="x">V ∧ ¬E</span>',
+hint:['Rule: a vowel on one side means an even number on the other. Pull a card sideways to turn it.','规则：一面是元音，另一面就是偶数。横向拉动卡片来翻面。'],
+law:['Only the vowel and the odd number can break the rule. The consonant was never covered by it, and the even number may hide anything. Most people turn the even number, because it could agree. Testing is choosing the card that could say no.','只有元音和奇数能打破规则。辅音本来就不在规则内，偶数背后是什么都行。多数人会去翻偶数，因为它可能赞同。检验，就是选那张可能说“不”的牌。'],
+f:[['A universal claim is refuted by one counterexample and never finally proved by examples. So a good test is one the claim could fail.','全称命题被一个反例推翻，却永远无法靠例子最终证明。所以好的检验，是命题有可能通不过的检验。'],
+['Wason’s cards. In the original study fewer than one person in ten chose correctly. Put it as a drinking-age rule and people do much better.','沃森卡片实验。最初的研究中，不到十分之一的人选对。换成“未成年不得饮酒”的规则，人们就好得多。'],
+['“If V then E” forbids only V with not-E. A card can matter only if it shows V or shows not-E. This is modus ponens and modus tollens, used as a search plan.','“若 V 则 E”只禁止 V 与非 E 同时出现。只有露出 V 或露出非 E 的牌才有意义。这就是把肯定前件与否定后件用作搜索计划。'],
+['Risk is what gives a test its meaning. A claim that forbids nothing says nothing.','风险赋予检验意义。什么都不禁止的说法，等于什么都没说。'],
+['Red-teaming and adversarial examples search for the refusing card. A benchmark that a model has already seen is a card that can only agree.','红队测试与对抗样本，都是在找那张会反对的牌。模型已经见过的基准，则是一张只会赞同的牌。'],
+['Before running an experiment, write the result that would make you drop the idea. If you cannot, change the experiment.','做实验前，先写下会让你放弃这个想法的结果。写不出来，就换个实验。'],
+['Can a model rank possible experiments by how much its own hypothesis stands to lose?','模型能否按“自己的假设会输掉多少”来给候选实验排序？']],
+src:[['Wason selection task','https://en.wikipedia.org/wiki/Wason_selection_task'],['Content effects',AX+'2207.07051']]},
+{id:'confirm',n:'Confirmation bias',nc:'确认偏误',fam:'eva',
+lead:['Ask only where you expect yes, and you will only hear yes.','只在预期会听到“是”的地方提问，就只会听到“是”。'],
+eq:'<span data-p="g">guess</span> ⊂ <span data-p="r">rule</span> &nbsp;⇒&nbsp; every test inside says <span data-p="y">yes</span>',
+hint:['Drag anywhere to test points. Filled means yes. Click to reveal the true rule.','在任意处拖动来测试。实心表示“是”。单击显示真正的规则。'],
+law:['The dashed ring is your guess; the grey shape is the real rule. Inside your guess every test says yes, however many you run, and none can tell you it is too narrow. One test outside does what a hundred inside could not.','虚线圈是你的猜想，灰色形状是真正的规则。在猜想内部，测多少次都是“是”，却没有一次能告诉你猜得太窄。圈外的一次检验，胜过圈内一百次。'],
+f:[['The habit of seeking, noticing and remembering what fits. It is a bias in attention, not a faulty step of logic.','倾向于寻找、注意和记住相符的东西。它是注意力的偏差，而不是某一步逻辑错误。'],
+['Wason’s other puzzle: 2, 4, 6 fits a rule. People guess “even numbers going up”, test 8, 10, 12, hear yes, and stop. The rule was just “going up”.','沃森的另一道题：2、4、6 符合某规则。人们猜“递增的偶数”，测 8、10、12，听到“是”就停了。其实规则只是“递增”。'],
+['If the guess lies inside the rule, no test inside it can fail. Its result was certain beforehand, and a certain result carries no information.','若猜想包含在规则之内，圈内的检验不可能失败。结果事先就确定，而确定的结果不带来任何信息。'],
+['Agreement feels like progress. Information comes only from answers you could not have predicted.','得到赞同像是进步，但信息只来自你无法预料的回答。'],
+['A recommender shows what you liked and learns that you like it. Without exploration, its data can only confirm its policy.','推荐系统展示你喜欢的东西，再学到你喜欢它。没有探索，数据只会证实它自己的策略。'],
+['Reserve a fixed share of effort for tests you expect to fail. In reading, look for the strongest paper against you first.','留出固定比例的精力，去做预期会失败的检验。读文献时，先找最有力的反对论文。'],
+['Agents that write their own tests tend to write easy ones. How do we reward a test for its power to surprise?','自己写测试的智能体往往写得很容易。怎样按“令人意外的能力”来奖励一个测试？']],
+src:[['SEP: Scientific method',SEP+'scientific-method/']]},
+
+{id:'bridges',n:'Structure',nc:'抽象与分解',fam:'abs',
+lead:['Throw away the city. Keep only what touches what.','扔掉整座城市，只留下谁与谁相连。'],
+eq:'one walk over all ⇔ <span data-p="d">odd places</span> = 0 or 2',
+hint:['Drag a land mass anywhere. Pull a bridge far away to tear it off.','随意拖动陆地，把一座桥拉远就能拆掉它。'],
+law:['Move the land as you like: the answer never changes, because distance and shape were never part of it. Tear off any one bridge and a full walk suddenly exists. Only the count of bridges at each place decides.','随便移动陆地，答案都不变，因为距离和形状从来与问题无关。拆掉任意一座桥，完整的走法立刻出现。决定一切的，只是每处桥的数量。'],
+f:[['Abstraction removes every property the answer does not depend on. Decomposition splits what remains into parts that can be solved apart.','抽象是去掉答案不依赖的一切属性；分解是把剩下的拆成可以分别解决的部分。'],
+['Königsberg, 1736: can one walk cross all seven bridges once each? Euler drew no route. He counted, and proved there is none.','1736 年哥尼斯堡：能否一次走遍七座桥且每桥只过一次？欧拉没有画路线，他数了数，就证明不可能。'],
+['Each time you pass through a place you use two bridges, one in, one out. An odd place must be a start or an end, and a walk has at most one of each. Königsberg has four odd places.','每次经过一个地方用掉两座桥，一进一出。桥数为奇的地方只能是起点或终点，而一次行走最多各有一个。哥尼斯堡有四个奇数地点。'],
+['The right abstraction makes the hard problem look small. The wrong one throws away the thing that mattered.','对的抽象让难题看起来很小；错的抽象扔掉了关键的东西。'],
+['Graph networks and learned representations look for what to keep. ARC was built to test this: find the rule from a few examples.','图网络与表征学习都在寻找该留下什么。ARC 就是为检验这种能力而设计：从几个例子中找出规则。'],
+['Ask of each detail: if it changed, would the answer change? Delete every “no”. Then solve what is left.','对每个细节问：它变了，答案会变吗？凡是“不会”就删掉，再解剩下的。'],
+['Can a system learn what to ignore from the question itself, so that a new question on the same scene gives a new abstraction?','系统能否从问题本身学会忽略什么，使同一场景的新问题得到新的抽象？']],
+src:[['On the Measure of Intelligence (ARC)',AX+'1911.01547'],['Seven Bridges of Königsberg','https://en.wikipedia.org/wiki/Seven_Bridges_of_K%C3%B6nigsberg']]},
+{id:'general',n:'Generalisation',nc:'模式、泛化与特化',fam:'abs',
+lead:['A pattern is a hint. The reason behind it is the rule.','模式只是线索，背后的理由才是规律。'],
+eq:'<span data-p="l">1 + 3 + 5 + … + (2n−1)</span> = <span data-p="q">n²</span>',
+hint:['Drag the outer corner to add or remove layers.','拖动外角，增加或减少层数。'],
+law:['Each new layer wraps two sides and one corner, so it is always two dots longer than the last, and the shape is always a square. The picture shows why it works for every n, not only for the ones you tried.','每一层都包住两条边和一个角，所以总比上一层多两个点，而整体永远是正方形。这幅图说明它为什么对所有 n 都成立，而不只是你试过的那些。'],
+f:[['Recognise a pattern in cases, generalise it to all cases, then specialise it back to the one you need.','从案例中看出模式，推广到所有情况，再特化回你需要的那一个。'],
+['1, 4, 9, 16. Sums of odd numbers give squares. Compare 1, 2, 4, 8, 16, 31: regions cut in a circle by joining points. That pattern breaks at the sixth.','1、4、9、16，奇数之和总是平方数。对比 1、2、4、8、16、31：圆上连点切出的区域数，模式到第六项就断了。'],
+['If n layers make n², the next adds n + n + 1, giving (n+1)². One step that works everywhere carries the first case to all. That is proof by induction, which is deductive despite its name.','若 n 层是 n²，下一层加 n + n + 1，得到 (n+1)²。一个处处成立的步骤，把第一个情形带到全部。这叫数学归纳法，名字叫归纳，其实是演绎。'],
+['Generalising is finding which part of the example was accidental.','泛化，就是找出例子中哪些部分只是偶然。'],
+['A network can store the cases or find the rule. Changing only the numbers in maths problems lowers model scores, a sign that some of the pattern was surface.','网络可以记住案例，也可以找到规则。只改数学题里的数字，模型得分就会下降，说明学到的部分只是表面模式。'],
+['Try the smallest case, the next, and an extreme one. If you can say why the step works, stop testing and prove it.','先试最小的，再试下一个，再试极端的。如果能说出这一步为什么成立，就别再测试，直接证明。'],
+['What evidence inside a model separates “found the rule” from “has seen enough cases”?','在模型内部，什么证据能区分“找到了规则”和“见过足够多的例子”？']],
+src:[['GSM-Symbolic',AX+'2410.05229']]},
+{id:'invariant',n:'Invariant',nc:'不变量',fam:'abs',
+lead:['Move everything you can. What refuses to move is the truth of it.','能动的都动一动，不肯动的，就是真相。'],
+eq:'<span data-p="p">∠APB</span> = ½ <span data-p="o">∠AOB</span>',
+hint:['Slide P around the circle. Then move A or B.','让 P 沿圆滑动，再移动 A 或 B。'],
+law:['P travels, both its arms swing and stretch, and the angle does not change at all. It depends only on A and B. Cross to the other side and it becomes 180° minus the old one: the law has two regions, and knows which is which.','P 在移动，两条边又转又伸，角度却丝毫不变，因为它只取决于 A 和 B。越过弦到另一侧，它变成 180° 减去原值：规律有两个区域，边界清清楚楚。'],
+f:[['An invariant is a quantity that stays the same while the situation changes in some allowed way.','不变量，是情况按某种允许方式变化时，始终不变的量。'],
+['Remove two opposite corners of a chessboard. Can dominoes cover it? Each covers one black and one white, but 32 and 30 remain. Impossible, without trying a single layout.','棋盘去掉两个对角格，能用多米诺铺满吗？每块盖一黑一白，而剩下 32 与 30。不可能，一种铺法都不用试。'],
+['Draw the radius OP. It makes two isosceles triangles, and each angle at O is twice the one at P. Add them: the angle at the centre is double, wherever P is.','连半径 OP，得到两个等腰三角形，O 处的角各是 P 处的两倍。相加即得：圆心角是圆周角的两倍，与 P 的位置无关。'],
+['Search over endless cases becomes one comparison. If the invariant differs, no path exists.','无穷情形的搜索，变成一次比较。不变量不同，就不存在通路。'],
+['Convolution builds in invariance to shifts. Invariant Risk Minimization looks for features whose link to the answer holds across every training environment.','卷积内置了平移的规律。不变风险最小化则寻找那些在所有训练环境中，与答案的关系都不变的特征。'],
+['In any process, ask what every step preserves. Loop invariants, conserved energy, audit totals and checksums are one idea.','对任何过程，问每一步保留了什么。循环不变式、能量守恒、审计总额与校验和，是同一个想法。'],
+['Can a robot discover invariants of a task by moving things itself, then carry only those to a new body?','机器人能否靠自己移动东西来发现任务的不变量，再只把它们带到新的身体上？']],
+src:[['Invariant Risk Minimization',AX+'1907.02893']]},
+{id:'system',n:'Systems',nc:'系统与层次',fam:'abs',
+lead:['No one asked for this. Everyone made it.','没有人想要这样，却是所有人造成的。'],
+eq:'stay if <span data-p="f">like neighbours ≥ f</span> &nbsp;⇒&nbsp; <span data-p="g">whole pattern</span>',
+hint:['Drag the ring on the lower line: how many like neighbours does each one want?','拖动下方横线上的圆环：每个个体希望有多少同类邻居？'],
+law:['Everyone is content to be in the minority, yet the crowd separates far more than anyone asked. The curve records it: small wishes give large results, and the jump is sudden. Ask for too much and nobody can ever settle.','每个个体都接受自己是少数，群体却分离得远超任何人的要求。曲线记录了这一点：小小的偏好带来大大的结果，而且来得突然。要求太高时，谁也安定不下来。'],
+f:[['Systems thinking studies how relations between parts create behaviour that no part has. Hierarchy says which level a claim is about.','系统思维研究部分之间的关系，如何产生任何部分都不具有的行为。层次则说明一个说法针对哪一级。'],
+['Schelling’s model of neighbourhoods. Traffic jams are another: the jam moves backward while every car moves forward.','谢林的居住模型。堵车也是：每辆车都在前进，拥堵却在向后移动。'],
+['One move makes the mover happier and changes the neighbourhood of others, who may then move. Feedback amplifies a small bias until few are left unhappy.','一次搬动让自己更满意，也改变了别人的邻里，于是别人可能也搬。反馈把小偏好放大，直到几乎没人不满意。'],
+['Cause runs both ways: parts make the pattern, and the pattern limits the parts. Blaming one level misses the loop.','因果是双向的：部分造就整体，整体又限制部分。只怪某一层，就看不到这个循环。'],
+['Attention heads, agent teams and recommendation feeds all show it. Testing one agent says little about a hundred.','注意力头、多智能体团队和推荐流都有这种现象。测试一个智能体，说明不了一百个。'],
+['When a result surprises you, look for a feedback loop, not a culprit. Change the rule of contact before changing the people.','结果出乎意料时，先找反馈回路，而不是找责任人。先改互动规则，再考虑换人。'],
+['Can we predict the tipping point of a group of learning agents from the behaviour of a few?','能否从少数个体的行为，预测一群学习智能体的临界点？']],
+src:[['Schelling’s model','https://en.wikipedia.org/wiki/Schelling%27s_model_of_segregation']]},
+
+{id:'barber',n:'Paradox',nc:'悖论与前提批判',fam:'met',
+lead:['When both answers fail, the question is what is wrong.','两个答案都不行时，错的是问题本身。'],
+eq:'<span data-p="b">S(b, x)</span> = ¬ <span data-p="d">S(x, x)</span>, &nbsp;so for x = b: &nbsp;<span data-p="k">S = ¬S</span>',
+hint:['Drag a diagonal dot sideways to change who shaves himself. Then drag the barber up into the village.','横向拖动对角线上的点，改变谁给自己刮脸；再把理发师拖进村子。'],
+law:['His row must be the exact opposite of the diagonal. Outside the village that is easy. Inside, his row crosses the diagonal at himself, and that one cell must differ from itself. It never settles. Conclusion: no such villager exists.','他那一行必须处处与对角线相反。在村外，这很容易。一旦住进村里，他的行就在自己那一格穿过对角线，这一格必须与自己不同，永远定不下来。结论：这样的村民不存在。'],
+f:[['A paradox is good reasoning from acceptable premises to an impossible end. So one of the premises is not acceptable.','悖论，是从看似可接受的前提，经过正确推理，得到不可能的结论。所以必有一个前提不可接受。'],
+['The village barber shaves exactly those who do not shave themselves. Does he shave himself? If yes, no. If no, yes.','村里的理发师，只给所有不给自己刮脸的人刮脸。他给自己刮吗？若刮，则不刮；若不刮，则刮。'],
+['List everyone by “who shaves whom”. The barber differs from person k at column k, so he is no person on the list. Cantor used the same diagonal to show some infinities are larger, and Turing to show some questions no program decides.','按“谁给谁刮”列成表。理发师与第 k 人在第 k 列不同，所以他不是名单上的任何人。康托尔用同样的对角线证明有的无穷更大，图灵用它证明有的问题程序无法判定。'],
+['Describing a thing does not make it exist. A well-posed question has at least checked that its subject can.','描述一样东西，并不能让它存在。提得好的问题，至少确认过对象可能存在。'],
+['Asked a question with a false premise, a model often answers it anyway. Refusing the premise is a harder skill than answering.','面对带错误前提的问题，模型常常照答不误。拒绝前提，比回答问题更难。'],
+['When every option looks wrong, list what the question takes for granted and drop one item at a time.','当每个选项都不对时，列出问题默认的东西，一次去掉一个。'],
+['Can we train the judgement “this question has no answer” without teaching a model to refuse hard questions?','能否训练出“这个问题没有答案”的判断，又不让模型学会逃避难题？']],
+src:[['SEP: Russell’s paradox',SEP+'russell-paradox/']]},
+{id:'reframe',n:'Reframing',nc:'重新表述问题',fam:'met',
+lead:['A circle and a wave can be the same thing, seen from two sides.','圆和波，可以是同一件东西的两个侧面。'],
+eq:'what you see = <span data-p="v">view</span> · <span data-p="h">thing</span>',
+hint:['Drag anywhere to turn it. Find the circle, then the wave.','在任意处拖动来旋转它，先找到圆，再找到波。'],
+law:['Nothing about the coil changes; only the angle does. From the end it is a circle, from the side a wave. Each view shows one law clearly and hides another. An argument over “circle or wave” is an argument about where to stand.','线圈本身没有任何变化，变的只有角度。从端面看是圆，从侧面看是波。每个视角都让一条规律清晰，又藏起另一条。争论“是圆还是波”，其实是在争论站在哪里看。'],
+f:[['Reframing changes how a problem is represented while keeping the problem. Evaluating a framework asks what it lets you see and what it hides.','重新表述是换一种表示，而问题不变。评价一个框架，就是问它让你看见什么，又藏起什么。'],
+['How many matches in a knockout with 100 players? Counting rounds is slow. Count losers instead: everyone but the winner loses once, so 99.','100 人淘汰赛要打多少场？按轮次数很慢。改数输家：除冠军外每人输一次，所以是 99 场。'],
+['Two representations can hold the same information, yet make different things cheap to read. Multiplying is easy in Arabic numerals and painful in Roman ones.','两种表示可以包含相同信息，但各自让不同的东西容易读出。用阿拉伯数字做乘法很容易，用罗马数字则很痛苦。'],
+['Being stuck is often a property of the representation, not of the problem.','卡住，往往是表示方式的问题，而不是问题本身的问题。'],
+['A learned embedding is a reframing: words become positions and likeness becomes distance. Prompt wording matters for the same reason.','学到的嵌入就是一次重新表述：词变成位置，相似变成距离。提示词的措辞之所以重要，也是这个道理。'],
+['Restate the problem from the end, from the opposite, and as a picture. Keep whichever makes the next step obvious.','从终点、从反面、用图像各重述一遍，留下那个让下一步显而易见的。'],
+['Could a model keep several representations of one problem and switch when progress in the current one stalls?','模型能否对同一问题保留多种表示，在当前表示停滞时主动切换？']],
+src:[['SEP: Thought experiments',SEP+'thought-experiment/']]},
+{id:'revise',n:'Self-correction',nc:'自我修正与思维过程',fam:'met',
+lead:['An error costs the distance between making it and noticing it.','错误的代价，是犯下它与发现它之间的距离。'],
+eq:'work redone = <span data-p="c">check</span> − <span data-p="f">flaw</span>',
+hint:['Drag the cross to place a mistake. Drag the ring to decide where you check.','拖动叉号放置一个错误，拖动圆环决定在哪里检查。'],
+law:['The runner goes through question, representation, reasoning, testing and conclusion. It returns to the flaw, not to the start. Check soon after and little is lost; check late and most of it is walked twice. Check before the flaw and the mistake reaches the conclusion unseen.','行者依次经过问题、表征、推理、检验、结论。它会退回到出错处，而不是起点。检查得早，损失很小；检查得晚，大部分路要重走；若检查在错误之前，错误就会悄悄进入结论。'],
+f:[['Thinking is not a straight line. When a test fails, go back to the stage that caused it: the terms, a premise, a step or the conclusion.','思考不是一条直线。检验失败时，退回真正出错的阶段：概念、前提、某一步，或结论。'],
+['A wrong total in a budget. Rechecking the sum finds nothing, because the mistake was in what counted as a cost.','预算总数不对。重新加一遍找不到问题，因为错在“什么算成本”的定义上。'],
+['Later steps rest on earlier ones, so an early error spoils everything after it, while a late error spoils only itself. Early checks are cheap for the same reason.','后面的步骤建立在前面之上，所以早期错误会毁掉其后的一切，晚期错误只毁掉自己。早检查便宜，也是同一个道理。'],
+['Humility here is a method, not a mood: leave yourself a way to find out that you are wrong.','这里的谦逊是方法，而不是情绪：给自己留一条发现错误的路。'],
+['Without outside feedback, language models struggled to correct their own reasoning and sometimes got worse. Training on feedback for each step beat feedback on the final answer alone.','没有外部反馈时，语言模型难以修正自己的推理，有时反而更差。对每一步给反馈的训练，胜过只对最终答案给反馈。'],
+['Write what would change your mind before you begin. Put one check right after each irreversible step.','开始之前，先写下什么会让你改变想法。在每个不可逆的步骤之后，紧跟一次检查。'],
+['A written explanation may not show the real reason for an answer. What check can see the reasoning that was not written down?','写出来的解释未必是得出答案的真实原因。什么样的检查，能看到没写下来的推理？']],
+src:[['Cannot self-correct reasoning yet',AX+'2310.01798'],['Let’s Verify Step by Step',AX+'2305.20050'],['Unfaithful explanations',AX+'2305.04388']]}
+];
+/* threads between knowledge points: a prepares b */
+const LINK=[['define','conditions'],['define','barber'],['scope','valid'],['scope','analogy'],['scope','invariant'],['conditions','deduce'],['conditions','falsify'],['cause','counter'],['cause','bayes'],['depend','revise'],['depend','system'],['deduce','valid'],['deduce','barber'],['deduce','general'],['induce','evidence'],['induce','falsify'],['abduce','confirm'],['abduce','revise'],['analogy','bridges'],['analogy','reframe'],['bayes','evidence'],['bayes','revise'],['valid','consist'],['consist','barber'],['falsify','confirm'],['bridges','invariant'],['bridges','reframe'],['general','induce'],['invariant','consist'],['confirm','revise']];
+/* terms: figure, name, 中文, meaning and test, 中文, picture (c circle, d dot, s square, l line, - dashed, t text) */
+const TERMS=[
+['define','Concept','概念','A mental group: what we treat as the same for some purpose. Ask: what do all members share that outsiders lack?','心里的一个分组：为某个目的，把哪些东西当作同一类。问：成员都有、而外人没有的是什么？','c 30 20 15;d 25 16 2;d 34 18 2;d 29 27 2;d 52 9 2;d 7 30 2'],
+['define','Definition','定义','A stated test for membership. Too wide if it lets in strangers, too narrow if it shuts out members, circular if it uses the word itself.','明确写出的归入标准。放进外人是太宽，挡住成员是太窄，用到自身则是循环。','l 14 6 14 34 46 34;l 14 6 46 6 46 34;s 30 20 7'],
+['define','Distinction','区分','Two near things pulled apart by one case where they differ. Find that case and the difference is real; if none exists, it is only wording.','用一个有差别的案例，把相近的两者分开。找得到，差别就是真的；找不到，就只是说法不同。','c 23 20 11;c 37 20 11;l 30 4 30 36'],
+['define','Classification','分类','Sorting by one chosen dimension at a time. Good classes do not overlap and leave nothing out. Mixing two dimensions in one list is the usual fault.','每次只按一个维度来分。好的分类不重叠、不遗漏。常见毛病是在同一层混用两个维度。','l 30 6 14 18;l 30 6 46 18;l 14 18 7 33;l 14 18 21 33;l 46 18 39 33;l 46 18 53 33;d 30 6 2.4'],
+['scope','Proposition','命题','A statement that is true or false. Questions, orders and vague praise are not. If you cannot say what would make it false, it is not yet one.','有真假可言的陈述。提问、命令和空泛的赞美都不是。说不出怎样算假，就还不是命题。','t 18 26 T;t 42 26 F;l 30 8 30 32'],
+['scope','Premise','前提','What an argument openly stands on. Remove it and see whether the conclusion still stands; if it does, the premise did no work.','论证公开依靠的东西。去掉它，看结论是否还站得住；如果还站得住，这个前提就没起作用。','l 8 34 52 34;l 18 34 18 20;l 42 34 42 20;l 12 20 48 20;d 30 14 4'],
+['scope','Assumption','假设','A condition taken as given. Some are chosen on purpose and stated; the dangerous ones are chosen by habit.','默认成立的条件。有的是有意选定并说明的，危险的是出于习惯而不自知的。','- 12 30 48 30;l 20 30 30 12 40 30;d 30 12 2.4'],
+['scope','Scope','适用范围','Where, when and for whom a claim is meant to hold. Moving outside it is not a refutation, and success inside it is not a proof beyond.','结论在何处、何时、对谁成立。超出范围的失败不算反驳，范围内的成功也证明不了范围外。','c 30 20 14;- 6 20 54 20;d 30 20 2.4;d 52 20 2'],
+['scope','Hidden assumption','隐含假设','A premise nobody said. Not an error in itself; it becomes one when it is false. To find it, try to imagine the premises true and the conclusion false.','没人说出的前提。它本身不是错误，为假时才是。找法：设想前提都真而结论为假，看缺了什么。','l 8 16 52 16;- 14 16 14 32 46 32 46 16;t 30 29 ?'],
+['scope','Boundary awareness','边界意识','Stating the conditions together with the conclusion. Push each condition to its limit and note where the claim first bends.','把条件与结论一起说出来。把每个条件推到极限，记下结论最先在哪里变形。','l 6 28 34 28 44 20 52 6;- 34 6 34 36;d 34 28 2.4'],
+['conditions','Identity','同一关系','One thing under two names. Test: anything true of one must be true of the other. Compare equal, which only shares some measure.','同一个东西有两个名字。检验：对一个为真的，对另一个也必须为真。“相等”只是某种度量相同，弱于同一。','c 30 20 11;d 30 20 3;l 4 12 19 18;l 56 12 41 18'],
+['conditions','Equivalence','等价关系','A and B always share a truth value: “if and only if”. Proving it needs both directions, and people often prove only one.','A 与 B 永远同真同假，即“当且仅当”。证明需要两个方向，而人们常只证了一个。','c 30 20 13;- 17 20 43 20;c 30 20 11'],
+['conditions','Subsumption','包含关系','Every member of one class belongs to another: dogs and mammals. It passes downward: what holds for all mammals holds for dogs, not the reverse.','一类的成员全属于另一类，如狗与哺乳动物。性质向下传递：对所有哺乳动物成立的，对狗也成立，反之不然。','c 30 20 16;c 26 22 7;d 26 22 2'],
+['conditions','Implication','蕴含关系','A → B rules out A true with B false, and nothing else. “May become” is not implication; that is probability.','A → B 只排除“A 真 B 假”。“可能变湿”不是蕴含，那是概率。','d 12 20 3;l 17 20 42 20;l 37 15 43 20 37 25;c 49 20 4'],
+['conditions','Necessary condition','必要条件','Without it, never. With it, not guaranteed. Test: is there any case of B without A? Ordinary fire needs an oxidiser, yet an oxidiser alone starts no fire.','没有它就不行，有了它也未必行。检验：有没有缺了 A 仍出现 B 的情况？普通燃烧需要氧化剂，但只有氧化剂烧不起来。','c 30 20 16;d 30 20 3;l 30 4 30 9'],
+['conditions','Sufficient condition','充分条件','With it, always. Without it, still possible. Test: is there any case of A without B? One is enough to end the claim.','有了它就一定行，没有它也可能行。检验：有没有出现 A 却没有 B 的情况？一个就足以否定。','c 30 20 16;c 24 20 6;d 24 20 2;d 38 26 2'],
+['conditions','Mutual exclusion','互斥关系','Never both. It does not say one must hold: a number is not both above ten and below five, but it may be neither.','不能同时成立。它没说必有一个成立：一个数不会既大于十又小于五，但可以两者都不是。','c 16 20 11;c 44 20 11'],
+['cause','Correlation','相关关系','Two quantities moving together in data. Zero linear correlation does not mean no relation: a U shape can score zero.','数据中一起变化的两个量。线性相关为零不等于没有关系：U 形关系也可以得零分。','d 12 31 2;d 19 26 2;d 26 27 2;d 32 19 2;d 40 17 2;d 47 9 2;- 8 35 52 6'],
+['cause','Causation','因果关系','Setting A by hand would change B. Heating water raises its temperature, except at the boiling point, where the heat goes into steam.','亲手改变 A，B 就会变。加热使水温升高，但在沸点时例外，热量用于汽化。','d 12 20 4;l 18 20 40 20;l 35 15 41 20 35 25;d 48 20 4;l 12 4 12 12'],
+['cause','Causal reasoning','因果推理','Drawing the arrows, then asking which variables to hold fixed and which to leave alone. A controlled experiment cuts the arrows into the cause.','先画箭头，再决定哪些变量要固定、哪些不能碰。对照实验的作用，是切断指向原因的箭头。','d 30 7 3;l 27 11 15 28;l 33 11 45 28;d 13 32 3;d 47 32 3;- 19 32 41 32'],
+['cause','Correlation as causation','混淆相关与因果','Reading a link as a push. Four other readings exist: reversed, common cause, selection, and chance.','把联系读成推动。还有四种读法：因果颠倒、共同原因、样本选择、纯属偶然。','d 14 20 3;d 46 20 3;- 19 20 41 20;l 25 13 35 27;l 35 13 25 27'],
+['depend','Dependency','依赖关系','B needs A done first. A loop of dependencies means nobody can start; draw it before promising a date.','B 要等 A 先完成。依赖成环就谁也无法开始；承诺日期之前先画出来。','s 12 10 5;s 30 20 5;s 48 30 5;l 17 13 25 17;l 35 23 43 27'],
+['depend','Part–whole','局部与整体','Part of is not kind of. A wheel is part of a car, not a kind of car. Whole properties need not pass to parts: a light crowd of heavy people does not exist, but a heavy crowd of light ones does.','“是……的部分”不等于“是……的一种”。车轮是汽车的部分，不是一种汽车。整体的性质未必传给部分：很重的人群，可以由很轻的人组成。','l 6 26 12 14 44 14 54 26 6 26;c 18 28 6;c 42 28 6'],
+['depend','Temporal reasoning','时序推理','Working with before, during, overlap and after. Order limits causes, since an effect never precedes its cause, but order alone proves nothing.','处理之前、期间、重叠与之后。顺序能限制因果，因为结果不会先于原因，但仅有顺序什么也证明不了。','l 6 34 54 34;l 10 12 30 12;l 22 22 48 22;- 22 12 22 34;- 30 12 30 34'],
+['deduce','Deduction','演绎推理','True premises make a false conclusion impossible. Its strength and its limit are the same: it cannot say more than the premises.','前提为真，结论就不可能为假。它的强处也是局限：说不出超过前提的东西。','d 12 8 3;l 14 12 28 20;d 30 20 3;l 33 23 46 31;d 49 33 3'],
+['deduce','Modus ponens','肯定前件','If P then Q. P. So Q. The false twin: Q, so P. The street can be wet without rain.','若 P 则 Q，有 P，故 Q。它的假孪生：有 Q，故 P。没下雨，街道也可能是湿的。','t 14 25 P;l 22 20 38 20;l 33 15 39 20 33 25;t 47 25 Q'],
+['deduce','Modus tollens','否定后件','If P then Q. Not Q. So not P. The engine of every test. The false twin: not P, so not Q.','若 P 则 Q，没有 Q，故没有 P。所有检验的引擎。它的假孪生：没有 P，故没有 Q。','t 14 25 P;l 38 20 22 20;l 27 15 21 20 27 25;t 47 25 Q;l 40 32 54 8;l 7 32 21 8'],
+['deduce','Syllogism','三段论','Two class statements sharing a middle term. The middle must link: “all cats are animals, all dogs are animals” joins nothing.','共享一个中项的两个类别陈述。中项必须真正连接：“猫是动物，狗是动物”什么也连不起来。','c 30 20 17;c 28 21 11;c 26 22 5;d 26 22 1.6'],
+['deduce','Contraposition','逆否','“If P then Q” equals “if not Q then not P”. When a direct proof is hard, try the other end; it is the same claim.','“若 P 则 Q”等于“若非 Q 则非 P”。正面难证，就从另一头证，它们是同一句话。','l 12 13 46 13;l 41 8 47 13 41 18;l 48 28 14 28;l 19 23 13 28 19 33'],
+['deduce','Transitivity','传递性','A to B, B to C, so A to C. Holds for “taller than” and “implies”. Fails for “friend of” and, in a vote, for “preferred by most”.','A 到 B，B 到 C，故 A 到 C。“比……高”和“蕴含”有传递性；“是朋友”没有，投票中的“多数更喜欢”也没有。','d 10 28 3;d 30 28 3;d 50 28 3;l 14 28 26 28;l 34 28 46 28;- 11 23 20 10 40 10 49 23'],
+['deduce','Proof by contradiction','反证法','Assume the opposite and reach the impossible. It proves something exists or fails without always showing which. √2 is irrational this way.','假设相反，推到不可能。它能证明存在或不成立，却未必告诉你是哪一个。√2 是无理数就这样证。','l 8 20 28 20;l 23 15 29 20 23 25;l 36 10 52 30;l 52 10 36 30'],
+['induce','Induction','归纳推理','From some to all, or to the next. Strength grows with variety, not only with number: ten different settings beat a thousand repeats.','从一些推到全部，或推到下一个。强度更取决于多样性，而不只是数量：十种不同情境胜过一千次重复。','d 10 20 2.4;d 19 20 2.4;d 28 20 2.4;d 37 20 2.4;c 49 20 4;- 6 30 54 30'],
+['induce','Hasty generalization','草率归纳','A rule drawn from too few or too similar cases. Repair: ask how the cases were chosen and who is missing.','从太少或太相似的案例得出规律。补救：问案例是怎么选的，缺了谁。','d 14 26 2.4;d 20 22 2.4;l 8 30 26 18;- 26 18 54 4'],
+['abduce','Abduction','溯因推理','Choosing the explanation that best accounts for what is seen. Its output is a hypothesis to test, not a finding.','选出最能说明所见的解释。它的产出是待检验的假设，而不是结论。','d 30 32 3;- 28 28 14 10;- 32 28 46 10;l 30 28 30 10;c 14 7 3;c 46 7 3;d 30 7 3'],
+['abduce','Alternative explanation','替代解释','Another story that would produce the same evidence. Evidence that fits both favours neither; look for where they part.','同样能产生这些证据的另一个故事。两者都符合的证据，谁也不支持；要找它们分岔的地方。','d 10 20 2.4;l 10 20 26 20 50 8;- 26 20 50 32;d 26 20 2.4'],
+['analogy','Analogy','类比推理','Projecting a known structure onto a new case. Judge it by the relations that match, and by whether they are the ones the conclusion uses.','把已知结构投射到新情形。评判标准：对应的关系是否正是结论所用到的那些。','l 8 30 16 12 24 30 8 30;l 36 30 44 12 52 30 36 30;- 16 12 44 12;- 24 30 36 30'],
+['analogy','Transfer','迁移','Carrying a structure between fields. Strip the names, keep the relations, then dress them in the new field’s terms.','把结构从一个领域带到另一个。去掉名字，保留关系，再穿上新领域的术语。','c 14 20 9;s 46 20 9;l 24 20 35 20;l 31 16 36 20 31 24;d 14 20 2;d 46 20 2'],
+['analogy','False equivalence','虚假等价','Treating two things as the same because they share one feature. Repair: name the feature, then ask whether it is the one that matters here.','因为有一个共同点就当成一样。补救：说出这个共同点，再问它在这里是否重要。','c 15 20 9;s 45 20 9;l 26 17 34 17;l 26 23 34 23;l 27 28 33 12'],
+['counter','Counterfactual reasoning','反事实推理','Replaying with one change. Keep everything that does not follow from the change exactly as it was.','改一处再重演。凡不受这处改动影响的，都要保持原样。','l 6 20 24 20 52 8;- 24 20 52 32;d 24 20 3'],
+['counter','Sensitivity analysis','敏感性分析','Nudging each input to see how far the answer moves. If the conclusion flips under a small doubt, report the doubt, not the conclusion.','逐个微调输入，看答案移动多少。若小小的疑问就能翻转结论，该报告的是疑问，而不是结论。','l 6 30 54 30;l 30 30 30 8;- 30 30 21 10;- 30 30 39 10;c 30 30 3'],
+['bayes','Probabilistic reasoning','概率推理','Reasoning with degrees. Rules still bind: a pair of events can never be more likely than either one alone.','带着程度推理。规则依然约束它：两件事同时发生，不可能比其中一件更可能。','l 8 34 14 31 20 20 27 8 33 8 40 20 46 31 52 34;l 6 34 54 34'],
+['bayes','Belief revision','信念修正','Changing just enough to fit the new evidence. Neither clinging to the old view nor throwing everything away.','只改到足以容纳新证据为止。既不死守旧看法，也不全盘推翻。','- 6 32 14 28 20 14 26 28 34 32;l 24 32 32 26 40 8 47 26 54 32'],
+['valid','Validity','有效性','A property of form: no way for the premises to hold and the conclusion to fail. Swap the nouns; a valid form survives.','形式的性质：不可能前提成立而结论不成立。把名词换掉，有效的形式仍然有效。','l 6 6 54 6 54 34 6 34 6 6;c 34 20 11;c 32 20 5'],
+['valid','Truth','真实性','A property of statements: the world is as they say. Logic cannot supply it. Someone has to look.','陈述的性质：世界确实如其所说。逻辑给不了它，必须有人去看。','c 30 20 13;l 22 20 28 27 40 11'],
+['valid','Soundness','健全性','Valid form and true premises. Only then is the conclusion guaranteed. In formal logic the word also names a property of a whole proof system.','形式有效且前提为真，这时结论才有保证。在形式逻辑中，这个词也指整个证明系统的性质。','l 8 34 52 34;l 16 34 16 16;l 44 34 44 16;l 10 16 30 5 50 16 10 16;l 24 26 28 30 37 21'],
+['valid','Logical fallacy','逻辑谬误','A step that looks valid and is not. Finding one defeats the argument, not the conclusion, which may be true for other reasons.','看似有效其实无效的一步。找到它，驳倒的是论证，而不是结论；结论可能因别的理由为真。','l 6 20 22 20;l 38 20 54 20;- 22 20 38 20;l 27 13 33 27'],
+['evidence','Evidential strength','证据强度','How much more expected the evidence is if the claim is true than if it is false. Fits-both evidence has strength zero.','若结论为真，这个证据比结论为假时更该出现多少。两边都说得通的证据，强度为零。','l 30 34 30 10;l 12 16 48 10;c 12 22 5;d 48 16 5;l 20 34 40 34'],
+['evidence','Sufficiency','充分性','Enough support for this use. Buying a lamp and approving a drug need different amounts from the same kind of evidence.','对这个用途来说够不够。买一盏灯和批准一种药，对同类证据的要求并不相同。','l 14 6 14 34 46 34 46 6;- 14 14 46 14;l 14 20 46 20'],
+['evidence','Uncertainty calibration','不确定性校准','Matching confidence to accuracy. Keep a list of predictions with percentages and check it later; few habits teach more.','让信心与准确率相符。记下带百分比的预测，日后核对，很少有习惯比这更能教人。','l 10 34 50 6;l 10 34 50 34;l 10 34 10 6;d 20 26 2;d 30 21 2;d 40 12 2'],
+['evidence','Relevance','相关性','The evidence would change the answer if it changed. A true fact that would not is decoration, and it still persuades people.','证据变了，答案就会变，这才相关。变了也不影响答案的真事实只是装饰，却照样能说服人。','c 40 20 12;c 40 20 5;d 40 20 1.6;l 6 20 32 20;- 6 8 24 4'],
+['consist','Consistency','一致性','At least one possible world makes it all true. A story can be perfectly consistent and entirely invented.','至少有一个可能世界让全部为真。一个故事可以完全一致，却纯属虚构。','c 30 20 14;d 30 6 2.6;d 44 20 2.6;d 30 34 2.6;d 16 20 2.6'],
+['consist','Coherence','连贯性','Parts that explain and support each other. It earns trust only if at least one part also touches observation.','各部分互相解释、互相支持。只有当至少一部分接触到观察时，它才值得信任。','l 30 6 50 20 38 35 18 35 10 20 30 6;l 30 6 38 35;l 50 20 10 20;l 30 6 18 35'],
+['consist','Consistency check','一致性检验','Deriving the same thing by two routes and comparing. Units, totals and extreme cases are the cheapest routes.','用两条路推同一件事，再比较。单位、总数和极端情形是最便宜的路。','d 8 20 3;l 10 18 30 7 50 18;l 10 22 30 33 50 22;c 52 20 4'],
+['consist','Circular reasoning','循环论证','The conclusion is hiding among the premises. It is valid, and useless: it persuades only those already convinced.','结论藏在前提里。它是有效的，却没用：只能说服本来就相信的人。','c 30 20 12;l 38 7 42 12 36 14;d 30 32 2.6;d 30 8 2.6'],
+['falsify','Counterexample','反例','One case that fits the conditions and breaks the conclusion. To hunt one, try zero, one, the largest, and the odd shape.','符合条件却打破结论的一个案例。寻找时，试试零、一、最大值和奇怪的形状。','c 12 20 4;c 24 20 4;c 36 20 4;d 48 20 4.4'],
+['falsify','Falsification','尝试证伪','Aiming a test where the claim is weakest. In practice a failed test may also mean a faulty instrument, so check both.','把检验对准结论最弱的地方。实践中，检验失败也可能是仪器出错，所以两边都要查。','c 34 20 13;l 4 6 26 16;l 19 17 27 16 24 9;- 34 7 32 18 36 24 34 33'],
+['confirm','Confirmation bias','确认偏误','Favouring what agrees. A bias of attention rather than a fallacy of form. Remedy: write the opposing case until its holder would sign it.','偏爱相符的东西。它是注意力偏差，不是形式谬误。对策：把反方写到连对方都愿意签字为止。','- 14 20 20 11 30 8 40 11 46 20 40 29 30 32 20 29 14 20;d 24 18 2.2;d 33 15 2.2;d 30 25 2.2;d 37 22 2.2;c 54 8 2.4'],
+['confirm','False dichotomy','虚假二分法','Two options offered where more exist. Ask for the third, and whether both could be true.','明明有更多选择，却只给两个。追问第三个，再问两者能否同时成立。','d 10 32 3;l 10 32 26 20 50 20;l 26 20 48 6;- 26 20 50 33'],
+['bridges','Abstraction','抽象','Keeping only what the answer depends on. Its test is prediction: the stripped version must still answer correctly.','只保留答案依赖的东西。检验方式是预测：精简后的版本必须仍能答对。','l 6 30 10 14 20 9 26 18 23 30 6 30;l 30 20 36 20;d 42 10 2.6;d 54 18 2.6;d 44 31 2.6;l 42 10 54 18 44 31 42 10'],
+['bridges','Decomposition','分解','Cutting where the connections are fewest. If the pieces still talk constantly, you cut in the wrong place.','从联系最少处切开。如果切开的部分仍要不停沟通，就切错了地方。','s 16 20 11;l 30 4 30 36;s 40 11 5;s 52 11 5;s 40 29 5;s 52 29 5'],
+['general','Pattern recognition','模式识别','Noticing that something repeats. People also see patterns in noise, so ask what the pattern predicts next.','注意到有东西在重复。人在噪声里也会看出模式，所以要问：它预测下一步是什么？','l 6 26 12 14 18 26 24 14 30 26 36 14 42 26;- 42 26 48 14 54 26'],
+['general','Generalization','泛化','Replacing a constant with a variable. Do it one constant at a time and check which ones the result really needed.','把常量换成变量。一次换一个，看结果真正需要的是哪些。','c 14 20 5;- 19 17 48 6;- 19 23 48 34;c 46 20 13'],
+['general','Specialization','特化','Setting the variable back. Special cases are the cheapest test of a general claim and often its best teacher.','把变量放回具体值。特例是检验一般结论最便宜的方法，也常是最好的老师。','c 15 20 12;- 20 9 44 17;- 20 31 44 23;d 46 20 4'],
+['invariant','Invariant','不变量','What stays fixed while the rest moves. Look at totals, parity, order and distance first.','其他都在变，它不变。先看总量、奇偶、次序和距离。','c 30 20 14;l 18 28 22 9 42 28;l 18 28 40 10 42 28;d 18 28 2;d 42 28 2'],
+['system','Systems thinking','系统思维','Following effects until they come back. Look for loops, delays and limits before looking for causes.','沿着影响走，直到它绕回来。先找回路、延迟和限制，再找原因。','c 20 14 6;c 42 14 6;c 31 31 6;l 26 14 36 14;l 39 20 34 26;l 28 26 23 20'],
+['system','Hierarchical thinking','层次化思维','Knowing which level a statement belongs to. Atoms are not wet; asking which one is wet mixes levels.','清楚一句话属于哪一层。原子不湿，问哪个原子是湿的，就混淆了层次。','l 18 7 42 7;l 12 20 48 20;l 6 33 54 33;- 30 7 30 33;d 30 7 2.4;d 22 20 2.4;d 38 20 2.4'],
+['barber','Assumption critique','审视隐含前提','Bringing what was taken for granted into the open and asking what supports it. Begin with words like “obviously”.','把想当然的东西摆上台面，问它靠什么支撑。从“显然”这类词开始找。','l 6 24 54 24;- 14 24 14 34;- 30 24 30 34;- 46 24 46 34;c 30 14 6;l 34 18 40 23'],
+['barber','Well-posed problem','问题的合法性','Its terms are defined, its subject can exist, and something would count as an answer. Check these three before working.','概念有定义，对象可能存在，并且知道什么算答案。动手前先查这三点。','t 30 27 ?;c 30 20 14;l 41 31 50 38'],
+['reframe','Problem reframing','重新定义问题','Changing the question while keeping the purpose. “A faster lift” became “a shorter wait”, and a mirror in the lobby helped.','目的不变，换一个问法。“电梯更快”变成“等待更短”，据说大厅里放面镜子就有用。','l 8 32 22 8 36 32 8 32;- 30 8 44 32 58 8 30 8'],
+['reframe','Framework evaluation','检验思维框架','Judging a way of seeing by its results: what it predicts, what it hides, and what it costs to use.','按结果评判一种看法：它能预测什么，藏起什么，用起来代价多大。','l 10 6 50 6 50 34 10 34 10 6;l 10 20 50 20;l 30 6 30 34;d 20 13 2;d 40 27 2'],
+['revise','Self-correction','自我修正','Returning to the step that failed and redoing what rests on it. It works best with a signal from outside your own head.','回到出错的那一步，重做建立在它之上的部分。有来自自己头脑之外的信号时，效果最好。','l 6 28 48 28;l 48 28 48 12 22 12 22 24;l 18 20 22 25 26 20;l 45 25 51 31;l 51 25 45 31'],
+['revise','Intellectual humility','理智谦逊','Holding views as firmly as the evidence allows and no firmer. Also: respecting that others may hold evidence you lack.','证据允许多坚定，就多坚定，不超过它。也包括承认别人可能掌握你没有的证据。','c 30 25 13;c 30 25 6;d 30 25 2;- 6 6 54 6']
+];
+const FIELDS=[
+['Formal logic','形式逻辑','Which steps are allowed, whatever the subject.','不管谈什么，哪些步骤是允许的。',SEP+'logic-classical/',['deduce','valid','conditions']],
+['Mathematical logic and metalogic','数理逻辑与元逻辑','What a whole system of rules can and cannot prove about itself.','一整套规则能证明什么，又无法证明关于自己的什么。',SEP+'goedel-incompleteness/',['barber','consist']],
+['Informal logic','非形式逻辑','How arguments work in ordinary language, with premises left out.','日常语言中的论证如何运作，尤其是省略了前提时。',SEP+'logic-informal/',['scope','confirm']],
+['Epistemology','认识论','What knowledge is, and what justifies a belief.','知识是什么，什么使信念有依据。',SEP+'epistemology/',['induce','evidence','revise']],
+['Probability and statistics','概率与统计','How far finite data can be trusted.','有限的数据可以信到什么程度。',SEP+'statistics/',['bayes','evidence','abduce']],
+['Causal inference','因果推断','What would happen if we acted.','如果我们采取行动，会发生什么。',SEP+'causal-models/',['cause','counter']],
+['Cognitive science','认知科学','How people really reason, and where they slip.','人实际上如何推理，又在哪里失误。','https://en.wikipedia.org/wiki/Psychology_of_reasoning',['falsify','confirm']],
+['Systems science','系统科学','How simple parts produce complex wholes.','简单的部分如何产生复杂的整体。','https://en.wikipedia.org/wiki/Systems_science',['system','depend']]];
+/* ---------- figures: each returns {draw,hs,drag,free?,part} ---------- */
+const PLAY={
+define(w,h,r){const m=34,x0=m,x1=w-m,y0=24,y1=h-62,X=u=>mix(x0,x1,u),Y=v=>mix(y1,y0,v),Q=[];
+ const push=(u,v)=>{for(const q of Q)if(hy(X(u)-X(q.u),Y(v)-Y(q.v))<32)return;Q.push({u,v,a:r()*TAU,k:r()-.5})};
+ for(let i=0;i<3;i++)push(1-i*.0,1);for(let i=0;i<14;i++)push(1,r()*.93);for(let i=0;i<16;i++)push(r()*.94,1);for(let i=0;i<900&&Q.length<(w<500?70:150);i++)push(r()*.95,r()*.95);
+ let s=.55+r()*.15,a=.35+r()*.2;
+ return{draw(c,t){let n=0,sq=0;const b=w<500?8:11;Q.forEach(q=>{const S=q.u>=s-1e-6,A=q.v>=a-1e-6,on=S&&A,k=1+(1-q.u)*.75,g=Math.PI/2-(1-q.v)*.95,L=b*Math.sqrt(k),M=b/Math.sqrt(k),o=q.a+Math.sin(t*.3+q.a)*.25,p=(i,j)=>{const x=i*L+j*M*Math.cos(g),y=j*M*Math.sin(g);return[X(q.u)+x*Math.cos(o)-y*Math.sin(o),Y(q.v)+x*Math.sin(o)+y*Math.cos(o)]},P=[p(-1,-1),p(1,-1),p(1,1),p(-1,1)];
+   const real=q.u==1&&q.v==1;if(on){n++;sq+=real}c.p(on?'':S?'s':A?'a':'x');if(on)c.F(P,real?.95:.14);c.P([...P,P[0]],on?.9:.24,on?1.1:.8)});
+  c.p('s');c.L(X(s),y0-14,X(s),y1+18,.8);c.C(X(s),y1+18,8,.9,3);c.T('sides equal →',X(s)-14>150?X(s)-14:X(s)+14,y1+23,.75,X(s)-14>150?'right':'left');
+  c.p('a');c.L(x0-14,Y(a),x1+16,Y(a),.8);c.C(x0-14,Y(a),8,.9,3);c.T('↑ angles equal',x0+6,Y(a)-8,.75);
+  c.p('');c.T(n+' shapes admitted, '+sq+' of them square',w/2,h-8,1,'center')},
+ hs:()=>[{x:X(s),y:y1+18,id:'s',p:'s'},{x:x0-14,y:Y(a),id:'a',p:'a'},{x:X(s),y:Y(a),id:'b',p:'s'}],drag(id,x,y){if(id!='a')s=cl((x-x0)/(x1-x0));if(id!='s')a=cl((y1-y)/(y1-y0))},part:(x,y)=>Math.abs(x-X(s))<30?'s':Math.abs(y-Y(a))<30?'a':null}},
+
+scope(w,h,r){const R=Math.min(w,h)*.42,cx=w/2,cy=h*.47,n3=v=>{const d=Math.hypot(...v)||1;return v.map(q=>q/d)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],ph=r()*TAU,sz=.32+.3*r();
+ let V=[0,1,2].map(i=>n3([Math.cos(ph+i*2.09)*sz,Math.sin(ph+i*2.09)*sz,Math.sqrt(1-sz*sz)]));const S=v=>[cx+v[0]*R,cy+v[1]*R];
+ const arc=(a,b)=>{const o=Math.acos(cl(dot(a,b),-1,1))||1e-6;return[...Array(33)].map((_,i)=>{const k=i/32,p=Math.sin((1-k)*o)/Math.sin(o),q=Math.sin(k*o)/Math.sin(o);return S([0,1,2].map(j=>a[j]*p+b[j]*q))})};
+ const ang=(a,b,c)=>Math.acos(cl(dot(n3(cr(a,b)),n3(cr(a,c))),-1,1));
+ return{draw(c,t){c.p('');c.C(cx,cy,R,.8,0);const tl=.42;for(let k=0;k<12;k++){const l=k*Math.PI/12*2+t*.06,P=[];for(let i=0;i<=40;i++){const b=-Math.PI/2+Math.PI*i/40,x=Math.cos(b)*Math.sin(l),y=Math.sin(b),z=Math.cos(b)*Math.cos(l),Y=y*Math.cos(tl)-z*Math.sin(tl),Z=y*Math.sin(tl)+z*Math.cos(tl);if(Z>0)P.push(S([x,Y,Z]));else if(P.length>1){c.P(P.splice(0),.13,.8)}}c.P(P,.13,.8)}
+  for(let k=-2;k<=2;k++){const b=k*Math.PI/6;let P=[];for(let i=0;i<=72;i++){const l=TAU*i/72,x=Math.cos(b)*Math.sin(l),y=Math.sin(b),z=Math.cos(b)*Math.cos(l),Y=y*Math.cos(tl)-z*Math.sin(tl),Z=y*Math.sin(tl)+z*Math.cos(tl);if(Z>0)P.push(S([x,Y,Z]));else{c.P(P,.13,.8);P=[]}}c.P(P,.13,.8)}
+  const A=[arc(V[0],V[1]),arc(V[1],V[2]),arc(V[2],V[0])],g=[ang(V[0],V[1],V[2]),ang(V[1],V[2],V[0]),ang(V[2],V[0],V[1])].map(q=>q*180/Math.PI),sum=g[0]+g[1]+g[2];
+  c.p('e');c.F(A.flat(),.1);c.p('a');A.forEach(p=>c.P(p,.95,1.6));
+  c.p('f');c.P([...V,V[0]].map(S),.5,1,[4,5]);
+  c.p('a');const M=S(n3([0,1,2].map(j=>V[0][j]+V[1][j]+V[2][j])));V.forEach((v,i)=>{const p=S(v),d=hy(p[0]-M[0],p[1]-M[1])||1;c.C(...p,7,1,3);c.T(g[i].toFixed(0)+'°',p[0]+(p[0]-M[0])/d*24,p[1]+(p[1]-M[1])/d*22+5,.95,'center')});
+  c.T('on the sphere: '+sum.toFixed(1)+'°',cx-12,h-10,1,'right',16);c.p('f');c.T('on flat paper: 180°',cx+12,h-10,.65,'left',16)},
+ hs:()=>V.map((v,i)=>({x:S(v)[0],y:S(v)[1],id:i,p:'a'})),drag(id,x,y){let a=(x-cx)/R,b=(y-cy)/R,d=hy(a,b);if(d>.97){a*=.97/d;b*=.97/d;d=.97}const v=[a,b,Math.sqrt(1-d*d)],o=V.filter((_,i)=>i!=id);if(o.some(q=>dot(q,v)>.9985)||Math.abs(dot(v,n3(cr(o[0],o[1]))))<.03)return;V[id]=v},part:(x,y)=>hy(x-cx,y-cy)<R?'e':null}},
+
+conditions(w,h,r){const u=Math.min(w,h),D=[...Array(w<500?170:360)].map(()=>[r()*w,r()*(h-56),r()*9]);let A=[w*.42,h*.42,u*(.13+.04*r())],B=[w*.5,h*.42,u*(.29+.04*r())],pa=r()*TAU,pb=r()*TAU;
+ return{draw(c,t){const d=hy(A[0]-B[0],A[1]-B[1]),ab=d+A[2]<=B[2]+3,ba=d+B[2]<=A[2]+3,no=d>=A[2]+B[2]-1;let bad=0,ib=0;
+  c.p('');c.C(B[0],B[1],B[2],.75,2);c.p('A');D.forEach(p=>{const x=p[0]+Math.sin(t*.5+p[2])*2.5,y=p[1]+Math.cos(t*.4+p[2])*2.5,a=hy(x-A[0],y-A[1])<A[2],b=hy(x-B[0],y-B[1])<B[2];c.p(a?'A':b?'B':'x');c.C(x,y,a?3:2,a?.95:b?.5:.2,b||a?1:0);if(a&&!b){bad++;c.C(x,y,7.5,.8,0)}});
+  c.p('B');c.C(...B,.8,0);c.C(B[0]+Math.cos(pb)*B[2],B[1]+Math.sin(pb)*B[2],5,.9,3);c.T('B',B[0]-B[2]*.707-10,B[1]-B[2]*.707-4,1,'right',20);
+  c.p('A');c.C(...A,1,0);c.C(A[0]+Math.cos(pa)*A[2],A[1]+Math.sin(pa)*A[2],5,.9,3);c.C(A[0],A[1],4,1,1);c.T('A',A[0]+A[2]*.707+8,A[1]-A[2]*.707-4,1,'left',20);
+  c.p('');const s=ab&&ba?['A and B are equivalent','each is necessary and sufficient']:ab?['A is sufficient for B','B is necessary for A']:ba?['B is sufficient for A','A is necessary for B']:no?['A and B exclude each other','never both']:['neither implies the other',bad+' cases of A without B'];
+  c.T(s[0],w/2,h-30,1,'center',18);c.T(s[1],w/2,h-8,.7,'center')},
+ hs:()=>[{x:A[0]+Math.cos(pa)*A[2],y:A[1]+Math.sin(pa)*A[2],id:'ra',p:'A'},{x:B[0]+Math.cos(pb)*B[2],y:B[1]+Math.sin(pb)*B[2],id:'rb',p:'B'},{x:A[0],y:A[1],id:'A',rad:A[2]*.8,p:'A'},{x:B[0],y:B[1],id:'B',rad:B[2]*.9,p:'B'}],
+ drag(id,x,y,dx,dy){if(id[0]=='r'){const q=id=='ra'?A:B,o=id=='ra'?B:A;q[2]=cl(hy(x-q[0],y-q[1]),18,u*.42);if(id=='ra')pa=Math.atan2(y-q[1],x-q[0]);else pb=Math.atan2(y-q[1],x-q[0]);if(Math.abs(q[2]-o[2])<4&&hy(q[0]-o[0],q[1]-o[1])<4)q[2]=o[2]}else{const q=id=='A'?A:B,o=id=='A'?B:A;q[0]=cl(q[0]+dx,20,w-20);q[1]=cl(q[1]+dy,20,h-70);if(Math.abs(q[2]-o[2])<8&&hy(q[0]-o[0],q[1]-o[1])<5){q[0]=o[0];q[1]=o[1];q[2]=o[2]}}},
+ part:(x,y)=>hy(x-A[0],y-A[1])<A[2]?'A':hy(x-B[0],y-B[1])<B[2]?'B':null}},
+
+cause(w,h,r){const N=w<500?220:380,P=[...Array(N)].map(()=>{const t=r();return[t,t+gauss(r)*.13,t+gauss(r)*.13,r()*9]}),x0=36,x1=w-24,y0=16,y1=h-96,X=v=>mix(x0,x1,cl((v+.25)/1.5)),Y=v=>mix(y1,y0,cl((v+.25)/1.5)),ax=h-44,T=v=>mix(x0+20,x1-20,v);let a=.02,b=.98;
+ return{draw(c,t){const I=P.filter(p=>p[0]>=a&&p[0]<=b),n=I.length||1,m1=I.reduce((s,p)=>s+p[1],0)/n,m2=I.reduce((s,p)=>s+p[2],0)/n;let sx=0,sy=0,sp=0;I.forEach(p=>{sx+=(p[1]-m1)**2;sy+=(p[2]-m2)**2;sp+=(p[1]-m1)*(p[2]-m2)});const rr=n>3?sp/Math.sqrt(sx*sy):0,k=sp/(sx||1);
+  c.p('i');c.L(x0,y1,x1,y1,.3);c.L(x0,y1,x0,y0,.3);c.T('ice cream sold →',x1,y1+18,.75,'right');c.T('drownings ↑',x0+8,y0+8,.75);
+  P.forEach(p=>{const on=p[0]>=a&&p[0]<=b;c.C(X(p[1])+Math.sin(t*.7+p[3])*1.5,Y(p[2])+Math.cos(t*.6+p[3])*1.5,on?3:1.8,on?.25+.65*p[0]:.12,1)});
+  if(n>3){const s=2*Math.sqrt(sx/n);c.L(X(m1-s),Y(m2-s*k),X(m1+s),Y(m2+s*k),1,1.8)}
+  c.p('t');c.L(T(0),ax,T(1),ax,.25);c.L(T(a),ax,T(b),ax,1,3);P.forEach(p=>c.L(T(p[0]),ax-4,T(p[0]),ax-9,p[0]>=a&&p[0]<=b?.4:.12));c.C(T(a),ax,8,1,3);c.C(T(b),ax,8,1,3);c.T('cool',T(0),ax+28,.65);c.T('hot',T(1),ax+28,.65,'right');
+  c.p('');c.T(n>3?'correlation '+(rr<0?'−':'')+Math.abs(rr).toFixed(2)+' over '+n+' days':'too few days',w/2,h-10,1,'center',16)},
+ hs:()=>[{x:T(a),y:ax,id:'a',p:'t'},{x:T(b),y:ax,id:'b',p:'t'},{x:T((a+b)/2),y:ax,id:'m',p:'t'}],drag(id,x,y,dx){const v=cl((x-T(0))/(T(1)-T(0)));if(id=='a')a=Math.min(v,b-.04);else if(id=='b')b=Math.max(v,a+.04);else{const g=b-a,c=cl(a+dx/(T(1)-T(0)),0,1-g);a=c;b=c+g}},part:(x,y)=>y>h-80?'t':'i'}},
+
+depend(w,h,r){const N=['design','hardware','software','manual','assemble','test','launch'],pre=[[],[0],[0],[0],[1],[4,2],[5,3]],d=[3,5+r()*2,6+r()*3,4+r()*3,2,3,2],TM=23,x0=14,x1=w-14,top=26,rh=(h-top-46)/7,X=v=>mix(x0,x1,v/TM),Y=i=>top+rh*(i+.62);let S,F,LF,end;
+ const go=()=>{S=[];F=[];pre.forEach((p,i)=>{S[i]=Math.max(0,...p.map(j=>F[j]));F[i]=S[i]+d[i]});end=Math.max(...F);LF=Array(7).fill(end);for(let i=6;i>=0;i--)pre[i].forEach(j=>LF[j]=Math.min(LF[j],LF[i]-d[i]))};go();
+ return{draw(c,t){const now=(t*2.2)%(end+3);pre.forEach((p,i)=>p.forEach(j=>{const hot=LF[i]-F[i]<.05&&LF[j]-F[j]<.05&&Math.abs(F[j]-S[i])<.05;c.p('b');const a=[X(F[j]),Y(j)],b=[X(S[i]),Y(i)];c.P([...Array(25)].map((_,k)=>{const u=k/24,q=1-u,g=18;return[q*q*q*a[0]+3*q*q*u*(a[0]+g)+3*q*u*u*(b[0]-g)+u*u*u*b[0],q*q*q*a[1]+3*q*q*u*a[1]+3*q*u*u*b[1]+u*u*u*b[1]]}),hot?.9:.22,hot?1.3:.8)}));
+  d.forEach((_,i)=>{const sl=LF[i]-F[i],hot=sl<.05,run=now>=S[i]&&now<=F[i];c.p('b');c.L(X(S[i]),Y(i),X(F[i]),Y(i),hot?1:.35,hot?7:5);if(run)c.L(X(S[i]),Y(i)+8,X(now),Y(i)+8,.7,1);c.C(X(F[i]),Y(i),6,.9,3);c.T(N[i],X(S[i])+2,Y(i)-12,hot?1:.65);if(!hot){c.p('s');c.L(X(F[i])+7,Y(i),X(LF[i]),Y(i),.7,1,[2,4]);c.L(X(LF[i]),Y(i)-6,X(LF[i]),Y(i)+6,.6)}});
+  c.p('');c.L(X(end),top-8,X(end),h-34,.5,1,[4,4]);if(now<=end)c.L(X(now),top-4,X(now),h-36,.16);c.T('done on day '+end.toFixed(1),X(end),h-14,1,'center',16)},
+ hs:()=>d.map((_,i)=>({x:X(F[i]),y:Y(i),id:i,p:LF[i]-F[i]>.05?'s':'b'})),drag(id,x){const o=d[id];d[id]=Math.max(.8,(x-x0)/(x1-x0)*TM-S[id]);go();if(end>TM-.8){d[id]=o;go()}},part:()=>'b'}},
+
+deduce(w,h,r){const N=['square','rectangle','parallelogram','quadrilateral','polygon'],n=5,m=w<500?34:70,X=i=>mix(m,w-m,i/(n-1)),mid=h*.46,A=h*.28,u=Array(n).fill(0),y=Array(n).fill(0),vv=Array(n).fill(0);let who=null,v=[],bad=0;u[1+(r()*2|0)]=r()<.5?1:-1;
+ const go=()=>{v=u.slice();for(let i=1;i<n;i++)if(v[i-1]==1&&u[i]!=-1)v[i]=1;for(let i=n-2;i>=0;i--)if(v[i+1]==-1&&u[i]!=1&&v[i]!=1)v[i]=-1;bad=0;let t=0;u.forEach(q=>{if(q==1)t=1;if(q==-1&&t)bad=1})};go();
+ const sh=(c,i,x,y,s,al,f)=>{const P={0:[[-1,-1],[1,-1],[1,1],[-1,1]],1:[[-1.45,-.85],[1.45,-.85],[1.45,.85],[-1.45,.85]],2:[[-.95,-.85],[1.65,-.85],[.95,.85],[-1.65,.85]],3:[[-1.1,-1],[.7,-1.1],[1.5,.9],[-1.5,.7]],4:[[-.6,-1.1],[.8,-1.05],[1.35,.05],[.45,1.1],[-.9,.95],[-1.35,-.1]]}[i].map(q=>[x+q[0]*s,y+q[1]*s]);if(f)c.F(P,f);c.P([...P,P[0]],al,1.5)};
+ return{draw(c,t){c.p('');c.L(0,mid,w,mid,.12);c.p('t');c.T('true',6,mid-A-24,.6);c.p('f');c.T('false',6,mid+A+(w<500?56:38),.6);
+  const s=w<500?13:23;for(let i=0;i<n;i++){const T=v[i]*A+Math.sin(t*.8+i*1.3)*4+(v[i]?0:Math.sin(t*.5+i*2)*6);if(who!==i){vv[i]=vv[i]*.8+(T-y[i])*.05;y[i]+=vv[i]}}
+  for(let i=0;i<n-1;i++){const a=[X(i)+s*1.8,mid-y[i]],b=[X(i+1)-s*1.8,mid-y[i+1]],T=v[i]==1&&v[i+1]==1,F=v[i]==-1&&v[i+1]==-1,X0=v[i]==1&&v[i+1]==-1;c.p(T?'t':F?'f':'');c.L(...a,...b,T||F?.7:.25,1,X0?[2,6]:null);const g=Math.atan2(b[1]-a[1],b[0]-a[0]);for(const q of[.45,-.45])c.L(...b,b[0]-Math.cos(g+q)*9,b[1]-Math.sin(g+q)*9,T||F?.8:.3);
+   if(T||F)for(let k=0;k<2;k++){let q=(t*.45+k/2+i*.2)%1;if(F)q=1-q;c.C(mix(a[0],b[0],q),mix(a[1],b[1],q),3.2,.95,T?1:3)}if(X0){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;c.L(mx-9,my-9,mx+9,my+9,1,2);c.L(mx+9,my-9,mx-9,my+9,1,2)}}
+  N.forEach((q,i)=>{c.p(v[i]==1?'t':v[i]==-1?'f':'');const Y=mid-y[i];sh(c,i,X(i),Y,s,v[i]?.95:.4,v[i]==1?.85:0);if(u[i])c.C(X(i),Y,s*2.05,.45,0);c.T(q,X(i),Y+(i%2&&w<700?-s-16:s+24)+(u[i]&&!(i%2&&w<700)?s*.55:0),v[i]?1:.6,'center')});
+  c.p('');c.T(bad?'contradiction: one of the ringed claims must go':'ringed: what you said. The rest follows, or stays unknown',w/2,h-8,bad?1:.7,'center',w<500?13:14)},
+ hs:()=>N.map((_,i)=>({x:X(i),y:mid-y[i],id:i,rad:w<500?26:44,p:v[i]==-1?'f':'t'})),drag(id,x,Y){who=id;y[id]=cl(mid-Y,-A*1.1,A*1.1);vv[id]=0;const q=y[id]>A*.4?1:y[id]<-A*.4?-1:0;if(q!=u[id]){u[id]=q;go()}},end(){who=null},part:(x,y)=>y<mid?'t':'f'}},
+
+induce(w,h,r){const NN=400,x0=40,x1=w-24,y0=h*.42,y1=h-52,X=n=>mix(x0,x1,n/NN),Y=p=>mix(y1,y0,p),C=w<500?12:24,Rw=4,B=[...Array(C*Rw)].map((_,i)=>[(i%C+.5)/C,(i/C|0)/Rw,r()*9,r()]);let n=70+r()*60|0,bl=250+r()*90|0;
+ const nx=q=>q>=bl?q/(q+2):(q+1)/(q+2),un=q=>q>=bl?0:(q+1)/(NN+1);
+ const swan=(c,x,y,s,al,f,dir)=>{const P=[];for(let i=0;i<=22;i++){const u=i/22;P.push(u<.55?[x+dir*(-1.2+2*(u/.55))*s,y+Math.sin(u/.55*Math.PI)*.65*s]:[x+dir*(.8+.35*Math.sin((u-.55)/.45*5))*s,y-(u-.55)/.45*1.75*s])}P.push([x+dir*1.45*s,y-1.6*s]);if(f)c.F([...P.slice(0,13),P[0]],.9);c.P(P,al,f?1.8:1);c.P([[x-dir*1.2*s,y],[x-dir*.2*s,y-.55*s],[x+dir*.8*s,y]],al,1)};
+ return{draw(c,t){const per=NN/B.length,cnt=Math.max(1,Math.round(n/per)),bi=Math.floor(bl/per),s=w<500?7:9;c.p('n');for(let i=0;i<Math.min(cnt,B.length);i++){const b=B[i*37%B.length],k=i==bi&&n>=bl,x=24+b[0]*(w-48)+Math.sin(t*.3+b[2])*5,y=26+b[1]*h*.34+Math.sin(t*.9+b[2])*2;if(k){c.p('u');swan(c,x,y,s*1.35,1,1,b[3]<.5?1:-1);c.C(x,y-4,s*2.4,.6,0);c.p('n')}else swan(c,x,y,s,.55,0,b[3]<.5?1:-1)}
+  c.p('');c.L(x0,y1,x1,y1,.3);c.T('0',x0-10,y1+4,.5,'right');c.T('1',x0-10,y0+5,.5,'right');c.L(x0,y0,x1,y0,.1);
+  const W=(f,a,b)=>[...Array(121)].map((_,i)=>{const q=mix(a,b,i/120);return[X(q),Y(f(q))]});
+  c.p('n');c.P(W(nx,0,n),1,1.5);c.P(W(nx,n,NN),.25,1,[3,5]);c.C(X(n),Y(nx(n)),4.5,1,1);c.T('next one is white: '+(nx(n)*100).toFixed(1)+'%',w*.5,y0-12,1,'center');
+  c.p('u');const L=(a,b,al,d)=>{if(a<bl)c.P([[X(a),Y((a+1)/(NN+1))],[X(Math.min(b,bl)),Y((Math.min(b,bl)+1)/(NN+1))]],al,1.5,d);if(b>=bl&&a<=bl)c.L(X(bl),Y(bl/NN),X(bl),y1,al,1.5,d);if(b>bl)c.L(X(Math.max(a,bl)),y1,X(b),y1,al,2,d)};L(0,n,1);L(n,NN,.25,[3,5]);c.C(X(n),Y(un(n)),4.5,1,3);
+  c.T('all '+NN+' are white: '+(un(n)*100).toFixed(0)+'%',X(n)>w*.55?X(n)-14:X(n)+14,cl(Y(un(n))+20,y0+30,y1-10),1,X(n)>w*.55?'right':'left');
+  c.C(X(bl),y1,6,1,n>=bl?1:3);c.T(n>=bl?'the black swan':'not met yet',X(bl),y1+42,.7,'center');c.p('n');c.L(X(n),y1,X(n),y0,.16);c.C(X(n),y1,9,1,3);c.T(n+' seen',X(n),y1+24,.9,'center')},
+ hs:()=>[{x:X(n),y:y1,id:'n',p:'n'},{x:X(bl),y:y1,id:'b',p:'u'}],drag(id,x){const v=cl((x-x0)/(x1-x0))*NN|0;if(id=='n')n=v;else bl=cl(v,2,NN-2)},part:(x,y)=>y>h*.4?'u':'n'}},
+
+abduce(w,h,r){const n=10,x0=40,x1=w-40,y0=20,y1=h*.66,sg=.055,c2=(r()-.5)*1.5,c1=(r()-.5)*.6,X=u=>mix(x0,x1,(u+1)/2),Y=v=>mix(y1,y0,cl(v,-.05,1.05));const P=[...Array(n)].map((_,i)=>{const u=-1+2*i/(n-1);return[u,cl(.5+c1*u+c2*(u*u-.35)*.55+gauss(r)*sg*.8,.06,.94)]});let F=[],best=0,lag=[];
+ const fit=k=>{const m=k+1,A=[...Array(m)].map(()=>Array(m+1).fill(0)),leg=(j,u)=>j==0?1:Math.cos(j*Math.acos(cl(u,-1,1)));P.forEach(p=>{for(let i=0;i<m;i++){for(let j=0;j<m;j++)A[i][j]+=leg(i,p[0])*leg(j,p[0]);A[i][m]+=leg(i,p[0])*p[1]}});for(let i=0;i<m;i++){let q=i;for(let j=i;j<m;j++)if(Math.abs(A[j][i])>Math.abs(A[q][i]))q=j;[A[i],A[q]]=[A[q],A[i]];for(let j=0;j<m;j++)if(j!=i){const f=A[j][i]/A[i][i];for(let z=i;z<=m;z++)A[j][z]-=f*A[i][z]}}const b=A.map((q,i)=>q[m]/q[i]),f=u=>b.reduce((s,v,j)=>s+v*leg(j,u),0);return{f,mis:P.reduce((s,p)=>s+(p[1]-f(p[0]))**2,0)/sg**2,k:m*Math.log(n)}};
+ const go=()=>{F=[0,1,2,3,4,5,6,7].map(fit);best=F.reduce((b,q,i)=>q.mis+q.k<F[b].mis+F[b].k?i:b,0)};go();const NM=['flat','line','1 bend','2 bends','3','4','5','6'];
+ return{draw(c,t){F.forEach((f,i)=>{if(!lag[i])lag[i]=[...Array(81)].map(()=>.5);const tr=lag[i];for(let k=0;k<=80;k++)tr[k]+=(f.f(-1+k/40)-tr[k])*.14;c.p(i==best?'':'x');c.P(tr.map((v,k)=>[X(-1+k/40),Y(v)]),i==best?1:.15,i==best?2.2:.8)});
+  c.p('m');P.forEach(p=>{c.L(X(p[0]),Y(p[1]),X(p[0]),Y(F[best].f(p[0])),.5,1,[1,3]);c.C(X(p[0]),Y(p[1]),7,.95,3);c.C(X(p[0]),Y(p[1]),2,1,1)});
+  const b0=h-30,bh=h*.2,bw=(x1-x0)/8,mx=Math.max(60,Math.min(...F.map(f=>f.mis+f.k))*2.2);F.forEach((f,i)=>{const x=x0+bw*(i+.5),k=Math.min(bh,f.k/mx*bh),m=Math.min(bh-k,f.mis/mx*bh),on=i==best;const z=bw*.17,bx=(u,v,al)=>c.F([[x-z,u],[x+z,u],[x+z,v],[x-z,v]],al);c.p('k');bx(b0,b0-k,on?.4:.14);c.p('m');bx(b0-k,b0-k-m,on?.95:.42);c.p('');c.T(NM[i],x,b0+18,on?1:.55,'center',w<500?11:14);if(on)c.T('best',x,b0-k-m-8,1,'center')});
+  c.p('m');c.T('dark: misfit',x1,h*.7,.8,'right',13);c.p('k');c.T('pale: price of bends',x1,h*.7+17,.7,'right',13)},
+ hs:()=>P.map((p,i)=>({x:X(p[0]),y:Y(p[1]),id:i,p:'m'})),drag(id,x,y){P[id][1]=cl((y1-y)/(y1-y0),.02,.98);go()},part:(x,y)=>y>h*.7?'k':'m'}},
+
+analogy(w,h,r){const px=w*.25,L=Math.min(h*.26,w*.2),py=L+18,W0=1.9;let th=.35+r()*.2,om=0,q=th,j=0,hold=0,last=null,T1=[],T2=[],ac=0;const g0=h*.7,gh=h*.14;
+ const st=dt=>{for(let i=0;i<8;i++){const d=dt/8;om-=W0*W0*Math.sin(th)*d;th+=om*d;j-=W0*W0*q*d;q+=j*d}};
+ return{draw(c,t,g,fz){const dt=last==null?0:cl(t-last,0,.05);last=t;if(!hold&&!fz&&dt){st(dt);ac+=dt;if(ac>.03){ac=0;T1.push(th);T2.push(q);if(T1.length>330){T1.shift();T2.shift()}}}
+  const b=[px+Math.sin(th)*L,py+Math.cos(th)*L];c.p('p');c.L(px-30,py,px+30,py,.6);const A=[];for(let i=0;i<=40;i++){const a=mix(-2.9,2.9,i/40);A.push([px+Math.sin(a)*L,py+Math.cos(a)*L])}c.P(A,.1,.8);c.L(px,py,px,py+L*1.05,.15,1,[3,4]);c.L(px,py,...b,.9,1.4);c.C(...b,13,1,1);c.T('position θ',px,py+L+44,.8,'center');
+  /* circuit: coil left, capacitor right */
+  const X0=w*.58,X1=w*.92,y0=h*.12,y1=h*.46,my=(y0+y1)/2;c.p('q');c.P([[X0,my-34],[X0,y0],[X1,y0],[X1,my-9]],.8,1.2);c.P([[X0,my+34],[X0,y1],[X1,y1],[X1,my+9]],.8,1.2);const co=[];for(let i=0;i<=80;i++){const a=i/80*5*TAU;co.push([X0+Math.sin(a)*8+4,my-34+68*i/80-Math.cos(a)*4+4*(1-2*i/80)*.0])}co[0]=[X0,my-34];co[80]=[X0,my+34];c.P(co,.8,1.1);
+  const pw=26;c.L(X1-pw,my-9,X1+pw,my-9,1,2);c.L(X1-pw,my+9,X1+pw,my+9,1,2);const k=cl(Math.abs(q)/2.8),nn=Math.round(k*12)+0;for(let i=0;i<nn;i++){const x=X1-pw+4+(i%6)*(pw*2-8)/5,o=(i/6|0)*8,s=q>0?1:-1;c.C(x,my-s*(17+o),2.4,.95,1);c.C(x,my+s*(17+o),2.4,.7,0)}
+  const per=2*(X1-X0)+2*(y1-y0);for(let i=0;i<14;i++){let u=(((i/14+q*.09)%1)+1)%1*per,x,y;const wx=X1-X0,wy=y1-y0;if(u<wx){x=X0+u;y=y0}else if(u<wx+wy){x=X1;y=y0+u-wx}else if(u<2*wx+wy){x=X1-(u-wx-wy);y=y1}else{x=X0;y=y1-(u-2*wx-wy)}if((x==X1&&Math.abs(y-my)<44)||(x==X0&&Math.abs(y-my)<40))continue;c.C(x,y,1.8,.6,1)}
+  c.T('charge q',(X0+X1)/2,py+L+44,.8,'center');
+  c.p('');c.L(20,g0+gh*.5,w-20,g0+gh*.5,.12);const G=v=>v.map((a,i)=>[20+(w-40)*i/330,g0+gh*.5-a/3*gh*.62]);c.p('p');c.P(G(T1),1,1.5);c.p('q');c.P(G(T2),.7,1.2,[4,4]);const dr=Math.abs(th-q);c.p('');c.T(Math.max(...T1.slice(-120).map(Math.abs),0)<.6?'small swing: they keep time':'large swing: sin θ is no longer θ, and they part',w/2,h-10,1,'center',w<500?13:15)},
+ hs:()=>[{x:px+Math.sin(th)*L,y:py+Math.cos(th)*L,id:'b',p:'p'}],drag(id,x,y){hold=1;th=cl(Math.atan2(x-px,y-py),-2.8,2.8);om=0;q=th;j=0;T1=[];T2=[]},end(){hold=0},part:(x,y)=>y>h*.66?null:x<w*.45?'p':'q'}},
+
+counter(w,h,r){const R=Math.min(w,h)*.026,br=R*.62,top=h*.05,bot=h*.9,row=6,P=[];for(let i=0;i<row;i++){const n=w<500?4:7;for(let k=0;k<n;k++)P.push([(k+.5+(i%2?.25:-.25)+(r()-.5)*.35)*w/n,h*(.18+.115*i)+(r()-.5)*h*.03])}P.forEach(p=>p[0]=cl(p[0],R*2,w-R*2));const Q=P.map(p=>p.slice()),sx=w*(.35+.3*r());
+ const sim=G=>{let x=sx,y=top,vx=0,vy=0,o=[[x,y]],hit=[];const dt=.004,g=h*1.5;for(let i=0;i<9000&&y<bot;i++){vy+=g*dt;x+=vx*dt;y+=vy*dt;for(let k=0;k<G.length;k++){const dx=x-G[k][0],dy=y-G[k][1],d=hy(dx,dy);if(d<R+br){const nx=dx/(d||1),ny=dy/(d||1),v=vx*nx+vy*ny;if(v<0){vx-=1.6*v*nx;vy-=1.6*v*ny;if(Math.abs(nx)<.06)vx+=(nx<0?-1:1)*h*.05;if(!hit.includes(k))hit.push(k)}x=G[k][0]+nx*(R+br);y=G[k][1]+ny*(R+br)}}if(x<br){x=br;vx=Math.abs(vx)*.6}if(x>w-br){x=w-br;vx=-Math.abs(vx)*.6}if(i%4==0)o.push([x,y])}o.push([x,Math.min(y,bot)]);return{o,hit}};
+ const F=sim(P);let C;const first=F.hit[Math.min(1,F.hit.length-1)];if(first!=null)Q[first][0]+=R*(r()<.5?-1.3:1.3);C=sim(Q);
+ return{draw(c,t){c.p('');c.L(10,bot+br,w-10,bot+br,.5);Q.forEach((q,i)=>{const mv=hy(q[0]-P[i][0],q[1]-P[i][1])>1.5;if(mv){c.C(...P[i],R,.4,0);c.L(...P[i],...q,.35,1,[2,3])}c.C(...q,R,F.hit.includes(i)?.85:mv?.6:.24,F.hit.includes(i)||mv?1:2);if(!F.hit.includes(i)&&!mv)c.C(...q,R,.4,0)});
+  c.p('f');c.P(F.o,.6,1.1,[5,5]);c.p('c');c.P(C.o,1,1.5);const T=Math.max(F.o.length,C.o.length)+130,k=(t*62)%T|0,a=F.o[Math.min(k,F.o.length-1)],b=C.o[Math.min(k,C.o.length-1)];c.p('f');c.C(...a,br,.9,3);c.p('c');c.C(...b,br,1,1);
+  const fx=F.o[F.o.length-1][0],cx=C.o[C.o.length-1][0],same=Math.abs(fx-cx)<1;c.p('f');c.L(fx,bot+br,fx,bot+br+14,.8);c.p('c');c.L(cx,bot+br,cx,bot+br+14,1,2.4);c.p('');c.T(same?'nothing changed':'the ending moved',w/2,h-8,1,'center',16);c.p('f');c.T('dashed: what happened',8,18,.65);c.p('c');c.T('solid: what would have',w-8,18,.9,'right')},
+ hs:()=>Q.map((q,i)=>({x:q[0],y:q[1],id:i,p:'c'})),drag(id,x,y){Q[id][0]=cl(x,R,w-R);Q[id][1]=cl(y,h*.1,bot-R*2);if(hy(Q[id][0]-P[id][0],Q[id][1]-P[id][1])<4)Q[id]=P[id].slice();C=sim(Q)},part:()=>'c'}},
+
+bayes(w,h,r){const S=Math.min(w-60,h*.66),x0=(w-S)/2,y0=26,D=[...Array(w<500?420:720)].map(()=>[r(),r(),r()*9]);let p=.06+r()*.12,a=.88+r()*.08,f=.1+r()*.12;const by=h-74,bh=24;
+ return{draw(c,t){const X=x0+S*p,A=y0+S*(1-a),B=y0+S*(1-f),tp=p*a,fp=(1-p)*f,post=tp/(tp+fp||1);c.p('e');c.F([[X,B],[x0+S,B],[x0+S,y0+S],[X,y0+S]],.08);c.p('h');c.F([[x0,A],[X,A],[X,y0+S],[x0,y0+S]],.3);
+  D.forEach(d=>{const x=x0+d[0]*S,y=y0+d[1]*S,H=d[0]<p,E=1-d[1]<(H?a:f);c.p(H?'h':E?'e':'x');c.C(x+Math.sin(t*.8+d[2]),y+Math.cos(t*.7+d[2]),E?2.6:1.5,E?(H?1:.6):.22,H||!E?1:0)});
+  c.p('');c.P([[x0,y0],[x0+S,y0],[x0+S,y0+S],[x0,y0+S],[x0,y0]],.4,1);c.p('p');c.L(X,y0-12,X,y0+S,.95,1.5);c.C(X,y0-12,8,1,3);c.T('has it: '+(p*100).toFixed(0)+'%',X+14,y0-7,.95);
+  c.p('h');c.L(x0-14,A,X,A,1,1.6);c.C(x0-14,A,7,1,3);c.T((a*100).toFixed(0)+'% caught',x0-24,A-12<14?A+24:A-14,.85,x0>110?'right':'left');c.p('e');c.L(X,B,x0+S+14,B,.9,1.6);c.C(x0+S+14,B,7,1,3);c.T((f*100).toFixed(0)+'% false alarms',x0+S-6,B-10,.95,'right');
+  const m=w*.06,L=w-2*m;c.p('h');c.F([[m,by],[m+L*post,by],[m+L*post,by+bh],[m,by+bh]],.85);c.p('e');c.F([[m+L*post,by],[m+L,by],[m+L,by+bh],[m+L*post,by+bh]],.1);c.P([[m,by],[m+L,by],[m+L,by+bh],[m,by+bh],[m,by]],.5,1);c.p('');c.T('of everyone who tests positive, '+(post*100).toFixed(0)+'% really have it',w/2,h-16,1,'center',w<500?14:16)},
+ hs:()=>[{x:x0+S*p,y:y0-12,id:'p',p:'p'},{x:x0+S*p,y:y0+S*.35,id:'p',p:'p'},{x:x0-14,y:y0+S*(1-a),id:'a',p:'h'},{x:x0+S+14,y:y0+S*(1-f),id:'f',p:'e'}],drag(id,x,y){if(id=='p')p=cl((x-x0)/S,.01,.95);else if(id=='a')a=cl(1-(y-y0)/S,.02,1);else f=cl(1-(y-y0)/S,0,.98)},part:(x,y)=>x<x0+S*p?'h':'e'}},
+
+valid(w,h,r){const x0=16,x1=w-16,y0=16,y1=h-60,k=()=>(r()-.5)*.05,at=(a,b)=>[mix(x0,x1,a),mix(y0,y1,b)],G=[{n:'premise 1',p:[at(.36+k(),.08),at(.5+k(),.92)],s:-1},{n:'premise 2',p:[at(.08,.52+k()),at(.94,.66+k())],s:-1},{n:'conclusion',p:[at(.12+k(),.1),at(.62+k(),.94)],s:-1}],D=[...Array(w<500?220:460)].map(()=>[mix(x0,x1,r()),mix(y0,y1,r()),r()*9]);let W=at(.72,.3);
+ const sd=(g,q)=>{const[a,b]=g.p;return g.s*((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))/(hy(b[0]-a[0],b[1]-a[1])||1)},clip=(P,g,i=1)=>{const o=[];P.forEach((a,j)=>{const b=P[(j+1)%P.length],u=i*sd(g,a),v=i*sd(g,b);if(u>=0)o.push(a);if(u*v<0){const t=u/(u-v);o.push([mix(a[0],b[0],t),mix(a[1],b[1],t)])}});return o},ar=P=>Math.abs(P.reduce((s,a,i)=>{const b=P[(i+1)%P.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2);
+ return{draw(c,t){const box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],S=clip(clip(box,G[0]),G[1]),E=S.length?clip(S,G[2],-1):[],ok=ar(E)<60,emp=ar(S)<60;c.p('p');if(S.length>2)c.F(S,.09);if(!ok){c.p('c');c.F(E,.75)}
+  D.forEach(d=>{const q=[d[0]+Math.sin(t*.5+d[2])*2,d[1]+Math.cos(t*.4+d[2])*2],i=sd(G[0],q)>0&&sd(G[1],q)>0,b=i&&sd(G[2],q)<0;c.p(i?'p':'x');if(b)c.C(...q,3,1,3);else c.C(...q,i?2.4:1.5,i?.8:.2,1)});
+  G.forEach((g,i)=>{const[a,b]=g.p,d=hy(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/d,uy=(b[1]-a[1])/d,e=[a[0]-ux*2000,a[1]-uy*2000],f=[b[0]+ux*2000,b[1]+uy*2000];let l=[e,f];for(const[j,lo,hi]of[[0,x0,x1],[1,y0,y1]]){const v=l[1][j]-l[0][j];if(Math.abs(v)<1e-6)continue;const t0=(lo-l[0][j])/v,t1=(hi-l[0][j])/v,A=Math.max(0,Math.min(t0,t1)),B=Math.min(1,Math.max(t0,t1)),p=l[0],q=l[1];if(A<B)l=[[0,1].map(z=>mix(p[z],q[z],A)),[0,1].map(z=>mix(p[z],q[z],B))]}
+   c.p(i==2?'c':'p');c.P(l,i==2?1:.7,i==2?2:1);const nx=-uy*g.s,ny=ux*g.s;for(let z=0;z<=1.001;z+=.1){const q=[mix(a[0],b[0],z),mix(a[1],b[1],z)];c.L(...q,q[0]+nx*7,q[1]+ny*7,.5)}g.p.forEach(q=>c.C(...q,6.5,1,3));
+   const up=i==1?a:a,dx=i==1?14:12;c.T(g.n,up[0]+dx,up[1]+(i==1?-14:i==2?20:4),.95)});
+  const tr=sd(G[0],W)>0&&sd(G[1],W)>0,ss=13+Math.sin(t*2);c.p('w');const st=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?ss*.42:ss;st.push([W[0]+Math.cos(a)*q,W[1]+Math.sin(a)*q])}c.F(st,1);c.T('our world',W[0]+18,W[1]+5,1);
+  c.p('');c.T(emp?'the premises cannot both hold, so anything follows':ok?'valid: no world escapes':'invalid: the dark worlds are counterexamples',w/2,h-30,1,'center',w<500?14:17);c.p('w');c.T(emp?'valid, never sound':!ok?'so it cannot be sound':tr?'the premises are true here, so it is sound':'a premise is false here, so it is not sound',w/2,h-8,.75,'center')},
+ hs:()=>[{x:W[0],y:W[1],id:'w',p:'w'},...G.flatMap((g,i)=>g.p.map((q,j)=>({x:q[0],y:q[1],id:i+'-'+j,p:i==2?'c':'p'})))],drag(id,x,y){x=cl(x,x0,x1);y=cl(y,y0,y1);if(id=='w')W=[x,y];else{const[i,j]=id.split('-').map(Number),o=G[i].p[1-j];if(hy(x-o[0],y-o[1])>40)G[i].p[j]=[x,y]}},part:(x,y)=>sd(G[2],[x,y])>0?'c':'p'}},
+
+evidence(w,h,r){const K=24,M=2000,U=[...Array(K)].map(()=>Float32Array.from({length:M},()=>r())),x0=40,x1=w-20,y0=14,y1=h-54,X=n=>mix(x0,x1,Math.log(n)/Math.log(M)),Y=p=>mix(y1,y0,p);let p=.35+.3*r(),n=30+r()*40|0,L=[],ix=[];for(let i=0;i<=110;i++)ix.push(Math.max(1,Math.round(M**(i/110))));ix=[...new Set(ix)];
+ const go=()=>{L=U.map(u=>{let s=0,k=0;const o=[];for(let i=0;i<M;i++){s+=u[i]<p;if(i+1==ix[k]){o.push(s/(i+1));k++}}return o})};go();
+ return{draw(c,t){const hw=q=>1.96*Math.sqrt(p*(1-p)/q),up=ix.map(q=>[X(q),Y(cl(p+hw(q)))]),dn=ix.map(q=>[X(q),Y(cl(p-hw(q)))]);c.p('b');c.F([...up,...dn.slice().reverse()],.06);c.P(up,.6,1);c.P(dn,.6,1);
+  let j=0;while(j<ix.length-1&&ix[j]<n)j++;let ins=0;c.p('');const pulse=(t*.12)%1*ix.length;L.forEach((l,i)=>{c.P(l.map((v,k)=>[X(ix[k]),Y(v)]),.28,.8);const k=Math.min(l.length-1,(pulse+i*4.3)%ix.length|0);c.C(X(ix[k]),Y(l[k]),1.6,.5,1);const on=Math.abs(l[j]-p)<=hw(ix[j]);ins+=on;c.C(X(ix[j]),Y(l[j]),3.2,.95,on?1:3)});
+  c.p('p');c.L(x0,Y(p),x1,Y(p),1,1.3,[6,4]);c.C(x0,Y(p),8,1,3);c.T('truth '+(p*100).toFixed(0)+'%',x0+4,Y(p)-14,1);
+  c.p('n');const xn=X(ix[j]);c.L(xn,y0,xn,y1,.8,1);c.C(xn,y1,8,1,3);[1,10,100,1000].forEach(q=>Math.abs(X(q)-xn)>50&&c.T(q,X(q),y1+26,.45,'center',12));c.T('n = '+ix[j],xn,y1+26,1,xn>w-70?'right':'center');
+  c.p('b');c.L(xn,Y(cl(p+hw(ix[j]))),xn,Y(cl(p-hw(ix[j]))),1,3);c.T('± '+(hw(ix[j])*100).toFixed(0)+' points',xn+(xn>w*.7?-12:12),Y(cl(p-hw(ix[j])))+(p-hw(ix[j])<.08?-10:18),1,xn>w*.7?'right':'left');c.p('');c.T(ins+' of '+K+' studies inside the band',w/2,h-6,.85,'center')},
+ hs:()=>[{x:X(n),y:y1,id:'n',p:'n'},{x:X(n),y:Y(.9),id:'n',p:'n'},{x:x0,y:Y(p),id:'p',p:'p'}],drag(id,x,y){if(id=='n')n=cl(Math.round(M**cl((x-x0)/(x1-x0))),1,M);else{p=cl((y1-y)/(y1-y0),.03,.97);go()}},part:(x,y)=>Math.abs(y-Y(p))<12?'p':'b'}},
+
+consist(w,h,r){const n=5,cx=w/2,cy=h*.45,R=Math.min(w*.27,h*.33),A=i=>-Math.PI/2+TAU*i/n,v=[...Array(n)].map(()=>r()<.5?1:-1),k=[...Array(n)].map(()=>r()<.5?1:-1);if(k.reduce((a,b)=>a*b,1)>0)k[r()*n|0]*=-1;const rv=v.slice(),rk=k.slice();let who=null;const pos=i=>{const q=R*(1+rv[i]*.2);return[cx+Math.cos(A(i))*q,cy+Math.sin(A(i))*q]},mp=i=>{const a=pos(i),b=pos((i+1)%n),g=A(i+.5),q=rk[i]<0?R*.3*(-rk[i]):0;return[(a[0]+b[0])/2+Math.cos(g)*q,(a[1]+b[1])/2+Math.sin(g)*q]};
+ return{draw(c,t){for(let i=0;i<n;i++){rv[i]+=(v[i]+Math.sin(t+i*2)*.05-rv[i])*.12;rk[i]+=(k[i]+Math.sin(t*.8+i)*.05-rk[i])*.12}let bad=0;for(let i=0;i<n;i++){const j=(i+1)%n,a=pos(i),b=pos(j),m=mp(i),no=v[i]*v[j]!=k[i];bad+=no;const C=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2],P=[...Array(25)].map((_,z)=>{const u=z/24,s=1-u,jit=no?Math.sin(z*2.6+t*9)*3*Math.sin(u*Math.PI):0,g=A(i+.5);return[s*s*a[0]+2*s*u*C[0]+u*u*b[0]+Math.cos(g)*jit,s*s*a[1]+2*s*u*C[1]+u*u*b[1]+Math.sin(g)*jit]});c.p(k[i]<0?'o':'');c.P(P,no?1:.45,no?2.4:1);c.C(...m,k[i]<0?10:6,.95,3);if(k[i]<0){c.L(m[0]-4,m[1]-4,m[0]+4,m[1]+4,1,1.4);c.L(m[0]+4,m[1]-4,m[0]-4,m[1]+4,1,1.4)}else{c.L(m[0]-3,m[1]-1.5,m[0]+3,m[1]-1.5,.9);c.L(m[0]-3,m[1]+1.5,m[0]+3,m[1]+1.5,.9)}}
+  c.p('');v.forEach((q,i)=>{const p=pos(i);c.C(...p,17,1,3);if(q>0)c.C(...p,11,1,1);c.T(q>0?'true':'false',p[0]+Math.cos(A(i))*38,p[1]+Math.sin(A(i))*32+5,.8,'center')});const o=k.filter(q=>q<0).length;c.T(bad?bad+(bad>1?' links broken':' link broken'):'all agree',cx,cy+6,1,'center',20);c.p('o');c.T(o+' opposition'+(o==1?'':'s')+(o%2?': odd, so never fewer than one broken link':': even, so agreement is possible'),cx,h-8,.95,'center',w<500?13:15)},
+ hs:()=>[...v.map((_,i)=>({x:pos(i)[0],y:pos(i)[1],id:'v'+i,rad:24})),...k.map((_,i)=>({x:mp(i)[0],y:mp(i)[1],id:'k'+i,p:'o'}))],drag(id,x,y){const i=+id[1],d=(x-cx)*Math.cos(A(id[0]=='v'?i:i+.5))+(y-cy)*Math.sin(A(id[0]=='v'?i:i+.5));if(id[0]=='v'){rv[i]=cl((d/R-1)/.2,-1.2,1.2);v[i]=rv[i]>0?1:-1}else{const a=pos(i),b=pos((i+1)%n),b0=((a[0]+b[0])/2-cx)*Math.cos(A(i+.5))+((a[1]+b[1])/2-cy)*Math.sin(A(i+.5));const q=cl((d-b0)/(R*.3),0,1.2);k[i]=q>.5?-1:1;rk[i]=q>.02?-q:1}},part:()=>null}},
+
+falsify(w,h,r){const V='AEIOU',K='BDFGKLMRT',E='2468',O='3579',pk=s=>s[r()*s.length|0],n=4,two=w<560,cw=two?Math.min(w*.3,h*.24):Math.min(w*.17,h*.34),ch=cw*1.35;const mk=()=>{const L=[['v',pk(V)],['k',pk(K)],['e',pk(E)],['o',pk(O)]].map(q=>[r(),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);return L.map(([k,f])=>({k,f,b:k=='v'?pk(r()<.45?O:E):k=='k'?pk(E+O):k=='e'?pk(V+K):pk(r()<.45?V:K),a:0,g:0,u:r()*9}))},D=mk(),C=i=>two?[w*(.28+.44*(i%2)),h*(.25+.42*(i/2|0))]:[w*(.14+.24*i),h*.42];let hold=null;
+ return{draw(c,t){D.forEach((d,i)=>{if(hold!==i)d.a+=(d.g*Math.PI-d.a)*.12;const p=C(i),y=p[1]+Math.sin(t*.7+d.u)*5,a=d.a+Math.sin(t*.5+d.u)*.07,q=Math.cos(a),W=cw/2*Math.abs(q),sk=Math.sin(a)*12,back=q<0,P=[[p[0]-W,y-ch/2+sk],[p[0]+W,y-ch/2-sk],[p[0]+W,y+ch/2+sk],[p[0]-W,y+ch/2-sk]],use=d.k=='v'||d.k=='o',s=back?d.b:d.f;c.p(use?'x':'r');c.W2(P);c.P([...P,P[0]],.95,1.3);if(Math.abs(q)>.25)c.T(s,p[0],y+cw*.2,1,'center',cw*.58*Math.abs(q)+4);
+   if(d.g){const br=(d.k=='v'&&O.includes(d.b))||(d.k=='o'&&V.includes(d.b));c.p(use?'x':'r');c.T(use?(br?'breaks the rule':'kept the rule'):'proves nothing',p[0],y+ch/2+28,1,'center');c.T(d.k=='v'?'and it could have failed':d.k=='o'?'and it could have failed':d.k=='k'?'the rule is about vowels':'any letter is allowed here',p[0],y+ch/2+46,.6,'center',12);if(br)c.C(p[0],y,cw*.41,1,0)}else{c.p('');c.T(d.f+', back unseen',p[0],y+ch/2+28,.5,'center')}});
+  const t2=D.filter(d=>d.g),w2=t2.filter(d=>d.k=='k'||d.k=='e').length;c.p('r');c.T('if a vowel on one side, then an even number on the other',w/2,two?h-26:h*.86,.9,'center',w<500?13:17);c.p('');c.T(t2.length?t2.length+' turned, '+w2+' of them could never refuse':'which cards must be turned?',w/2,two?h-6:h*.86+26,.7,'center')},
+ hs:()=>D.map((d,i)=>({x:C(i)[0],y:C(i)[1],id:i,rad:cw*.6,p:d.k=='v'||d.k=='o'?'x':'r'})),drag(id,x,y,dx){hold=id;const d=D[id];d.tot=(d.tot||0)+dx;const q=Math.abs(d.tot)*2.6/cw;d.a=cl(d.g?Math.PI-q:q,0,Math.PI)},end(){if(hold!=null){const d=D[hold];if(Math.abs(d.tot)>Math.min(cw*.25,36)||Math.abs(d.tot)==20)d.g=1-d.g;d.tot=0;hold=null}},part:()=>'r'}},
+
+confirm(w,h,r){const cx=w*(.46+.08*r()),cy=h*.44,B=Math.min(w,h)*.36,k=[r(),r(),r()].map(v=>v*TAU),bl=a=>B*(1+.16*Math.sin(2*a+k[0])+.1*Math.sin(3*a+k[1])+.05*Math.sin(5*a+k[2])),inR=(x,y)=>hy(x-cx,y-cy)<bl(Math.atan2(y-cy,x-cx)),rg=B*.3;let G=[cx+(r()-.5)*B*.5,cy+(r()-.5)*B*.5],P=[],lx=[-99,-99],nx=.6;const inG=p=>hy(p[0]-G[0],p[1]-G[1])<rg,add=(x,y)=>P.push([x,y,inR(x,y),0]);for(let i=0;i<9;i++){const a=r()*TAU,q=Math.sqrt(r())*rg*.92;add(G[0]+Math.cos(a)*q,G[1]+Math.sin(a)*q)}
+ return{draw(c,t,g,fz){if(!fz&&t>nx&&P.length<60&&P.filter(inG).length<26){nx=t+1.1;const a=Math.random()*TAU,q=Math.sqrt(Math.random())*rg*.92;add(G[0]+Math.cos(a)*q,G[1]+Math.sin(a)*q)}
+  c.p('r');if(fz){const S=[...Array(91)].map((_,i)=>{const a=i/90*TAU;return[cx+Math.cos(a)*bl(a),cy+Math.sin(a)*bl(a)]});c.F(S,.09);c.P(S,.6,1.2)}
+  P.forEach(p=>{p[3]=Math.min(1,p[3]+.08);const o=!inG(p);c.p('y');c.C(p[0],p[1],(o?5:3.4)*p[3],p[2]?.95:.8,p[2]?1:3);if(p[3]<1)c.C(p[0],p[1],20*p[3],.5*(1-p[3]),0);if(o&&p[2]){c.L(p[0],p[1],...[0,1].map(j=>G[j]+(p[j]-G[j])*rg/hy(p[0]-G[0],p[1]-G[1])),.16,.8)}});
+  c.p('g');c.P([...Array(73)].map((_,i)=>[G[0]+Math.cos(i/72*TAU+t*.05)*rg,G[1]+Math.sin(i/72*TAU+t*.05)*rg]),1,1.6,[6,5]);c.C(G[0],G[1],8,.9,3);c.T('your guess',G[0],G[1]-rg-10,.95,'center');
+  const I=P.filter(inG),O=P.filter(p=>!inG(p)),s=O.filter(p=>p[2]).length,b=I.filter(p=>!p[2]).length;c.p('g');c.T(I.length+' tests inside: '+(b?b+' surprises':'no surprises'),w/2,h-32,.85,'center');c.p('r');c.T(O.length+' tests outside: '+(s?s+' say your guess is too narrow':O.length?'no surprises yet':'try some'),w/2,h-9,1,'center',w<500?14:16)},
+ hs:()=>[{x:G[0],y:G[1],id:'G',p:'g'}],drag(id,x,y){if(id=='G'){G=[cl(x,10,w-10),cl(y,10,h-60)]}else if(y<h-48&&hy(x-lx[0],y-lx[1])>24&&P.length<240){lx=[x,y];add(cl(x,4,w-4),cl(y,4,h-52))}},free:1,part:(x,y)=>hy(x-G[0],y-G[1])<rg?'g':'r'}},
+
+bridges(w,h,r){const N=[[w*.36,h*.13],[w*.36,h*.72],[w*.36,h*.43],[w*.8,h*.43]],nm=['north bank','south bank','island','east'],E=[[0,2,-1],[0,2,1],[1,2,-1],[1,2,1],[0,3,-.6],[1,3,.6],[2,3,0]].map(e=>({a:e[0],b:e[1],o:e[2],off:null})),th=Math.min(w,h)*.4,sh=N.map(()=>[...Array(5)].map(()=>r()*TAU));const base=e=>{const a=N[e.a],b=N[e.b],d=hy(b[0]-a[0],b[1]-a[1])||1;return[(a[0]+b[0])/2-(b[1]-a[1])/d*e.o*Math.min(w,h)*.085,(a[1]+b[1])/2+(b[0]-a[0])/d*e.o*Math.min(w,h)*.085]},mid=e=>e.off||base(e);let W=[],tk=0;
+ const walk=()=>{const L=E.filter(e=>!e.off),deg=N.map((_,i)=>L.filter(e=>e.a==i||e.b==i).length),odd=deg.filter(d=>d%2).length,s=odd?deg.findIndex(d=>d%2):deg.findIndex(d=>d);if(s<0){W=[];return}const adj=N.map((_,i)=>L.filter(e=>e.a==i||e.b==i));if(odd<=2){const used=new Set(),st=[[s,null]],out=[];while(st.length){const[v]=st[st.length-1],e=adj[v].find(e=>!used.has(e));if(e){used.add(e);st.push([e.a==v?e.b:e.a,e])}else out.push(st.pop())}out.reverse();W=out.slice(1).map((q,i)=>({e:out[i+1][1],f:out[i][0],t:q[0]}));if(W.length<L.length)W.short=1}else{let v=Math.random()*4|0;const used=new Set();W=[];for(;;){const o=adj[v].filter(e=>!used.has(e));if(!o.length)break;const e=o[Math.random()*o.length|0];used.add(e);const t=e.a==v?e.b:e.a;W.push({e,f:v,t});v=t}if(W.length==L.length)W=[]}tk=0};walk();
+ const cur=(e,f)=>{const a=N[f],b=N[f==e.a?e.b:e.a],m=mid(e),C=[2*m[0]-(a[0]+b[0])/2,2*m[1]-(a[1]+b[1])/2];return u=>{const s=1-u;return[s*s*a[0]+2*s*u*C[0]+u*u*b[0],s*s*a[1]+2*s*u*C[1]+u*u*b[1]]}};let last=0;
+ return{draw(c,t,g,fz){const dt=cl(t-last,0,.05);last=t;tk+=dt*.9;const big=.5+.5*Math.cos(t*.35),deg=N.map((_,i)=>E.filter(e=>!e.off&&(e.a==i||e.b==i)).length),odd=deg.filter(d=>d%2).length,L=E.filter(e=>!e.off).length;
+  c.p('');N.forEach((p,i)=>{const S=[...Array(49)].map((_,z)=>{const a=z/48*TAU,q=(1+.13*Math.sin(2*a+sh[i][0])+.08*Math.sin(3*a+sh[i][1])+.04*Math.sin(5*a+sh[i][2]))*(13+big*Math.min(w,h)*.075);return[p[0]+Math.cos(a)*q*(i<2?1.7*big+1*(1-big):1),p[1]+Math.sin(a)*q]});c.F(S,.07+.0*big);c.P(S,.35,1)});
+  E.forEach(e=>{const m=mid(e);if(e.off){c.L(m[0]-16,m[1]-3,m[0]+16,m[1]-3,.3);c.L(m[0]-16,m[1]+3,m[0]+16,m[1]+3,.3);return}const f=cur(e,e.a),P=[...Array(25)].map((_,i)=>f(i/24));c.P(P,.9,1.2);if(big>.15)for(let i=5;i<20;i+=2){const p=f(i/24),q=f((i+.5)/24),d=hy(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/d*4*big,ny=(q[0]-p[0])/d*4*big;c.L(p[0]-nx,p[1]-ny,p[0]+nx,p[1]+ny,.4)}});
+  if(W.length){const i=Math.floor(tk),n=W.length;for(let z=0;z<Math.min(i,n);z++){const f=cur(W[z].e,W[z].f);c.P([...Array(21)].map((_,q)=>f(q/20)),.9,3.2)}if(i<n){const f=cur(W[i].e,W[i].f),u=tk-i;c.P([...Array(21)].map((_,q)=>f(u*q/20)),.9,3.2);c.C(...f(u),7,1,1)}else{const p=N[W[n-1].t];c.C(...p,8,1,1);if(tk>n+2.2)walk()}}else if(tk>2)walk();
+  c.p('d');N.forEach((p,i)=>{c.C(...p,13,deg[i]%2?1:.5,3);c.T(deg[i],p[0],p[1]+5,1,'center');if(deg[i]%2)c.C(...p,18+Math.sin(t*2+i)*1.5,.7,0);c.p('');if(w>500)c.T(nm[i],p[0]+(i==3?0:-26),p[1]+(i==3?42:5),.55*big+.1,i==3?'center':'right');c.p('d')});
+  const yes=odd<=2;c.T(odd+' odd places: '+(odd<=2?'one walk crosses all '+L:'no walk can cross all '+L+', it always gets stuck'),w/2,h-10,1,'center',w<500?13:16)},
+ hs:()=>[...N.map((p,i)=>({x:p[0],y:p[1],id:'n'+i,rad:24,p:'d'})),...E.map((e,i)=>({x:mid(e)[0],y:mid(e)[1],id:'e'+i}))],drag(id,x,y){const i=+id[1];x=cl(x,14,w-14);y=cl(y,14,h-40);if(id[0]=='n')N[i]=[x,y];else{const e=E[i],b=base(e);e.off=[x,y];e.pull=hy(x-b[0],y-b[1])}},end(){let ch=0;E.forEach(e=>{if(e.off&&e.pull<th*.42){e.off=null}});ch=1;if(ch)walk()},part:()=>'d'}},
+
+general(w,h,r){const M=14,S=Math.min(w*.86,h*.7),s=S/M,x0=(w-S)/2,y1=h*.06+S;let n=5+(r()*4|0),q=n;
+ return{draw(c,t){q+=(n-q)*.18;const wv=(t*1.6)%(n+3);for(let i=1;i<=M;i++)for(let k=0;k<2*i-1;k++){const X=k<i?i-1:2*i-2-k,Y=k<i?k:i-1,x=x0+(X+.5)*s,y=y1-(Y+.5)*s,on=i<=q+.4,hot=Math.abs(wv-i)<.8;c.p('l');if(on){const g=[.92,.42][i%2];c.C(x,y,s*(hot?.36:.29),hot?1:g,i%2&&!hot?1:1)}else c.C(x,y,1.3,.13,1)}
+  c.p('q');const E=q*s;c.P([[x0,y1],[x0+E,y1],[x0+E,y1-E],[x0,y1-E],[x0,y1]],.8,1.2);c.C(x0+E,y1-E,9,1,3);c.T(n+' × '+n+' = '+n*n,x0+E+(E>S*.6?-14:16),y1-E+(E>S*.95?26:-14)+(E>S*.6&&E<=S*.95?0:0),1,E>S*.6?'right':'left',18);
+  c.p('l');const o=[...Array(n)].map((_,i)=>2*i+1),st=n<=7||w>700&&n<=11?o.join(' + '):'1 + 3 + 5 + … + '+(2*n-1);c.T(st,w/2,h-34,1,'center',w<500?14:18);c.T('newest layer: '+(n-1)+' + '+(n-1)+' + 1 = '+(2*n-1),w/2,h-9,.65,'center')},
+ hs:()=>[{x:x0+q*s,y:y1-q*s,id:'n',p:'q'}],drag(id,x,y){n=cl(Math.round(((x-x0)+(y1-y))/2/s),1,M)},part:()=>'l'}},
+
+invariant(w,h,r){const cx=w/2,cy=h*.46,R=Math.min(w,h)*.38,a0=r()*TAU;let A=Math.PI/2+.5+r()*.5,B=Math.PI/2-.5-r()*.5,P=-Math.PI/2+(r()-.5),own=0,T=[];const at=a=>[cx+Math.cos(a)*R,cy+Math.sin(a)*R],nm=a=>((a%TAU)+TAU)%TAU;let lt=0;
+ return{draw(c,t){const dt=cl(t-lt,0,.05);lt=t;if(!own)P+=Math.sin(t*.4+a0)*dt*.7;const a=at(A),b=at(B),p=at(P),g=(o,m,n)=>{let d=nm(Math.atan2(n[1]-o[1],n[0]-o[0])-Math.atan2(m[1]-o[1],m[0]-o[0]));return d>Math.PI?TAU-d:d},an=g(p,a,b),ce=g([cx,cy],a,b);
+  c.p('');c.C(cx,cy,R,.7,0);c.p('p');T.push(P);if(T.length>90)T.shift();T.forEach((q,i)=>{if(i%6)return;const z=at(q);c.P([a,z,b],.03+.12*i/90,.8)});
+  const wedge=(o,m,n,q,al)=>{let u=Math.atan2(m[1]-o[1],m[0]-o[0]),d=nm(Math.atan2(n[1]-o[1],n[0]-o[0])-u);if(d>Math.PI)d-=TAU;const S=[...Array(25)].map((_,i)=>[o[0]+Math.cos(u+d*i/24)*q,o[1]+Math.sin(u+d*i/24)*q]);c.F([o,...S],al);c.P(S,.9,1.2);return u+d/2};
+  c.p('o');c.P([a,[cx,cy],b],.55,1,[4,4]);const m1=wedge([cx,cy],a,b,R*.14,.08);c.T((ce*180/Math.PI).toFixed(1)+'°',cx+Math.cos(m1)*R*.3,cy+Math.sin(m1)*R*.3+5,.8,'center');c.C(cx,cy,3,.9,1);
+  c.p('p');c.P([a,p,b],1,1.6);const m2=wedge(p,a,b,R*.2,.3);c.T((an*180/Math.PI).toFixed(1)+'°',p[0]+Math.cos(m2)*R*.36,p[1]+Math.sin(m2)*R*.36+6,1,'center',20);
+  c.p('');c.L(...a,...b,.3);[[a,'A',A],[b,'B',B],[p,'P',P]].forEach(([q,s,z])=>{c.C(...q,8,1,s=='P'?1:3);c.T(s,cx+Math.cos(z)*(R+24),cy+Math.sin(z)*(R+24)+6,1,'center',18)});
+  c.T('P moves, the angle does not',w/2,h-8,.8,'center')},
+ hs:()=>[{x:at(P)[0],y:at(P)[1],id:'P',p:'p'},{x:at(A)[0],y:at(A)[1],id:'A',p:'o'},{x:at(B)[0],y:at(B)[1],id:'B',p:'o'}],drag(id,x,y){const a=Math.atan2(y-cy,x-cx),far=(u,v)=>{const d=nm(u-v);return Math.min(d,TAU-d)>.12};if(id=='P'){own=1;if(far(a,A)&&far(a,B))P=a}else{T=[];if(id=='A'){if(far(a,B)&&far(a,P))A=a}else if(far(a,A)&&far(a,P))B=a}},part:(x,y)=>hy(x-cx,y-cy)<R*.35?'o':'p'}},
+
+system(w,h,r){const s=w<500?13:15,nx=(w-8)/s|0,ny=(h*.66)/s|0,N=nx*ny,ox=(w-nx*s)/2,oy=6,g=new Int8Array(N);for(let i=0;i<N;i++){const q=r();g[i]=q<.1?0:q<.55?1:2}let f=.3+r()*.08,tr=[],fr=0,avg=.5,un=0,mv=[];const lk=i=>{const x=i%nx,y=i/nx|0;let a=0,b=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){if(!u&&!v)continue;const X=x+u,Y=y+v;if(X<0||Y<0||X>=nx||Y>=ny)continue;const q=g[Y*nx+X];if(q){b++;a+=q==g[i]}}return b?a/b:1};
+ const mea=()=>{let S=0,n=0;un=0;for(let i=0;i<N;i++)if(g[i]){const q=lk(i);S+=q;n++;un+=q<f}avg=S/n;un/=n};mea();const gx=44,gw=w-78,gy=h-46,gh=h*.17,X=v=>gx+gw*v,Y=v=>gy-gh*(v-.4)/.6;
+ return{draw(c,t,gr,fz){if(!fz&&gr>.6){const em=[];for(let i=0;i<N;i++)if(!g[i])em.push(i);for(let k=0;k<N*.03;k++){const i=Math.random()*N|0;if(g[i]&&lk(i)<f){const e=Math.random()*em.length|0,j=em[e];g[j]=g[i];g[i]=0;em[e]=i;mv.push([j,1])}}if(++fr%6==0){mea();const l=tr[tr.length-1];if(!l||hy(l[0]-f,l[1]-avg)>.006)tr.push([f,avg]);if(tr.length>700)tr.shift()}}
+  mv.forEach(m=>m[1]-=.06);mv=mv.filter(m=>m[1]>0).slice(-200);c.p('g');for(let i=0;i<N;i++)if(g[i])c.C(ox+(i%nx+.5)*s,oy+((i/nx|0)+.5)*s,s*.33,g[i]==1?.88:.5,g[i]==1?1:0);mv.forEach(m=>c.C(ox+(m[0]%nx+.5)*s,oy+((m[0]/nx|0)+.5)*s,s*(.4+.7*(1-m[1])),m[1]*.7,0));
+  c.p('');c.L(X(0),Y(.4),X(1),Y(.4),.4);c.L(X(.4),Y(.4),X(1),Y(1),.18,1,[3,4]);c.T('what you ask',X(1),Y(.93)+(w<500?20:24),.4,'right',12);c.p('g');tr.forEach((p,i)=>c.C(X(p[0]),Y(cl(p[1],.4,1)),1.5,.12+.5*i/tr.length,1));c.C(X(f),Y(avg),5,1,1);c.p('f');c.L(X(f),Y(.4),X(f),Y(avg),.4);c.C(X(f),Y(.4),9,1,3);
+  c.T('each wants '+(f*100).toFixed(0)+'% alike',X(f),gy+26,1,f>.7?'right':f<.25?'left':'center');c.p('g');c.T('they live with '+(avg*100).toFixed(0)+'%',X(f)+12,Y(avg)-9,1,f>.62?'right':'left');c.p('');c.T(un>.02?(un*100).toFixed(0)+'% still restless':'settled',w-6,h-4,.6,'right',13)},
+ hs:()=>[{x:X(f),y:Y(.4),id:'f',p:'f'}],drag(id,x){f=cl((x-gx)/gw,.02,.95)},part:(x,y)=>y>h*.7?'f':'g'}},
+
+barber(w,h,r){const n=w<500?6:8,s=Math.min(w*.72/n,h*.62/n),x0=(w-n*s)/2+(w<500?14:24),y0=h*.09,g=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>i==j?r()<.5:r()<.32));let by=y0+(n+.9)*s,home=by,row=-1;const X=j=>x0+(j+.5)*s,Y=i=>y0+(i+.5)*s;let hold=0;
+ return{draw(c,t){const T=row>=0?Y(row):home;if(!hold)by+=(T-by)*.15;c.p('');for(let i=0;i<=n;i++){c.L(x0,y0+i*s,x0+n*s,y0+i*s,.13);c.L(x0+i*s,y0,x0+i*s,y0+n*s,.13)}c.T('is shaved →',x0,y0-9,.55);
+  for(let i=0;i<n;i++){if(i==row)continue;c.p('');c.T(String.fromCharCode(65+i),x0-14,Y(i)+5,.6,'center');for(let j=0;j<n;j++){const dg=i==j;c.p(dg?'d':'x');c.C(X(j),Y(i),dg?s*.3:s*.17,dg?1:.3,g[i][j]?1:0)}}
+  c.p('d');c.L(x0,y0,x0+n*s,y0+n*s,.25,1,[3,4]);
+  c.p('b');const pd=s*.46;c.W2([[x0-6,by-pd],[x0+n*s+6,by-pd],[x0+n*s+6,by+pd],[x0-6,by+pd]]);c.P([[x0-6,by-pd],[x0+n*s+6,by-pd],[x0+n*s+6,by+pd],[x0-6,by+pd],[x0-6,by-pd]],.9,1.3);c.C(x0-20,by,9,1,3);c.C(x0-20,by,3,1,1);
+  for(let j=0;j<n;j++){if(j==row){const f=Math.sin(t*9)>0;c.p('k');c.C(X(j),by,s*.3,1,f?1:0);c.C(X(j),by,s*.45+Math.sin(t*9)*2,.8,0)}else{c.p('b');c.C(X(j),by,s*.24,1,g[j][j]?0:1);if(row<0||1){c.p('d');c.L(X(j),row>=0&&j>row?Y(j)-s*.3:Y(j)+(row>=0&&j<row?s*.3:s*.3)*(row>=0&&j>row?-1:1),X(j),by+(row>=0&&j>row?s*.46:-s*.46),.18,1,[2,4])}}}
+  c.p('');c.T('filled: shaves him. The diagonal: shaves himself',w/2,h-52,.6,'center',w<500?12:14);c.T(row<0?'the barber lives outside the village: no trouble':'as villager '+String.fromCharCode(65+row)+' he must differ from himself',w/2,h-28,1,'center',w<500?14:17);c.p('k');c.T(row<0?'his row is the diagonal, reversed':'so there is no such villager',w/2,h-6,.75,'center')},
+ hs:()=>[{x:x0-20,y:by,id:'b',p:'b'},{x:x0+n*s*.5,y:by,id:'b',rad:s*.45,p:'b'},...g.map((_,i)=>({x:X(i),y:Y(i),id:'d'+i,p:'d',rad:s*.45})).filter((_,i)=>i!=row)],drag(id,x,y){if(id=='b'){hold=1;by=cl(y,y0,home+10);const k=(by-y0)/s|0;row=by<y0+n*s?cl(k,0,n-1):-1}else{const i=+id.slice(1);if(x>X(i)+6)g[i][i]=true;else if(x<X(i)-6)g[i][i]=false}},end(){hold=0},part:(x,y)=>Math.abs(y-by)<s*.5?'b':'d'}},
+
+reframe(w,h,r){const R=Math.min(w,h)*.27,cx=w/2,cy=h*.46,tn=3;let ya=r()*TAU,pi=.4,own=0,lt=0,tr=[],near='';const pr=p=>{const c=Math.cos(ya),s=Math.sin(ya),x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c,C=Math.cos(pi),S=Math.sin(pi);return[cx+x*R,cy+(p[1]*C-z*S)*R,p[1]*S+z*C]},H=u=>[(u-.5)*3.1,Math.cos(u*tn*TAU)*.8,Math.sin(u*tn*TAU)*.8];
+ return{draw(c,t){const dt=cl(t-lt,0,.05);lt=t;if(!own){ya+=dt*(.16+.28*Math.abs(Math.sin(2*ya)));pi=.32*Math.sin(t*.23)}const al=Math.abs(Math.sin(ya)*Math.cos(pi));near=al>.985?'a circle':al<.12?'a wave':'a coil';
+  c.p('v');for(let i=0;i<34;i++){const a=i/34*TAU+t*.02,q=Math.min(w,h)*.46;c.L(cx+Math.cos(a)*q,cy+Math.sin(a)*q,cx+Math.cos(a)*(q+7),cy+Math.sin(a)*(q+7),.2)}
+  c.p('h');const a=pr([-1.8,0,0]),b=pr([1.8,0,0]);c.L(a[0],a[1],b[0],b[1],.22,1,[3,5]);let s=[];const M=260;for(let i=0;i<M;i++){const p=pr(H(i/M)),q=pr(H((i+1)/M)),z=cl((p[2]+1.6)/3.2);c.L(p[0],p[1],q[0],q[1],.2+.8*z,.8+2.4*z)}
+  for(let k=0;k<3;k++){const u=(t*.07+k/3)%1,p=pr(H(u));c.C(p[0],p[1],7,1,k?3:1)}
+  c.p('');c.T('it looks like '+near,cx,h-32,1,'center',22);c.p('v');c.T('turned '+((((ya*180/Math.PI)%360)+360)%360).toFixed(0)+'°, tilted '+(pi*180/Math.PI).toFixed(0)+'°',cx,h-8,.6,'center')},
+ hs:()=>[],drag(id,x,y,dx,dy){own=1;ya+=dx*.008;pi=cl(pi-dy*.006,-1.4,1.4)},free:1,part:(x,y)=>hy(x-cx,y-cy)<R*1.4?'h':'v'}},
+
+revise(w,h,r){const N=['question','represent','reason','test','conclude'],m=w<500?30:56,yy=h*.44,am=h*.15,P=u=>[mix(m,w-m,u),yy+Math.sin(u*TAU*1.5+.6)*am];let f=.18+r()*.25,k=.62+r()*.25,u=0,ph=0,lt=0,wd=0,tr=[];const near=(x,y)=>{let b=0,bd=1e9;for(let i=0;i<=200;i++){const p=P(i/200),d=hy(p[0]-x,(p[1]-y)*.4);if(d<bd){bd=d;b=i/200}}return b};const arc=q=>{const a=P(k),b=P(f),s=1-q,H=Math.min(yy-am-10,Math.abs(k-f)*h*.6+50),cy=Math.min(a[1],b[1])-H;return[s*s*s*a[0]+3*s*s*q*a[0]+3*s*q*q*b[0]+q*q*q*b[0],Math.max(14,s*s*s*a[1]+3*s*s*q*cy+3*s*q*q*cy+q*q*q*b[1])]};
+ return{draw(c,t){const dt=cl(t-lt,0,.05);lt=t;const see=k>f;
+  if(ph==0){u+=dt*.16;if(see&&u>=k){u=0;ph=1}else if(u>=1){u=0;ph=3;wd=0}}else if(ph==1){u+=dt*.8;if(u>=1){ph=2;u=f}}else if(ph==2){u+=dt*.16;if(u>=1){u=0;ph=3;wd=0}}else{wd+=dt;if(wd>1.6){ph=0;u=0}}
+  const L=(a,b)=>[...Array(61)].map((_,i)=>P(mix(a,b,i/60)));c.p('');c.P(L(0,1),.3,1);if(see){c.p('c');c.P(L(f,k),.95,5);c.P([...Array(41)].map((_,i)=>arc(i/40)),.7,1.1,[4,5])}else{c.p('f');c.P(L(f,1),.6,2,[2,6])}
+  c.p('');N.forEach((q,i)=>{const p=P(i/4),dn=Math.sin(i/4*TAU*1.5+.6)>0;c.C(...p,5,1,1);c.T(q,p[0],p[1]+(dn?30:-18),.85,'center',w<500?12:15)});
+  c.p('f');const F=P(f);c.C(...F,12,1,3);c.L(F[0]-5,F[1]-5,F[0]+5,F[1]+5,1,2);c.L(F[0]+5,F[1]-5,F[0]-5,F[1]+5,1,2);const sd=u=>Math.sin(u*TAU*1.5+.6)>0?-20:34;c.T('flaw',F[0],F[1]+sd(f),.9,'center');c.p('c');const K=P(k);c.C(...K,12,1,3);c.C(...K,6,1,0);c.T('check',K[0],K[1]+sd(k),.9,'center');
+  c.p('');const q=ph==1?arc(u):ph==3?P(1):P(u),br=ph==0&&u>f;tr.push(q);if(tr.length>26)tr.shift();tr.forEach((z,i)=>c.C(...z,3*i/26,.4*i/26,1));c.C(...q,8,1,br||(ph==3&&!see)?0:1);
+  const y=h*.8;c.p('c');c.L(m,y,w-m,y,.15,1);if(see)c.L(m,y,m+(w-2*m)*(k-f),y,1,7);c.T(see?((k-f)*100).toFixed(0)+'% of the road walked twice':'the check came too early: the flaw reaches the conclusion',w/2,y+34,1,'center',w<500?13:17);c.T('hollow runner: carrying the mistake',w/2,h-6,.6,'center',13)},
+ hs:()=>[{x:P(f)[0],y:P(f)[1],id:'f',p:'f'},{x:P(k)[0],y:P(k)[1],id:'k',p:'c'}],drag(id,x,y){const v=cl(near(x,y),.03,.97);if(id=='f')f=v;else k=v;if(Math.abs(k-f)<.03)k=cl(f+.03);if(ph)ph=0,u=Math.min(u,f)},part:(x)=>x<P(f)[0]?'f':'c'}}
+};
+
+const MOVES=[
+['List what must hold','列出必须成立的条件','Before trusting a result somewhere new: another country, robot, dataset or decade.','把结论带到新地方之前：另一个国家、机器人、数据集或年代。','scope'],
+['Push falsehood backward','把“假”往回推','When something broke and many steps came before it: debugging, diagnosis, accident review.','出了故障，而前面有很多步骤：排错、诊断、事故复盘。','deduce'],
+['Hold the third thing still','固定第三个因素','When two numbers rise together and someone wants to act on it.','两个数字一起上升，而有人想据此行动时。','cause'],
+['Charge for complexity','给复杂度定价','When a flexible model or theory explains everything a little too well.','当一个灵活的模型或理论，把一切都解释得好过头时。','abduce'],
+['Turn the card that can refuse','翻那张会反对的牌','When time allows only one experiment.','只来得及做一个实验时。','falsify'],
+['Count what cannot change','数一数不会变的','When there are too many cases to search.','情况太多，无法逐一搜索时。','invariant'],
+['Fix the link, not the node','改连线，而不是改节点','When every part looks right and the whole still fails.','每个部分都没错，整体却行不通时。','consist'],
+['Check right after the risky step','在有风险的步骤后立刻检查','When later work rests on it and undoing is costly.','后续工作都建立在它之上，且撤销代价很高时。','revise']];
+
+/* ---------- engine ---------- */
+let modeBag=[];const nextMode=()=>{if(!modeBag.length)modeBag=[0,1,2,3,4,5,6,7].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);return modeBag.pop()};
+class Fig{
+ constructor(sec,l){Object.assign(this,{sec,id:l.id,law:l.law,hint:l.hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:nextMode(),gust:0,next:8+Math.random()*14,gm:0});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l0=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  const drop=()=>{if(d!=null&&this.pl&&this.pl.end){this.pl.end();this.kick()}d=null;this.down=null};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l0=xy(e);mv=0;const q=pick(...l0,e.pointerType=='touch');d=q?q.id:this.pl.free?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l0]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!=null&&mv>3){this.pl.drag(d,x,y,x-l0[0],y-l0[1]);l0=[x,y];this.kick()}}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}drop()});cv.addEventListener('pointercancel',drop);
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H.length?H[sel%H.length]:{id:'*',x:0,y:0};this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,k[0]*2,k[1]*2);if(this.pl.end)this.pl.end();this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;const has=p&&$$('span[data-p]',this.eq).some(s=>s.dataset.p==p);if(p&&!has)p=null;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.t=0;this.mode=nextMode();this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);if(!f&&this.pl&&w==this.w){this.g=1}this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.t=0;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else if(this.on)this.g=Math.min(1,this.g+dt/2.6);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=11+Math.random()*18;this.gust=1;this.gm=Math.random()*8|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{const u=X-w/2,v=Y-h/2,d=hy(u,v);switch(md){
+   case 0:{const a=k*1.6*Math.exp(-d/w*2),c=Math.cos(a),s=Math.sin(a);return[w/2+u*c-v*s,h/2+u*s+v*c]}
+   case 1:return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];
+   case 2:return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];
+   case 3:return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)];
+   case 4:return[X,Y-Math.pow(k,1.4)*(h*.5+X*.35)];
+   case 5:{const s=1-k*k;return[w/2+u*s,h/2+v*s]}
+   case 6:return[mix(X,w*.5+Math.cos(d*.05)*d*.4,k),mix(Y,h*.5+Math.sin(d*.05)*d*.4,k)];
+   default:return[X-k*w*.5*(1-Y/h),Y+k*k*60*Math.sin(X*.03)]}};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.035,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const path=p=>{x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)})};
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);path(p);x.stroke()},
+   F(p,al){if(p.length<3)return;st(al);path(p);x.fill()},
+   W2(p){x.save();x.globalAlpha=1;x.fillStyle='#fff';path(p);x.fill();x.restore()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f>=2){x.save();x.globalAlpha=1;x.fillStyle=f==2?'#f1f1f1':'#fff';x.fill();x.restore();if(f==3)x.stroke()}else x.stroke()},
+   T(s,a,b,al,q,z){st(al);x.font='italic '+(z||14)+'px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);b=cl(b,12,h-3);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+const svg=s=>`<svg class="g" viewBox="0 0 60 40" aria-hidden="true">${s.split(';').map(q=>{const a=q.trim().split(' '),k=a.shift();return k=='c'?`<circle class="s" cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`:k=='d'?`<circle class="d" cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`:k=='s'?`<rect class="s" x="${a[0]-a[2]}" y="${a[1]-a[2]}" width="${a[2]*2}" height="${a[2]*2}"/>`:k=='t'?`<text x="${a[0]}" y="${a[1]}">${a[2]}</text>`:`<polyline class="${k=='-'?'h':'s'}" points="${a.join(' ')}"/>`}).join('')}</svg>`;
+$('#labs').innerHTML=LABS.map((l,i)=>{const T=TERMS.filter(t=>t[0]==l.id),pose=['','up','low'][Math.random()*3|0];return`<section class="lab ${pose}${(i+(Math.random()<.3))%2?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.nc}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets">${FAC.map((f,i)=>`<button aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}${T.map(t=>`<div class="term">${svg(t[5])}<div>${bi(t[3],t[4])}</div></div>`).join('')}</div>
+<div class="terms">${T.map(t=>`<button aria-selected="false">${t[1]}<span class="cn">${t[2]}</span></button>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`}).join('');
+const OPEN={};
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button,.terms button',s),D=$$('.panes>div',s),sh=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};OPEN[l.id]=sh;B.forEach((b,i)=>{b.onpointermove=e=>{if(e.pointerType=='mouse'&&(e.movementX||e.movementY))sh(i)};b.onclick=b.onfocus=()=>sh(i)});new Fig(s,l)});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">See <a href="#${m[4]}">${LABS.find(l=>l.id==m[4]).n}</a></p></div>`).join('');
+$('#fields').innerHTML=FIELDS.map(f=>`<div><p><a href="${f[4]}" target="_blank" rel="noopener">${f[0]}</a><span class="cn">${f[1]}</span></p>${bi(f[2],f[3])}<p class="when">${f[5].map(i=>`<a href="#${i}">${LABS.find(l=>l.id==i).n}</a>`).join(', ')}</p></div>`).join('');
+{const S=$('#tsay'),df=()=>S.innerHTML=bi('Seventy-two terms, each with a picture. Touch one to read it, click to open it beside its figure.','七十二个术语，每个一幅小图。移上去阅读，单击进入对应的图形。');df();
+ $('#grid').innerHTML=TERMS.map((t,i)=>`<button data-i="${i}">${svg(t[5])}<span>${t[1]}</span><span class="cn">${t[2]}</span></button>`).join('');
+ $$('#grid button').forEach(b=>{const t=TERMS[b.dataset.i];b.onpointerenter=b.onfocus=()=>S.innerHTML=bi(t[1]+'. '+t[3],t[2]+'：'+t[4]);b.onclick=()=>{OPEN[t[0]](7+TERMS.filter(q=>q[0]==t[0]).indexOf(t));go(t[0])}});$('#grid').onpointerleave=df}
+const NAV=[['overview','Overview','总览'],['terms','Every term','一词一图'],0,...FAM.flatMap(f=>[...LABS.filter(l=>l.fam==f[0]).map(l=>[l.id,l.n,'']),0]),['essence','Five words','骨架'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>n?`<a href="#${n[0]}">${n[1]}${n[2]?`<span class="cn">${n[2]}</span>`:''}</a>`:'<i></i>').join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>n&&spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: a ring of ideas, threads bundled through the five layers ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],ph=Math.random()*9,spin=Math.random()<.5?1:-1;let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[],S=null,hot=null;
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say};N.push(n);return n};
+ FAM.forEach(f=>add(f[0],1,f[1]+`<span class="cn">${f[2]}</span>`,'f',[f[3],f[4]]));
+ LABS.forEach(l=>{const n=add(l.id,2,l.n+`<span class="cn">${l.nc}</span>`,'r',l.lead);n.fam=l.fam});
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),leaf=N.filter(n=>n.l==2),fam=N.filter(n=>n.l==1);
+ const T0=leaf.map(n=>({a:by[n.fam],b:n,f:Math.random()*9})),X0=LINK.map(l=>({a:by[l[0]],b:by[l[1]],f:Math.random()*9,c:.5+Math.random()*.4}));
+ const say=n=>{$('#say').innerHTML=n?bi(...n.say):bi('Three layers make one act of thinking: represent, reason, evaluate. Two run through it: abstract and meta-reason. Touch an idea to see what it rests on. Pull it. Click to enter.','三层完成一次思考：表征、推理、检验。两种能力贯穿其中：抽象与元推理。移到一个想法上，看它依赖什么；拖动可拉扯，单击进入。')};say();
+ const focus=n=>{hot=n;if(!n)S=null;else{S=new Set([n]);if(n.l==1)leaf.forEach(q=>q.fam==n.id&&S.add(q));else{S.add(by[n.fam]);X0.forEach(e=>{if(e.a==n)S.add(e.b);if(e.b==n)S.add(e.a)})}}N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));say(n);kick()};
+ const place=()=>{const b=box.getBoundingClientRect();if(b.width<50)return;w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820,R=12,Lf=leaf.length-R,rx=s?w*.17:Math.min(w*.33,h*.62),ry=h*.47;
+  leaf.forEach((n,i)=>{const r=i<R,c=r?R:Lf,j=r?i:c-1-(i-R),v=(j+.5)/c*2-1;n.side=r?1:-1;n.hy=h*.5+v*ry;n.hx=w/2+n.side*(s?w*.13+rx*.4*(1-v*v):rx*Math.sqrt(1-v*v*.93)+(Math.random()-.5)*10);n.b.classList.toggle('r',r);n.b.classList.toggle('l',!r)});
+  fam.forEach(f=>{const A=leaf.filter(n=>n.fam==f.id),ax=A.reduce((a,n)=>a+n.hx,0)/A.length-w/2,ay=A.reduce((a,n)=>a+n.hy,0)/A.length-h/2,k=s?.3:.5;f.hx=w/2+ax*k*1.08;f.hy=h/2+ay*k*1.05});
+  N.forEach(n=>{if(!n.x){n.x=still?n.hx:w/2+(Math.random()-.5)*60;n.y=still?n.hy:h/2+(Math.random()-.5)*60}});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}go(n.l==2?n.id:leaf.find(q=>q.fam==n.id).id)}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.vx=gauss(Math.random)*1500;n.vy=gauss(Math.random)*900});kick()}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<60)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const cub=(P,u)=>{const i=1-u;return[0,1].map(j=>i*i*i*P[0][j]+3*i*i*u*P[1][j]+3*i*u*u*P[2][j]+u*u*u*P[3][j])};
+ const line=(P,u,al,lw)=>{x.globalAlpha=al;x.lineWidth=lw;x.beginPath();for(let i=0;i<=30;i++){const p=cub(P,u*i/30);i?x.lineTo(...p):x.moveTo(...p)}x.stroke()},dot=(P,u,al,r)=>{const p=cub(P,u);x.globalAlpha=al;x.beginPath();x.arc(...p,r,0,TAU);x.fill()};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3.2);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';const cx=w/2,cy=h/2;
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*4,sy=still?0:Math.cos(t*.6*q.k+q.f)*3;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*16-q.vx*5.5)*dt;q.vy+=((q.hy+sy-q.y)*16-q.vy*5.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.b.style.left=q.x+'px';q.b.style.top=q.y+'px'});
+  /* breathing rings: the act of thinking, going round */
+  const r0=Math.min(w,h)*.075;for(let k=0;k<3;k++){x.globalAlpha=.16-.04*k;x.lineWidth=.8;x.beginPath();for(let i=0;i<=90;i++){const a=i/90*TAU,q=r0*(.45+k*.42)*(1+.09*Math.sin(3*a+t*(.5+k*.2)*spin+ph+k));i?x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q):x.moveTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.stroke()}
+  const u=cl(g*1.7);
+  /* loop represent → reason → evaluate → represent */
+  const L3=[['rep','rea'],['rea','eva'],['eva','rep']];if(w>=820)L3.forEach(([a,b],i)=>{const A=by[a],B=by[b],P=[[A.x,A.y],[mix(A.x,cx,-.25),mix(A.y,B.y,.4)],[mix(B.x,cx,-.25),mix(B.y,A.y,.4)],[B.x,B.y]];line(P,cl(g*2-.8),S?.12:.55,1);if(!still)dot(P,((t*.16+i/3)%1+1)%1,S?.15:.9,3)});
+  T0.forEach(e=>{const A=e.a,B=e.b,f=!S||S.has(A)&&S.has(B),d=B.side*(w<820?14:40),wv=still?0:Math.sin(t*.6+e.f)*7,P=[[A.x,A.y],[A.x+(B.x-A.x)*.45,A.y+wv],[B.x-d*1.6,B.y-wv*.3],[B.x-2*B.side,B.y]];line(P,u,S?(f?.85:.05):.42,S&&f?1.2:.8);if(u>=1){x.globalAlpha=S&&!f?.1:1;x.beginPath();x.arc(B.x-2*B.side,B.y,S&&f?3.2:2.2,0,TAU);x.fill()}if(u>=1&&!still)dot(P,(t*.08+e.f)%1,S?(f?.9:.04):.35,1.4)});
+  X0.forEach(e=>{const A=e.a,B=e.b,f=S&&(A==hot||B==hot||hot.l==1&&S.has(A)&&S.has(B)),fa=by[A.fam],fb=by[B.fam],wv=still?0:Math.sin(t*.5+e.f)*12,P=[[A.x-3*A.side,A.y],[mix(fa.x,cx,.35),mix(fa.y,cy,.35)+wv],[mix(fb.x,cx,.35),mix(fb.y,cy,.35)-wv],[B.x-3*B.side,B.y]];line(P,cl(g*2-1),S?(f?.9:.03):.1,f?1.2:.7);if(f&&!still)for(let k=0;k<2;k++)dot(P,(t*.22+e.f+k/2)%1,.95,2.4)});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.2*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box)}
+}
+</script>
+</body>
+</html>

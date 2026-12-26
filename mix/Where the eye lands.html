@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where the eye lands</title>
+<meta name="claude:search" content="An interactive explainer of eye tracking, from infrared pupil and glint geometry to gaze-guided robot learning. Opens on an iris-shaped Bezier knowledge map, then a picture index and a plain-language summary, then eight full-screen figures you can drag, each with mechanism, essence, open question and sources. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+header{display:flex;align-items:flex-start}
+#toS::before{content:'\00a0';font:400 50px/1 "Yanone Kaffeesatz","Arial Narrow",sans-serif}
+#toS{display:flex;align-items:center;height:62px;margin-top:-6px;padding:5px 36px 0 0;font-size:16px;line-height:1;color:var(--mid);opacity:0}
+#toS:hover,#toS:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:5vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:5px 0;white-space:nowrap;width:220px}
+nav:hover,nav:focus-within,nav.on{width:260px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6;width:64px}#toS{opacity:.6;padding-right:14px}#toS::before{font-size:38px}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Where the eye lands</a></h1><a id="toS" href="#summary" aria-label="Go to summary">s</a></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:flex;flex-direction:column}
+.intro{max-width:860px}
+#net{position:relative;flex:1;margin-top:4px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 8px #fff}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif;color:#fff;text-shadow:none}.n.f{font-style:italic;color:var(--mid)}.n.t{color:var(--soft);font-size:15px}.n.dim{opacity:.12}.n.g.dim{opacity:1}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}.zh .n.g .cn{color:#fff}
+#say{min-height:50px;color:var(--mid);text-align:center}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>An eye tracker measures where the eye points. Everything else, what is seen, attended to or intended, is inferred. The map runs outward from that one measurement. Touch a name, pull it, click to enter.</p>
+    <p class="cn">眼动仪测到的只是眼睛的朝向。看见了什么、在注意什么、想做什么，全是推断。这张图从这一个测量出发，一圈圈向外展开。移上去看脉络，拖动可拉扯，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+#pictures{display:flex;flex-direction:column;justify-content:center;gap:22px}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 40px}
+.pics a{color:#111;display:grid;gap:4px}.pics a:hover{color:var(--hot)}
+.pics .stage{aspect-ratio:4/3;max-height:27vh;width:100%}.pics canvas{pointer-events:none;object-fit:contain}
+.zh .pics .stage{max-height:22vh}.zh .deep{gap:20px}.pics p{color:var(--mid);font-size:15px;line-height:1.4}
+@media(max-width:860px){.pics{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+</style>
+<section id="pictures"><h2>Picture index<span class="cn">图片索引</span></h2><div class="pics" id="pics"></div></section>
+
+<style>
+#summary{display:grid;gap:30px;align-content:center;padding-bottom:40px}
+#summary .four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px}#summary .four>div{display:grid;gap:6px;align-content:start}
+#summary .key{font-weight:500}#summary .key .cn{font-weight:400}.zh #summary{gap:20px}
+@media(max-width:860px){#summary .four{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="summary">
+  <div><h2>Summary<span class="cn">总结</span></h2><div class="key"><p>An eye tracker only knows which way your eyes point. What you are looking at, and what you want to do, are guesses.</p><p class="cn">眼动仪只知道你的眼睛朝哪儿，至于你在看什么、想干什么，都是猜的。</p></div></div>
+  <div class="four"><div><h3>How it measures<span class="cn">怎么测</span></h3><p>Infrared light puts a small bright spot on the eye. Compare the pupil with that spot and you get the direction. If the glasses slip a little, both move together, so it still works. Eyes differ, so you first look at a few fixed points. Spread them out; bunched together, they mislead.</p><p class="cn">用红外光照眼睛，会出现一个小亮点。看瞳孔和亮点的相对位置，就能算出眼睛的朝向。眼镜滑了一点也不怕，因为两者会一起动。每个人的眼睛不一样，所以要先看几个固定的点来校准。这些点要铺开，挤在一起就不准。</p></div><div><h3>How it knows what you look at<span class="cn">怎么知道你在看哪个东西</span></h3><p>Draw a line out from the eye. Whatever it hits is what you are looking at. A tiny error in angle is harmless up close, but far away it can point at the wrong thing.</p><p class="cn">从眼睛射出一条线，碰到什么就算在看什么。角度差一点点，近处没事，远处就可能指错。</p></div><div><h3>How it reads what you are doing<span class="cn">怎么看懂你的行为</span></h3><p>Eyes are faster than hands. In <a href="https://robots-that-learn.github.io/resources/teamaking-land-mennie-rusted-1999.pdf" target="_blank" rel="noopener">a tea-making study</a>, they arrived about half a second before the hands got to work, so gaze hints at what you will pick up. But looking is not wanting. People often just glance.</p><p class="cn">眼睛比手快。有个<a href="https://robots-that-learn.github.io/resources/teamaking-land-mennie-rusted-1999.pdf" target="_blank" rel="noopener">泡茶实验</a>发现，人开始动手前约半秒，眼睛就已经到了，所以看眼睛能提前猜到你要拿什么。但看了不等于想要，人经常只是随便看看。</p></div><div><h3>What robots gain<span class="cn">对机器人有什么用</span></h3><p>Less work: see the important spot clearly and the rest roughly. Faster learning: if the person showing a task also shows where they look, the robot needs fewer examples. If they look at the wrong place, it is led astray.</p><p class="cn">省力：只把关键的地方看清楚，其他地方看个大概。学得快：人做示范时，顺便告诉机器人“我在看哪里”，它就不用看那么多遍。但如果看的地方是错的，反而会把它带偏。</p></div></div>
+  <div><h3>The one thing to remember<span class="cn">最值得记住的一点</span></h3><p>A camera records what was there. An eye tracker records what a person picked out. What robots often lack is not seeing more, but knowing where to look.</p><p class="cn">普通摄像头记录“眼前有什么”，眼动仪记录“人挑了什么来看”。机器人缺的往往不是看得更多，而是知道该看哪里。</p></div>
+</section>
+
+
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);grid-template-rows:minmax(0,1fr);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair;position:relative}.fig canvas{position:absolute;inset:0}
+.cap{flex:none;height:132px;padding-top:6px;color:var(--mid);font-style:italic}.zh .cap{height:212px}.cap .cn,.meta .cn,.when .cn{font-style:normal}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap,.zh .cap{height:auto}
+ .n{font-size:14px}.n.t,.n.f{display:none}.intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;font-style:italic}.chain i{flex:1 1 20px;max-width:90px;height:1px;background:#999;margin:0 12px}.chain b{font-weight:500}
+.srcs{columns:2;column-gap:56px}.srcs p{break-inside:avoid;margin-bottom:6px}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.srcs{columns:1}}
+</style>
+<section class="deep" id="routes">
+  <div><h2>Three ways to estimate gaze<span class="cn">估计视线的三条路线</span></h2><p>They differ in how much knowledge of the eye is written in by hand.</p><p class="cn">差别在于：有多少关于眼睛的知识是人写进去的。</p></div>
+  <div class="three">
+    <div><h3>Model the eye<span class="cn">几何模型</span></h3><p>Write down the optics and solve for the gaze ray. Few personal parameters, readable failures. It needs infrared light and a sharp view of the eye.</p><p class="cn">写出光学关系，解出视线。个人参数少，出错也看得懂原因；但需要红外光源和清晰的眼部图像。</p><p class="when">Use on glasses and headsets, where you control the hardware.<span class="cn">适合：硬件可控的眼镜、头显</span></p></div>
+    <div><h3>Learn from appearance<span class="cn">外观学习</span></h3><p>Feed the image to a network and regress direction. An ordinary webcam will do. New people and new places hurt: on its hardest cross-dataset test, MPIIGaze brought the mean error down from 13.9° to 10.8°, still far from the 1.5° reported for calibrated glasses.</p><p class="cn">图像直接进网络，回归方向，普通摄像头即可。但换人换环境就变差：MPIIGaze 在最难的跨数据集测试中把平均误差从 13.9° 降到 10.8°，仍远不及校准后眼镜的 1.5°。</p><p class="when">Use when the camera is ordinary and coarse direction is enough.<span class="cn">适合：普通相机，粗略方向就够</span></p></div>
+    <div><h3>Combine them<span class="cn">混合</span></h3><p>Let a network find pupil and glints under bad light, then let geometry turn them into a ray. Learning handles the mess; physics handles what is already known.</p><p class="cn">让网络在糟糕光线下找瞳孔和反光点，再由几何算出视线。脏活交给学习，已知规律交给物理。</p><p class="when">Use when images are messy but the optics are known.<span class="cn">适合：图像杂乱，但光学结构已知</span></p></div>
+  </div>
+  <div><h2>What eye tracking really records<span class="cn">眼动真正记录的是什么</span></h2><p>A camera records the information that was available. An eye tracker records which part a person chose. That makes gaze a trace of selection, and selection is the step most robot datasets leave out.</p><p class="cn">普通相机记录“有哪些信息可看”，眼动仪记录“人选了哪一部分”。所以视线是选择的痕迹，而选择恰恰是多数机器人数据集缺失的一步。</p></div>
+  <div class="chain"><span>Environment</span><i></i><b>Selection</b><i></i><span>State</span><i></i><span>Decision</span><i></i><span>Action</span></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, then the situation where it works elsewhere.</p><p class="cn">先说思想动作，再说它在别处何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Research questions small enough to test<span class="cn">小到可以检验的研究问题</span></h2></div>
+  <div class="three">
+    <div><h3>How good must gaze be?<span class="cn">视线要多准才有用？</span></h3><p>Take a gaze-guided policy and add angular error from 0° to 10° to the training gaze. Find where it stops beating the same policy without gaze.</p><p class="cn">取一个视线引导的策略，给训练视线加 0° 到 10° 的误差，找到它不再优于无视线版本的那一点。</p></div>
+    <div><h3>Human gaze or task gaze?<span class="cn">人的视线，还是任务的视线？</span></h3><p>Compare gaze copied from people with gaze learned only from reward, on the same arm and tasks. Do they converge, and where they differ, which acts better?</p><p class="cn">同一机械臂、同一批任务，比较“模仿人的视线”与“只由奖励学出的视线”。两者会趋同吗？分歧处谁更好？</p></div>
+    <div><h3>What does lead time buy?<span class="cn">提前量值多少？</span></h3><p>Give a handover robot the person’s gaze with an artificial delay. Measure how much waiting each lost tenth of a second causes.</p><p class="cn">给递物机器人的视线信号人为加延迟，测量每损失 0.1 秒会多等多久。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 26 December 2026. Most papers were read through abstracts, search extracts or summaries, not in full, so check the original before citing a number. The tea-making study observed three people. The 1.5° figure is Meta’s own. The figures are small models written for this page: they compute the law they show, but their constants are illustrative. The sections on essence, ideas and questions are interpretation.</p><p class="cn">核查于 2026 年 12 月 26 日。多数论文只看了摘要、检索片段或摘要性总结，并非通读全文，引用数字前请核对原文。泡茶研究只观察了三个人。1.5° 是 Meta 自己报告的。图形是为本页写的小模型：规律是真算出来的，常数只作示意。“本质”“迁移”“研究问题”属于解读。</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2,DEG=180/Math.PI;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0,gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+/* solve A x = b in place, small dense systems */
+const solve=(A,b)=>{const n=b.length;for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let j=i+1;j<n;j++){const f=A[j][i]/A[i][i];if(f){for(let k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}}
+ for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b};
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const S={
+ guestrin:['Guestrin and Eizenman 2006','https://dblp1.uni-trier.de/rec/journals/tbe/GuestrinE06.html'],
+ slip:['Niehorster et al. 2020, slippage','https://pmc.ncbi.nlm.nih.gov/articles/PMC7280360'],
+ slip2:['Slippage in real-world behaviour','https://lup.lub.lu.se/record/3804e2e1-17fd-4986-a54b-c2e0b3640bf4'],
+ kar:['Review of gaze estimation, 2017','https://arxiv.org/abs/1708.01817'],
+ mobile:['Calibration diversity, MobilePoG','https://arxiv.org/abs/2508.10268'],
+ aria:['Project Aria','https://arxiv.org/abs/2308.13561'],
+ mpii:['MPIIGaze','https://arxiv.org/abs/1711.09017'],
+ cheng:['Deep gaze estimation review','https://arxiv.org/abs/2104.12668'],
+ ivt:['Salvucci and Goldberg 2000','https://www.cs.drexel.edu/~dds26/publications/Salvucci-ETRA00.pdf'],
+ ivt2:['Threshold methods compared','https://arxiv.org/abs/2512.23926'],
+ pursuit:['Komogortsev and Karpov 2012','https://link.springer.com/content/pdf/10.3758/s13428-012-0234-9.pdf'],
+ tea:['Land, Mennie and Rusted 1999','https://robots-that-learn.github.io/resources/teamaking-land-mennie-rusted-1999.pdf'],
+ joh:['Johansson et al. 2001','https://www.eneuro.org/lookup/ijlink/YTozOntzOjQ6InBhdGgiO3M6MTQ6Ii9sb29rdXAvaWpsaW5rIjtzOjU6InF1ZXJ5IjthOjQ6e3M6ODoibGlua1R5cGUiO3M6NDoiQUJTVCI7czoxMToiam91cm5hbENvZGUiO3M6Njoiam5ldXJvIjtzOjU6InJlc2lkIjtzOjEwOiIyMS8xNy82OTE3IjtzOjQ6ImF0b20iO3M6MzY6Ii9lbmV1cm8vNC8yL0VORVVSTy4wMDI2LTE3LjIwMTcuYXRvbSI7fXM6ODoiZnJhZ21lbnQiO3M6MDoiIjt9'],
+ dragan:['Dragan et al. 2013, goal inference','https://www.ri.cmu.edu/publications/legibility-and-predictability-of-robot-motion'],
+ posner:['Posner, attention then and now','https://pmc.ncbi.nlm.nih.gov/articles/PMC4345129'],
+ coin:['HumanCOIN dataset','https://arxiv.org/abs/2611.26434'],
+ lfa:['Look, Focus, Act','https://arxiv.org/abs/2507.15833'],
+ eye:['Eye, Robot','https://arxiv.org/abs/2506.10968'],
+ vla:['Gaze-Regularized VLA','https://arxiv.org/abs/2603.23202'],
+ agil:['Gaze in imitation learning','https://arxiv.org/abs/2102.13008']};
+const LABS=[
+{id:'glint',n:'Pupil and glint',c:'瞳孔与反光点',st:'measure',th:['rel','noise'],mt:'Pupil center, corneal reflection (PCCR)',mc:'瞳孔中心—角膜反射法',one:'Subtract the glint and the slipping camera cancels.',onec:'减去反光点，相机滑动就抵消了。',
+lead:['Do not ask where the pupil is. Ask where it is relative to a point that slips along with it.','不要问瞳孔在哪里，要问它相对于那个“一起滑动的点”在哪里。'],
+eq:'<span data-p="v">p − g</span> ≈ (R<sub>p</sub> − R<sub>c</sub>) sin <span data-p="eye">θ</span>, &nbsp;while&nbsp; <span data-p="p">p</span> ≈ R<sub>p</sub> sin <span data-p="eye">θ</span> + <span data-p="cam">slip</span>',
+hint:['Drag the pupil to turn the eye. Drag the corner ring to make the glasses slip.','拖动瞳孔转动眼睛，拖动角上的圆环让眼镜滑动。'],
+law:['Slip the camera and the pupil-only estimate runs away, about 6° for every millimetre. The pupil and glint slip together, so their difference stays put. But look at the scatter: that difference is less than half as large as the pupil’s own movement, so the same pixel noise costs over twice the angle. Stability is bought with precision.','相机一滑，只看瞳孔的估计就跑偏，每毫米约 6°。瞳孔和反光点一起滑，差值不变。但看散点：差值的幅度不到瞳孔位移的一半，同样的像素噪声换来两倍多的角度误差。稳定性是用精度换来的。'],
+f:[['Infrared light makes a bright glint on the cornea. The dark pupil moves a lot when the eye turns, the glint only a little. The vector between them encodes direction.','红外光在角膜上形成一个亮点。眼睛转动时瞳孔移动多、亮点移动少，两者之间的向量就编码了方向。'],
+['In a test of four head-worn setups, two stayed stable when the glasses moved. The others drifted by an extra 0.8° to 3.1°, even for small movements.','一项对四套头戴设备的测试中，两套在眼镜移动时保持稳定，另外两套即使小幅移动也多偏 0.8° 到 3.1°。'],
+['The cornea acts as a small convex mirror. Its centre sits nearer the eye’s turning point than the pupil does, so the glint travels less. With one camera and one light, the theory holds only for a still head; more lights or cameras relax that.','角膜像一面小凸面镜，它的球心比瞳孔更靠近眼球转动中心，所以亮点移动更少。只有一个相机一个光源时，理论上要求头完全不动；增加光源或相机才能放宽。'],
+['Measure a difference, not a position. Whatever disturbs both terms equally disappears.','测差值，不测位置。凡是对两项影响相同的干扰，都会消失。'],
+['The same move as residual learning, relative position encoding and differential sensing: remove the shared part, keep the informative part.','与残差学习、相对位置编码、差分传感是同一招：去掉共有部分，留下有信息的部分。'],
+['When your sensor itself moves, find a second signal that moves with it and subtract.','当传感器自己会动时，找一个跟着它动的第二信号，相减。'],
+['Slip in natural behaviour averages from 0.26 to 4.05 mm depending on the task. Can a network estimate slip directly and correct for it, instead of only cancelling it?','自然行为中的平均滑动随任务不同，在 0.26 到 4.05 毫米之间。能否让网络直接估计滑动并修正，而不只是抵消？']],
+src:['guestrin','slip','slip2']},
+{id:'calib',n:'Calibration',c:'校准',st:'measure',th:['person','noise'],mt:'Fitting one person’s eye',mc:'拟合一个人的眼睛',one:'Nine looks teach the map; bunch them and it drifts.',onec:'九次注视教会映射，挤在一起就跑偏。',
+lead:['The camera sees which way the eyeball points. The person sees along a slightly different line.','相机看到的是眼球的朝向，人却沿着一条略微不同的线在看。'],
+eq:'θ* = arg min<sub>θ</sub> Σ<sub>i</sub> ‖ <span data-p="fit">f<sub>θ</sub>(e<sub>i</sub>)</span> − <span data-p="pts">g<sub>i</sub></span> ‖²',
+hint:['The rings are the calibration targets. Drag them into one corner, then spread them out again.','圆环是校准点。把它们拖到一个角落，再重新铺开。'],
+law:['The dark grid is what the fitted map believes; the pale grid is the truth. Where targets surround a place, the two agree. Gather the targets in one corner and the map stays good there, then drifts further off the further away you look. The number of points has not changed. Coverage did.','深色网格是拟合出的映射，浅色网格是真实位置。校准点围住的地方，两者重合。把点挤到一角，那一角依然很准，离得越远偏得越多。点的数量没变，变的是覆盖范围。'],
+f:[['A short routine: look at known targets, record the eye features, fit a personal map from features to gaze.','一段简短流程：看几个已知点，记录眼部特征，拟合一个从特征到注视点的个人映射。'],
+['Project Aria reports a median gaze-ray error of 1.5° after its personal calibration.','Project Aria 自报：个人校准后，视线误差中位数为 1.5°。'],
+['The fovea is not on the eyeball’s axis. The offset, called kappa, is around 5° and differs between people. No picture of the eye’s outside shows it, so it must be learned from looks at known places.','黄斑中心凹不在眼球光轴上，这个偏角叫 kappa，约 5°，因人而异。从眼睛外观看不出来，只能靠“看已知点”学出来。'],
+['A few well-placed labels fix what no amount of unlabelled watching can reveal.','几个放对位置的标注，能解决再多无标注观察也看不出的问题。'],
+['It is few-shot adaptation: a general model plus a small personal head. The figure is also a picture of extrapolation failure.','这就是少样本适应：通用模型加一个小的个人头。这张图同时也是“外推失败”的样子。'],
+['Before collecting more data, ask whether what you have surrounds the place you care about.','在收集更多数据之前，先问：现有数据是否围住了你关心的地方？'],
+['Could ordinary behaviour calibrate the device? People look at what they are about to grasp, so each grasp is a free label.','日常行为能否自动校准？人会看自己将要抓的东西，所以每次抓取都是一个免费标注。']],
+src:['kar','aria','mobile']},
+{id:'ray',n:'The gaze ray',c:'视线射线',st:'map',th:['noise'],mt:'From an angle to a thing',mc:'从角度到物体',one:'A fixed angle covers more things the further it goes.',onec:'角度误差固定，越远罩住的东西越多。',
+lead:['A gaze is a direction, not a place. The world decides where it ends.','视线是方向，不是地点。它在哪里结束，由世界决定。'],
+eq:'<span data-p="ray">r(t) = o + t d</span>, &nbsp;<span data-p="cone">error</span> ≈ <span data-p="tar">t</span> · tan <span data-p="cone">ε</span>',
+hint:['Drag the ring to look somewhere. Drag the small ring at the far edge to change the angular error.','拖圆环换个地方看，拖远端边缘的小圆环改变角度误差。'],
+law:['Seen from above and drawn to scale. The angular error never changes, but its width grows in step with distance. Dark circles are the objects near that depth the tracker cannot rule out. Near the hands there is usually one; across the room there may be several. “Which object” is a question about distance as much as about accuracy.','俯视图，按比例绘制。角度误差不变，宽度却随距离成正比增长。深色圆是该深度附近、眼动仪无法排除的物体：手边往往只有一个，房间对面可能有好几个。“看的是哪个物体”，既取决于精度，也取决于距离。'],
+f:[['Move the ray from the eye’s frame to the scene camera’s frame, then ask what it hits.','把射线从眼睛坐标系变换到场景相机坐标系，再问它打中了什么。'],
+['At 1.5° a cup half a metre away is uncertain by 1.3 cm. A light switch three metres away is uncertain by almost 8 cm.','误差 1.5° 时，半米外的杯子偏差 1.3 厘米，三米外的开关偏差近 8 厘米。'],
+['The scene camera sits beside the eye, not inside it. So the same gaze lands on different pixels at different depths. That parallax is why depth or a 3D map is needed.','场景相机在眼睛旁边，不在眼睛里，所以同一视线在不同深度会落在不同像素上。这个视差就是需要深度或三维地图的原因。'],
+['Meaning comes from intersecting a measurement with a model of the world.','意义来自测量与世界模型的交点。'],
+['The same ray casting builds neural radiance fields and grounds a pointing phrase in a 3D scene.','同样的射线投射也用于神经辐射场，以及把“那个”落实到三维场景中。'],
+['Carry uncertainty as a shape, not a point. Return the set of candidates with weights, and let context choose.','把不确定性表示为形状而非一个点：给出带权重的候选集合，让上下文来选。'],
+['Can language and hand motion settle which of three objects in the cone was meant?','锥内有三个物体时，语言和手部动作能否确定指的是哪一个？']],
+src:['aria','cheng']},
+{id:'events',n:'Fixation and saccade',c:'注视与扫视',st:'read',th:['noise','thresh'],mt:'Cutting a stream into events',mc:'把连续信号切成事件',one:'Move one line and the same eye did something else.',onec:'移动一条线，同一双眼就“做了别的事”。',
+lead:['The eye gives a stream. “Fixation” is a word we cut from it.','眼睛给出的是连续的流，“注视”是我们从中切出来的词。'],
+eq:'label(t) = saccade if <span data-p="v">|ẋ(t)|</span> &gt; <span data-p="th">θ</span>, otherwise <span data-p="fix">fixation</span>',
+hint:['Drag the threshold line up and down. Drag the ring on the slope to change how fast the eye follows.','上下拖动阈值线，拖斜坡上的圆环改变眼睛跟随的速度。'],
+law:['The data never changes, only the line. Lower it, and noise chops one fixation into many, then into scraps too short to count. Too high, and small jumps vanish. The slope is the trap: the eye is following a moving thing, yet this rule has only two words, so it calls pursuit a fixation, or, when faster, a saccade.','数据没变，变的只是这条线。往下拉，噪声先把一次注视切成许多次，再切成短到不算数的碎片；太高，小跳跃就消失。斜坡是陷阱：眼睛其实在追踪移动物体，但这条规则只有两个词，于是把追踪叫作注视，快一点又叫作扫视。'],
+f:[['Fixation: the eye rests. Saccade: it jumps. Smooth pursuit: it follows. Dwell time and scanpath are built on top of these.','注视：眼睛停住。扫视：跳跃。平滑追踪：跟随。停留时间和扫描路径都建立在它们之上。'],
+['Velocity thresholding reached 90 to 93% accuracy on free viewing and visual search in one recent comparison. Those tasks contain little pursuit; handling tools and moving parts contains plenty.','近期一项比较中，速度阈值法在自由观看和视觉搜索上准确率为 90% 到 93%。这些任务很少有追踪，而使用工具、操作移动物体时却很多。'],
+['Differentiate position, compare speed with a line, merge neighbours, drop fragments that are too short. The figure drops any under 60 ms.','对位置求导，把速度与一条线比较，合并相邻段，丢掉太短的碎片。图中丢弃短于 60 毫秒的片段。'],
+['A category is a decision made by the instrument, not a fact found in the data.','类别是仪器做出的决定，而不是数据中现成的事实。'],
+['Segmenting demonstrations into skills has the same problem: the boundary rule shapes what the model can learn.','把示范切分成技能时也有同样的问题：切分规则决定了模型能学到什么。'],
+['Report the threshold with the result, and check that the conclusion survives moving it.','报告结果时附上阈值，并检验移动它之后结论是否还成立。'],
+['Would a policy learn better from the raw gaze stream than from hand-cut events?','策略直接从原始视线流学习，会不会比从人工切分的事件学得更好？']],
+src:['ivt','ivt2','pursuit']},
+{id:'lead',n:'Eyes before hands',c:'眼先于手',st:'read',th:['time','select'],mt:'Gaze as an early signal',mc:'视线是提前信号',one:'Gaze names the target before the hand does.',onec:'手还没动，视线已经说出目标。',
+lead:['For about half a second, the eyes know something the hand has not yet said.','大约有半秒钟，眼睛知道的事，手还没说出来。'],
+eq:'P(<span data-p="obj">goal</span> | <span data-p="gz">gaze</span>) rises before P(<span data-p="obj">goal</span> | <span data-p="hd">hand path</span>)',
+hint:['Drag the hand’s start mark to change its delay. Drag any object, and bring one close to the target.','拖动手的起始标记改变延迟；拖动物体，把一个移近目标。'],
+law:['Both curves are the probability given to the true target. The gaze curve rises first; the gap is time a helper could use. Shrink the delay and the gap shrinks. Now bring a neighbour toward the target, in line with the hand: the hand stays ambiguous until the last moment, while gaze separates them early.','两条曲线都是赋予真实目标的概率。视线曲线先升，差距就是协助者可用的时间。缩短延迟，差距缩小。再把另一个物体移到手的路线附近：手直到最后一刻仍有歧义，视线却早已分清。'],
+f:[['In skilled manual tasks, gaze usually arrives at an object before the hand does.','在熟练的手工任务中，视线通常比手先到达物体。'],
+['While people made tea, the first look at an object came about 0.56 s before handling began. Gaze then left for the next object about 0.61 s before the current act was finished. Under 5% of looks were irrelevant. Only three people were studied.','泡茶时，对物体的第一次注视比开始操作早约 0.56 秒；当前动作完成前约 0.61 秒，视线已移向下一个物体。无关注视不到 5%。该研究只有三名受试者。'],
+['When grasping and moving a bar, people never looked at their own hand or at the moving bar. They looked at the landmarks the hand would need next.','抓取并移动一根杆时，人从不看自己的手，也不看移动中的杆，而是看手接下来要用到的位置。'],
+['Gaze collects what the next action needs. It is preparation, made visible.','视线在收集下一个动作所需的信息，是看得见的准备。'],
+['The hand curve uses the goal-inference rule from legible robot motion: a goal is likely if the path so far is an efficient way to reach it. Predictive gaze adds an earlier observation to the same Bayesian update.','手的曲线用了“可读运动”中的目标推断规则：若已走的路径是去某目标的高效路线，该目标就更可能。视线只是给同一个贝叶斯更新加入更早的观测。'],
+['Look for the signal upstream of the one you now predict from.','寻找比你现在所用信号更上游的那个信号。'],
+['The lead was measured in familiar routines. How much of it survives when the task is new, or the person is teaching?','提前量是在熟悉的任务中测得的。任务陌生，或人在教学时，还剩多少？']],
+src:['tea','joh','dragan']},
+{id:'intent',n:'Looking is not wanting',c:'看不等于想要',st:'read',th:['select','person'],mt:'Gaze, attention, intention',mc:'视线、注意、意图',one:'The same look means less when wanting is rare.',onec:'想要的情形越少，同一次注视说明得越少。',
+lead:['A look is evidence. How strong it is depends on how often people look for nothing.','注视是证据。它有多强，取决于人有多常“随便看看”。'],
+eq:'P(<span data-p="w">want</span> | look) = <span data-p="w">P(look | want) P(want)</span> / <span data-p="nw">P(look)</span>',
+hint:['Drag the upright line: how often the person wants the object. Drag either level: how often they look at it.','拖竖线：想要该物体的频率。拖两条横线：看它的频率。'],
+law:['Each dot is a moment. Black dots looked and wanted; ringed dots looked and did not. Hold the looking rates fixed and slide the upright line left: the same look, from the same person, slowly stops meaning anything. A robot that treats every look as a request is right in a tidy lab and wrong in a home.','每个点是一个时刻：黑点是看了且想要，空圈是看了但不想要。固定看的频率，把竖线往左移：同一个人同样的一眼，渐渐不再说明什么。把每次注视都当请求的机器人，在整洁的实验室里是对的，在家里就错了。'],
+f:[['Gaze is where the eye points. Attention is what the mind processes. Intention is what the person will do. They are linked, not identical.','视线是眼睛的朝向，注意是大脑在处理什么，意图是人将要做什么。三者相关，但不相同。'],
+['Posner’s cueing studies timed shifts of attention that happened with no eye movement at all. Attention can leave while gaze stays.','Posner 的线索实验测到了完全没有眼动的注意转移。视线不动，注意也可以离开。'],
+['Bayes’ rule: the strength of a look is the ratio of how often people look when they want something to how often they look when they do not.','贝叶斯法则：一次注视的分量，等于“想要时看的频率”与“不想要时看的频率”之比。'],
+['An observation is not a label. It moves belief from a starting point, and the starting point matters.','观测不是标签。它把信念从起点推动一段，而起点很重要。'],
+['Training on gaze as if it were ground-truth intent builds the base rate of the lab into the policy.','若把视线当作意图真值来训练，就把实验室的基础概率写进了策略。'],
+['Before trusting any cue, measure how often it appears when nothing is meant.','信任任何线索之前，先测它在“没有含义”时出现得多频繁。'],
+['Datasets now mix recorded and predicted gaze. HumanCOIN stores the two under separate names. How differently should a model trust them?','数据集开始混用实测视线与预测视线，HumanCOIN 用不同字段名分开存放。模型应当怎样区别信任它们？']],
+src:['posner','coin']},
+{id:'fovea',n:'Foveated vision',c:'中央凹视觉',st:'use',th:['select','budget'],mt:'Spend detail where it matters',mc:'把细节花在要紧处',one:'A few patches, sharp only where you look.',onec:'少量图块，只在看的地方清晰。',
+lead:['See everything a little, and one thing well.','什么都看一点，只把一处看清。'],
+eq:'<span data-p="tok">tokens</span> ∝ log(field), &nbsp;<span data-p="det">patch size</span> ∝ distance from <span data-p="gz">gaze</span>',
+hint:['Drag anywhere to move the gaze. Try to count the stripes on each disc.','在任意处拖动来移动视线，试着数清每个圆盘上的条纹。'],
+law:['Every patch carries the same number of pixels, but patches triple in size with each ring. So a handful cover the whole view, and only the disc under the gaze keeps its stripes. Look at the wrong place and the answer is not blurred, it is gone. The saving is real only if the gaze is right.','每个图块像素数相同，但每向外一圈，尺寸就变成三倍。所以很少的图块就能覆盖全景，也只有视线下的圆盘保住了条纹。看错地方，答案不是模糊，而是消失。只有视线正确，节省才算数。'],
+f:[['Give a policy a gaze point and tokenise the image finely there and coarsely elsewhere.','给策略一个注视点，图像在那里切得细，别处切得粗。'],
+['Look, Focus, Act used 20 patches where a fine uniform grid used 324, cutting vision-transformer computation by 94%. Success was mixed: better on several simulated tasks, slightly lower than the full grid on two real ones without distractors.','Look, Focus, Act 用 20 个图块取代 324 个，视觉 Transformer 计算量减少 94%。成功率则有好有坏：多个仿真任务更好，两个无干扰的真机任务略低于完整网格。'],
+['Predict gaze, crop patches around it, act, repeat. The authors saw it fail on a small hook in the periphery: gaze never settled there, so the detail never arrived.','预测视线，围绕它取图块，行动，循环。作者看到它在边缘的小钩子上失败：视线没能落到那里，细节也就没进来。'],
+['Attention as a budget. Seeing less is what makes acting fast.','注意力是预算。看得少，才能动得快。'],
+['Hard attention with a biological layout. Eye, Robot lets gaze emerge from reward alone, with no human gaze at all.','这是带生物布局的硬注意力。Eye, Robot 则不用任何人类视线，只靠奖励让“看”自己涌现。'],
+['When inputs are large and relevance is local, sample densely in one place and sparsely around it: long documents, maps, logs.','输入很大而相关信息很集中时，一处密采样、四周稀采样：长文档、地图、日志都适用。'],
+['How should a policy notice that it is looking in the wrong place?','策略怎样才能发觉自己看错了地方？']],
+src:['lfa','eye']},
+{id:'prior',n:'Gaze as a teacher',c:'视线作为老师',st:'use',th:['select','budget'],mt:'A hint about what matters',mc:'关于“什么重要”的提示',one:'With few demonstrations, knowing where to look is worth many more.',onec:'示范很少时，知道看哪里抵得上许多条示范。',
+lead:['A demonstration shows what was done. Gaze whispers why.','示范说明做了什么，视线悄悄说明为什么。'],
+eq:'ŵ = arg min ‖y − Xw‖² + λ Σ<sub>i</sub> w<sub>i</sub>² / <span data-p="gz">gaze<sub>i</sub></span>, &nbsp;error vs <span data-p="n">n</span>',
+hint:['Drag the ring along the cues to change where the person looked. Drag the lower mark to change the number of demonstrations.','沿线索拖动圆环，改变人看的位置；拖下方标记，改变示范数量。'],
+law:['Twenty cues, three of them matter (marked below). With gaze on those three, a handful of demonstrations is enough. Without gaze, the learner spreads belief over accidents. With plenty of data the two meet, so gaze buys speed, not a higher ceiling. Now drag the gaze off target: a wrong hint is worse than none, and fades only as data arrives.','二十条线索，只有三条重要（下方有标记）。视线落在这三条上，几条示范就够；没有视线，学习者会把信念摊到巧合上。数据充足时两者汇合，所以视线换来的是速度，不是更高的上限。再把视线拖偏：错误提示比没有提示更糟，只有数据多了才会消退。'],
+f:[['Use human gaze during training to tell a policy which parts of the scene deserve weight.','训练时用人的视线告诉策略：场景中哪些部分值得加权。'],
+['One 2026 study nudged the attention of vision-language-action models toward human gaze and reported 4 to 12% gains, with no eye tracker needed when the robot runs.','2026 年一项研究让 VLA 模型的注意力靠近人类视线，自报提升 4% 到 12%，机器人运行时无需眼动仪。'],
+['Turn gaze into a heat map over image patches. Add a loss, here a KL divergence, between that map and the model’s attention. Drop it at test time.','把视线变成图块上的热力图，加一项损失（这里是 KL 散度），让模型注意力靠近它，测试时去掉。'],
+['A prior over relevance. It says nothing about the answer, only where the answer lives.','关于“相关性”的先验。它不告诉你答案，只告诉你答案在哪里。'],
+['The figure is ridge regression with a separate penalty for each cue, which is the same as a Gaussian prior centred on zero whose width follows gaze.','图中是逐线索设不同惩罚的岭回归，等价于以零为中心、宽度随视线变化的高斯先验。'],
+['When labels are costly, collect cheap evidence of what the expert consulted, not only what the expert decided.','标注昂贵时，除了专家的决定，也收集专家“参考了什么”这类廉价证据。'],
+['Human gaze serves a human body. Which parts of it help a robot with other cameras and other hands, and which mislead?','人的视线服务于人的身体。对相机和手都不同的机器人，哪些部分有用，哪些会误导？']],
+src:['vla','agil']}
+];
+const ST=[['measure','Measure','测量'],['map','Locate','定位'],['read','Interpret','解读'],['use','Use','使用']];
+const TH=[['rel','Relative signals','相对信号'],['person','Personal differences','个体差异'],['noise','Error and noise','误差与噪声'],['thresh','Drawing boundaries','划分边界'],['time','Lead time','提前量'],['select','Selection','选择'],['budget','Limited budget','有限预算']];
+const MOVES=[
+['Subtract what moves with you','减去与你一起动的东西','When the sensor itself drifts: wearable devices, handheld cameras, A/B tests in a changing season.','适用：传感器自身会漂移，如可穿戴设备、手持相机、季节变化中的 A/B 测试。','Pupil and glint','瞳孔与反光点'],
+['Cover the region, do not just count points','求覆盖，不只求数量','When a small calibration or fine-tuning set must serve a wide range of cases.','适用：用很小的校准集或微调集，应付很宽的使用范围。','Calibration','校准'],
+['Return candidates, not a verdict','给候选，不给定论','When a later step has context the current one lacks.','适用：后续环节拥有当前环节没有的上下文。','The gaze ray','视线射线'],
+['Move the threshold before trusting the result','先移动阈值，再相信结果','When continuous data is turned into named events: skills, sessions, symptoms.','适用：把连续数据变成有名字的事件，如技能、会话、症状。','Fixation and saccade','注视与扫视'],
+['Go upstream for an earlier signal','向上游找更早的信号','When reacting is too slow: handovers, driving, interfaces.','适用：等到反应就太迟，如递物、驾驶、交互界面。','Eyes before hands','眼先于手'],
+['Record what was consulted, not only what was decided','记录参考了什么，而不只是决定了什么','When expert decisions are few: radiology, code review, manual assembly.','适用：专家决策样本稀少，如影像诊断、代码审查、手工装配。','Gaze as a teacher','视线作为老师']];
+
+/* ---------- figures ---------- */
+const PLAY={
+glint(w,h,r){const E=[w*.5,h*.37],s=Math.min(w/30,h/25),Rp=10,Rc=5.7,A=[(r()-.5)*.5,(r()-.5)*.24],to=A.slice();let sl=[0,0],own=0,nx=1.5;
+ const N=[...Array(46)].map(()=>[gauss(r)*.07,gauss(r)*.07]),fw=9*s,fh=6.6*s,by=h*.86,px=w*.46/52;
+ const P=()=>[E[0]+Rp*s*Math.sin(A[0]),E[1]+Rp*s*Math.sin(A[1])],G=()=>[E[0]+Rc*s*Math.sin(A[0]),E[1]+Rc*s*Math.sin(A[1])-1.1*s];
+ return{draw(c,t){if(!own&&t>nx){nx=t+1+r()*1.8;to[0]=(r()-.5)*.8;to[1]=(r()-.5)*.36}if(!own)for(const i of[0,1])A[i]+=(to[i]-A[i])*.22;
+  const p=P(),g=G(),F=[E[0]+sl[0]*s,E[1]+sl[1]*s];
+  c.p('eye');for(const q of[-1,1])for(let k=0;k<3;k++)c.P([...Array(31)].map((_,i)=>{const u=i/15-1;return[E[0]+u*12.5*s,E[1]+q*(1-u*u)*(6.6+k*.9)*s*(q<0?1:.86)]}),k?.13:.8,1);
+  for(let i=0;i<64;i++){const a=i/64*TAU,j=.55+.45*Math.abs(Math.sin(i*7.3));c.L(p[0]+Math.cos(a)*2.5*s,p[1]+Math.sin(a)*2.5*s,p[0]+Math.cos(a)*(2.5+3*j)*s,p[1]+Math.sin(a)*(2.5+3*j)*s,.28)}c.C(...p,5.9*s,.6,0);
+  c.p('p');c.C(...p,2.2*s,1,1);c.p('v');c.C(...g,.62*s,1,3);c.L(...g,...p,1,2);c.K(...p,3);
+  c.p('cam');const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(k=>[F[0]+k[0]*fw,F[1]+k[1]*fh]);q.forEach((k,i)=>{const n=q[(i+1)%4],m=q[(i+3)%4];c.L(...k,mix(k[0],n[0],.16),mix(k[1],n[1],.16),.8);c.L(...k,mix(k[0],m[0],.16),mix(k[1],m[1],.16),.8)});c.L(F[0]-7,F[1],F[0]+7,F[1],.5);c.L(F[0],F[1]-7,F[0],F[1]+7,.5);c.C(...q[2],9,.95,3);c.T('eye camera',q[0][0],q[0][1]-9,.7);
+  const d0=A[0]*DEG,est=(d,R)=>Math.asin(cl(d/R,-.99,.99))*DEG,pu=N.map(n=>est(Rp*Math.sin(A[0])-sl[0]+n[0],Rp)),pc=N.map(n=>est((Rp-Rc)*Math.sin(A[0])+n[0]*1.2,Rp-Rc)),X=d=>cl(w/2+d*px,6,w-6);
+  c.p('eye');c.L(w*.04,by,w*.96,by,.25);c.L(X(d0),by-44,X(d0),by+30,.9);c.T('true gaze',X(d0),by-51,.8,'center');
+  c.p('p');pu.forEach((d,i)=>c.C(X(d),by-20+N[i][1]*90,2,.6,0));c.p('v');pc.forEach((d,i)=>c.C(X(d),by+15+N[i][1]*90,2,.7,1));
+  const e=Math.hypot(est(Rp*Math.sin(A[0])-sl[0],Rp)-d0,est(Rp*Math.sin(A[1])-sl[1],Rp)-A[1]*DEG);
+  c.p('p');c.T('pupil alone (rings): off by '+e.toFixed(1)+'°',w*.03,h-6,.8);c.p('v');c.T(w<500?'pupil − glint: 0.0°':'pupil minus glint (dots): off by 0.0°, wider scatter',w*.97,h-6,.95,'right')},
+ hs:()=>{const p=P();return[{x:p[0],y:p[1],id:'p',rad:2.4*s,p:'p'},{x:E[0]+sl[0]*s+fw,y:E[1]+sl[1]*s+fh,id:'c',p:'cam'}]},
+ drag(id,x,y,dx,dy){own=1;if(id=='c'){sl[0]=cl(sl[0]+dx/s,-4,4);sl[1]=cl(sl[1]+dy/s,-3,3)}else{A[0]=Math.asin(cl((x-E[0])/s/Rp,-.42,.42));A[1]=Math.asin(cl((y-E[1])/s/Rp,-.26,.26))}},part:(x,y)=>y>h*.72?'v':'eye'}},
+
+calib(w,h,r){const m=26,W=w-2*m,H=h-2*m-24,X=u=>m+(u+1)/2*W,Y=v=>m+(v+1)/2*H,U=x=>(x-m)/W*2-1,V=y=>(y-m)/H*2-1,k=r()<.5?1:-1;
+ const wp=(u,v)=>[u+.25*k+.12*u*v+.08*u**3,v-.08+.1*u*u-.07*v**3+.05*u],ph=(a,b)=>[1,a,b,a*a,a*b,b*b],q=[];for(const v of[-.78,0,.78])for(const u of[-.8,0,.8])q.push({u:u+(r()-.5)*.1,v:v+(r()-.5)*.1,n:[gauss(r)*.012,gauss(r)*.012]});
+ let C,err=0,ph0=r()*9,G=[];const f=(u,v)=>{const p=ph(...wp(u,v));return[0,1].map(j=>p.reduce((a,z,i)=>a+z*C[j][i],0))};
+ const fit=()=>{const R=q.map(o=>{const e=wp(o.u,o.v);return ph(e[0]+o.n[0],e[1]+o.n[1])});C=[0,1].map(j=>solve(ph(0,0).map((_,a)=>ph(0,0).map((_,b)=>R.reduce((s,z)=>s+z[a]*z[b],a==b?1e-6:0))),ph(0,0).map((_,a)=>R.reduce((s,z,i)=>s+z[a]*(j?q[i].v:q[i].u),0))));
+  let s=0,n=0;for(let a=-1;a<=1.001;a+=.2)for(let b=-1;b<=1.001;b+=.2){const g=f(a,b);s+=hy(g[0]-a,g[1]-b);n++}err=s/n*20;
+  G=[];for(let i=0;i<=10;i++){const a=i/5-1,l=[],o=[];for(let j=0;j<=30;j++){const b=j/15-1;l.push(f(a,b));o.push(f(b,a))}G.push(l,o)}};fit();
+ return{draw(c,t){c.p('');for(let i=0;i<=10;i++){const a=i/5-1;c.L(X(a),Y(-1),X(a),Y(1),.13);c.L(X(-1),Y(a),X(1),Y(a),.13)}
+  c.p('fit');G.forEach(l=>c.P(l.map(g=>[cl(X(g[0]),-w,2*w),cl(Y(g[1]),-h,2*h)]),.62,.9));
+  c.p('pts');q.forEach((o,i)=>{const on=(t*.8|0)%9==i;c.C(X(o.u),Y(o.v),on?14-4*((t*.8)%1):10,.95,3);c.C(X(o.u),Y(o.v),2.5,1,1)});
+  const u=.85*Math.sin(t*.43+ph0),v=.85*Math.sin(t*.31+ph0*2),g=f(u,v),a=[X(u),Y(v)],b=[X(g[0]),Y(g[1])];c.p('fit');c.L(...a,...b,.9,1.4);c.C(...b,5,1,1);c.p('');c.C(...a,9,.55,0);
+  c.T('average error '+(err>99?'over 99':err.toFixed(1))+'° across a 40° view',m,h-8,.95);if(w>640){c.T('black: estimate, ring: true gaze',w-m,h-8,.7,'right')}},
+ hs:()=>q.map((o,i)=>({x:X(o.u),y:Y(o.v),id:i,p:'pts'})),drag(id,x,y){q[id].u=cl(U(x),-1,1);q[id].v=cl(V(y),-1,1);fit()},part:()=>'fit'}},
+
+ray(w,h,r){const o=[w*.06,h*.5],M=w*.88/3.2,far=3.15,ob=[],mx=Math.atan2(h*.4,w*.86);let e=1.5,D=1.1+r()*.6,a=(r()-.5)*.4,own=0,p0=r()*9;
+ for(let i=0;i<900&&ob.length<(w<500?16:34);i++){const d=.35+r()*2.75,z=(r()-.5)*2*mx*1.05,R=.022+r()*.035,x=o[0]+Math.cos(z)*d*M,y=o[1]+Math.sin(z)*d*M;if(y>14&&y<h-44&&ob.every(k=>hy(k.x-x,k.y-y)>(k.R+R)*M+3))ob.push({x,y,d,z,R})}
+ const K=[...Array(46)].map(()=>gauss(r));
+ return{draw(c,t){if(!own){a=mx*.7*Math.sin(t*.27+p0);D=1.7+1.1*Math.sin(t*.19+p0*2)}const er=e/DEG;
+  c.p('');for(const d of[1,2,3])c.P([...Array(41)].map((_,i)=>{const q=(i/20-1)*mx*1.02;return[o[0]+Math.cos(q)*d*M,o[1]+Math.sin(q)*d*M]}),.16,.8);[1,2,3].forEach(d=>c.T(d+' m',o[0]+Math.cos(mx)*d*M,o[1]+Math.sin(mx)*d*M+4,.6,'center'));
+  c.p('cone');K.forEach(k=>{const q=a+k*er*.55;c.L(...o,o[0]+Math.cos(q)*far*M,o[1]+Math.sin(q)*far*M,.07)});for(const s of[-1,1])c.L(...o,o[0]+Math.cos(a+s*er)*far*M,o[1]+Math.sin(a+s*er)*far*M,.55,.8);
+  let n=0;const g=[o[0]+Math.cos(a)*D*M,o[1]+Math.sin(a)*D*M];
+  ob.forEach(k=>{const off=Math.abs(Math.sin(k.z-a))*k.d,hit=off<k.R+k.d*Math.tan(er)&&Math.abs(k.d-D)<.35;if(hit)n++;c.p(hit?'cone':'');c.C(k.x,k.y,k.R*M,hit?.9:.4,hit?1:0)});
+  c.p('ray');c.L(...o,o[0]+Math.cos(a)*far*M,o[1]+Math.sin(a)*far*M,.8,1);const u=(t*.4)%1*far;c.C(o[0]+Math.cos(a)*u*M,o[1]+Math.sin(a)*u*M,2.6,1,1);
+  c.C(...o,13,.9,3);c.C(o[0]+Math.cos(a)*7,o[1]+Math.sin(a)*7,5,1,1);
+  c.p('tar');c.C(...g,17+Math.sin(t*2),1,0);const v=D*M*Math.tan(er),nx=-Math.sin(a),ny=Math.cos(a);c.L(g[0]-nx*v,g[1]-ny*v,g[0]+nx*v,g[1]+ny*v,1,2.5);
+  c.p('cone');c.C(o[0]+Math.cos(a+er)*far*M,o[1]+Math.sin(a+er)*far*M,7,.95,3);
+  c.T('±'+e.toFixed(1)+'° at '+D.toFixed(1)+' m is ±'+(D*100*Math.tan(er)).toFixed(1)+' cm',w*.03,h-8,.95);c.T(n==1?'1 object possible here':n+' objects possible here',w*.97,h-(w<500?28:8),.8,'right')},
+ hs:()=>[{x:o[0]+Math.cos(a)*D*M,y:o[1]+Math.sin(a)*D*M,id:'g',p:'tar'},{x:o[0]+Math.cos(a+e/DEG)*far*M,y:o[1]+Math.sin(a+e/DEG)*far*M,id:'e',p:'cone'}],
+ drag(id,x,y){own=1;const q=Math.atan2(y-o[1],x-o[0]);if(id=='g'){a=cl(q,-mx,mx);D=cl(hy(x-o[0],y-o[1])/M,.3,2.95)}else e=cl(Math.abs(q-a)*DEG,.3,9)},part:(x,y)=>Math.abs(y-o[1]-Math.tan(a)*(x-o[0]))<8?'ray':'cone'}},
+
+events(w,h,r){const n=480,dt=1/120,top=h*.05,pb=h*.43,sy=h*.5,vt=h*.6,vb=h*.93,x0=w*.04,x1=w*.96,N=[...Array(n)].map(()=>gauss(r)*.075);let th=30,ps=18,X=[],V=[],lab=[],cnt=0,runs=[];
+ const jump=[[70,7+r()*3],[150,-(4+r()*3)],[196,1.1],[384,-(7+r()*4)]],P0=262,P1=350,px=i=>mix(x0,x1,i/(n-1)),ly=v=>mix(vb,vt,cl(Math.log(v/2)/Math.log(250)));let lo=0,hi=1;
+ const build=()=>{let c=[];for(let i=0;i<n;i++){let x=0;for(const[j,a]of jump){const L=Math.abs(a)<2?3:5,u=cl((i-j)/L);x+=a*u*u*(3-2*u)}x+=ps*cl(i-P0,0,P1-P0)*dt;c.push(x)}X=c.map((x,i)=>x+N[i]);lo=Math.min(...c)-1;hi=Math.max(...c,lo+16)+1;V=X.map((_,i)=>Math.max(2,Math.abs(X[Math.min(n-1,i+1)]-X[Math.max(0,i-1)])/(2*dt)));cut()};
+ const cut=()=>{runs=[];cnt=0;let s=0;for(let i=0;i<=n;i++)if(i==n||V[i]>th){if(i-s>=7){runs.push([s,i-1]);cnt++}s=i+1}};build();const Y=v=>mix(pb,top,(v-lo)/(hi-lo));
+ return{draw(c,t){c.p('');c.T('where the eye points',x0,top+2,.7);c.P(X.map((v,i)=>[px(i),Y(v)]),.9,1.2);c.T('following',px((P0+P1)/2),Y((X[P0]+X[P1])/2)+(ps>4?34:24),.65,'center');
+  c.p('fix');runs.forEach(([a,b])=>{c.L(px(a),sy,px(b),sy,.95,6);const m=X.slice(a,b).reduce((s,v)=>s+v,0)/(b-a);if(b-a>24)c.C(px((a+b)/2),Y(m),cl((b-a)/7,5,17),.45,0)});c.T('labelled fixation',x0,sy-12,.75);
+  c.p('v');for(let i=0;i<n;i+=1)c.L(px(i),vb,px(i),ly(V[i]),V[i]>th?.95:.25,1);c.T('speed',x0,vt+2,.7);
+  c.p('th');c.L(x0,ly(th),x1,ly(th),1,1.4,[7,5]);c.C(x1-10,ly(th),8,1,3);c.T(th.toFixed(0)+'° per second',x1-26,ly(th)-9,.95,'right');
+  c.p('');const i=(t*70)%n|0;c.C(px(i),Y(X[i]),5,1,1);c.L(px(i),Y(X[i]),px(i),vb,.14);c.C(px(P1),Y(X[P1]-N[P1]),8,.95,0);
+  c.p('fix');c.T(cnt+' fixations counted. Truth: 6, and one pursuit',x0,h-5,.95)},
+ hs:()=>[{x:px(P1),y:Y(X[P1]-N[P1]),id:'p',p:'v'},{x:x1-10,y:ly(th),id:'t',p:'th'}],
+ drag(id,x,y,dx,dy){if(id=='p'){ps=cl(ps-dy*(hi-lo)/(pb-top)/((P1-P0)*dt)*.8,0,70);build()}else{th=cl(2*Math.exp(cl((vb-y)/(vb-vt))*Math.log(250)),4,400);cut()}},free:1,part:(x,y)=>y>vt?'v':y>pb?'fix':''}},
+
+lead(w,h,r){const H=h*.6,St=[w*.5,H*.96],n=5,g=1+(r()*3|0),B=[...Array(n)].map((_,i)=>[w*(.12+.19*i)+(r()-.5)*w*.05,H*(.14+.26*r())]),T=2.6,tg=.5,dur=.9,x0=w*.06,x1=w*.94,yb=h*.93,yt=h*.68,sp=w*.19;let ld=.56;
+ const nm=['cup','kettle','spoon','jar','lid'].sort(()=>r()-.5),mj=u=>u*u*u*(10-15*u+6*u*u),hand=t=>{const u=mj(cl((t-tg-ld)/dur));return[mix(St[0],B[g][0],u),mix(St[1],B[g][1],u)]},di=(a,b)=>hy(a[0]-b[0],a[1]-b[1])/sp;
+ const pG=t=>{const k=cl((t-tg-.03)/.1,0,4);let s=0;for(let j=0;j<n;j++)if(j!=g)s+=Math.exp(-k*(di(B[j],B[g])/.42)**2/2);return 1/(1+s)},pH=t=>{const q=hand(t);let s=0;for(let j=0;j<n;j++)if(j!=g)s+=Math.exp(-14*(di(St,q)+di(q,B[j])-di(St,B[j])));return 1/(1+s)};
+ const X=t=>mix(x0,x1,t/T),Y=p=>mix(yb,yt,p),cross=f=>{for(let t=0;t<T;t+=.01)if(f(t)>.8)return t;return T};
+ return{draw(c,t){const u=Math.min(T,(t*.62)%(T+.5)),q=hand(u),gz=u<tg?[w*.5,H*.62]:u<tg+.05?[mix(w*.5,B[g][0],(u-tg)/.05),mix(H*.62,B[g][1],(u-tg)/.05)]:[B[g][0]+Math.sin(t*9)*2,B[g][1]+Math.cos(t*7)*2];
+  c.p('obj');B.forEach((b,i)=>{const R=i==g?15:12;c.C(...b,R,i==g?1:.55,0);c.C(...b,R*.55,i==g?.9:.35,0);c.T(nm[i],b[0],b[1]-R-8,i==g?1:.6,'center')});
+  c.p('hd');c.L(...St,...B[g],.18,1,[3,5]);c.P([...Array(20)].map((_,i)=>hand(Math.min(u,tg+ld+i/19*Math.max(0,u-tg-ld)))),.9,2);c.C(...q,9,1,3);for(let i=0;i<4;i++){const a=Math.atan2(B[g][1]-St[1],B[g][0]-St[0])+(i-1.5)*.35;c.L(q[0]+Math.cos(a)*9,q[1]+Math.sin(a)*9,q[0]+Math.cos(a)*19,q[1]+Math.sin(a)*19,.9)}
+  c.p('gz');c.C(...gz,22,.8,0);c.C(...gz,3.5,1,1);
+  c.p('');c.L(x0,yb,x1,yb,.3);c.L(X(u),yt-4,X(u),yb,.25);
+  const cu=f=>[...Array(105)].map((_,i)=>[X(i/104*T),Y(f(i/104*T))]);c.p('gz');c.P(cu(pG),1,1.7);c.p('hd');c.P(cu(pH),1,1.7,[6,5]);
+  const a=cross(pG),b=cross(pH),y8=Y(.8);c.p('');if(a<T&&b<T){c.L(X(a),y8,X(b),y8,.9);c.L(X(a),y8-5,X(a),y8+5,.9);c.L(X(b),y8-5,X(b),y8+5,.9);c.T((b-a).toFixed(2)+' s ahead',X((a+b)/2),y8+20,1,'center')}
+  c.p('gz');c.L(X(tg),yb-5,X(tg),yb+5,1);c.T('eyes move',X(tg),yb+22,.8,'right');c.p('hd');c.C(X(tg+ld),yb,8,1,3);c.T('hand starts, '+ld.toFixed(2)+' s later',X(tg+ld)+(ld<.15?14:0),yb+22,.9)},
+ hs:()=>[{x:X(tg+ld),y:yb,id:'l',p:'hd'},...B.map((b,i)=>({x:b[0],y:b[1],id:i,p:'obj'}))],drag(id,x,y){if(id=='l')ld=cl((x-x0)/(x1-x0)*T-tg,0,1);else{B[id][0]=cl(x,20,w-20);B[id][1]=cl(y,30,H*.8)}},part:(x,y)=>y>h*.64?'gz':'hd'}},
+
+intent(w,h,r){const L=w*.05,Rr=w*.95,t0=h*.05,b0=h*.76,W=Rr-L,H=b0-t0;let p=.22+r()*.2,a=.93,b=.22+r()*.1;const nx=w<500?18:32,ny=Math.round(nx*H/W),D=[];for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)D.push([(i+.5+(r()-.5)*.5)/nx,(j+.5+(r()-.5)*.5)/ny,r()*6]);
+ const X=u=>L+u*W,Y=v=>b0-v*H;
+ return{draw(c,t){let A=p*a,B=(1-p)*b,q=A/(A+B||1);D.forEach(d=>{const w1=d[0]<p,lk=d[1]<(w1?a:b),x=X(d[0])+Math.sin(t*.8+d[2])*1.6,y=Y(d[1])+Math.cos(t*.7+d[2])*1.6;c.p(w1?'w':'nw');lk?w1?c.C(x,y,4.2,.95,1):c.C(x,y,4.2,.85,0):c.C(x,y,1.2,.25,1)});
+  c.p('');c.L(X(p),t0-6,X(p),b0+6,1,1.2);c.C(X(p),t0-2,8,1,3);
+  c.p('w');c.L(X(0),Y(a),X(p),Y(a),.9);c.C(X(p/2),Y(a),7,1,3);c.p('nw');c.L(X(p),Y(b),X(1),Y(b),.9);c.C(X((1+p)/2),Y(b),7,1,3);
+  c.p('w');c.T('wants it '+(p*100).toFixed(0)+'%',Math.max(X(p)-12,L+90),b0+20,.85,'right');c.p('nw');c.T('does not',X(p)+12+(p<.12?70:0),b0+20,.85);
+  const y=h*.9,m=L+W*q;c.p('w');c.L(L,y,m,y,1,7);c.p('nw');c.L(m,y,Rr,y,.4,1.2);c.p('w');c.T('of all looks, '+(q*100).toFixed(0)+'% meant wanting',L,h-6,1)},
+ hs:()=>[{x:X(p),y:t0-2,id:'p',p:''},{x:X(p/2),y:Y(a),id:'a',p:'w'},{x:X((1+p)/2),y:Y(b),id:'b',p:'nw'}],drag(id,x,y,dx,dy){if(id=='a')a=cl(a-dy/H,.03,1);else if(id=='b')b=cl(b-dy/H,.01,1);else p=cl(p+dx/W,.01,.97)},free:1,part:(x)=>x<X(p)?'w':'nw'}},
+
+fovea(w,h,r){const H=h-30,u=H/17,O=[];let g=[w*.3,H*.5],to=0,nx=1.4,own=0;
+ for(let i=0;i<4000&&O.length<(w<500?5:8);i++){const R=u*(1.15+r()*.35),x=R+8+r()*(w-2*R-16),y=R+28+r()*(H-2*R-42);if(O.every(o=>hy(o.x-x,o.y-y)>o.R+R+32))O.push({x,y,R,k:3+(r()*4|0),a:r()*3})}
+ const sc=(x,y)=>{for(const o of O){const X=x-o.x,Y=y-o.y;if(X*X+Y*Y<o.R*o.R){const s=(X*Math.cos(o.a)+Y*Math.sin(o.a))/o.R;return((s+1)/2*o.k)%1<.5?.92:.1}}return Math.abs(y-H*.52-Math.sin(x/w*5)*H*.2)<1.3?.5:0};
+ const n=7,uni=Math.ceil(w/u)*17;
+ return{draw(c,t,gr,fz){if(!own&&!fz&&t>nx){nx=t+1.3+r();to=r()*O.length|0}if(!own&&O[to]){g[0]+=(O[to].x-g[0])*.2;g[1]+=(O[to].y-g[1])*.2}
+  let T=0;const tok=(cx,cy,s)=>{const x=cx-s/2,y=cy-s/2;if(x>w||y>H||x+s<0||y+s<0)return;T++;const q=s/n;c.p('tok');for(let i=0;i<n;i++)for(let j=0;j<n;j++){const X=x+i*q,Y=y+j*q;if(X>w||Y>H||X+q<0||Y+q<0)continue;let v=0;const m=q>u*.6?4:3;for(let a=0;a<m;a++)for(let b=0;b<m;b++)v+=sc(X+(a+.5)*q/m,Y+(b+.5)*q/m);if(v)c.G(X,Y,q+.4,Math.min(q+.4,H-Y),v/m/m)}c.p('det');c.Q(x,y,s,Math.min(s,H-y),.16)};
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)tok(g[0]+i*u,g[1]+j*u,u);for(let s=u*3;s<w*2;s*=3){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(i||j)tok(g[0]+i*s,g[1]+j*s,s)}
+  let rd=0;O.forEach(o=>{const d=Math.max(Math.abs(o.x-g[0]),Math.abs(o.y-g[1]))/u;let s=1;while(d>1.5*s&&s<100)s*=3;const z=s*u/n/(2*o.R/o.k),k=z<1?Math.sin(Math.PI*z)/(Math.PI*z):0,ok=k>.8;if(ok)rd++;c.p('det');c.T(ok?o.k+' stripes':'?',o.x,o.y-o.R-8,ok?1:.6,'center')});
+  c.p('gz');c.C(...g,u*1.5+Math.sin(t*2),.9,0);c.p('tok');c.T(T+' patches instead of '+uni,4,h-6,.95);c.p('det');c.T(rd+' of '+O.length+' discs readable',w-4,h-6,.8,'right')},
+ hs:()=>[{x:g[0],y:g[1],id:'g',rad:u*1.5,p:'gz'}],drag(id,x,y,dx,dy){own=1;g=[cl(id=='g'?g[0]+dx:x,0,w),cl(id=='g'?g[1]+dy:y,0,H)]},free:1,part:(x,y)=>hy(x-g[0],y-g[1])<u*2?'gz':'tok'}},
+
+prior(w,h,r){const d=20,c0=4+(r()*11|0),tw=Array(d).fill(0),x0=w*.06,x1=w*.94,base=h*.3,ns=[2,3,4,5,6,8,10,13,17,22,30,40,55],lam=.5;tw[c0]=1;tw[c0+1]=-.8;tw[c0+2]=.9;let q=c0+1,n=8,ca=[],cb=[],wa=[],hv=0;
+ const Dt=[...Array(9)].map(()=>[...Array(55)].map(()=>{const x=[...Array(d)].map(()=>gauss(r));return[x,x.reduce((s,v,i)=>s+v*tw[i],0)+gauss(r)*.45]})),lf=t=>[...Array(d)].map((_,i)=>t?.03+Math.exp(-((i-q)**2)/3.4):.3);
+ const fit=(D,m,g)=>{const A=[...Array(d)].map(()=>new Float64Array(d)),b=new Float64Array(d);for(let k=0;k<m;k++){const[x,y]=D[k];for(let i=0;i<d;i++){b[i]+=x[i]*y;for(let j=0;j<=i;j++)A[i][j]+=x[i]*x[j]}}for(let i=0;i<d;i++){for(let j=0;j<i;j++)A[j][i]=A[i][j];A[i][i]+=lam/g[i]}return solve(A,b)},er=(m,g)=>Dt.reduce((s,D)=>{const z=fit(D,m,g);return s+z.reduce((a,v,i)=>a+(v-tw[i])**2,0)},0)/Dt.length;
+ const go=(all)=>{const g=lf(1);ca=ns.map(m=>er(m,g));if(all)cb=ns.map(m=>er(m,lf(0)));wa=fit(Dt[0],Math.round(n),g)};go(1);
+ const X=i=>mix(x0,x1,(i+.5)/d),yt=h*.5,yb=h*.9,Nx=m=>mix(x0,x1,Math.log(m/2)/Math.log(27.5)),Y=e=>mix(yb,yt,cl(e/3.4)),at=(a,m)=>{let i=0;while(i<ns.length-2&&ns[i+1]<m)i++;return mix(a[i],a[i+1],cl((m-ns[i])/(ns[i+1]-ns[i])))};
+ return{draw(c,t){const g=lf(1);c.p('gz');for(let k=0;k<70;k++){const z=q+Math.sin(k*12.9)*1.5+Math.sin(k*3.1+t*.6)*.35;c.L(X(cl(z,-.4,19.4)),h*.05,X(q)+Math.sin(k)*4,base-h*.13-2,.0+.09)}
+  c.C(X(q),h*.07,15+Math.sin(t*2),1,3);c.C(X(q),h*.07,5,1,1);c.T('gaze',X(q)+(q>16?-24:24),h*.07+5,.8,q>16?'right':'left');
+  c.p('');c.L(x0,base,x1,base,.2);for(let i=0;i<d;i++){const v=wa[i]*h*.12,on=i>=c0&&i<c0+3;c.p('gz');c.C(X(i),base,2+cl(g[i])*Math.min(9,w*.012),.25,1);c.p('');c.L(X(i),base,X(i),base-cl(v,-h*.16,h*.16),on?1:.6,on?3:1.2);if(on)c.R(X(i),h*.445,3,1,1)}c.T('cues that matter',X(c0+3)+4,h*.445+5,.8);
+  c.p('n');c.L(x0,yb,x1,yb,.3);c.P(ns.map((m,i)=>[Nx(m),Y(cb[i])]),.8,1.4,[6,5]);c.p('gz');c.P(ns.map((m,i)=>[Nx(m),Y(ca[i])]),1,1.8);
+  c.p('n');c.L(Nx(n),yt,Nx(n),yb,.25);c.C(Nx(n),Y(at(ca,n)),4.5,1,1);c.C(Nx(n),Y(at(cb,n)),4.5,1,3);c.C(Nx(n),yb,8,1,3);c.T(Math.round(n)+' demonstrations',Nx(n),yb+24,.95,'center');if(w>500)c.T('error in what was learned',x0,yt-6,.7);
+  const a=at(ca,n),b=at(cb,n);c.T(a<b?'gaze cuts error by '+Math.round((1-a/b)*100)+'%':'gaze adds '+Math.round((a/b-1)*100)+'% error',x1,yt-6,1,'right');c.p('gz');c.T('solid: with gaze',x1,yt+16,.8,'right');c.p('n');c.T('dashed: without',x1,yt+36,.8,'right')},
+ hs:()=>[{x:X(q),y:h*.07,id:'q',p:'gz'},{x:Nx(n),y:yb,id:'n',p:'n'}],drag(id,x){if(id=='q'){q=cl((x-x0)/(x1-x0)*d-.5,0,d-1);go()}else{n=cl(2*Math.exp(cl((x-x0)/(x1-x0))*Math.log(27.5)),2,55);wa=fit(Dt[0],Math.round(n),lf(1))}},part:(x,y)=>y<h*.45?'gz':'n'}}
+};
+
+/* ---------- engine ---------- */
+let modeBase=Math.random()*6|0;
+class Fig{
+ constructor(sec,id,law,hint,thumb){Object.assign(this,{sec,id,law,hint,thumb,seed:seed(),g:0,t:Math.random()*4,fz:0,foc:null,on:0,m:null,mode:modeBase++%6,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  if(thumb){this.size(1);sec.onpointerenter=()=>{this.hv=1;this.run()};sec.onpointerleave=()=>this.hv=0;return}
+  this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free&&e.pointerType!='touch'?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!==null&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3)this.freeze();this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.freeze()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ freeze(){this.fz=!this.fz;this.say(this.fz);this.run()}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.t=0;this.mode=(this.mode+1+Math.random()*4|0)%6;this.say(0);this.pl=null;this.size(1)}
+ size(f){let w=560,h=420;if(!this.thumb){const b=this.cv.parentElement.getBoundingClientRect();w=b.width|0;h=b.height|0}if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=this.thumb?1:Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=10+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(this.g<1||!this.fz))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{const u=X-w/2,v=Y-h/2;if(md==0){const a=k*1.5*Math.exp(-hy(u,v)/w*2),c=Math.cos(a),s=Math.sin(a);return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];if(md==3)return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)];if(md==4){const a=k*3,c=Math.cos(a)*(1-k),s=Math.sin(a)*(1-k);return[w/2+u*c-v*s,h/2+u*s+v*c]}return[X,Y-k*k*h*(.6+.8*X/w)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,me.mode);if(me.gust>0)[X,Y]=bend(X,Y,Math.sin(me.gust*Math.PI)*.035,me.gm);if(m&&!me.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=(l||1)*(me.thumb?1.6:1);x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+   K(a,b,r){[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.beginPath();x.arc(a,b,r,0,TAU);x.fill();x.restore()},
+   R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);f?x.fillRect(a-r,b-r,r*2,r*2):x.strokeRect(a-r,b-r,r*2,r*2)},
+   G(a,b,q,r,al){st(al);if(e<1)[a,b]=W(a,b);x.fillRect(a,b,q,r)},Q(a,b,q,r,al){st(al,.8);if(e<1)[a,b]=W(a,b);x.strokeRect(a,b,q,r)},
+   T(s,a,b,al,q){if(me.thumb)return;st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+const lk=k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a>`,flip=Math.random()<.5;
+$('#labs').innerHTML=LABS.map((l,i)=>`<section class="lab${(i%2==0)==flip?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.n}<span class="cn">${l.c}</span></h2><p class="meta">${l.mt}<span class="cn">${l.mc}</span></p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div><p class="src">${l.src.map(lk).join('')}</p></div></section>`).join('');
+$('#pics').innerHTML=LABS.map(l=>`<a href="#${l.id}" data-k="${l.id}"><div class="stage"><canvas aria-hidden="true"></canvas></div><h3>${l.n}<span class="cn">${l.c}</span></h3><p>${l.one}</p><p class="cn">${l.onec}</p></a>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,l.id,l.law,l.hint);new Fig($(`#pics a[data-k=${l.id}]`),l.id,0,0,1)});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From: ${m[4]}<span class="cn">${m[5]}</span></p></div>`).join('');
+$('#srcs').innerHTML=Object.keys(S).map(k=>`<p>${lk(k)}</p>`).join('');
+const NAV=[['overview','Overview','总览'],['pictures','Picture index','图片索引'],['summary','Summary','总结'],...LABS.map(l=>[l.id,l.n,l.c]),['routes','Three routes','三条路线'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: the network laid out as an iris that watches the pointer ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,S0=null,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,look=[0,0],lt=[0,0],nl=1,pr=54,dil=1;
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say};N.push(n);return n};
+ add('goal',0,'Gaze<span class="cn">视线</span>','g',['One measurement: the direction of the eye.','唯一的测量：眼睛的朝向。']);
+ const SS={measure:['Turn an image of the eye into an angle.','把眼睛的图像变成角度。'],map:['Turn an angle into a place in the world.','把角度变成世界中的位置。'],read:['Turn places over time into behaviour and belief.','把随时间变化的位置变成行为与判断。'],use:['Let a robot borrow the choice of where to look.','让机器人借用“看哪里”的选择。']};
+ ST.forEach(s=>{add(s[0],1,`${s[1]}<span class="cn">${s[2]}</span>`,'f',SS[s[0]]);E.push(['goal',s[0]])});
+ LABS.forEach(l=>{add(l.id,2,`${l.n}<span class="cn">${l.c}</span>`,'l',l.lead);E.push([l.st,l.id]);l.th.forEach(k=>E.push([l.id,k]))});
+ TH.forEach(k=>add(k[0],3,`${k[1]}<span class="cn">${k[2]}</span>`,'t',['Runs through: '+LABS.filter(l=>l.th.includes(k[0])).map(l=>l.n).join(', ')+'.','贯穿：'+LABS.filter(l=>l.th.includes(k[0])).map(l=>l.c).join('、')]));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.5,c:(Math.random()-.5)*.5})),FB=[...Array(220)].map((_,i)=>[i/220*TAU+Math.random()*.02,.5+Math.random()*.5,Math.random()*9]);
+ const near=n=>{const s=new Set([n]);const go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);const D=[...s];s.clear();s.add(n);go(n,-1);D.forEach(q=>s.add(q));return s};
+ const focus=n=>{S0=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S0&&!S0.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const sm=w<820;pr=Math.min(58,h*.11);
+  const L2=N.filter(n=>n.l==2),L3=N.filter(n=>n.l==3),J=()=>(Math.random()-.5);
+  if(sm){L2.forEach((n,i)=>{const R=i/2|0;n.hx=w*(i%2?.74:.26);n.hy=h*([.09,.27,.73,.91][R]+(i%2?.05:0))});N.filter(n=>n.l==1||n.l==3).forEach(n=>{n.hx=w/2;n.hy=h/2})}
+  else{const off=J()*.12;L2.forEach((n,i)=>{const a=-Math.PI*.78+off+i/8*TAU;n.an=a;n.hx=w/2+Math.cos(a)*w*.3;n.hy=h/2+Math.sin(a)*h*.34});
+   N.filter(n=>n.l==1).forEach(n=>{const k=L2.filter(z=>ED.some(e=>e.a==n&&e.b==z)),a=Math.atan2(k.reduce((s,z)=>s+Math.sin(z.an),0),k.reduce((s,z)=>s+Math.cos(z.an),0));n.hx=w/2+Math.cos(a)*w*.155;n.hy=h/2+Math.sin(a)*h*.21});
+   L3.forEach((n,i)=>{const a=-Math.PI*.7+i/7*TAU;n.hx=w/2+Math.cos(a)*w*.445;n.hy=h/2+Math.sin(a)*h*.465})}
+  by.goal.hx=w/2;by.goal.hy=h/2;N.forEach(n=>{if(!n.x){n.x=still?n.hx:w/2+J()*60;n.y=still?n.hy:h/2+J()*60}n.w2=n.b.offsetWidth/2;n.h2=n.b.offsetHeight/2});
+  /* push apart anything that would touch */
+  for(let k=0;k<80;k++)for(const a of N)for(const c of N)if(a!==c&&a.w2&&c.w2&&a.l&&c.l){const dy=a.hy-c.hy,dx=a.hx-c.hx;if(Math.abs(dx)<a.w2+c.w2+8&&Math.abs(dy)<a.h2+c.h2){a.hy+=(dy>=0?1:-1)*1.2;a.hy=cl(a.hy,a.h2,h-a.h2)}}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(n.l==2)document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.x=w/2;n.y=h/2;n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ $('#overview').addEventListener('pointermove',e=>{const b=box.getBoundingClientRect();m=[e.clientX-b.left,e.clientY-b.top]});$('#overview').addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  if(m){lt=[cl((m[0]-w/2)/w*70,-30,30),cl((m[1]-h/2)/h*46,-20,20)]}else if(t>nl){nl=t+.8+Math.random()*2.4;lt=[(Math.random()-.5)*50,(Math.random()-.5)*30]}
+  if(!still)look=look.map((v,i)=>v+(lt[i]-v)*.16);dil+=((S0?1.12:1+.04*Math.sin(t*.8))-dil)*.08;const cx=w/2+look[0],cy=h/2+look[1],R=pr*dil;
+  /* iris fibres */
+  const rx=Math.min(w*.235,h*.62),ry=h*.3;x.lineWidth=.6;FB.forEach(([a,l,f])=>{const u=cl(g*1.5)*l,s=still?0:Math.sin(t*.6+f)*.03,c=Math.cos(a),q=Math.sin(a);x.globalAlpha=S0?.05:.13;x.beginPath();x.moveTo(cx+c*(R+3),cy+q*(R+3));x.quadraticCurveTo(cx+Math.cos(a+s)*(R+rx*.4*u),cy+Math.sin(a+s)*(R+ry*.4*u),w/2+look[0]*.5+Math.cos(a+s*2)*(R+(rx-R)*u),h/2+look[1]*.5+Math.sin(a+s*2)*(R+(ry-R)*u));x.stroke()});
+  by.goal.hx=cx;by.goal.hy=cy;
+  N.forEach(q=>{const sx=still||!q.l?0:Math.sin(t*.5*q.k+q.f)*4,sy=still||!q.l?0:Math.cos(t*.6*q.k+q.f)*3,z=q.l?22:200,dm=q.l?6.5:22;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*z-q.vx*dm)*dt;q.vy+=((q.hy+sy-q.y)*z-q.vy*dm)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S0||S0.has(e.a)&&S0.has(e.b);if(!u||!e.b.w2)return;const a=e.a.w2&&e.a.l?e.a:by.goal,b=e.b,dx=b.X-a.X,dy=b.y-a.y,d=hy(dx,dy)||1,r0=a.l?14:R,x0=a.X+dx/d*r0,y0=a.y+dy/d*r0,x1=b.X-dx/d*16,y1=b.y-dy/d*13,wv=e.c*d*.5+(still?0:Math.sin(t*.7+e.f)*8),nx=-dy/d*wv,ny=dx/d*wv,P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(mix(x0,x1,.35)+nx)+3*i*s*s*(mix(x0,x1,.7)+nx*.6)+s*s*s*x1,i*i*i*y0+3*i*i*s*(mix(y0,y1,.35)+ny)+3*i*s*s*(mix(y0,y1,.7)+ny*.6)+s*s*s*y1]};
+   x.globalAlpha=S0?(f?.85:.05):.32;x.lineWidth=S0&&f?1.1:.7;x.beginPath();for(let i=0;i<=26;i++){const p=P(u*i/26);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.1*(1+e.c)+e.f)%1);x.globalAlpha=S0?(f?.9:.04):.45;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  x.globalAlpha=1;x.beginPath();x.arc(cx,cy,R,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(w/2+look[0]*.55-R*.38,h/2+look[1]*.55-R*.48,R*.1,0,TAU);x.fill();x.fillStyle='#000';
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']});document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
