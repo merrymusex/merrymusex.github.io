@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The verbs of manipulation</title>
+<meta name="claude:search" content="An interactive atlas of 64 hand and robot manipulation verbs, from pick and place to solder and knead. Opens on a turnable wheel linking verbs to six scenes, then an animated picture index, a close-up of any verb, and seven draggable figures on long tails, shared skills, merging words and learning rare actions. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:72px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,"Songti SC","Noto Serif SC",serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx,.gs{font-family:"Yanone Kaffeesatz","Arial Narrow","PingFang SC",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:3px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:13px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:24px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:250px}
+nav:hover,nav:focus-within,nav.on{width:290px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:12px;bottom:10px;font-size:18px;color:var(--mid);background:#fff;padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">The verbs of manipulation</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:flex;flex-direction:column}
+#overview .fig{flex:1;height:auto}
+.fig{display:flex;flex-direction:column;height:100%}#overview .fig{height:auto;min-height:0}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:76px;color:var(--mid);font-style:italic;max-width:700px}.cap.law{color:var(--ink);font-style:normal}
+</style>
+<section id="overview">
+  <p>What can a hand do? Sixty-two verbs from six scenes. Turn the wheel, touch a word, click to enter.</p>
+  <p class="cn">手能做什么？来自六个场景的 62 个动词。转动轮子，移到词上看连线，单击进入。</p>
+  <div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="Wheel of verbs linked to six scenes. Arrow keys turn it."></canvas></div><div class="cap" aria-live="polite"></div></div>
+</section>
+
+<style>
+@media(min-width:861px){#index{height:100vh;height:100svh;min-height:760px}#index .grid{min-height:0}#index .v{height:100%;min-height:0;justify-content:flex-end}#index .v canvas{flex:1 1 0;min-height:0;aspect-ratio:auto;object-fit:contain}}
+#index{display:flex;flex-direction:column;gap:6px;scroll-snap-align:start}
+.gs{display:flex;flex-wrap:wrap;gap:0 20px;font-size:18px}.gs button{color:var(--soft);padding:5px 0;transition:color .4s}.gs button:hover,.gs .on{color:#111}
+.grid{flex:1;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px 10px}
+.v{display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s;line-height:1.15}.v canvas{width:100%;max-width:200px;aspect-ratio:5/4;transition:transform .6s}
+.v:hover canvas{transform:scale(1.07)}.grid.dim .v{opacity:.1}.grid.dim .v.on{opacity:1}.zh .v .cn{font-size:13px}
+.v:hover{color:var(--hot)}
+</style>
+<section id="index">
+  <div><h2>Picture index<span class="cn">图片索引</span></h2></div>
+  <div class="gs" id="gs"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:17px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+#one h2{font-size:44px}.code{display:grid;grid-template-columns:auto 1fr;gap:2px 18px}.code i{color:var(--mid)}
+.freq{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;font-size:15px}.freq i{color:var(--mid)}.freq b{display:flex;align-items:center;gap:8px;font-weight:400}.freq b::before{content:"";height:1px;width:var(--w);background:#111}
+.kin{display:flex;flex-wrap:wrap;gap:0 14px}.kin button{color:var(--link);padding:4px 0}.kin button:hover{color:var(--hot)}
+</style>
+<section class="lab" id="one">
+  <div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="Close-up of one verb. Drag sideways or use arrow keys to move through the action."></canvas></div><div class="cap" aria-live="polite"></div></div>
+  <div class="txt" id="onetxt"></div>
+</section>
+
+<style>
+.deep{display:grid;gap:30px;align-content:start;padding-top:calc(var(--head) + 4vh);padding-bottom:40px}
+#pairs .set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 34px}
+.pr{display:grid;gap:4px;align-content:start}.pr>div{display:flex;gap:6px}.pr .v{flex:1}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:33px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .lab .fig{height:auto}.lab .fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto}#pairs .set{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}
+ .three,.moves{grid-template-columns:minmax(0,1fr)}.txt{align-self:stretch}
+}
+</style>
+<section class="deep" id="pairs">
+  <div><h2>Words that look alike<span class="cn">容易混的词</span></h2><p>Watch each pair side by side. Click one to look closer.</p><p class="cn">两两对照着看，单击可放大。</p></div>
+  <div class="set" id="set"></div>
+</section>
+
+<div id="labs"></div>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each came from counting verbs. None of them needs a robot.</p><p class="cn">都是从数动词里得来的，但离开机器人也都成立。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>In plain words<span class="cn">一句大白话</span></h2>
+  <p>Hands reuse a few moves everywhere and many others only in certain places. Teach the first group once and well. For the rest, teach the change you want, not the word for it.</p>
+  <p class="cn">手有几个动作到处都用，另有许多动作只在某处才用。前一类认真教一次就好；后一类，要教的是想要的变化，而不是那个词。</p></div>
+  <div><h2>Questions small enough to test<span class="cn">小到能检验的问题</span></h2></div>
+  <div class="three">
+    <div><h3>Outcome labels or verb labels?<span class="cn">按结果标注，还是按动词？</span></h3><p>Take the same demonstrations and label them twice, once by verb and once by object change. Train two small policies and compare them on objects and tools neither has seen.</p><p class="cn">同一批示范标注两遍，一遍按动词，一遍按物体变化，训练两个小策略，在都没见过的物体和工具上比较。</p></div>
+    <div><h3>When does re-sampling work?<span class="cn">重采样何时有效？</span></h3><p>Build tail tasks of two kinds in simulation: those that recombine head motions, and those needing new geometry. Vary the sampling exponent and see which kind responds.</p><p class="cn">在仿真里构造两类尾部任务：能由头部动作重组的，和需要新几何关系的。改变采样指数，看哪一类有反应。</p></div>
+    <div><h3>What does pick mean?<span class="cn">pick 到底指什么？</span></h3><p>Embed hand motion from every clip called pick. If scenes form separate clusters, the shared core is partly a shared word, not a shared skill.</p><p class="cn">把所有标为 pick 的片段的手部运动做嵌入。如果按场景分成几簇，那么“通用底座”有一部分只是共用一个词，而不是共用一项技能。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2>
+  <p>Counts are from Table IV of <a href="https://arxiv.org/abs/2604.07607" target="_blank" rel="noopener">EgoVerse</a>, a dataset of 1,362 hours of first-person video. They cover only each scene’s top 20, so a verb missing from a scene may simply rank lower, and every share here is a share of the top 20. The parts read for this page do not say how verbs were extracted. Drop and package come from a separate Logistics chart, so they are drawn but not counted. Checked 26 December 2026.</p>
+  <p class="cn">次数来自 EgoVerse 论文的表 IV，该数据集有 1,362 小时第一视角视频。表中只列各场景前 20，某个动词没出现可能只是排名更低，本页的占比也都是占前 20 的比例。所读部分没有说明动词如何提取。drop 和 package 来自另一张物流图，只画出、不计数。核查于 2026 年 12 月 26 日。</p>
+  <p>The drawings are illustrations of each word, not recordings. The four features, the eight families, the tool borders, the costs and the learning curve were set by hand for this page. The essence, transfer ideas and questions are its own reading.</p>
+  <p class="cn">动画是词义示意，不是真实录像。四个特征、八个类别、刀片的边界、代价和学习曲线都是为本页人工设定的；本质、迁移和研究问题是本页自己的解读。</p></div>
+</section>
+<script>
+{
+/* ---------- 64 verb drawings: each fn(t) draws one loop, t in 0..1, in a 200 x 160 frame ---------- */
+const DRAW=(()=>{
+let c,lw=1;const PI=Math.PI,G=140,D={};
+const kf=(t,...k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const[a,x]=k[i-1],[b,y]=k[i];let s=(t-a)/(b-a);s=s*s*(3-2*s);return x+(y-x)*s}return k[k.length-1][1]};
+const gr=v=>{const n=Math.round(v*255);return`rgb(${n},${n},${n})`},S=Math.sin,C=Math.cos,ab=Math.abs;
+const ink=(p,o={})=>{if(o.f!=null){c.fillStyle=gr(o.f);c.fill(p)}if(o.g!==null){c.strokeStyle=gr(o.g??.1);c.lineWidth=(o.w||1.4)*lw;c.setLineDash(o.d||[]);c.stroke(p)}};
+const ln=(a,o)=>{const p=new Path2D();for(let i=0;i<a.length;i+=2)i?p.lineTo(a[i],a[i+1]):p.moveTo(a[i],a[i+1]);if(o&&o.z)p.closePath();ink(p,o)};
+const pa=(s,o)=>ink(new Path2D(s),o);
+const ci=(x,y,r,o,a=0,b=2*PI)=>{const p=new Path2D();p.arc(x,y,Math.max(.01,r),a,b);ink(p,{f:1,...o})};
+const el=(x,y,a,b,o)=>{const p=new Path2D();p.ellipse(x,y,Math.max(.1,a),Math.max(.1,b),0,0,2*PI);ink(p,{f:1,...o})};
+const at=(x,y,a,f,k=1,l=k)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(k,l);f();c.restore()};
+const bx=(x,y,w,h,o={})=>at(x,y-h/2,o.a||0,()=>{const p=new Path2D();p.rect(-w/2,-h/2,w,h);ink(p,{f:1,...o})});
+const gd=(a=25,b=175,y=G)=>ln([a,y,b,y],{g:.75,w:1});
+const gp=(x,y,w,a=0)=>at(x,y,a,()=>{ln([0,-32,0,-50],{w:2.4});const q=Math.max(20,w+6);ln([-q,-32,q,-32,q,-26,-q,-26],{f:.35,z:1});for(const d of[-1,1])ln([d*w,-26,d*w,0,d*(w+5),0,d*(w+5),-26],{f:.7,z:1,w:1.1})});
+const bin=(x,w,h,o)=>ln([x-w/2,G-h,x-w/2,G,x+w/2,G,x+w/2,G-h],o);
+const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const knife=(x,y)=>{ln([x-5,y-42,x+5,y-42,x+5,y-5,x,y,x-5,y-5],{f:.82,z:1});bx(x,y-42,12,22,{f:.3})};
+const hand=(x,y,d=1)=>{pa(`M${x-20} ${y} Q${x-20} ${y-9} ${x-10} ${y-9} L${x+10} ${y-9} Q${x+20} ${y-9} ${x+20} ${y} Z`,{f:.45});ln([x-d*6,y-9,x-d*24,y-34],{w:4,g:.45})};
+const wave=(x0,x1,y,A,k=.35)=>{const a=[];for(let x=x0;x<=x1;x+=2)a.push(x,y-(typeof A=='function'?A(x):A)*(1+S(x*k)));return a};
+const drip=(x,y,r=2)=>ci(x,y,r,{g:null,f:.45});
+
+D.pick=t=>{gd();const y=kf(t,[.05,70],[.3,128],[.45,128],[.75,72]);bx(100,t<.45?G:G-128+y,34,30,{f:.86});gp(100,y,kf(t,[.3,25],[.42,17]))};
+D.scoop=t=>{gd();const x=kf(t,[.05,48],[.3,72],[.5,108],[.8,140]),y=kf(t,[.05,70],[.3,112],[.5,116],[.8,62]),f=kf(t,[.3,0],[.5,1]);at(x,y,kf(t,[.05,.7],[.3,.75],[.52,0]),()=>{if(f>0)pa(`M-20 0 A20 ${12*f+.1} 0 0 1 20 0 Z`,{f:.72,g:.55,w:1});pa('M21 0 A21 21 0 0 1 -21 0 Z',{f:1});ln([-21,0,-52,-22],{w:3})});const h=44-9*f;pa(`M48 ${G} C80 ${G-4} 80 ${G-h} 102 ${G-h} C124 ${G-h} 124 ${G-4} 156 ${G}`,{f:.86});const r=rnd(7);for(let i=0;i<24;i++){const u=r()*2-1,v=r();drip(102+u*42,G-3-v*(h-8)*(1-ab(u))**1.1,1.2)}};
+D.place=t=>{gd();bx(100,G,70,22);const y0=G-22,y=kf(t,[.05,60],[.42,y0-12],[.6,y0-12],[.85,56]);bx(100,y0,34,30,{g:.6,f:null,d:[3,3],w:1});bx(100,(t<.45?y:y0-12)+12,34,30,{f:.86});gp(100,y,kf(t,[.45,17],[.58,26]))};
+D.fill=t=>{gd();const l=kf(t,[.12,0],[.82,54]);bx(100,G,56,l+.01,{g:null,f:.8});ln([72,G-l,128,G-l],{g:.55,w:1});if(t>.06&&t<.84)for(let i=0;i<9;i++){const y=36+((t*7+i/9)%1)*(104-l);if(y<G-l)drip(100+4*S(i*2.3),y)}ln([78,14,94,32,94,38,106,38,106,32,122,14]);bin(100,56,68);ln([132,G-54,142,G-54],{g:.55,w:1})};
+D.adjust=t=>{gd();const s=kf(t,[.25,1],[.45,.25],[.55,.25],[.72,0]),a=.33*s,x=100+16*s;bx(100,G,48,40,{g:.55,f:null,d:[3,3],w:1});const l=(48*S(a)+40*C(a)-40)/2,o=kf(t,[.08,0],[.22,1],[.76,1],[.9,0]);bx(x,G-l,48,40,{a,f:.86});at(x,G-l-20,a,()=>gp(0,-8-34*(1-o),24+8*(1-o)))};
+D.seal=t=>{gd();const z=kf(t,[.15,62],[.75,138]);pa(`M62 58 C56 100 54 130 62 ${G} L138 ${G} C146 130 144 100 138 58`,{f:.86});ln([62,58,z,58],{w:3.6});if(z<137)el((z+138)/2,58,(138-z)/2,9*(138-z)/76,{});bx(z,65,9,14,{f:.35});gp(z,50,5)};
+const flap=(a,w=70,h=48)=>{bx(100,G,w,h,{f:.86});for(const d of[-1,1]){const x=100+d*w/2,L=w/2;ln([x,G-h,x-d*L*C(a),G-h-L*S(a)],{w:2.4})}};
+D.open=t=>{gd();const a=kf(t,[.15,0],[.7,PI*1.2]);if(a>1){const k=Math.min(1,(a-1)/1.5);for(const d of[-1,0,1])ln([100+d*16,G-56-4*k,100+d*(16+6*k),G-56-18*k],{g:.55,w:1})}flap(a)};
+D.hold=t=>{const y=86+1.5*S(t*4*PI);gd();ci(88,y,18,{f:.86});gp(88,y+6,18.5);ln([88,y+22,88,G-4],{g:.7,w:1,d:[2,4]});ci(150,86,13,{g:.8,w:1.1});const a=-PI/2+2*PI*t;ci(150,86,13,{f:null,w:2.2},-PI/2,a);ln([150,86,150+8*C(a),86+8*S(a)],{w:1.1})};
+D.put=t=>{gd();const x=kf(t,[.05,46],[.35,112]),y=kf(t,[.05,62],[.35,62],[.55,112],[.66,112],[.88,58]);ci(x,t<.56?y+2:kf(t,[.56,114],[.64,G-13]),12,{f:.86});gp(x,y,kf(t,[.56,12],[.65,18]));bin(112,72,46);ln([76,G-46,70,G-46]);ln([148,G-46,154,G-46])};
+D.insert=t=>{gd();const x=kf(t,[.08,46],[.35,72],[.45,72],[.8,107]);bx(135,G,62,70,{f:.86});bx(125,G-26,42,18);ln([104,G-27,104,G-43],{g:1,w:2.6});bx(x,G-27.5,50,15,{f:.55});bx(x-28,G-23,8,24,{f:.35});ln([x-32,G-35,x-50,G-35],{w:2.4})};
+D.close=t=>{gd();const a=kf(t,[.18,1.95],[.62,0]);bx(100,G,76,46,{f:.86});at(62,G-46,-a,()=>ln([0,-9,76,-9,76,0,0,0],{f:1,z:1}));ci(62,G-46,2.5,{f:.1});if(t>.62){const y=kf(t,[.62,0],[.7,1]);for(const d of[-1,0,1])ln([145+5*y,G-50+d*9,145+13*y,G-50+d*13],{g:.55,w:1})}};
+const fold=t=>{const a=kf(t,[.1,0],[.45,PI]),b=kf(t,[.52,0],[.85,PI]),X=52,Y=40,P=(...q)=>q.flatMap(([x,y,z])=>[108+x+y*.45,112-y*.55-z*.9]);if(!b){ln(P([-X,-Y,0],[0,-Y,0],[0,Y,0],[-X,Y,0]),{f:.86,z:1});const e=X*C(a),z=X*S(a);ln(P([0,-Y,0],[e,-Y,z],[e,Y,z],[0,Y,0]),{f:a<PI/2?.86:1,z:1})}else{ln(P([-X,0,0],[0,0,0],[0,Y,0],[-X,Y,0]),{f:1,z:1});const e=-Y*C(b),z=Y*S(b);ln(P([-X,0,0],[0,0,0],[0,e,z],[-X,e,z]),{f:b<PI/2?1:.86,z:1})}};
+D.fold=fold;D.unfold=t=>fold(1-t);
+D.transfer=t=>{gd(15,185);const x=kf(t,[.3,52],[.62,148]),y=kf(t,[.04,64],[.2,112],[.28,112],[.42,64],[.55,64],[.7,112],[.78,112],[.93,64]);let X=52,Y=t<.2?G-11:kf(t,[.2,G-11],[.27,115]);if(t>=.27){X=x;Y=y+3}if(t>=.71){X=148;Y=kf(t,[.71,115],[.76,G-11])}ci(X,Y,11,{f:.7});gp(x,y,kf(t,[.19,17],[.27,11],[.7,11],[.77,17]));bin(52,58,34);bin(148,58,34)};
+D.move=t=>{gd(15,185);const x=kf(t,[.2,52],[.75,148]),v=kf(t,[.2,0],[.45,1],[.75,0]);bx(52,G,38,34,{g:.65,f:null,d:[3,3],w:1});bx(x,G,38,34,{f:.86});for(let i=0;i<3;i++)ln([x-26,G-8-i*9,x-26-18*v,G-8-i*9],{g:.55,w:1});ln([78,G-52,122,G-52],{g:.55,w:1});ln([116,G-56,122,G-52,116,G-48],{g:.55,w:1})};
+D.clean=t=>{ci(100,86,46);ci(100,86,33,{g:.75,w:1});const s=kf(t,[.08,0],[.78,1]),a=-PI/2+s*4*PI,r=30-14*s;for(const[q,R,m]of[[.3,30,5],[1.4,27,4],[2.5,31,6],[3.6,26,4],[4.6,30,5],[5.6,12,5],[2,8,4]]){const l=((q+PI/2)%(2*PI))/(4*PI)+(R<20?.5:0),k=Math.max(0,Math.min(1,1-(s-l)*9));if(k)ci(100+R*C(q),86+R*S(q),m*k,{g:null,f:.6})}if(t<.84){const x=100+r*C(a),y=86+r*S(a);ln([x,y,x+34,y-40],{w:3});ci(x,y,12,{f:.35})}else glint(t,[[82,70,9],[120,98,7],[112,62,5]])};
+const glint=(t,A)=>{const k=S((t-.84)/.16*PI);for(const[x,y,q]of A){ln([x-q*k,y,x+q*k,y],{w:1.1});ln([x,y-q*k,x,y+q*k],{w:1.1})}};
+D.pack=t=>{gd();for(const[x,w,h,f,s]of[[74,24,40,.86,.04],[100,22,30,.6,.28],[126,24,36,.75,.52]])if(t>s)bx(x,kf(t,[s,42],[s+.24,G-2]),w,h,{f});bin(100,84,50);ln([58,G-50,44,G-40]);ln([142,G-50,156,G-40])};
+D.wipe=t=>{const s=kf(t,[.08,0],[.85,1]),x=44+112*s,y=84+18*S(s*7*PI);ln([30,58,170,58,170,116,30,116],{z:1});const r=rnd(5);for(let i=0;i<34;i++){const a=38+r()*108,b=65+r()*44;if(a>x)ln([a,b,a+5,b-3],{g:.55})}pa(`M${x-16} ${y-15} C${x-4} ${y-20} ${x+6} ${y-11} ${x+17} ${y-15} C${x+13} ${y} ${x+20} ${y+6} ${x+16} ${y+15} C${x+4} ${y+11} ${x-6} ${y+19} ${x-17} ${y+14} C${x-13} ${y+4} ${x-20} ${y-5} ${x-16} ${y-15}Z`,{f:.72})};
+D.pour=t=>{gd();const a=kf(t,[.08,0],[.3,1.2],[.76,1.62],[.93,0]),q=kf(t,[.3,0],[.76,1]),x=106,y=56;bx(128,G,38,38*q+.01,{g:null,f:.78});bin(128,38,50);c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.rect(-34,0,34,46);c.clip();c.rotate(-a);const d=t<.3?kf(t,[.08,12],[.3,0]):t<.76?0:90;c.fillStyle=gr(.78);c.fillRect(-90,d,180,120);c.restore();at(x,y,a,()=>ln([-34,0,-34,46,0,46,0,0]));if(t>.29&&t<.77){const u=t>.72?56+(t-.72)/.05*70:56,b=Math.min(G-38*q,56+(t-.29)/.05*84);if(b>u)pa(`M${x} ${u} C${x+12} ${u+4} ${x+17} ${u+12} ${x+17} ${b}`,{g:.6,w:4})}};
+D.remove=t=>{gd();const y=kf(t,[.05,60],[.25,118],[.38,118],[.65,60]),x=kf(t,[.62,100],[.88,150]);bx(100,G,26,34,{g:.6,f:null,d:[3,3],w:1});bx(66,G,26,34,{f:.86});bx(134,G,26,34,{f:.86});bx(x,t<.38?G:y+22,26,34,{f:.6});gp(x,y,kf(t,[.25,19],[.36,13.5]))};
+D.add=t=>{gd();for(const[i,j]of[[0,0],[0,1],[0,2],[1,0],[1,1]])bx(64+j*26+i*13,G-i*22,24,21,{f:.86});bx(90,kf(t,[.15,42],[.5,G-44]),24,21,{f:.6});const q=9*kf(t,[.5,.6],[.62,1.15],[.72,1]);ln([158-q,74,158+q,74],{w:2.2});ln([158,74-q,158,74+q],{w:2.2})};
+D.tie=t=>{gd();const k=kf(t,[.1,0],[.42,1]),n=30-22*k,b=kf(t,[.42,0],[.78,1]),y=72;pa(`M${70+4*k} 42 C${72+8*k} 56 ${100-n} 60 ${100-n} ${y} C${100-n} 86 58 96 58 120 C58 136 64 ${G} 74 ${G} L126 ${G} C136 ${G} 142 136 142 120 C142 96 ${100+n} 86 ${100+n} ${y} C${100+n} 60 ${128-8*k} 56 ${130-4*k} 42Z`,{f:.86});const L=36;ln([99-n,y,101+n,y],{w:3.2});for(const d of[-1,1]){if(b<1)ln([100+d*n,y,100+d*(n+L*(1-b)),y+6*k],{w:2});if(b>0){pa(`M100 ${y} C${100+d*24*b} ${y-26*b} ${100+d*42*b} ${y+4*b} 100 ${y}`,{w:2,f:1});pa(`M100 ${y} C${100+d*6*b} ${y+10*b} ${100+d*16*b} ${y+14*b} ${100+d*18*b} ${y+26*b}`,{w:2})}}if(b)ci(100,y,3.5,{f:.1})};
+D.attach=t=>{gd();bx(108,G,80,62,{f:.86});bx(108,G-18,40,26,{g:.6,f:null,d:[3,3],w:1});const s=kf(t,[.08,0],[.5,1]);at(44+64*s,62+47*s,-.5*(1-s),()=>{bx(0,13,40,26);[26,18,22].forEach((w,i)=>ln([-14,-6+i*6,w-14,-6+i*6],{g:.45,w:1.3}))},1.25-.25*s);const q=kf(t,[.5,0],[.66,1]);if(q>0&&q<1)bx(108,G-18+11*q,40+22*q,26+22*q,{g:.5+.36*q,f:null,w:1})};
+D.drop=t=>{gd();let T=t-.2,y=62;const H=G-74;if(T>0){if(T<.2)y=62+H*(T/.2)**2;else{T-=.2;y=G-12;for(const[h,d]of[[.4,.24],[.12,.13],[.03,.07]]){if(T<d){y-=H*h*4*(T/d)*(1-T/d);break}T-=d}}}ci(100,y,12,{f:.7});gp(100,60,kf(t,[.15,12],[.22,21]));if(t>.24&&t<.38)for(const d of[-6,0,6])ln([100+d,y-18,100+d,y-30],{g:.55,w:1})};
+D.package=t=>{gd();flap(kf(t,[.04,PI*.75],[.3,0]),80,54);const s=kf(t,[.36,0],[.62,1]),y=G-54,q=kf(t,[.66,0],[.8,1]);if(s>0){bx(100,y+18*s,12,18*s+.01,{f:.55,w:1});ln([65,y-1,65+70*s,y-1],{w:4,g:.45})}if(q>0)at(122,G-15,0,()=>{bx(0,8,22,15);for(let i=0;i<5;i++)ln([-7+i*3.5,-3,-7+i*3.5,4],{w:1+(i%2)*.8})},2-q)};
+D.rotate=t=>{const a=kf(t,[.06,0],[.27,PI/2],[.31,PI/2],[.52,PI],[.56,PI],[.75,1.5*PI],[.79,1.5*PI],[.98,2*PI]);ci(100,86,48,{g:.7,f:null,w:1},a-1.9,a-.5);const x=100+48*C(a-.5),y=86+48*S(a-.5),h=a-.5+PI/2;ln([x-8*C(h-.5),y-8*S(h-.5),x,y,x-8*C(h+.5),y-8*S(h+.5)],{g:.5,w:1.1});at(100,86,a,()=>{ln([-22,-26,0,-26,0,4,24,4,24,26,-22,26],{f:.86,z:1});ci(-11,15,3,{f:.1})})};
+
+/* cut and reshape */
+D.cut=t=>{gd();const s=kf(t,[.42,0],[.7,13]);pa(`M${54-s} ${G} L${54-s} ${G-28} Q${56-s} ${G-42} ${74-s} ${G-42} L${100-s} ${G-42} L${100-s} ${G}Z`,{f:.86});pa(`M${146+s} ${G} L${146+s} ${G-28} Q${144+s} ${G-42} ${126+s} ${G-42} L${100+s} ${G-42} L${100+s} ${G}Z`,{f:.86});knife(100,kf(t,[.08,86],[.42,G-1],[.62,G-1],[.85,86]))};
+D.slice=t=>{gd();const n=4;let k=0;for(let i=0;i<n;i++)if(t>.16+i*.19)k++;const e=132-k*13;for(let i=0;i<k;i++){const u=kf(t,[.16+i*.19,0],[.28+i*.19,1]),x=mixv(132-i*13-6,164-i*11,u);bx(x,G-1,9,38,{f:.95,a:.42*u})}pa(`M36 ${G} L36 ${G-26} Q38 ${G-40} 52 ${G-40} L${e} ${G-40} L${e} ${G}Z`,{f:.86});const u=((t-.06)/.19)%1,on=t>.06&&t<.82;knife(on?132-13*Math.min(3,Math.floor((t-.06)/.19))-13:e-13,on?86+(G-87)*S(Math.min(1,u*1.1)*PI)**1.5:86)};
+const mixv=(a,b,u)=>a+(b-a)*u;
+D.chop=t=>{ln([28,G,172,G],{w:3});const r=rnd(11),s=kf(t,[.1,0],[.85,1]);for(let i=0;i<14;i++){const x0=58+i*6.2,x=x0+(r()-.5)*34*s,y=G-5-r()*13*s,w=mixv(6.4,4.6,s);at(x,y,(r()-.5)*2.4*s,()=>bx(0,w/2+1,w,mixv(9,5,s),{f:r()>.5?.6:.86,w:1}))}const x=100+34*S(t*2*PI*1.5);knife(x,G-4-30*ab(S(t*PI*9)))};
+D.trim=t=>{gd();const u=kf(t,[.1,0],[.72,1]),y=56+84*u,e=[];const E=a=>132+10*S(a*.19)+5*S(a*.41);bx(86,G,72,84,{f:.86});for(let a=56;a<=G;a+=4)e.push(E(a),a);const o=kf(t,[.72,0],[.95,1]);at(34*o,-4*o,.12*o,()=>ln([122,56,...e,122,G],{f:.7,z:1}));ln([122,50,122,146],{g:.55,w:1,d:[4,3]});const q=.12+.22*ab(S(t*PI*8))*(u<1?1:0);if(t<.8)at(122,y,0,()=>{for(const d of[-1,1])at(0,-12,d*q,()=>{ln([0,14,0,-14],{w:2.2});ci(d*5,-21,6,{f:null,w:2})});ci(0,-12,1.8,{f:.1})})};
+D.knead=t=>{gd();const q=.5-.5*C(t*6*PI),a=36+18*q,b=30-13*q,x=100+6*S(t*6*PI);el(x,G-b,a,b,{f:.86});pa(`M${x-a*.5} ${G-b*1.1} Q${x} ${G-b*(1.9-.5*q)} ${x+a*.45} ${G-b*.8}`,{g:.55,w:1.1});for(const d of[-1,1]){const X=x+d*15,Y=G-2*b+3;ln([X,Y-8,X+d*20,Y-48],{w:5,g:.45});el(X,Y-6,10,8,{f:.45})}};
+D.flatten=t=>{gd();const y=kf(t,[.08,56],[.6,G-19],[.72,G-19],[.92,56]),b=Math.min(25,(G-(t<.66?y:G-19))/2),a=25*25/b*.86+(b>24?3.4:0);el(100,G-b,a,b,{f:.86});bx(100,y,120,9,{f:.45});ln([100,y-9,100,y-32],{w:4});bx(100,y-32,34,7,{f:.3})};
+D.press=t=>{gd();const y=kf(t,[.08,50],[.36,G-40],[.44,G-30],[.6,G-30],[.7,G-40],[.92,50]),h=t<.36||t>.7?16:G-24-y;bx(100,G-24,34,Math.max(5,h),{f:.6});bx(100,G,78,24,{f:.86});pa(`M91 ${y-40} L91 ${y-9} A9 9 0 0 0 109 ${y-9} L109 ${y-40}`,{f:.95});const q=kf(t,[.44,0],[.62,1]);if(q>0&&q<1)for(const d of[-1,1])ci(100,G-32,30+26*q,{f:null,g:.4+.45*q,w:1},d>0?-.5:PI-.35,d>0?.35:PI+.5)};
+D.shape=t=>{gd();const s=kf(t,[.1,0],[.8,1]),n=30,L=[],R=[];for(let i=0;i<=n;i++){const u=i/n,y=G-1-u*mixv(56,92,s),a=30*Math.sqrt(Math.max(0,1-(u*2-1)**2))+(u<.02?14:0),b=13+15*S(u*PI*.9+.35)**2+8*Math.max(0,u-.8)*5*(u-.75)*6,w=mixv(a,b,s);L.push(100-w,y);R.unshift(100+w,y)}const f=[];for(let i=0;i<R.length;i+=2)f.push(R[i],R[i+1]);ln([...L,...f],{f:.86,z:1});const y=G-20-50*(.5+.5*S(t*6*PI)),w=mixv(34,25,s);for(const d of[-1,1])pa(`M${100+d*(w+6)} ${y-16} Q${100+d*(w+1)} ${y} ${100+d*(w+6)} ${y+16} Q${100+d*(w+22)} ${y+6} ${100+d*(w+40)} ${y+12}`,{g:.45,w:3})};
+D.twist=t=>{const k=kf(t,[.08,.35],[.8,3.6]),y=88,x0=44+8*k/3.6,x1=200-x0;for(const p of[0,PI]){const a=[];for(let i=0;i<=70;i++){const u=i/70;a.push(mixv(x0,x1,u),y+(11-1.2*k)*S(u*PI*2*k+p+t*3))}ln(a,{w:3,g:p?.6:.1})}for(const[x,d]of[[x0,-1],[x1,1]]){bx(x+d*7,y+17,16,34,{f:.45});const r=ab(S(t*PI*3));pa(`M${x+d*24} ${y-14*d} A 15 15 0 0 ${d>0?1:1} ${x+d*24} ${y+14*d}`,{g:.55,w:1});ln([x+d*24-4,y+14*d-5*d,x+d*24,y+14*d,x+d*24+5,y+14*d-4*d],{g:.55,w:1})}};
+
+/* rub a surface */
+D.scrub=t=>{gd();const s=kf(t,[.05,0],[.85,1]),x=100+34*S(t*12*PI),r=rnd(3);for(let i=0;i<20;i++){const X=52+r()*96;if(r()>s*1.1)ci(X,G-2,3.2*(1-s*.5),{g:null,f:.45})}for(let i=0;i<9;i++){const p=(t*1.5+r())%1,X=50+r()*100;ci(X,G-6-46*p,1.5+4*p*r()+1,{f:null,g:.5+.4*p,w:1})}for(let i=-5;i<=5;i++)ln([x+i*5,G-18,x+i*5-5*C(t*12*PI),G-3],{w:1.2});bx(x,G-18,62,12,{f:.7});pa(`M${x-18} ${G-30} Q${x} ${G-52} ${x+18} ${G-30}`,{w:5,g:.35})};
+D.dip=t=>{gd();const y=kf(t,[.08,42],[.38,92],[.52,92],[.8,42]),w=t>.36;gp(100,y,5);const d=y>74?1:0;pa(`M94 ${y-2} L106 ${y-2} C110 ${y+14} 122 ${y+22} 118 ${y+36} L82 ${y+36} C78 ${y+22} 90 ${y+14} 94 ${y-2}`,{f:w?.55:.9});c.fillStyle='rgba(150,150,150,.4)';const a=wave(62,138,G-46,d*1.6+.4,.3+.02*S(t*20));const p=new Path2D();for(let i=0;i<a.length;i+=2)i?p.lineTo(a[i],a[i+1]):p.moveTo(a[i],a[i+1]);p.lineTo(138,G);p.lineTo(62,G);c.fill(p);ln(a,{g:.55,w:1});ln([58,G-62,64,G,136,G,142,G-62]);if(t>.66)for(let i=0;i<3;i++){const q=((t-.66)*4+i/3)%1,Y=y+38+q*44;if(Y<G-48)drip(90+i*10,Y)}};
+D.wash=t=>{gd();ci(100+3*S(t*6*PI),84,34,{f:1});ci(100+3*S(t*6*PI),84,23,{g:.7,w:1});const a=t*6*PI;ln([100+16*C(a),84+12*S(a),146,40],{w:3});el(100+16*C(a),84+12*S(a),12,9,{f:.4});const w=[];for(let x=42;x<=158;x+=4)w.push(x,G-42+2.5*S(x*.12+t*8*PI));c.fillStyle='rgba(205,205,205,.82)';const p=new Path2D();for(let i=0;i<w.length;i+=2)i?p.lineTo(w[i],w[i+1]):p.moveTo(w[i],w[i+1]);p.lineTo(150,G);p.lineTo(50,G);c.fill(p);ln(w,{g:.45,w:1.1});ln([36,G-54,50,G,150,G,164,G-54]);const r=rnd(9);for(let i=0;i<11;i++)ci(48+r()*104,G-46-r()*9-3*S(t*4*PI+i),2+r()*5,{g:.4,w:1})};
+D.rinse=t=>{pa('M40 26 L88 26 Q104 26 104 44 L104 50',{w:7,g:.35});ln([98,51,110,51],{w:2});for(let i=0;i<5;i++)pa(`M${100+i*2} 52 L${100+i*2} 88`,{g:.6,w:1.1,d:[9,4]});at(108,98,.32,()=>{el(0,0,46,9,{f:.95});el(0,-1,30,5,{g:.7,w:1})});const r=rnd(4);for(let i=0;i<16;i++){const u=(t*2.2+r())%1,x=104+u*62,y=90+u*20+(u>.72?(u-.72)**2*620:0);drip(x,y,1.6+r())}for(let i=0;i<5;i++){const u=kf(t,[.1+i*.12,0],[.34+i*.12,1]);if(u<1)ci(88+i*9+u*60,92+i*2.6+u*(18+30*u),3.4,{g:null,f:.35})}pa(`M152 ${G+2} Q160 ${G-3} 176 ${G+2}`,{g:.6,w:1});gd()};
+D.scrape=t=>{const x=kf(t,[.08,44],[.82,146]),y=G-6;ln([24,G,176,G],{g:.6,w:1.2});if(x<164)pa(`M${x} ${G} L${x} ${y} ${Array.from({length:Math.max(0,Math.floor((166-x)/6))},(_,i)=>`L${x+6*(i+1)} ${y-(i%2?2:0)}`).join(' ')} L166 ${G}Z`,{f:.6,w:1});const m=(x-44)/102;if(m>.02)for(let i=0;i<Math.ceil(m*7);i++)pa(`M${x+2+i*4} ${y-2} q${6+i} ${-13-i*2} ${11} ${-3}`,{g:.35,w:1.6});at(x,G-1,-.72,()=>{ln([0,0,0,-34,-3,-34,-3,-4],{f:.9,z:1});bx(-1.5,-34,12,34,{f:.35})})};
+D.brush=t=>{gd();const u=kf(t,[.06,0],[.42,1],[.5,1],[.6,0],[.94,1]),x=mixv(58,132,u),v=(t<.45||t>.6)?1:-.4,r=rnd(6);for(let i=0;i<16;i++){const b=62+r()*78,X=Math.max(b,Math.min(172,(t<.5?x:Math.max(x,132))+13+r()*12));ci(X,G-2-r()*2-(X>b?r()*4:0),1.5+r(),{g:null,f:.4})}for(let i=-6;i<=6;i++)pa(`M${x+i*2.4} ${G-28} Q${x+i*3.6} ${G-12} ${x+i*3.6-9*v} ${G-1}`,{w:1.1});bx(x,G-26,36,10,{f:.6});ln([x,G-36,x-24,34],{w:4})};
+D.polish=t=>{const s=kf(t,[.06,0],[.8,1]);el(100,98,62,34,{f:.7+.3*s});el(100,96,46,22,{g:.8,w:.9,f:null});const a=t*10*PI,x=100+34*S(t*2*PI)+10*C(a),y=94+8*S(a);if(t<.84){pa(`M${x-15} ${y+4} Q${x} ${y+12} ${x+15} ${y+4} L${x+12} ${y-6} Q${x} ${y-12} ${x-12} ${y-6}Z`,{f:.45});ln([x+3,y-8,x+24,y-46],{w:5,g:.35})}else glint(t,[[78,88,12],[124,102,9],[112,82,6]]);if(s>.3)pa('M62 88 Q76 74 98 71',{g:1-.6*s,w:1.4})};
+D.apply=t=>{gd();const x=kf(t,[.1,46],[.82,150]);bx(100,G,130,10,{f:.95});if(x>46)ln(wave(46,x,G-14,1.6,.5),{w:6,g:.45});at(x+1,G-18,.55,()=>{ln([-3,0,3,0,6,-12,-6,-12],{f:.9,z:1});ln([-9,-12,9,-12,9,-50,-9,-50],{f:.86,z:1});bx(0,-50,24,5,{f:.35});ln([0,-55,0,-68+18*(x-46)/104],{w:3})})};
+
+/* cloth */
+D.iron=t=>{const x=kf(t,[.08,42],[.85,150]);gd(20,180,G+4);ln(wave(24,176,G,X=>X>x+16?4:0,.42),{w:2});at(x,G-3,0,()=>{pa('M-26 0 L26 0 Q24 -18 4 -20 L-26 -20Z',{f:.6});pa('M-22 -20 Q-24 -38 -8 -38 Q8 -38 8 -22',{w:4.5,g:.3})});for(let i=0;i<3;i++){const p=(t*2.4+i/3)%1;pa(`M${x-34-i*6} ${G-6-34*p} q5 -5 0 -10 q-5 -5 0 -10`,{g:.45+.5*p,w:1})}};
+D.smooth=t=>{const x=kf(t,[.1,38],[.82,162]);gd(20,180,G+4);ln(wave(24,176,G,X=>X>x?5:0,.3),{w:2});hand(x-6,G-1)};
+D.smoothen=t=>{const u=kf(t,[.1,4],[.82,58]);gd(20,180,G+4);ln(wave(24,176,G,X=>ab(X-100)>u?5:0,.3),{w:2});hand(100-u-6,G-1,-1);hand(100+u+6,G-1,1)};
+D.straighten=t=>{const s=kf(t,[.12,1],[.78,0]),L=60-14*s,a=[];for(let i=0;i<=80;i++){const u=i/80*2-1;a.push(100+u*L,90+20*s*S(u*8)*(1-u*u*.6)+7*s*S(u*19))}ln([24,112,176,112],{g:.75,w:1,d:[3,3]});ln(a,{w:3});for(const d of[-1,1]){const x=100+d*L;ci(x+d*5,90,8,{f:.45});ln([x+d*13,90,x+d*30,90],{w:4,g:.45})}};
+D.flip=t=>{const a=kf(t,[.2,0],[.7,PI]),h=t<.2||t>.7?0:S((t-.2)/.5*PI)*66,p=kf(t,[.1,0],[.2,-9],[.3,0],[.68,0],[.74,4],[.82,0]);ln([42,112+p,52,124+p,138,124+p,148,112+p],{w:2.2});ln([148,113+p,184,106+p],{w:4,g:.35});at(95,117+p*(h?0:1)-h,a,()=>{ln([-32,-5,32,-5,32,0,-32,0],{f:.92,z:1});ln([-32,0,32,0,32,5,-32,5],{f:.4,z:1})});if(h>8)pa(`M140 60 A34 34 0 0 1 144 92`,{g:.6,w:1})};
+D.spread=t=>{gd();const u=kf(t,[.1,14],[.78,66]),s=kf(t,[.1,1],[.78,0]),n=6,a=[];for(let i=0;i<=n*8;i++){const v=i/(n*8)*2-1;a.push(100+v*u,G-3-22*s*(.5+.5*C(v*PI*n))-(1-ab(v))*0)}for(const o of[8,4,0])ln(a.map((q,i)=>i%2?q-o*s*1.2:q),{w:1.6,g:o?.6:.1});for(const d of[-1,1]){ci(100+d*(u+5),G-9,8,{f:.45});ln([100+d*(u+9),G-16,100+d*(u+24),G-46],{w:4,g:.45})}};
+D.button=t=>{const s=kf(t,[.08,0],[.4,.5],[.55,.5],[.85,1]),o=kf(t,[.08,34],[.4,0]);ln([28,46,112,46,112,G,28,G],{f:.95,z:1});const bxx=88;const k=s<.5?1-1.6*s:.2+1.6*(s-.5);const B=()=>at(bxx,92,0,()=>{ci(0,0,13,{f:.6});for(const[x,y]of[[-4,-4],[4,-4],[-4,4],[4,4]])ci(x,y,1.5,{f:1,w:.8})},Math.max(.18,k),1);if(s<.5)B();ln([62+o,46,172,46,172,G,62+o,G],{f:.86,z:1});ln([bxx+o,74,bxx+o,110],{w:2.4});ln([bxx+o,74,bxx+o,110],{g:.95,w:.8});if(s>=.5)B();else at(bxx,92,0,()=>ci(0,0,13,{f:null,g:.55,d:[2,3],w:1}),Math.max(.18,k),1)};
+D.grab=t=>{gd();const x=kf(t,[.1,40],[.26,112],[.34,112],[.56,74]),w=kf(t,[.24,24],[.32,17]),X=t<.34?132:x+20,y=t<.34?G:kf(t,[.34,G],[.56,G-26]);pa(`M${X-15} ${y-46} L${X-12} ${y} L${X+12} ${y} L${X+15} ${y-46}Z`,{f:.86});at(0,0,0,()=>gp(X-20+(t<.34?x-112:0)+22,t<.34?G-24:y-24,w,-PI/2));if(t>.1&&t<.26)for(const d of[-12,0,12])ln([x-62,G-24+d,x-84,G-24+d],{g:.55,w:1})};
+D.lift=t=>{gd();const y=kf(t,[.22,G],[.36,G-3],[.8,72+30]),q=kf(t,[.05,14],[.2,0]);bx(100,y,70,44,{f:.75});for(const d of[-1,1]){bx(100+d*(39+q),y-8,7,28,{f:.35});ln([100+d*(43+q),y-22,100+d*(62+q),y-22,100+d*(62+q),y-60],{w:3.4,g:.35})}if(t>.3)for(const x of[84,100,116])ln([x,G-6,x,y+8],{g:.7,w:1,d:[3,4]})};
+
+/* water, cable, drawer */
+D.shake=t=>{const e=kf(t,[.06,0],[.2,1],[.82,1],[.95,0]),q=S(t*24*PI)*e;at(100,96+14*q,.16*q,()=>{pa('M-17 40 L-17 -10 Q-17 -20 -8 -24 L-8 -36 L8 -36 L8 -24 Q17 -20 17 -10 L17 40Z',{f:.97});bx(0,-36,20,8,{f:.35});const r=rnd(8);for(let i=0;i<15;i++){const y=e>.4?-8+r()*44:mixv(24+r()*13,24+r()*13,1);drip(-12+r()*24,Math.max(-14,Math.min(37,y-q*10*r())),2.1)}});for(const d of[-1,1])for(const k of[0,1])pa(`M${100+d*(30+k*9)} ${70-k*4} Q${100+d*(37+k*9)} 94 ${100+d*(30+k*9)} ${118+k*4}`,{g:1-.45*e,w:1})};
+D.thread=t=>{const x=kf(t,[.08,34],[.42,100],[.88,170]),a=[];ln([100,30,96,46,96,136,100,150,104,136,104,46],{f:.86,z:1});el(100,58,3.6,11,{f:1});const y=X=>58+(X<100?13*S((100-X)*.075):9*S((X-100)*.09));for(let X=14;X<=x;X+=3)a.push(X,y(X));ln(a,{w:2});pa('M103.6 47 A4 11 0 0 1 103.6 69',{w:1.4});if(x>99)ln([104,48,104,68],{w:2.2,g:.86});if(x>104)ln([101,y(101),108,y(108)],{w:2});};
+D.pull=t=>{gd();const u=kf(t,[.22,0],[.72,46]),g=kf(t,[.04,18],[.2,0]);bx(142,G,58,92,{f:.86});for(const y of[G-64,G-8])bx(142,y,46,20,{f:.95});const x=119-u;bx(x+23,G-36,46,20,{f:u>1?.75:.95});ln([x,G-51,x-6,G-51,x-6,G-41,x,G-41],{w:2});gp(x-2-g,G-46,6+g*.2,-PI/2);if(u>4)ln([x-20,G-14,x-44,G-14,x-38,G-18],{g:.55,w:1})};
+
+/* tools */
+const screw=t=>{const u=kf(t,[.1,0],[.82,1]),y=62+30*u,T=u*9;bx(100,G,96,48,{f:.9});ln([94,G-48,94,G-6,100,G,106,G-6,106,G-48],{f:1,g:.6,w:1});ln([95,y,95,y+40,100,y+48,105,y+40,105,y],{f:.8,z:1});for(let i=0;i<7;i++){const Y=y+4+((i*6+T*6)%42);if(Y<y+41)ln([94,Y+2,106,Y-2],{w:1.1})}bx(100,y+1,26,8,{f:.45});ln([97,y-7,97,y-30,103,y-30,103,y-7],{f:.9,z:1});bx(100,y-30,16,34,{f:.35});const k=S(T*4);ln([100+6*k,y-62,100+6*k,y-32],{g:.8,w:1.4})};
+D.screw=screw;D.unscrew=t=>screw(1-t);
+D.tighten=t=>{const n=3,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i,f=kf(u,[.05,0],[.55,1]),b=kf(u,[.6,1],[.95,0]),A=.75,nut=(i+(u<.58?f:1))*A,h=-.35+(u<.58?f:b)*A;ci(92,92,34,{f:.95,g:.6});ci(92,92,34,{f:null,w:2.6},-PI/2,-PI/2+2*PI*Math.min(.999,(nut/(n*A))));at(92,92,h,()=>{ln([14,-10,86,-5,86,5,14,10],{f:.75,z:1});ci(0,0,24,{f:.75},.42,2*PI-.42)});at(92,92,nut,()=>{const p=[];for(let k=0;k<6;k++)p.push(16*C(k*PI/3),16*S(k*PI/3));ln(p,{f:.95,z:1});ci(0,0,7.5,{f:.5})})};
+D.test=t=>{gd();bx(56,G,56,84,{f:.95});bx(56,G-40,44,32,{f:1});const q=kf(t,[.42,-1],[.6,.75],[.68,.5],[.76,.6]),y=kf(t,[.06,58],[.34,G-28],[.8,G-28],[.95,58]);for(let i=-3;i<=3;i++){const a=-PI/2+i*.28;ln([56+24*C(a),G-44+24*S(a),56+27*C(a),G-44+27*S(a)],{w:1})}const a=-PI/2+q*.85;ln([56,G-44,56+22*C(a),G-44+22*S(a)],{w:1.8});ci(56,G-22,8,{f:.86});bx(140,G,56,18,{f:.86});for(const x of[124,156]){bx(x,G-18,6,9,{f:.45});ln([x,y,x,y-14],{w:1.8});bx(x,y-14,8,26,{f:x<140?.2:.75});pa(`M${x} ${y-40} C${x} ${y-62} 92 ${y-40} ${x<140?84:84} ${G-(x<140?20:12)}`,{g:x<140?.2:.6,w:1.4})}if(t>.6&&t<.82)pa(`M134 58 l5 6 l10 -13`,{w:2.4})};
+D.solder=t=>{ln([24,G-14,176,G-14],{w:3});ln([100,G-36,100,G+4],{w:2.6,g:.35});const u=kf(t,[.3,0],[.62,1]),r=kf(t,[.05,30],[.25,0],[.7,0],[.92,34]);if(u>0)pa(`M${100-18*u} ${G-16} Q${100-4*u} ${G-18-3*u} 100 ${G-16-18*u} Q${100+4*u} ${G-18-3*u} ${100+18*u} ${G-16}Z`,{f:.7});at(108+r,G-24-r,.8,()=>{ln([-2.5,0,0,8,2.5,0,2.5,-24,-2.5,-24],{f:.95,z:1});bx(0,-24,15,44,{f:.35});ln([0,-68,0,-84],{w:2})});const w=kf(t,[.22,24],[.3,0],[.62,0],[.75,30]);pa(`M${92-w} ${G-22-w*.4} Q${60-w} ${G-46} ${36-w} ${G-44}`,{w:1.8,g:.5});if(t>.3&&t<.88)for(let i=0;i<3;i++){const p=(t*2+i/3)%1;pa(`M${92-i*3} ${G-42-44*p} q6 -6 0 -12 q-6 -6 0 -12`,{g:.45+.5*p,w:1})}};
+D.install=t=>{bx(100,G-4,120,104,{f:.96,g:.7});bx(100,G-22,74,58,{f:1,g:.55,d:[4,3],w:1});const s=kf(t,[.06,0],[.42,1]);at(100+52*(1-s),G-51-20*(1-s),.1*(1-s),()=>{bx(0,29,74,58,{f:.75});ci(0,0,15,{f:.95});ci(0,0,6,{f:.55})},1.16-.16*s);[[-31,-23],[31,-23],[31,23],[-31,23]].forEach(([x,y],i)=>{const u=kf(t,[.46+i*.09,0],[.54+i*.09,1]);if(u)at(100+x,G-51+y,u*4,()=>{ci(0,0,4,{f:1});ln([-3,0,3,0],{w:1.4})},2-u)})};
+D.secure=t=>{gd();const u=kf(t,[.12,0],[.45,1]),k=kf(t,[.5,0],[.7,1]),w=(1-kf(t,[.3,0],[.6,1]))*.05*S(t*26*PI);bx(100,G,130,12,{f:.6});at(100,G-12,w,()=>bx(0,0,68,56,{f:.86}));const P=[[42,G-12],[60,G-72+4*k],[100,G-76+7*k],[140,G-72+4*k],[158,G-12]],L=[0];for(let i=1;i<5;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const m=u*L[4],a=[...P[0]];for(let i=1;i<5;i++){if(m>=L[i])a.push(...P[i]);else{const q=(m-L[i-1])/(L[i]-L[i-1]);if(q>0)a.push(mixv(P[i-1][0],P[i][0],q),mixv(P[i-1][1],P[i][1],q));break}}if(u)ln(a,{w:3.4});for(const x of[42,158])ci(x,G-12,4,{f:.1});if(u>=1){bx(100,G-62+7*k,26,14,{f:.35});at(100,G-69+7*k,-.9+.9*k,()=>ln([0,0,26,0],{w:4,g:.35}))}};
+D.align=t=>{ln([62,34,62,146],{g:.5,w:1,d:[4,3]});[[70,.7],[96,.86],[54,.6],[82,.93]].forEach(([w,f],i)=>{const o=[34,-22,46,18][i],u=kf(t,[.1+i*.16,1],[.28+i*.16,0]);bx(62+w/2+o*u,58+i*26,w,18,{f});if(u>0&&u<1){const d=o>0?1:-1,x=62+(o>0?w:0)+o*u;bx(x+d*5,60+i*26,5,22,{f:.35});ln([x+d*8,49+i*26,x+d*26,49+i*26],{w:3,g:.45})}})};
+D.wrap=t=>{const u=kf(t,[.08,0],[.86,1]),R=27,A=u*PI*2.5,x=78+22*u,y=94,a=[];ci(x,y,R,{f:.75});ci(x,y,9,{f:1,g:.5,w:1});for(let i=0;i<=60;i++){const q=i/60*A,r=R+3+q*.9;a.push(x+r*C(PI/2-A+q),y+r*S(PI/2-A+q))}const n=a.length;ln(a,{w:2.4});const e=mixv(186,x+4,u);if(e>x)ln([a[n-2],a[n-1],e,a[n-1]],{w:2.4});gd(20,180,136)};
+const order=Object.keys(D);
+return{order,has:v=>!!D[v],paint(x,v,t,k0=1){c=x;lw=k0;c.save();c.lineCap=c.lineJoin='round';c.globalAlpha=1;D[v](t);c.setLineDash([]);const k=(v=='hold'||v=='rotate')?1:Math.min(1,t/.05,(1-t)/.05);if(k<1){c.globalAlpha=1-k;c.fillStyle='#fff';c.fillRect(-6,-6,212,162)}c.restore()}}
+})();
+/* ---------- data: EgoVerse Table IV, top 20 verbs per scene ---------- */
+const SC=[['Logistics','物流'],['Cooking','烹饪'],['Crafts','手工'],['Laundry','洗衣'],['Cleaning','清洁'],['Hardware','五金']];
+const RAW={
+Logistics:'pick 34524 scoop 12164 place 10322 fill 7991 adjust 7802 seal 4249 open 3392 put 3064 hold 3041 insert 1996 close 1426 fold 1184 transfer 1118 move 1117 clean 868 pack 760 wipe 749 pour 686 remove 611 add 586',
+Cooking:'pick 16197 place 6678 cut 5975 scoop 4722 adjust 4496 fill 2654 hold 2153 slice 1974 remove 1687 press 1646 put 1215 move 1088 open 1066 seal 1060 trim 964 flatten 803 chop 729 transfer 673 fold 632 knead 624',
+Cleaning:'scrub 20320 pick 12297 clean 7713 wipe 6863 dip 5951 place 5480 adjust 5225 hold 3358 remove 2862 wash 2301 rinse 1901 scrape 1877 brush 1752 thread 1647 put 850 pull 668 tie 607 polish 576 move 558 rotate 524',
+Laundry:'pick 6998 fold 6190 iron 5342 adjust 3628 place 3325 smooth 2429 straighten 1161 flip 763 smoothen 751 hold 560 clean 487 grab 463 spread 439 move 372 button 349 lift 321 unfold 314 insert 300 press 295 trim 289',
+Hardware:'pick 16387 place 5476 adjust 5263 remove 3305 unscrew 3222 hold 2104 tighten 2052 clean 1564 test 1253 put 1196 scrape 1068 fill 1047 solder 908 move 786 install 647 insert 620 apply 585 screw 574 open 569 secure 568',
+Crafts:'pick 7577 place 2517 adjust 1835 fold 1059 cut 896 hold 589 move 467 apply 434 attach 391 press 367 align 352 put 347 wrap 316 shake 269 tie 239 smooth 235 shape 234 twist 216 remove 214 insert 200'};
+/* ---------- verbs: name|zh|group|contact motion force change|what it does|中文 ---------- */
+const GROUPS=[['take','Take and place','拿放移动'],['fill','Fill and pour','装填倾倒'],['pack','Close and pack','开合封装'],['fit','Fit and align','对准装配'],['tool','Fasten with tools','工具紧固'],['cut','Cut and reshape','切削变形'],['rub','Rub a surface','摩擦表面'],['cloth','Handle cloth','处理布料']];
+const CODE={c:{n:['none on the target','不接触目标'],g:['firm grasp','稳固抓握'],s:['sliding on a surface','贴面滑动'],t:['through a tool','借助工具'],p:['pushing','推压']},m:{l:['straight line','直线'],r:['turning','旋转'],c:['back and forth','往复'],h:['stay still','保持不动']},f:{0:['light','轻'],1:['guided','需要控制'],2:['strong','强']},x:{p:['where it is','位置'],i:['what contains it','在哪个容器里'],s:['its shape','形状'],u:['its surface','表面状态'],j:['what it is joined to','连接关系'],o:['open or closed','开合状态'],q:['how much is there','数量'],k:['only what we know','只改变认知'],0:['nothing, on purpose','有意保持不变']}};
+const VERBS=`pick|拿起|take|gl0p|Take an object off its support.|把物体从支撑面上拿起来。
+grab|抓住|take|gl1p|Take hold quickly, precision second.|快速抓住，精细程度其次。
+lift|抬起|take|gl2p|Raise something against its weight.|克服重量，把东西抬高。
+hold|握住|take|gh10|Keep an object still while time or the other hand works.|让物体保持不动，等待时间或另一只手完成工作。
+place|放置|take|gl1p|Set an object down at a chosen spot and pose.|按指定的位置和姿态放下。
+put|放进|take|gl0i|Leave an object somewhere; the exact pose hardly matters.|放到某处就行，不在意精确姿态。
+move|移动|take|gl0p|Change an object’s position, usually along one surface.|改变物体位置，通常在同一平面上。
+transfer|转移|take|gl0i|Carry something from one container or holder to another.|从一个容器或手里换到另一个。
+drop|掉落|take|nl0p|Release early and let gravity finish.|提前松手，剩下的交给重力。
+pull|拉|take|gl1o|Draw a part toward you along the path it allows.|沿着它允许的方向往自己这边拉。
+remove|取走|take|gl0i|Take one thing out and leave a gap.|从中取走一个，留下空位。
+scoop|舀|fill|tr1i|Dig into loose material and lift a portion.|插进松散物料，带起一份。
+fill|装满|fill|nl0q|Add until a container reaches its level.|不断加入，直到容器达到指定量。
+pour|倒|fill|nr1i|Tilt a container and let the contents flow out.|倾斜容器，让里面的东西流出来。
+add|添加|fill|gl0q|Increase a set by one more item or portion.|在原有基础上再加一份。
+dip|蘸|fill|gl0u|Lower into liquid and bring back up, now coated.|浸入液体再提起，表面带上液体。
+shake|摇晃|fill|gc1s|Move fast back and forth so the inside rearranges.|快速往复，让里面的东西重新分布。
+open|打开|pack|gr1o|Turn a closed thing into an accessible one.|让关着的东西变得可以进入。
+close|合上|pack|gr0o|Bring a lid or flap back. Nothing is locked yet.|把盖子合回去，但还没有封死。
+seal|封口|pack|tl1j|Join an opening so that it will not leak or reopen.|把口封死，不漏也不会自己打开。
+pack|装箱|pack|gl0i|Arrange several items inside a container.|把多件物品排进容器。
+package|包装|pack|gc1j|Finish a whole parcel: closed, taped, labelled.|完成整个包裹：合盖、贴胶带、贴标签。
+tie|系扎|pack|gr1j|Cross and tighten a flexible strand into a knot.|把柔软的绳子交叉、拉紧成结。
+wrap|包裹|pack|gr1j|Carry a sheet around an object until it is covered.|让薄片绕着物体，直到包住。
+button|扣扣子|pack|gr1j|Tilt a disc, pass it through a slit, let it lie flat.|把扣子侧过来，穿过扣眼，再放平。
+adjust|调整|fit|gl1p|Correct a small error left by the last action.|修正上一个动作留下的小误差。
+align|对齐|fit|pl1p|Bring several edges to one shared line.|让多条边落到同一条线上。
+insert|插入|fit|gl1j|Push a part into a matching hole.|把零件推进匹配的孔里。
+attach|贴上|fit|gl1j|Fix one thing onto the face of another.|把一个东西固定到另一个的表面。
+thread|穿线|fit|gl1j|Guide a limp strand through a narrow opening.|把软的线引过狭窄的孔。
+rotate|旋转|fit|gr0p|Change direction while staying in place.|原地改变朝向。
+screw|拧入|tool|tr2j|Turn and advance together, driven by the thread.|边转边进，由螺纹带动。
+unscrew|拧下|tool|tr2j|The same path, run backwards.|同一条路径，反着走。
+tighten|拧紧|tool|tr2j|Add torque after the part has already met its seat.|零件到位之后，继续加力矩。
+secure|固定|tool|gl2j|Make sure it cannot move afterwards, by any means.|用任何办法确保之后不会动。
+install|安装|tool|gl1j|Position a unit, then fasten it: several actions under one name.|先放到位再固定，一个词包含多个动作。
+solder|焊接|tool|th0j|Hold heat and metal at a joint until it flows.|把热和焊料停在接点，直到熔化流动。
+test|测试|tool|th0k|Touch, read, decide. The object should not change.|接触、读数、判断，物体本身不该改变。
+cut|切开|cut|tl2s|Drive an edge through and separate the parts.|让刀刃穿过去，分成两部分。
+slice|切片|cut|tc2s|Repeat a cut at even spacing.|按均匀间距重复地切。
+chop|剁碎|cut|tc2s|Cut fast and often; pieces are small and irregular.|又快又多地切，碎块小而不规则。
+trim|修剪|cut|tl1s|Remove only the excess along an edge.|只去掉边缘多余的部分。
+knead|揉|cut|pc2s|Press, fold and repeat until the inside changes.|压、折、重复，直到内部结构改变。
+flatten|压平|cut|pl2s|Trade height for width.|用高度换宽度。
+press|按压|cut|pl1s|Apply force along one direction and stop.|沿一个方向施力，然后停住。
+shape|塑形|cut|sc1s|Steer soft material toward a form in mind.|把软材料一点点引向心里的形状。
+twist|扭|cut|gr2s|Turn the two ends in opposite directions.|两端朝相反方向转。
+scrub|刷洗|rub|tc2u|Rub hard, back and forth, on stubborn dirt.|用力来回擦顽固污渍。
+clean|清洁|rub|tc1u|Any means that ends with less dirt.|不管用什么方法，结果是变干净。
+wipe|擦拭|rub|tl1u|One light pass with a cloth.|用布轻轻擦过一遍。
+wash|清洗|rub|tc1u|Use water and rubbing together.|水和摩擦一起用。
+rinse|冲洗|rub|nl0u|Let running water carry the residue away.|让流动的水带走残留。
+scrape|刮|rub|tl2u|Push an edge along the surface to lift a layer.|用边缘贴着表面推，铲起一层。
+brush|刷扫|rub|tc0u|Many soft tips move loose particles.|许多柔软的刷毛带走松散颗粒。
+polish|抛光|rub|tc1u|Remove almost nothing, many times, until it shines.|每次几乎不去除什么，重复到发亮。
+apply|涂抹|rub|tl1u|Leave an even layer of material behind the tool.|在工具后面留下一层均匀的材料。
+fold|折叠|cloth|gr0s|Bring one half over the other along a line.|沿一条线，把一半翻到另一半上。
+unfold|展开|cloth|gr0s|Fold, run backwards.|折叠的逆过程。
+iron|熨烫|cloth|tl1u|Heat and weight erase wrinkles.|用热和重量消掉褶皱。
+smooth|抚平|cloth|sl1u|Slide a flat hand along the wrinkles.|用手掌顺着褶皱抹平。
+smoothen|抚平|cloth|sl1u|The same as smooth. Only the spelling differs.|和 smooth 是一回事，只是写法不同。
+straighten|拉直|cloth|gl1s|Pull the ends until the curve is gone.|拉两端，直到不再弯曲。
+flip|翻面|cloth|gr1p|Turn over so the hidden side faces up.|翻过来，让底面朝上。
+spread|铺开|cloth|gl0s|Move edges apart until the whole lies open.|把边往外拉，直到整个摊开。`.split('\n').map(l=>{const[id,zh,g,k,en,cn]=l.split('|');return{id,zh,g,c:k[0],m:k[1],f:+k[2],x:k[3],en,cn,n:{},tot:0}});
+const PAIRS=[['place','put','Place cares about the pose. Put only cares that it got there.','place 在意姿态，put 只在意到了没有。'],
+['pick','grab','Pick is precise and quiet. Grab is fast and rough.','pick 精细从容，grab 又快又粗略。'],
+['move','transfer','Move stays on one surface. Transfer changes the holder.','move 留在同一平面，transfer 换了容器。'],
+['fill','pour','Fill names the result. Pour names the motion.','fill 说的是结果，pour 说的是动作。'],
+['clean','wipe','Clean is a goal. Wipe is one way to reach it.','clean 是目标，wipe 是其中一种做法。'],
+['close','seal','Closed things reopen by themselves. Sealed things do not.','合上的还会自己开，封死的不会。'],
+['pack','package','Pack puts items in. Package finishes the parcel.','pack 是装进去，package 是做成完整包裹。'],
+['smooth','smoothen','No difference. A label problem, not a skill problem.','没有区别。这是标注问题，不是技能问题。']];
+const FAC=[['What','概念'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const P={ego:['EgoVerse','https://arxiv.org/abs/2604.07607'],code:['Motion codes','https://arxiv.org/abs/2007.06695'],osc:['Object state changes','https://arxiv.org/abs/2312.11782'],ant:['Anticipating state changes','https://arxiv.org/abs/2405.12789'],tail:['Long-tail imitation','https://arxiv.org/abs/2602.06512'],temp:['Temperature sampling','https://arxiv.org/abs/2510.19373']};
+const LABS=[
+{id:'tail',n:'Long tail',z:'长尾',full:'A few verbs do most of the work',cn:'少数动词干了大部分活',
+lead:['A gentle staircase on paper, a cliff in the data.','纸上是缓坡，数据里是悬崖。'],
+eq:'height = <span data-p="scale">(1−λ) log n + λ n</span>, &nbsp;<span data-p="cut">coverage(k)</span> = Σ<sub>i≤k</sub> n<sub>i</sub> / Σ n<sub>i</sub>',
+hint:['Drag the ring on the left up or down to change the scale. Drag the lower ring sideways. Click a scene name.','上下拖左侧圆环改变刻度，左右拖下方圆环，点击场景名切换。'],
+law:['A log axis turns multiplication into equal steps, so a gap of sixty times looks like a short stair. Pull the scale to linear and the tail almost vanishes. In every scene the first five verbs hold between 64% and 75% of the top-20 annotations.','对数轴把“乘以几倍”变成等距的台阶，所以相差六十倍看起来只是几级楼梯。拉回线性刻度，尾巴几乎消失。在每个场景里，前 5 个动词都占前 20 总量的 64% 到 75%。'],
+f:[['Verb counts fall off quickly by rank. Pick alone is 35% of Logistics and 28% of all six scenes together.','动词次数随排名快速下降。仅 pick 就占物流的 35%，占六个场景合计的 28%。'],
+['Common actions are the joints between other actions. Whatever you do next, you must first take something and later set it down.','常见动作是其他动作之间的关节：不管接下来做什么，都得先拿起、再放下。'],
+['An average success rate is mostly a score for pick. A policy can look strong while failing at most of the vocabulary.','平均成功率主要是在给 pick 打分。一个策略可以看起来很强，却不会词表里的大多数动作。'],
+['Look at any ranked data on both scales before drawing a conclusion. Each hides what the other shows.','看任何排名数据，都用两种刻度各看一遍再下结论，它们互相隐藏对方展示的东西。'],
+['Is the tail rare because it is unimportant, or only because of which tasks were recorded?','尾部动作少见，是因为不重要，还是只因为录了哪些任务？']],src:['ego']},
+{id:'core',n:'Shared core',z:'通用底座',full:'Five verbs run through every scene',cn:'五个动词贯穿所有场景',
+lead:['Shuffle the scenes any way you like. Five threads never break.','随便打乱场景顺序，有五条线永远不断。'],
+eq:'<span data-p="core">core</span> = ∩<sub>s</sub> top20(s) = { pick, place, adjust, hold, move }',
+hint:['Drag a scene name sideways to reorder the columns. Hover a verb to trace it.','左右拖动场景名重新排列，移到动词上看它的线。'],
+law:['A line is drawn only where neighbouring scenes share a verb. Reorder them and most lines appear or vanish. The five dark ones never do, because belonging to every set does not depend on order. They are 8% of the vocabulary and 51% of the counts shown.','只有相邻两个场景共有某个动词时才连线。换顺序，多数线会出现或消失，那五条深色线不会，因为“属于每个集合”与顺序无关。它们占词表的 8%，却占所示次数的 51%。'],
+f:[['Of 62 distinct verbs in the table, 39 appear in only one scene’s top 20 and just 5 appear in all six.','表中 62 个不同动词里，39 个只进入一个场景的前 20，只有 5 个六个场景都有。'],
+['The core changes where things are. The rest changes what things are. Position is general; material is specific.','核心动作改变东西在哪里，其余动作改变东西是什么。位置是通用的，材料是专门的。'],
+['It suggests one shared base policy with small scene-specific parts, much like a pretrained model with adapters. That is a reading of the table, not a tested result.','它提示一种结构：共享基础策略加上小的场景专用部分，类似预训练模型加适配器。这是对表格的解读，没有经过检验。'],
+['To find what a system really shares, take the intersection across contexts, not the most frequent items in one.','想找系统真正共享的部分，要取跨情境的交集，而不是某一处最常见的项。'],
+['Does pick in Laundry share a skill with pick in Hardware, or only a word? Cloth and screws ask for very different fingers.','洗衣里的 pick 和五金里的 pick，共享的是技能，还是仅仅一个词？布料和螺丝需要很不一样的手指动作。']],src:['ego']},
+{id:'scenes',n:'Scene fingerprints',z:'场景指纹',full:'Take away the core and the scenes fly apart',cn:'拿走核心，场景就散开了',
+lead:['They look like neighbours until you remove what they have in common.','它们看起来是邻居，直到你拿走共同的部分。'],
+eq:'sim(a, b) = cos( <span data-p="z">z·core</span> + <span data-p="own">own</span> )<sub>a, b</sub>',
+hint:['Pull the black dot out of the middle.','把黑点从中间拉出来。'],
+law:['Distance here is one minus the cosine similarity of verb counts. With the five shared verbs in place the average similarity is 0.70. Pull them out and it falls to 0.17. Only Cooking and Logistics stay above 0.6, held together by scoop and fill.','这里的距离是 1 减去动词次数的余弦相似度。保留五个共享动词时平均相似度 0.70，拿走后降到 0.17，只有烹饪和物流仍高于 0.6，靠的是 scoop 和 fill。'],
+f:[['Each scene has signature verbs: scoop, fill and seal for Logistics; scrub, clean and wipe for Cleaning; fold, iron and smooth for Laundry.','每个场景都有特征动词：物流是 scoop、fill、seal；清洁是 scrub、clean、wipe；洗衣是 fold、iron、smooth。'],
+['A fingerprint is what is left after subtracting the common part. Identity lives in the residual.','指纹就是减去共同部分后剩下的东西，身份在残差里。'],
+['Two datasets can look similar only because both are full of picking. Similarity measured on raw counts overstates how well a skill should transfer.','两个数据集看起来相似，可能只因为都充满了 pick。用原始次数算相似度，会高估技能的可迁移性。'],
+['Subtract the shared background before comparing: the same move as removing stop words in text, or the mean face in face recognition.','比较之前先减去共享背景，和文本里去停用词、人脸识别里减平均脸是同一招。'],
+['Would this residual similarity predict real transfer between scenes better than the raw one? It can be tested by training on one and evaluating on another.','残差相似度是否比原始相似度更能预测真实迁移效果？可以在一个场景训练、另一个场景评测来检验。']],src:['ego']},
+{id:'anatomy',n:'Anatomy of an action',z:'动作的解剖',full:'One blade, many verbs',cn:'一把刀片，许多动词',
+lead:['Verbs are names for regions of one continuous space.','动词，是给一个连续空间里的各个区域起的名字。'],
+eq:'verb ≈ f( <span data-p="d">contact and force</span>, <span data-p="a">tool angle</span>, <span data-p="m">motion</span> ) → <span data-p="x">state change</span>',
+hint:['Drag the blade over and into the material. Drag its upper end to tilt it.','拖动刀片划过或压进材料，拖它的上端改变倾角。'],
+law:['Nothing is swapped, yet the name changes: lay the blade flat and it smooths, tilt it and it scrapes, go deep and upright and it cuts, stop moving sideways and it presses. The small map shows where you are. The borders are drawn by hand here; where people draw them is an open question.','什么都没换，名字却变了：放平是抚平，立起来是刮，竖直深入是切，不再横移就是压。小图显示你在哪个区域。这里的边界是人为画的，人们真实的边界在哪里仍是开放问题。'],
+f:[['An action can be written as contact, motion, force and the change it leaves in the object. The verb is a short name for a common mix.','一个动作可以写成：接触、运动、力，以及留在物体上的变化。动词是常见组合的简称。'],
+['Language cuts a continuous space into words. Robots act in the space, not in the words.','语言把连续空间切成一个个词，而机器人是在空间里行动，不是在词里。'],
+['Motion codes make this concrete: verbs become short binary strings of contact and trajectory features, so cut and peel can turn out alike.','运动编码把这一点做实了：动词变成由接触和轨迹特征组成的二进制串，于是 cut 和 peel 可以很接近。'],
+['When labels feel arbitrary, find the continuous variables beneath them and describe the label as a region.','当标签显得随意时，去找它下面的连续变量，把标签描述成一个区域。'],
+['Can force be recovered from video alone? Without it, wipe and scrub look nearly the same.','只看视频能恢复出力吗？没有力，wipe 和 scrub 看起来几乎一样。']],src:['code']},
+{id:'goal',n:'Same goal, other verb',z:'同一目标，不同动词',full:'Name the change, not the movement',cn:'给变化命名，而不是给动作命名',
+lead:['The goal never moved. Only the verb did.','目标没有动，变的只是动词。'],
+eq:'<span data-p="v">verb*</span> = arg min<sub>v</sub> cost(v) &nbsp;subject to&nbsp; <span data-p="g">state(v) = goal</span>',
+hint:['Drag the dashed box to move the goal. Drag the top of the wall.','拖虚线框移动目标，拖墙顶改变高度。'],
+law:['Three ways reach the same end state. Near and clear, pushing is cheapest. Raise the wall and pushing is impossible, so it becomes pick and place. Far away, a toss wins. A dataset labelled by verb sees three tasks; labelled by outcome, it sees one.','三种做法到达同一个终态。近且无阻时推最省；墙一升高推不了，就变成拿起再放下；很远时，抛更划算。按动词标注，数据里是三个任务；按结果标注，只有一个。'],
+f:[['Define an action by the before and after of the object, and leave the method open.','用物体的前后状态定义动作，把方法留作开放。'],
+['The change is the invariant. The movement is one solution to it.','变化是不变量，动作只是它的一个解。'],
+['Vision research already studies object state changes in video, and notes that one verb can mean several changes while several verbs can share one.','视觉研究已在视频中研究物体状态变化，并指出一个动词可能对应多种变化，多个动词也可能对应同一种变化。'],
+['Specify outcomes when methods vary by body, tool or situation: robot tasks, software agents, teaching.','当方法随身体、工具或情境而变时，就规定结果：机器人任务、软件智能体、教学都适用。'],
+['How should the state be written down so that a camera can check it? And what of hold and test, whose goal is that nothing changes?','状态该怎么写，摄像头才能核对？而 hold 和 test 的目标恰恰是什么都不变，又该怎么办？']],src:['osc','ant']},
+{id:'tree',n:'Merging words',z:'合并词语',full:'How many verbs are there, really?',cn:'到底有多少个动词？',
+lead:['Loosen the meaning of “same” and the dictionary shrinks.','放宽“相同”的标准，词典就变小。'],
+eq:'d(u, v) = <span data-p="tree">Δcontact + Δmotion + ½Δforce + Δchange</span>, &nbsp;merge if d ≤ <span data-p="cut">ε</span>',
+hint:['Drag the dashed line up or down. Hover the names.','上下拖动虚线，移到名字上查看。'],
+law:['Every verb here carries four features. At zero tolerance many already coincide, smooth and smoothen among them. Raise the line and larger families form. There is no single right number of verbs, only a right level for a purpose.','这里每个动词有四个特征。容差为零时，已有不少动词重合，包括 smooth 和 smoothen。线往上抬，就形成更大的家族。动词没有唯一正确的数量，只有适合某个目的的层级。'],
+f:[['A tree built by average linkage over hand-coded features. Words that act alike sit together, even if they are spelled nothing alike.','用人工编码的特征、按平均距离合并得到的树。行为相似的词靠在一起，哪怕拼写完全不同。'],
+['Granularity is a choice. Pick is a moment; install is a small project.','粒度是一种选择：pick 是一瞬间，install 是一个小工程。'],
+['Merging synonyms gives rare labels more data at no recording cost. Merging too far teaches one policy two incompatible motions.','合并同义词，不用再录就能给稀有标签更多数据；合并过头，会让一个策略学两种不相容的动作。'],
+['Keep a hierarchy instead of a flat list, then choose the level per task: coarse for planning, fine for control.','保留层级而不是平铺的列表，再按任务选层：规划用粗的，控制用细的。'],
+['Could the features be learned from hand motion instead of coded by hand, and would the resulting tree still match the words?','这些特征能否从手部运动中学出来，而不靠人工编码？学出来的树还会和词语对得上吗？']],src:['code']},
+{id:'balance',n:'Teaching the tail',z:'教会尾部',full:'Practise what is rare, pay with what is common',cn:'多练少见的，代价由常见的承担',
+lead:['Two averages, one budget. They pull in opposite directions.','同一份预算，两种平均，方向相反。'],
+eq:'<span data-p="q">q<sub>i</sub></span> ∝ f<sub>i</sub><sup>γ</sup>, &nbsp;<span data-p="s">skill<sub>i</sub></span> = N q<sub>i</sub> / (N q<sub>i</sub> + n<sub>0</sub>)',
+hint:['Drag the ring at the right end up to give rare verbs more practice.','把右端的圆环往上拖，让少见动词多练。'],
+law:['Total practice is fixed. Flatten it and rare verbs climb while common ones sink a little, so the average over verbs rises as the average over uses falls. This toy assumes that amount of practice is all that matters. Real robots are less simple: see the AI link.','练习总量固定。把它摊平，少见动词上升、常见动词略降，于是“按动词平均”上升，“按使用次数平均”下降。这个玩具模型假设只有练习量重要，真实机器人没这么简单，见“与 AI 的联系”。'],
+f:[['Resampling changes how often each verb is shown in training without recording anything new.','重采样改变每个动词在训练中出现的频率，不需要新录数据。'],
+['Fairness between skills and performance in use are different goals. A sampling exponent is a choice between them.','技能之间的公平与实际使用的表现是两个目标，采样指数就是在两者之间做选择。'],
+['The evidence is split. One study found plain re-sampling did not rescue tail tasks, because scarcity harms spatial reasoning. Another reports gains from sampling by temperature.','证据并不一致：一项研究发现普通重采样救不了尾部任务，因为数据稀缺损害了空间推理；另一项报告按温度采样有提升。'],
+['Report both averages, always. The gap between them measures how unequal the system is.','永远同时报告两种平均，两者的差距就是系统的不均衡程度。'],
+['When does re-sampling help? A guess worth testing: when the tail reuses motions from the head, and not when it needs new geometry.','重采样什么时候有用？一个值得检验的猜想：当尾部能复用头部的动作时有用，需要全新的几何关系时没用。']],src:['tail','temp']}
+];
+const MOVES=[['Subtract the background, then compare','先减去背景，再比较','When everything looks similar: datasets, users, writing styles, company strategies.','适用：什么看起来都差不多时，如数据集、用户、文风、公司战略。','Scene fingerprints'],
+['Fix the outcome, free the method','固定结果，放开方法','When bodies, tools or people differ: cross-robot transfer, software agents, assessment.','适用：身体、工具或人不同时，如跨机器人迁移、软件智能体、评估。','Same goal, other verb'],
+['Turn labels into regions','把标签变成区域','When categories have blurry borders: emotion, sentiment, medical grades, gendered language.','适用：类别边界模糊时，如情绪、情感极性、医学分级、语言中的性别表达。','Anatomy of an action'],
+['Report two averages','同时报告两种平均','When a few cases dominate: languages, users, rare diseases, minority groups.','适用：少数情形占主导时，如语种、用户、罕见病、少数群体。','Teaching the tail'],
+['Keep a tree, not a list','保留树，而不是列表','When nobody agrees on granularity: skills, topics, job titles, bug reports.','适用：对粒度没有共识时，如技能、主题、职位、缺陷报告。','Merging words'],
+['Intersect across contexts','跨情境取交集','When you need the base of a curriculum or a pretrained model.','适用：要确定课程或预训练模型的底座时。','Shared core']];
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0,shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`,pct=v=>Math.round(v*100)+'%';
+
+/* counts */
+const BY=Object.fromEntries(VERBS.map(v=>[v.id,v])),LIST={},TOT={};
+for(const s in RAW){const a=RAW[s].split(' ');LIST[s]=[];for(let i=0;i<a.length;i+=2){const n=+a[i+1];LIST[s].push([a[i],n]);BY[a[i]].n[s]=n;BY[a[i]].tot+=n}TOT[s]=LIST[s].reduce((q,v)=>q+v[1],0)}
+const NS=v=>Object.keys(v.n).length,COUNTED=VERBS.filter(v=>v.tot),CORE=VERBS.filter(v=>NS(v)==6),isC=id=>NS(BY[id])==6,ALL=COUNTED.reduce((a,v)=>a+v.tot,0);
+const DUR=v=>4.2+(v.id.length%4)*.5;
+const dist=(a,b)=>(a.c!=b.c)+(a.m!=b.m)+Math.abs(a.f-b.f)/2+(a.x!=b.x);
+let cur='pick';const enter=(id,go=1)=>{cur=id;drawOne();if(go)$('#one').scrollIntoView({behavior:still?'auto':'smooth'})};let drawOne=()=>{};
+const goto=id=>document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'});
+
+/* ---------- figures ---------- */
+const PLAY={
+wheel(w,h,r){const cx=w/2,cy=h/2,sm=w<700,rx=sm?w/2-72:Math.min(w*.36,h*.95),ry=h/2-(sm?72:88),N=4000,pos=[];let L=0,p=[rx,0];const len=[0];
+ for(let i=1;i<=N;i++){const a=i/N*TAU,q=[Math.cos(a)*rx,Math.sin(a)*ry];L+=hy(q[0]-p[0],q[1]-p[1]);len.push(L);p=q}
+ const ang=u=>{u=((u%1)+1)%1*L;let a=0,b=N;while(b-a>1){const m=a+b>>1;len[m]<u?a=m:b=m}return b/N*TAU};
+ const O=SC.map(s=>s[0]),sa={};O.forEach((s,i)=>sa[s]=i/6*TAU);
+ const V=COUNTED.filter(v=>!isC(v.id)).map(v=>{let x=0,y=0;for(const s in v.n){const k=Math.log(v.n[s]);x+=Math.cos(sa[s])*k;y+=Math.sin(sa[s])*k}return{v,a:(Math.atan2(y,x)+TAU+.5)%TAU,f:r()*9,x:0,y:0}}).sort((a,b)=>a.a-b.a);
+ V.forEach((q,i)=>q.u=(i+.5)/V.length);
+ const S=O.map(s=>{const m=V.filter(q=>q.v.n[s]&&NS(q.v)==1);let x=0,y=0;m.forEach(q=>{x+=Math.cos(q.u*TAU);y+=Math.sin(q.u*TAU)});return{s,u:Math.atan2(y,x)/TAU,x:0,y:0}}),K=CORE.map((v,i)=>({v,i,x:0,y:0}));
+ let rot=r(),vr=0,hot=null,mt=[0,0];const by=Object.fromEntries(S.map(s=>[s.s,s]));
+ const lit=(v,s)=>!hot||(hot.s?v&&v.n[hot.s]&&(!s||s==hot.s):hot.v==v);
+ const place=t=>{V.forEach(q=>{q.t=ang(q.u+rot);const b=1+.006*Math.sin(t*.8+q.f);q.x=cx+Math.cos(q.t)*rx*b;q.y=cy+Math.sin(q.t)*ry*b});S.forEach(q=>{const a=ang(q.u+rot);q.x=cx+Math.cos(a)*rx*.56;q.y=cy+Math.sin(a)*ry*.58});K.forEach(q=>{const a=q.i/5*TAU-Math.PI/2+.12*Math.sin(t*.3);q.x=cx+Math.cos(a)*rx*(sm?.24:.17);q.y=cy+Math.sin(a)*ry*.23})};place(0);
+ const bez=(c,a,b,k,al,wd,t,f)=>{const ax=cx+(b.x-cx)*k,ay=cy+(b.y-cy)*k,bx=mix(b.x,a.x,.32),by2=mix(b.y,a.y,.32),P=s=>{const i=1-s;return[i*i*i*a.x+3*i*i*s*ax+3*i*s*s*bx+s*s*s*b.x,i*i*i*a.y+3*i*i*s*ay+3*i*s*s*by2+s*s*s*b.y]};const o=[];for(let i=0;i<=22;i++)o.push(P(i/22));c.P(o,al,wd);if(!still&&al>.12){const q=P((t*.11+f)%1);c.C(q[0],q[1],1.5,Math.min(.9,al*2.2),1)}};
+ return{nofreeze:1,draw(c,t,g,fz,dt){rot+=vr*dt+(hot?0:.0022*dt);vr*=.97;place(t);
+  S.forEach(s=>K.forEach(k=>{const on=lit(k.v,s.s);bez(c,k,s,.5,hot?(on?.75:.03):.2,.4+Math.log10(k.v.n[s.s])*.22,t,k.i*.17+s.u)}));
+  V.forEach(q=>{for(const s in q.v.n){const on=lit(q.v,s);bez(c,by[s],q,.72,hot?(on?.8:.03):.24,.3+(Math.log10(q.v.n[s])-2)*.7,t,q.f)}});
+  V.forEach(q=>{const on=lit(q.v),b=Math.atan2(Math.sin(q.t)/ry,Math.cos(q.t)/rx),left=Math.cos(b)<0;c.C(q.x,q.y,2.2,on?.9:.12,1);c.T(q.v.id,q.x+Math.cos(b)*9,q.y+Math.sin(b)*9,on?1:.13,left?'right':'left',{r:left?b+Math.PI:b,s:sm?11:hot&&hot.v==q.v?17:15,mid:1})});
+  S.forEach(s=>{const on=!hot||hot.s==s.s||hot.v&&hot.v.n[s.s];c.C(s.x,s.y,4,on?1:.15,1);c.T(s.s,s.x,s.y-10,on?1:.15,'center',{f:'Yanone Kaffeesatz',s:sm?17:24})});
+  K.forEach(k=>c.T(k.v.id,k.x,k.y+5,lit(k.v)?1:.13,'center',{s:sm?14:18,b:1}));
+  if(hot&&hot.v&&w>900)c.raw(x=>{const s=1.15,X=hot.x>cx?14:w-250;x.translate(X,4);x.scale(s,s);DRAW.paint(x,hot.v.id,(t/DUR(hot.v))%1)});},
+ hs:()=>[],free:1,drag(id,x,y,dx,dy){const a=Math.atan2((y-cy)/ry,(x-cx)/rx),b=Math.atan2((y-dy-cy)/ry,(x-dx-cx)/rx);let d=(a-b)/TAU;d-=Math.round(d);rot+=d;vr=cl(d*18,-.35,.35)},
+ near(x,y){let b=null,m=22;for(const q of V){const e=Math.atan2(Math.sin(q.t)/ry,Math.cos(q.t)/rx),u=(x-q.x)*Math.cos(e)+(y-q.y)*Math.sin(e),z=Math.abs(-(x-q.x)*Math.sin(e)+(y-q.y)*Math.cos(e)),d=(u>-8&&u<72)?z:99;if(d<m&&d<13){m=d;b=q}}for(const q of S){const d=hy(x-q.x,(y-q.y+14)*1.4);if(d<34)b=q}for(const q of K){const d=hy(x-q.x,(y-q.y)*1.5);if(d<28)b=q}return b},
+ hover(x,y,F){const q=x==null?null:this.near(x,y),k=q&&(q.v?q.v.id:q.s);if(k==this.k)return!!q;this.k=k;hot=q?{v:q.v,s:q.s,x:q.x}:null;
+  if(!q)F.say(0);else if(q.v){const s=Object.keys(q.v.n);F.cap.innerHTML=bi(`${q.v.id}: ${q.v.en} ${s.length==6?'Found in all six scenes.':'Top 20 in '+s.join(', ')+'.'}`,`${q.v.zh}：${q.v.cn}`)}
+  else{const l=LIST[q.s].filter(a=>!isC(a[0])).slice(0,3).map(a=>a[0]),c=CORE.reduce((a,v)=>a+v.n[q.s],0)/TOT[q.s];F.cap.innerHTML=bi(`${q.s}: the five shared verbs make up ${pct(c)}. After them come ${l.join(', ')}.`,`${SC.find(s=>s[0]==q.s)[1]}：五个共享动词占 ${pct(c)}，其次是 ${l.join('、')}。`)}return!!q},
+ click(x,y){const q=this.near(x,y);if(!q)return 0;q.v?enter(q.v.id):goto('scenes');return 1},key(d){vr+=d*.08}}},
+one(w,h,r){let u=r()*.3,own=0;const n=w<500?5:7,sh=h*.17,s=Math.min((w-20)/200,(h-sh-24)/162),ox=(w-200*s)/2,oy=Math.max(0,(h-sh-24-160*s)/2),cw=w/n,k=Math.min(cw*.9/200,(sh-10)/160);
+ return{draw(c,t,g,fz,dt){const v=BY[cur];if(!own&&!still)u=(u+dt/DUR(v))%1;if(still&&!own)u=.5;c.raw(x=>{x.save();x.translate(ox,oy);x.scale(s,s);DRAW.paint(x,cur,cl(u,.001,.999),Math.min(1,1.25/s));x.restore();for(let i=0;i<n;i++){x.save();x.translate(i*cw+(cw-200*k)/2,h-sh);x.scale(k,k);DRAW.paint(x,cur,.07+.86*i/(n-1));x.restore()}});
+  c.L(0,h-sh-8,w,h-sh-8,.16);c.C(cl(u*w,7,w-7),h-sh-8,6,1,1);c.C(cl(u*w,7,w-7),h-sh-8,11,.35,0)},
+ hs:()=>[{x:u*w,y:h-sh-8,id:'u'}],free:1,drag(id,x,y,dx){own=1;u=cl(id=='u'?x/w:u+dx/w*1.1,.001,.999)},release(){own=0},click(x,y){if(y>h-sh-20){u=cl(x/w,.001,.999);own=1;setTimeout(()=>own=0,1400);return 1}return 0},part:()=>null}},
+tail(w,h,r){let si=r()*6|0,lam=0,k=5,dom=SC[si][0],now=null;const L=52,R=w-8,top=46,bot=h-92,cw=(R-L)/20;
+ const y=n=>{const M=LIST[dom][0][1]*1.05,a=Math.log(n/100)/Math.log(M/100),b=n/M;return bot-(bot-top)*cl(mix(a,b,lam),0,1.02)};
+ return{draw(c,t){const D=LIST[dom];now=now||D.map(()=>bot);let o=0;SC.forEach((s,i)=>{const x=mix(L,R,(i+.5)/6);c.T(w<500?s[0].slice(0,5):s[0],x,16,i==si?1:.55,'center',{f:'Yanone Kaffeesatz',s:w<500?16:20});if(i==si)c.L(x-18,22,x+18,22,.8)});
+  c.p('scale');let ly=1e9;for(const g of[100,300,1000,3000,10000,30000])if(g<D[0][1]*1.05){const Y=y(g);c.L(L,Y,R,Y,.1);if(ly-Y>15){c.T(g.toLocaleString('en'),L-8,Y+4,.65,'right',{s:12});ly=Y}}
+  D.forEach((d,i)=>{now[i]+=(y(d[1])-now[i])*.14;const x=L+cw*(i+.5),on=i<k;c.p('cut');const b=cw*.3;c.P([[x-b,bot],[x-b,now[i]],[x+b,now[i]],[x+b,bot]],on?.95:.35,on?1.6:.9);for(let j=1;j<4;j++){const X=x-b+b*2*j/4;if(on)c.L(X,bot,X,now[i]+2,.22,.7)}
+   if(on)o+=d[1];const drip=(t*.25+i*.137)%1;c.C(x,mix(now[i],bot,drip),1.3,.55*(1-drip),1);c.T(d[0],x+4,bot+12,on?1:.62,'right',{r:-1,s:w<500?11:14})});
+  c.p('cut');c.L(L,bot,R,bot,.5);const X=L+cw*k;c.L(X,top,X,h-24,.45,.8,[3,5]);c.C(X,h-16,8,.9,3);c.T(`first ${k}: ${pct(o/TOT[dom])} of the count`,X+(X>w*.6?-16:16),h-11,1,X>w*.6?'right':'left');
+  c.p('scale');const Z=mix(top,bot,lam);c.L(12,top,12,bot,.2);c.C(12,Z,8,.95,3);c.T(lam<.5?'log':'linear',4,Z+(lam<.5?-16:26),.9)},
+ hs:()=>[{x:12,y:mix(top,bot,lam),id:'l',p:'scale'},{x:L+cw*k,y:h-16,id:'k',p:'cut'}],drag(id,x,Y){if(id=='l')lam=cl((Y-top)/(bot-top));else k=cl(Math.round((x-L)/cw),1,20)},click(x,Y){if(Y>30)return 0;si=cl((x-L)/(R-L)*6|0,0,5);dom=SC[si][0];return 1},part:(x)=>x<L?'scale':'cut'}},
+core(w,h,r){let O=shuf([0,1,2,3,4,5]),hv=null,dr=null;const sm=w<560,X=i=>w*(i+.5)/6,px=O.map((_,i)=>X(i)),fs=sm?10:14,row=(h-44)/20,Y=j=>50+row*j,cv=document.createElement('canvas').getContext('2d');cv.font=`${fs}px Lora,Georgia,serif`;const W=Object.fromEntries(COUNTED.map(v=>[v.id,cv.measureText(v.id).width/2+4]));
+ const xo=()=>{const a=[];O.forEach((d,i)=>a[d]=px[i]);return a};
+ return{draw(c,t){O.forEach((d,i)=>{if(dr!=d)px[i]+=(X(i)-px[i])*.14});
+  for(let i=0;i<5;i++){const A=LIST[SC[O[i]][0]],B=LIST[SC[O[i+1]][0]];A.forEach((a,j)=>{const q=B.findIndex(b=>b[0]==a[0]);if(q<0)return;const cr=isC(a[0]),on=hv==a[0],x0=px[i]+W[a[0]],x1=px[i+1]-W[a[0]];c.p(cr?'core':'');const P=[];for(let s=0;s<=16;s++){const u=s/16,z=u*u*(3-2*u);P.push([mix(x0,x1,u),mix(Y(j),Y(q),z)+Math.sin(u*Math.PI)*Math.sin(t*.9+j)*1.6])}c.P(P,hv?(on?1:.07):cr?.9:.24,on?2:cr?1.5:.8);if(cr&&!hv){const u=(t*.16+j*.21)%1,z=u*u*(3-2*u);c.C(mix(x0,x1,u),mix(Y(j),Y(q),z),2,.9,1)}})}
+  O.forEach((d,i)=>{c.p('');c.T(sm?SC[d][0].slice(0,6):SC[d][0],px[i],20,1,'center',{f:'Yanone Kaffeesatz',s:sm?16:22});c.L(px[i]-16,28,px[i]+16,28,dr==d?1:.3);LIST[SC[d][0]].forEach((a,j)=>{const cr=isC(a[0]);c.p(cr?'core':'');c.T(a[0],px[i],Y(j)+4,hv?(hv==a[0]?1:.18):cr?1:.6,'center',{s:fs,b:cr})})})},
+ hs:()=>O.map((d,i)=>({x:px[i],y:18,id:d,rad:30})),drag(id,x){dr=id;let i=O.indexOf(id);px[i]=cl(x,20,w-20);for(const s of[-1,1]){const j=i+s;if(j>=0&&j<6&&(px[i]-X(j))*s>-w/14){[O[i],O[j]]=[O[j],O[i]];[px[i],px[j]]=[px[j],px[i]];i=j}}},release(){dr=null},
+ at(x,y){const i=px.findIndex(p=>Math.abs(p-x)<w/14),j=Math.round((y-50)/row);return i<0||j<0||j>19?null:LIST[SC[O[i]][0]][j][0]},hover(x,y){hv=x==null?null:this.at(x,y);return!!hv},part:()=>null}},
+scenes(w,h,r){let c0=[w/2,h/2],z=1,k=[...c0],own=0;const R=Math.min(w,h)*.42,U=COUNTED,n=6,ix=SC.map(s=>s[0]);
+ const sim=(a,b)=>{let d=0,x=0,y=0;for(const v of U){const m=isC(v.id)?z:1,p=(v.n[a]||0)*m,q=(v.n[b]||0)*m;d+=p*q;x+=p*p;y+=q*q}return d/Math.sqrt(x*y)};
+ const sig=ix.map(s=>LIST[s].filter(a=>!isC(a[0])).slice(0,3).map(a=>a[0]).join(', '));let p=ix.map((_,i)=>[w/2+Math.cos(i/6*TAU+r()*.4)*R*.6,h/2+Math.sin(i/6*TAU+r()*.4)*R*.5]);
+ return{draw(c,t){const M=[],st=Math.min(w*.62,h*.86);let av=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const s=sim(ix[i],ix[j]);av+=s/15;M.push([i,j,s])}
+  for(let q=0;q<4;q++)for(const[i,j,s]of M){const d=(w<500?74:128)+(1-s)*st*.5,x=p[j][0]-p[i][0],y=p[j][1]-p[i][1],D=hy(x,y)||1,f=(D-d)/D*.035;p[i][0]+=x*f;p[i][1]+=y*f;p[j][0]-=x*f;p[j][1]-=y*f}
+  const m=[0,1].map(j=>p.reduce((a,q)=>a+q[j],0)/n);p.forEach((q,i)=>{const ex=q[0]-w/2,ey=q[1]-h/2,E=hy(ex,ey)||1;if(E<62){q[0]+=ex/E*(62-E)*.5;q[1]+=ey/E*(62-E)*.5}q[0]+=(w/2-m[0])*.05;q[1]+=(h/2-m[1])*.05;q[0]=cl(q[0],50,w-50);q[1]=cl(q[1],34,h-60)});
+  c.p('own');M.forEach(([i,j,s])=>c.L(...p[i],...p[j],.05+.75*s*s,.4+s*2.6));
+  c.p('z');p.forEach(q=>c.L(...k,...q,.35*z,.8,[2,4]));c.L(w/2,h/2,...k,.5,1);c.C(w/2,h/2,R,.12,0);c.C(...k,13+Math.sin(t*2),1,1);
+  c.p('own');p.forEach((q,i)=>{c.C(q[0],q[1],5,1,1);c.T(ix[i],q[0],q[1]-12,1,'center',{f:'Yanone Kaffeesatz',s:w<500?18:24});const a=1-z;if(a>.15)c.T(sig[i],q[0],q[1]+21,a,'center',{s:13})});
+  c.p('');c.T('average similarity '+av.toFixed(2),4,h-10,1,'left',{s:16});c.T(z<.02?'shared core removed':'shared core kept '+pct(z),w-4,h-10,1,'right',{s:16})},
+ hs:()=>[{x:k[0],y:k[1],id:'k',p:'z'}],drag(id,x,y){k=[cl(x,16,w-16),cl(y,16,h-34)];z=1-cl((hy(k[0]-w/2,k[1]-h/2)-12)/(R-12))},part:(x,y)=>hy(x-k[0],y-k[1])<40?'z':'own'}},
+anatomy(w,h,r){const n=260,H=new Float32Array(n),y0=h*.6,dep=h*.3,LB=Math.min(150,h*.3),X=i=>w*(.02+.96*i/(n-1)),I=x=>Math.round((x/w-.02)/.96*(n-1));let tip=[w*.2,y0-4],an=.42,own=0,ph=r()*6,name='',log=[],vx=0,chips=[],lx=tip[0];
+ const bump=()=>{for(let i=0;i<n;i++)H[i]=5+4*Math.sin(i*.31+ph)+3*Math.sin(i*.83+ph*2)};bump();
+ const read=()=>{const s=(tip[1]-y0+H[cl(I(tip[0]),0,n-1)])/dep,A=an/(Math.PI/2);return tip[1]<y0-16?'move':(tip[1]-y0)/dep<.16?(A<.4?'smooth':'scrape'):Math.abs(vx)<.35?'press':A>.62?'cut':'press'};
+ const work=()=>{const i0=I(tip[0]),wd=Math.max(2,Math.round(Math.cos(an)*LB/(w*.96)*(n-1))),lv=y0-tip[1];if(tip[1]<y0-16)return;const D=(tip[1]-y0)/dep;
+  if(D<.16){if(an/(Math.PI/2)<.4){for(let i=Math.max(1,i0-wd);i<=Math.min(n-2,i0);i++)H[i]+=((H[i-1]+H[i+1]+H[Math.max(0,i-9)]+H[Math.min(n-1,i+9)])/4-H[i])*.35}
+   else for(let i=i0-1;i<=i0+2;i++)if(i>=0&&i<n&&H[i]>lv-1){if(H[i]-lv>1.5&&chips.length<60)chips.push([X(i),y0-H[i],vx*.4+Math.random()*2,-2-Math.random()*2.5,1]);H[i]=lv-1}}
+  else if(an/(Math.PI/2)>.62){for(let i=i0-1;i<=i0+1;i++)if(i>=0&&i<n)H[i]=Math.min(H[i],lv)}
+  else{for(let i=i0-wd;i<=i0+2;i++)if(i>=0&&i<n){const q=lv+Math.max(0,(i0-i))*Math.tan(an)*w*.96/(n-1);if(H[i]>q){const e=H[i]-q;H[i]=q;for(let o=1;o<=26;o++)for(const j of[i0-wd-o,i0+3+o])if(j>=0&&j<n&&H[j]<30)H[j]+=e*.022*Math.sin(o/27*Math.PI)}}}};
+ return{draw(c,t,g,fz){if(!fz){if(!own&&!still){const q=t*.35+ph;tip=[w*(.5+.4*Math.sin(q)),y0-5+Math.sin(q*3)*3];an=.42+.5*(.5+.5*Math.sin(q*.5))}vx=vx*.8+(tip[0]-lx)*.2;lx=tip[0];work();const b=read();if(b!=name){name=b;log.push(b);if(log.length>5)log.shift()}for(let i=0;i<n;i++)H[i]+=(0)*0}
+  c.p('x');const P=[];for(let i=0;i<n;i+=1)P.push([X(i),y0-H[i]]);c.P(P,1,1.6);for(let i=4;i<n;i+=7){const a=y0-H[i];for(let j=0;j<5;j++)c.C(X(i)+(j%2)*7,Math.max(a+8,y0+12+j*dep*.2),.9,.4,1)}c.L(X(0),y0+dep*1.1,X(n-1),y0+dep*1.1,.25);
+  chips=chips.filter(q=>q[4]>0);chips.forEach(q=>{q[0]+=q[2];q[1]+=q[3];q[3]+=.22;q[4]-=.02;c.C(q[0],q[1],1.8,q[4],1)});
+  c.p('a');const e=[tip[0]-Math.cos(an)*LB,tip[1]-Math.sin(an)*LB],nx=-Math.sin(an)*4,ny=Math.cos(an)*4;c.P([tip,[e[0]+nx,e[1]+ny],[e[0]-nx,e[1]-ny],tip],1,1.4);c.C(...e,9,.95,3);const ar=[];for(let i=0;i<=16;i++){const a=Math.PI+an*i/16;ar.push([tip[0]+Math.cos(a)*34,tip[1]+Math.sin(a)*34])}c.P(ar,.5,1);
+  c.p('d');c.C(...tip,4,1,1);c.p('m');if(Math.abs(vx)>.4){const s=Math.sign(vx),q=cl(Math.abs(vx)*7,12,70);c.L(tip[0]+s*14,tip[1]-22,tip[0]+s*(14+q),tip[1]-22,.6);c.L(tip[0]+s*(8+q),tip[1]-26,tip[0]+s*(14+q),tip[1]-22,.6);c.L(tip[0]+s*(8+q),tip[1]-18,tip[0]+s*(14+q),tip[1]-22,.6)}
+  c.p('');c.T(name,4,40,1,'left',{f:'Yanone Kaffeesatz',s:46});c.T(log.slice(0,-1).join(' › '),6,62,.6,'left',{s:14});
+  const mw=Math.min(190,w*.4),mh=mw*.62,mx=w-mw-6,my=26,Y=[0,.3,.46,1];c.p('d');c.R2(mx,my,mw,mh,.5);c.L(mx,my+mh*Y[1],mx+mw,my+mh*Y[1],.4);c.L(mx,my+mh*Y[2],mx+mw,my+mh*Y[2],.4);c.L(mx+mw*.4,my+mh*Y[1],mx+mw*.4,my+mh*Y[2],.4);c.L(mx+mw*.62,my+mh*Y[2],mx+mw*.62,my+mh,.4);
+  const l=(s,a,b)=>c.T(s,mx+mw*a,my+mh*b,name==s?1:.55,'center',{s:12});l('move',.5,.19);l('smooth',.2,.42);l('scrape',.7,.42);l('press',.31,.76);l('cut',.81,.76);
+  const D=(tip[1]-y0)/dep,qy=tip[1]<y0-16?cl(.3+(tip[1]-y0+16)/(y0*.8)*.3,.02,.29):D<.16?mix(.31,.45,cl((D+16/dep)/(.16+16/dep))):mix(.47,.98,cl((D-.16)/.84));c.C(mx+mw*cl(an/(Math.PI/2),.02,.98),my+mh*qy,5,1,1);c.p('a');c.T('tilt',mx+mw,my+mh+16,.7,'right',{s:13});c.p('d');c.T('depth',mx,my+mh+16,.7,'left',{s:13})},
+ hs:()=>[{x:tip[0]-Math.cos(an)*LB,y:tip[1]-Math.sin(an)*LB,id:'e',p:'a',rad:24},{x:tip[0]-Math.cos(an)*LB*.4,y:tip[1]-Math.sin(an)*LB*.4,id:'t',p:'d',rad:52}],drag(id,x,y,dx,dy){own=1;if(id=='e')an=cl(Math.atan2(tip[1]-y,tip[0]-x),.12,1.52);else tip=[cl(tip[0]+dx,w*.06,w*.95),cl(tip[1]+dy,LB*.4+20,y0+dep)]},part:(x,y)=>y>y0+14?'x':null}},
+goal(w,h,r){const g=h*.62,s=Math.min(46,w*.07),a=w*.1,uu=(w*.82)/8.6;let b=a+uu*(2+r()*1.6),wl=0,u=0,last='',own=0,note=0;const wx=()=>(a+b)/2;
+ const cost=()=>{const d=Math.abs(b-a)/uu,H=wl/(h*.12);return{push:wl>3?Infinity:d*1,'pick and place':2.2+.35*d+1*H,toss:4.2+.05*d+.2*H}};
+ const path=(k,q)=>{const e=q*q*(3-2*q);if(k=='push')return[mix(a,b,e),g];const top=g-Math.max(wl+s*1.9,h*.16);if(k=='toss'){const p=Math.max(g-top,h*.3)*1.12;return[mix(a,b,q),g-4*p*q*(1-q)]}const m=.24,n=.76;return q<m?[a,mix(g,top,(q/m)**2*(3-2*q/m))]:q>n?[b,mix(top,g,((q-n)/(1-n))**2*(3-2*(q-n)/(1-n)))]:[mix(a,b,((q-m)/(n-m))**2*(3-2*(q-m)/(n-m))),top]};
+ return{draw(c,t,gr,fz,dt){const C=cost(),K=Object.keys(C),k=K.reduce((x,y)=>C[y]<C[x]?y:x);if(k!=last){last=k;u=0;note=1}note=Math.max(0,note-dt*.7);if(!fz)u=still?.6:(u+dt*.3)%1.35;
+  c.p('');c.L(w*.03,g,w*.97,g,.35);
+  c.p('v');K.forEach(n=>{if(C[n]<Infinity){const P=[];for(let i=0;i<=50;i++){const q=path(n,i/50);P.push([q[0],q[1]-s/2])}c.P(P,n==k?.7:.14,n==k?1.1:.8,n==k?[]:[2,5])}});
+  c.p('');const W=wx();c.R2(W-4,g-wl,8,wl,.9);c.C(W,g-wl-(wl<4?10:0),9,.95,3);
+  c.p('g');c.R2(b-s/2,g-s,s,s,.9,[4,3]);c.T('goal',b,g+22,.9,'center');
+  c.p('v');const q=path(k,cl(u));c.B(q[0]-s/2,q[1]-s,s,s);if(k=='push'&&u<1){c.L(q[0]-s/2-3,q[1]-s*.9,q[0]-s/2-3,q[1]-s*.1,.9,3);c.L(q[0]-s/2-3,q[1]-s*.5,q[0]-s/2-34,q[1]-s*.8,.7,2.4)}if(k=='pick and place'){const o=u<1?0:6,Y=q[1]-s-(u<1?0:cl(u-1)*70);c.L(q[0]-s/2-3-o,Y,q[0]-s/2-3-o,Y+s*.7,.8,3);c.L(q[0]+s/2+3+o,Y,q[0]+s/2+3+o,Y+s*.7,.8,3);c.L(q[0]-s/2-3-o,Y-1,q[0]+s/2+3+o,Y-1,.8,3);c.L(q[0],Y-1,q[0],Y-24,.8,2)}
+  c.T(k,4,40+note*4,1,'left',{f:'Yanone Kaffeesatz',s:46});
+  K.forEach((n,i)=>{const y=h*.78+i*(h*.075),v=C[n],on=n==k;c.T(n,Math.min(130,w*.33),y+5,on?1:.6,'right');const x0=Math.min(130,w*.33)+14;if(v==Infinity)c.T('blocked by the wall',x0,y+5,.6);else{const L=Math.min(w-x0-60,v*(w-x0-70)/11);c.L(x0,y,x0+L,y,on?1:.4,on?3:1);c.T(v.toFixed(1),x0+L+8,y+5,on?1:.6)}})},
+ hs:()=>[{x:b,y:g-s/2,id:'b',p:'g',rad:s},{x:wx(),y:g-wl-(wl<4?10:0),id:'w',rad:24}],drag(id,x,y){if(id=='b'){b=cl(x,a+uu*1.3,w*.95)}else wl=cl(g-y,0,h*.36);u=Math.min(u,.95)},part:(x,y)=>y>h*.72?'v':null}},
+tree(w,h,r){const sm=w<560,top=22,bot=h-(sm?74:92);let N=VERBS.map(v=>({h:0,m:[v],k:[]}));const all=[];
+ const dd=(a,b)=>{let s=0;for(const p of a.m)for(const q of b.m)s+=dist(p,q);return s/a.m.length/b.m.length};
+ while(N.length>1){let b=9e9,p=0,q=0;for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const d=dd(N[i],N[j]);if(d<b-1e-9){b=d;p=i;q=j}}const n={h:Math.max(b,N[p].h,N[q].h),m:[...N[p].m,...N[q].m],k:Math.random()<.5?[N[p],N[q]]:[N[q],N[p]]};all.push(n);N=N.filter((_,i)=>i!=p&&i!=q);N.push(n)}
+ const root=N[0],lf=[];(function f(n){if(!n.k.length){n.x=mix(10,w-12,(lf.length+.5)/64);lf.push(n)}else{n.k.forEach(f);n.x=(n.k[0].x+n.k[1].x)/2}})(root);const Mx=root.h*1.04,Y=v=>bot-(bot-top)*v/Mx;let cut=.55+r()*.6,hv=null;
+ const groups=()=>{const g=[];(function f(n){if(n.h<=cut+1e-9)g.push(n);else n.k.forEach(f)})(root);return g};
+ return{draw(c,t){const G=groups(),of=new Map();G.forEach((g,i)=>g.m.forEach(v=>of.set(v.id,i)));c.p('tree');(function f(n,on){if(!n.k.length)return;const i=n.h<=cut+1e-9;const hot=hv&&n.m.includes(BY[hv]);const al=i?.95:hot?.6:.2;const [a,b]=n.k,wv=still?0:Math.sin(t*.8+n.x*.02)*1.2*(n.h/Mx),y=Y(n.h)+wv;const arc=(k)=>{const y1=Y(k.h);const P=[];for(let s=0;s<=10;s++){const u=s/10;P.push([mix(n.x,k.x,Math.sin(u*Math.PI/2)),mix(y,y1,1-Math.cos(u*Math.PI/2))])}c.P(P,al,i?1.4:.8)};arc(a);arc(b);f(a);f(b)})(root);
+  c.p('cut');c.L(0,Y(cut),w,Y(cut),.8,1,[6,5]);c.C(w-14,Y(cut),9,.95,3);
+  const hg=hv?of.get(hv):-1;let lx=-99;c.p('tree');lf.forEach(l=>{const v=l.m[0],g=of.get(v.id),big=G[g].m.reduce((a,b)=>b.tot>a.tot?b:a)==v;if(sm){if(!big||l.x-lx<13)return;lx=l.x}c.T(v.id,l.x+4,bot+10,hv?(g==hg?1:.18):big?1:.55,'right',{r:-Math.PI/2+.001,s:sm?12:Math.min(14,(w-22)/64*1.0+1),b:big,v:1})});
+  c.p('cut');const y=cl(Y(cut)-12,top+6,bot-20);c.T(`ε = ${cut.toFixed(2)}: ${G.length} kinds of action`,4,y,1,'left',{s:16});if(hv&&!sm){const m=G[hg].m.filter(v=>v.id!=hv).map(v=>v.id);c.T(m.length?`${hv} merges with ${m.slice(0,6).join(', ')}${m.length>6?' and '+(m.length-6)+' more':''}`:`${hv} stands alone`,4,Math.max(top+4,y-20),.9,'left',{s:14})}},
+ hs:()=>[{x:w-14,y:Y(cut),id:'c',p:'cut'}],free:1,drag(id,x,y,dx,dy){if(id=='c'||1)cut=cl(cut-dy/(bot-top)*Mx,0,root.h)},hover(x,y){hv=x!=null&&y>bot-6?VERBS.find(v=>v==lf[cl(Math.round((x-10)/(w-22)*64-.5),0,63)].m[0]).id:null;return!!hv},click(x,y){if(hv){enter(hv);return 1}return 0},part:()=>null}},
+balance(w,h,r){const V=[...COUNTED].sort((a,b)=>b.tot-a.tot),n=V.length,f=V.map(v=>v.tot/ALL),L=20,R=w-26,X=i=>mix(L,R,i/(n-1)),t1=h*.06,b1=h*.42,t2=h*.52,b2=h*.86,B=ALL,n0=2200;let ga=1,sh=1;
+ const q=g=>{const a=f.map(v=>v**g),s=a.reduce((x,y)=>x+y,0);return a.map(v=>v/s)},Y=v=>mix(b1,t1,cl(Math.log(v/f[n-1]/.5)/Math.log(f[0]/f[n-1]/.5*1.05))),S=v=>mix(b2,t2,v);
+ return{draw(c,t){sh+=(ga-sh)*.12;const Q=q(sh),K=Q.map(v=>v*B/(v*B+n0)),K0=f.map(v=>v*B/(v*B+n0));
+  c.p('q');c.L(L,b1,R,b1,.3);c.P(f.map((v,i)=>[X(i),Y(v)]),.35,1,[3,4]);c.P(Q.map((v,i)=>[X(i),Y(v)]),1,1.6);Q.forEach((v,i)=>{c.L(X(i),b1,X(i),Y(v),.22,.8);const p=(t*(.12+v*3)+i*.37)%1;c.C(X(i),mix(Y(v),b1,p),1.4,.7*(1-p),1)});c.C(X(n-1),Y(Q[n-1]),9,1,3);c.T('practice given to each verb',R,t1+4,.8,'right');
+  c.p('s');c.L(L,b2,R,b2,.3);c.P(K0.map((v,i)=>[X(i),S(v)]),.35,1,[3,4]);c.P(K.map((v,i)=>[X(i),S(v)]),1,1.6);K.forEach((v,i)=>c.C(X(i),S(v),2.4,.9,1));c.T('skill reached',R,t2-6,.8,'right');
+  [0,5,12,22,34,46,n-1].forEach((i,j)=>{if(w>520||j%2==0)c.T(V[i].id,X(i),b2+18,.75,i==n-1?'right':i?'center':'left',{s:13})});
+  const u=K.reduce((a,v,i)=>a+v*f[i],0),e=K.reduce((a,v)=>a+v,0)/n;c.p('');const y=h-8,z=w<520?14:17;c.T(`average over uses ${pct(u)}`,L,y,1,'left',{s:z});c.T(`average over verbs ${pct(e)}`,R,y,1,'right',{s:z});if(w>520)c.T(`γ = ${sh.toFixed(2)}`,w/2,y,.8,'center',{s:15})},
+ hs:()=>[{x:X(n-1),y:Y(q(sh)[n-1]),id:'g',p:'q'}],free:1,drag(id,x,y,dx,dy){ga=cl(ga+dy/(h*.3),0,1);sh=ga},part:(x,y)=>y<h*.46?'q':y<h*.9?'s':null}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:Math.random()*20,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[e.length-1].isIntersecting;if(this.on){this.last=0;this.kick()}},{threshold:.12});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0],tm=0;
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!=null&&mv>3){if(this.fz)this.fz=0,this.say(0);clearTimeout(this.ht);this.focus(null);this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y),hv=this.pl.hover&&this.pl.hover(x,y,this);cv.style.cursor=q?'grab':hv?'pointer':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part?this.pl.part(x,y):null),q?120:700);if(this.foc&&!q)this.focus(null);this.kick()}});
+  const end=()=>{clearTimeout(this.ht);this.focus(null);this.down=null;d=null;if(this.pl.release)this.pl.release()};
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3){const p=this.down;if(this.pl.hover)this.pl.hover(...p,this);if(!(this.pl.click&&this.pl.click(...p))&&!this.pl.nofreeze){this.fz=!this.fz;this.say(this.fz)}this.kick()}end()});cv.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null);if(this.pl&&this.pl.hover)this.pl.hover(null,null,this);this.kick()});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();if(this.pl.key)this.pl.key(Math.sign(k[0]+k[1]));else{const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);clearTimeout(tm);tm=setTimeout(()=>this.pl.release&&this.pl.release(),1500)}this.kick()}else if((e.key==' '||e.key=='Enter')&&!this.pl.nofreeze){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;if(this.eq){this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p))}this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;this.g=still?1:Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint(this.fz?0:dt);if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(dt){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.globalAlpha=1;x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<60&&d>.1){const s=(1-d/60)**2*3;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||!t||t===me.foc?1:.2},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   R2(a,b,p,q,al,d){st(al,1,d);[a,b]=W(a,b);x.strokeRect(a,b,p,q)},
+   B(a,b,p,q){x.save();x.globalAlpha=1;x.fillStyle='#d9d9d9';x.fillRect(a,b,p,q);x.restore();st(1,1.5);x.strokeRect(a,b,p,q)},
+   raw(f){x.save();x.globalAlpha=1;f(x);x.restore();x.strokeStyle=x.fillStyle='#000'},
+   T(s,a,b,al,q,o={}){st(al);const F=o.f?`400 ${o.s||20}px "${o.f}",sans-serif`:`${o.b?'500 ':''}${o.s||14}px Lora,Georgia,serif`;x.font=F;x.textAlign=q||'left';if(o.r!=null){x.save();x.translate(a,b);x.rotate(o.r);x.textBaseline=o.mid||o.v?'middle':'alphabetic';if(!o.v){x.strokeStyle='#fff';x.lineWidth=3;const g=x.globalAlpha;x.globalAlpha=Math.min(1,g*1.2);x.strokeText(s,0,0);x.globalAlpha=g}x.fillText(s,0,0);x.restore();return}
+    const O=x.measureText(s).width,L0=q=='center'?O/2:q=='right'?O:0;a=cl(a,L0+2,Math.max(L0+2,w-(O-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9*Math.min(1,al*2));x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz,dt)}
+}
+
+/* ---------- small moving pictures ---------- */
+const TV=new Set();let tvR=0,tvT=performance.now()/1000;
+const tvIO=new IntersectionObserver(E=>{E.forEach(e=>{e.isIntersecting?TV.add(e.target):TV.delete(e.target)});if(!tvR)tvR=requestAnimationFrame(tick)});
+const mkV=(v,i=0)=>{const b=document.createElement('button');b.className='v';b.dataset.v=v.id;b.dataset.g=v.g;b.innerHTML=`<canvas aria-hidden="true"></canvas><span>${v.id}</span><span class="cn">${v.zh}</span>`;const k=$('canvas',b);k._v=v;k._o=Math.random()*9;k._g=still?1:-Math.random()*1.4;tvIO.observe(k);b.onclick=()=>enter(v.id);b.onpointerenter=()=>k._h=1;b.onpointerleave=()=>k._h=0;return b};
+let tvL=0;const tick=n=>{tvR=0;const s=n/1000,dt=Math.min(.05,s-tvL);tvL=s;TV.forEach(k=>{const W=k.clientWidth;if(!W)return;const q=Math.min(2,devicePixelRatio||1),w=Math.round(W*q);if(k.width!=w){k.width=w;k.height=Math.round(w*.8)}k._g=Math.min(1,k._g+dt);k._o+=dt*(k._h?1.35:.8);const x=k.getContext('2d'),g=cl(k._g),e=1-(1-g)**3;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,k.width,k.height);if(!g)return;const z=w/200*mix(.55,1,e);x.globalAlpha=1;x.translate(w/2-100*z,k.height/2-80*z);x.scale(z,z);DRAW.paint(x,k._v.id,still?.5:(k._o/DUR(k._v))%1);if(e<1){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1-e;x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}});if(TV.size&&!still)tvR=requestAnimationFrame(tick)};
+const ORD=shuf(GROUPS),grid=$('#grid');ORD.forEach(g=>shuf(VERBS.filter(v=>v.g==g[0])).forEach(v=>grid.append(mkV(v))));
+$('#gs').innerHTML=ORD.map(g=>`<button data-g="${g[0]}">${g[1]}<span class="cn">${g[2]}</span></button>`).join('');
+let pin=null;const show=g=>{grid.classList.toggle('dim',!!g);$$('.v',grid).forEach(b=>b.classList.toggle('on',b.dataset.g==g));$$('#gs button').forEach(b=>b.classList.toggle('on',b.dataset.g==g))};
+$$('#gs button').forEach(b=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')show(b.dataset.g)};b.onpointerleave=()=>show(pin);b.onclick=()=>{pin=pin==b.dataset.g?null:b.dataset.g;show(pin)}});
+PAIRS.forEach(p=>{const d=document.createElement('div');d.className='pr';const q=document.createElement('div');q.append(mkV(BY[p[0]]),mkV(BY[p[1]]));d.append(q);d.insertAdjacentHTML('beforeend',bi(p[2],p[3]));$('#set').append(d)});
+
+/* ---------- close-up ---------- */
+drawOne=()=>{const v=BY[cur],W=CODE,i=VERBS.indexOf(v),s=Object.entries(v.n).sort((a,b)=>b[1]-a[1]),kin=VERBS.filter(q=>q!=v).map(q=>[dist(q,v),q]).sort((a,b)=>a[0]-b[0]).slice(0,5),row=(a,b,k)=>`<i>${a}<span class="cn">${b}</span></i><span>${k[0]}<span class="cn">${k[1]}</span></span>`;
+ $('#onetxt').innerHTML=`<div><h2>${v.id}<span class="cn">${v.zh}</span></h2><p class="meta">${GROUPS.find(g=>g[0]==v.g)[1]}<span class="cn">${GROUPS.find(g=>g[0]==v.g)[2]}</span></p></div><div class="lead">${bi(v.en,v.cn)}</div>
+ <div class="code">${row('Contact','接触',W.c[v.c])}${row('Motion','运动',W.m[v.m])}${row('Force','力',W.f[v.f])}${row('It changes','改变了',W.x[v.x])}</div>
+ ${s.length?`<div class="freq">${s.map(([a,n])=>`<i>${a}</i><b style="--w:${(4+Math.sqrt(n/34524)*58).toFixed(1)}%">${n.toLocaleString('en')}</b>`).join('')}</div>`:bi('Seen only in the separate Logistics chart, so no exact count.','只出现在另一张物流图里，没有精确次数。')}
+ <div><p class="meta">Closest in how it moves<span class="cn">运动方式最接近</span></p><div class="kin">${kin.map(k=>`<button data-v="${k[1].id}">${k[1].id}</button>`).join('')}</div></div>
+ <div class="kin"><button data-v="${VERBS[(i+63)%64].id}">previous</button><button data-v="${VERBS[(i+1)%64].id}">next</button><a href="#index" style="padding:4px 0">all pictures</a></div>`;
+ $$('#onetxt button').forEach(b=>b.onclick=()=>enter(b.dataset.v,0))};
+cur=shuf(['scoop','fold','screw','knead','scrape','tie'])[0];drawOne();
+new Fig($('#one'),'one',['An action is a path from one state to another. The first frame is the before, the last is the after, and everything the verb means lies between them.','动作是从一个状态到另一个状态的路径。第一帧是之前，最后一帧是之后，动词的含义就在两者之间。'],['Drag sideways to move through the action by hand. Click to hold it still.','左右拖动，用手推动这个动作；单击可停住。']);
+new Fig($('#overview'),'wheel',['',''],['Five shared verbs sit in the middle, scenes around them, everything else on the rim. Thicker threads are more frequent.','中间是五个共享动词，外面是场景，最外圈是其余动词。线越粗，次数越多。']);
+
+/* ---------- law screens ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.full}</h2><p class="cn">${l.cn}</p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${P[s][1]}" target="_blank" rel="noopener">${P[s][0]}</a>`).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,l.id,l.law,l.hint)});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From ${m[4]}</p></div>`).join('');
+const NAV=[['overview','Overview','总览'],['index','Picture index','图片索引'],['one','One verb up close','单个动作'],['pairs','Words that look alike','易混词'],...LABS.map(l=>[l.id,l.n,l.z]),['transfer','Ideas that travel','迁移'],['next','Plain words and questions','总结与问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+}
+</script>
+</body>
+</html>
