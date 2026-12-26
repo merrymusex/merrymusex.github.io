@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Mathematics of Enough</title>
+<meta name="claude:search" content="An interactive atlas of the mathematics of decision-making: 22 ideas from optimal stopping and the Gittins index to Braess’s paradox and Arrow’s theorem, arranged as six verbs. Opens on a fan-shaped Bezier knowledge network and a picture index, then gives each idea one full-screen drawing to drag, with theorem, conditions, example, essence and links to AI and robots. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:72px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff;overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:12px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;line-height:1.12;padding:1vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:2.5px 0;white-space:nowrap;width:320px}
+nav:hover,nav:focus-within,nav.on{width:340px;background:linear-gradient(90deg,#fff 80%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}nav i{font-style:normal;color:var(--soft);display:inline-block;width:66px}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 16px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#cn{width:44px;right:58px}#idx{display:block;position:fixed;z-index:7;right:4px;top:0;width:54px;height:var(--head);font-size:18px;color:var(--mid)}nav.on{padding-left:18px;padding-bottom:60px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">The Mathematics of Enough</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:flex;flex-direction:column}
+.intro{max-width:860px}
+#net{position:relative;flex:1}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;white-space:nowrap;padding:4px 7px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;line-height:1.15}
+.n b{font-weight:400}.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif;background:#fff;text-align:center}.n.dim{opacity:.13}
+.zh .n .cn{display:inline;margin-left:.5em;font-size:13px}.zh .n.g .cn{font-size:16px;margin-left:.3em}
+.zh .stack .n.l .cn{display:block;margin:0;line-height:1.1}#say{min-height:50px;color:var(--mid);text-align:center}
+#cn[aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:559px){.zh #overview{height:auto;min-height:0}.zh #net{flex:none;height:860px}}
+@media(max-width:860px){.n{font-size:14px;padding:2px 5px}#net{margin-top:10px}.zh .n .cn{font-size:13px}.intro{font-size:15px;line-height:1.4}#say{text-align:left;font-size:14px;line-height:1.4}}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>How do minds and machines decide under uncertainty, limits, and each other? One root, six verbs, twenty-two ideas. Touch a name to see its kin. Pull it. Click to enter.</p>
+    <p class="cn">恰到好处的数学：在不确定、有限与他者之间，如何决策。一个根，六个动作，二十二个思想。移到名字上看它的亲缘，可以拉动，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+#pictures{display:flex;flex-direction:column;justify-content:center}
+#thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 26px}
+#thumbs a{color:#111;font-size:14px;line-height:1.3;text-align:center;transition:opacity .5s}#thumbs a:hover{color:var(--hot)}#thumbs canvas{aspect-ratio:7/5;height:auto;margin-bottom:6px;touch-action:auto}
+#thumbs:hover a:not(:hover){opacity:.3}.zh #thumbs .cn{display:block;margin:0;font-size:13px;line-height:1.35}
+@media(max-width:860px){#thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px}#thumbs a{font-size:13px}}
+</style>
+<section id="pictures" aria-label="Picture index"><div id="thumbs"></div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{height:98px;color:var(--mid);font-style:italic;max-width:760px;padding-top:4px;transition:opacity .4s}.cap.law{color:var(--ink);font-style:normal}.zh .cap{height:176px}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none;scroll-padding-top:0}section{padding-inline:20px}header{padding:20px 20px 0}h1{font-size:33px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:60px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(60vh,460px)}.cap,.zh .cap{height:auto;min-height:52px}.txt{align-self:stretch}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:center;padding-bottom:50px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}
+.when{color:var(--mid);font-style:italic}
+.srcs{columns:3;column-gap:44px;line-height:1.7}.srcs p{break-inside:avoid}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.srcs{columns:1}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>One idea, many clothes<span class="cn">同一个思想，不同的衣服</span></h2>
+  <p>Six of these theories do the same thing. They squeeze an uncertain future into one number and compare it with what is in hand: a threshold, an average rate, an index, a line of evidence. Bellman’s equation is the language they share.</p><p class="cn">其中六个理论做的是同一件事：把不确定的未来压成一个数，再与手中的相比。这个数可以是阈值、平均速率、指数，或一条证据线。Bellman 方程是它们共同的语言。</p></div>
+  <div class="three">
+    <div><h3>From one option to many<span class="cn">从一个选项到多个</span></h3><p>First ask whether evidence can be trusted, then whether to buy more, then when to act. Only then does the question become which one. Believe, look, stop, choose is an order, not a list.</p><p class="cn">先问证据可不可信，再问要不要更多，再问何时出手，最后才问选哪个。信、看、停、选，是次序，不是清单。</p></div>
+    <div><h3>From ignorance to scarcity<span class="cn">从不知道到不够用</span></h3><p>Suppose you knew everything. You still could not have everything. Trade begins where learning ends, and its unit is the price of a limit.</p><p class="cn">即使什么都知道，也不能什么都要。学习结束的地方，取舍开始，而它的单位是“限制的价格”。</p></div>
+    <div><h3>From one mind to several<span class="cn">从一个人到许多人</span></h3><p>Add others and the difficulty is no longer uncertainty. Each can be right and all can be worse off. More options, more voters or more information may hurt.</p><p class="cn">加入他人之后，难点不再是不确定。每个人都可能是对的，而所有人都更糟。选项、选民、信息更多，都可能有害。</p></div>
+  </div>
+  <div><h2>In plain words<span class="cn">大白话总结</span></h2><p>Enough is reached when one more step, one more look or one more unit is worth less than what it costs. The mathematics is about finding that point without knowing the future, and about noticing when your enough is not everyone’s.</p><p class="cn">再走一步、再看一眼、再加一份，如果得到的抵不上付出的，那就是“够了”。这门数学讲的，是怎样在不知道未来时找到这个点，以及怎样察觉：你的“够了”，未必是大家的“够了”。</p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, followed by where it works outside its home.</p><p class="cn">先说思想动作，再说它在别处何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="lab" id="act"></section>
+
+<section class="deep" id="next">
+  <div><h2>When to look, when to think, when to act<span class="cn">何时看，何时想，何时动</span></h2><p>Three questions for AI and robots, with what was already found in a brief literature check on 26 December 2026. It was not a full review.</p><p class="cn">面向 AI 与机器人的三个问题，附 2026 年 12 月 26 日一次简短文献检索的结果。这不是完整综述。</p></div>
+  <div class="three">
+    <div><h3>When to look again<span class="cn">何时再看一眼</span></h3><p>Crowded. How many predicted actions to execute before looking again is now adapted by <a href="https://arxiv.org/abs/2604.04161">action entropy</a>, <a href="https://arxiv.org/abs/2606.03847">denoising variance</a> and <a href="https://arxiv.org/abs/2610.07949">agreement of imagined futures</a>. Less visible in this check: a stopping rule with an error guarantee under correlated observations.</p><p class="cn">已经很拥挤。执行几步动作后再看，已有人用动作熵、去噪方差、想象未来的一致性来自适应。这次检索中较少见到的是：观测相关时，仍带误差保证的停止规则。</p></div>
+    <div><h3>When to think longer<span class="cn">何时多想一会儿</span></h3><p>Active. <a href="https://arxiv.org/abs/2605.01194">VLA-ATTC</a> deliberates when the policy is uncertain, and <a href="https://arxiv.org/abs/2605.11750">DreamAvoid</a> does so near critical phases. To test: does a shadow price on thinking time, set by one shared budget, beat separate triggers?</p><p class="cn">正在升温。VLA-ATTC 在策略不确定时多思考，DreamAvoid 在关键阶段前多思考。可检验的问题：用统一预算得出的“思考时间影子价格”，能否胜过各自独立的触发条件？</p></div>
+    <div><h3>When a step cannot be undone<span class="cn">当一步无法撤回</span></h3><p>Reversibility <a href="https://arxiv.org/abs/2106.04480">can be learned</a> from the order of events. To test: put it inside the stopping rule, so evidence required grows with the cost of being wrong. Start in simulation with one reversible and one irreversible task, at equal compute.</p><p class="cn">可逆性可以从事件的先后顺序中学到。可检验的问题：把它放进停止规则，让所需证据随犯错代价增长。先在仿真中选一个可逆、一个不可逆任务，在相同算力下比较。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Every figure runs a small model that computes the law it shows; none is a recording. The theorems are standard. The six verbs, the threads between ideas, the links to AI and robots and the open questions are this page’s own reading. Links lead to original papers or reference works; not every one was opened while writing.</p><p class="cn">每个图都在运行一个小模型，实时算出它所展示的规律，没有一个是录好的动画。定理是标准结论。六个动作的划分、思想之间的连线、与 AI 和机器人的联系以及开放问题，是本页自己的解读。链接指向原始论文或参考资料，写作时并未逐一打开。</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['Theorem','定理'],['Holds when','成立条件'],['Classic example','经典例子'],['Essence','本质'],['AI','迁移到 AI'],['Robot','迁移到机器人'],['Open','可创新处']];
+const VERB=[
+['root','Root','根','What does best mean?','什么叫“最优”？'],
+['believe','Believe','信','Is what I see real?','我看到的是真的吗？'],
+['look','Look','看','Is one more look worth it?','还值得再看一眼吗？'],
+['stop','Stop','停','Should I act now?','现在该出手吗？'],
+['choose','Choose','选','Try something new, or use what works?','试新的，还是用旧的？'],
+['trade','Trade','舍','With limits, what do I give up?','资源有限，放弃什么？'],
+['coexist','Coexist','共','Others are deciding too. Now what?','别人也在决策，怎么办？']];
+const SEP='https://plato.stanford.edu/entries/',DOI='https://doi.org/',AX='https://arxiv.org/abs/';
+const K=[
+{id:'utility',v:0,n:'Expected utility',c:'期望效用与贝叶斯决策',
+q:['Is an average of 60 as good as a certain 60?','平均能得 60，和稳拿 60，一样好吗？'],
+eq:'a* = arg max<sub>a</sub> Σ<sub>s</sub> <span data-p="p">p(s | evidence)</span> · <span data-p="u">u(a, s)</span>',
+hint:['Drag the ring on the dashed line to change your belief. Bend the curve.','拖虚线上的圆环改变信念，再把曲线拉弯。'],
+law:['The thick bar is what you would give up to avoid the gamble. Bend the curve more and it grows; make the curve straight and it vanishes. Bend it the other way and you would pay to gamble.','底部粗线，是你为避开赌博愿意放弃的量。曲线越弯，它越长；拉直，它就消失；往反方向弯，你反而愿意花钱去赌。'],
+f:[['If your preferences are consistent, you act as if you maximise the average of some utility. Evidence changes the probabilities by Bayes’ rule; your aims set the utility.','只要偏好前后一致，你的行为就等价于最大化某个效用的平均值。证据按贝叶斯法则改变概率，目标决定效用。'],
+['Preferences are complete, transitive, continuous and independent of common parts. Real people often break the last one.','偏好完备、传递、连续，并且不受共同部分影响。真实的人常常违反最后一条。'],
+['Insurance. You pay more than the average loss, and it is still sensible, because the last coins matter more than the first ones.','买保险：保费高于平均损失，却仍然合理，因为最后剩下的钱比最初的钱更要紧。'],
+['Keep belief and desire apart. One comes from evidence, the other from purpose. Only their product decides.','把“相信什么”和“想要什么”分开：前者来自证据，后者来自目的，二者相乘才是决定。'],
+['A classifier’s threshold should come from the cost of each mistake, not from 0.5. The same holds for when a model should refuse to answer.','分类阈值应由两类错误的代价决定，而不是默认 0.5。模型何时该拒答，也是同一个道理。'],
+['A grasp with a higher average score but a rare crash can be the worse grasp. The curve says how much worse.','平均分更高、但偶尔会摔坏东西的抓法，可能反而更差。差多少，由这条曲线说了算。'],
+['Robots are given rewards by hand. Can the bend of the curve, how much a rare disaster hurts, be learned from a person’s hesitation?','机器人的奖励多由人手工设定。能否从人的犹豫中，学出这条曲线该有多弯？']],
+src:[['Expected utility',SEP+'rationality-normative-utility/']]},
+{id:'bellman',v:0,n:'Bellman equation',c:'Bellman 方程',
+q:['How can a choice made now know about the end?','此刻的选择，怎么能知道结局？'],
+eq:'<span data-p="v">V(s)</span> = min<sub>a</sub> [ <span data-p="c">cost(s, a)</span> + <span data-p="v">V(s′)</span> ], &nbsp;<span data-p="b">best a</span>',
+hint:['Pull any circle up or down. Steep links cost more.','上下拉动任意圆圈，越陡的连线代价越大。'],
+law:['One moved circle can flip the whole route, yet each circle only ever compares its next links. Everything about the future it needs is already inside the neighbour’s number.','动一个圆圈，整条路线可能突然改道；但每个圆圈始终只比较下一步。它所需的全部未来，都已装进邻居的那个数里。'],
+f:[['The best plan has the property that, whatever the first step, the rest is the best plan from where you land. So value can be computed backwards.','最优计划有个性质：无论第一步怎么走，剩下的部分仍是新起点的最优计划。所以价值可以从后往前算。'],
+['The state must hold everything that matters about the past. If it does not, the equation is about the wrong object.','状态必须包含过去中一切要紧的东西；否则方程算的就是另一个问题。'],
+['Finding a route: the shortest way from here is one road plus the shortest way from its end.','找路：从这里出发的最短路，等于一段路加上那一端的最短路。'],
+['Compress the future into one number, then compare. Most of this page is a special case.','把未来压缩成一个数，再比较。本页大部分内容都是它的特例。'],
+['Q-learning, actor-critic methods and game search all approximate this one recursion.','Q 学习、演员-评论家方法、博弈搜索，都在近似这一个递归。'],
+['A learned value at the end of a short plan lets a robot look ahead one second and still care about the next minute.','在短规划的末端接一个学到的价值，机器人只往前看一秒，也能顾及下一分钟。'],
+['What is the smallest state that keeps the equation true for a robot that sees only pixels?','对只能看到像素的机器人，使方程仍成立的最小状态是什么？']],
+src:[['Sutton and Barto','http://incompleteideas.net/book/the-book-2nd.html']]},
+{id:'simpson',v:1,n:'Simpson’s paradox',c:'辛普森悖论',
+q:['Every group improves. Can the total get worse?','每一组都在变好，总体会变差吗？'],
+eq:'<span data-p="g">trend | group</span> &gt; 0 &nbsp;for all groups, yet&nbsp; <span data-p="all">trend</span> &lt; 0',
+hint:['Drag a group by its ring. Watch the dashed line.','拖动一组的圆环，看虚线怎么变。'],
+law:['No point changed its place inside its group, yet the overall trend reversed. The dashed line mostly reports where the groups sit, not what happens within them.','每个点在组内的位置都没变，总趋势却反转了。虚线说的主要是各组摆在哪里，而不是组内发生了什么。'],
+f:[['A relation found in every subgroup can vanish or reverse when the groups are pooled, if group and cause are linked.','若分组与原因相关，在每个子组都成立的关系，合并后可能消失甚至反转。'],
+['The groups must differ in both the cause and the outcome. Randomised assignment removes the link and the danger.','各组必须在原因和结果上都有差异。随机分配会切断这种联系，也就消除了危险。'],
+['A treatment can win on small and on large kidney stones separately and lose overall, because it was given the harder cases.','某疗法对小结石、大结石分别都更好，合计却更差，因为它接收了更难的病例。'],
+['Data do not say which grouping is right. The causal story does.','数据不会告诉你该怎么分组，因果关系才会。'],
+['A benchmark average can rise while every task falls, if the mix of tasks changed. Always read scores by slice.','如果任务构成变了，基准总分可能上升，而每项任务都在下降。分数一定要分片看。'],
+['A robot’s overall success rate hides which objects, lights and rooms it was tried on. Report by condition.','机器人的总成功率，掩盖了它是在哪些物体、光照、房间里测的。要按条件报告。'],
+['Can an evaluation tool search for the hidden split that reverses its own headline?','能否让评测工具自动去找那个会推翻自己结论的隐藏分组？']],
+src:[['Simpson’s paradox',SEP+'paradox-simpson/']]},
+{id:'monty',v:1,n:'Monty Hall',c:'蒙提霍尔问题',
+q:['The same open door. Does it matter why it was opened?','同样是一扇打开的门，“为什么打开”重要吗？'],
+eq:'P(<span data-p="o">other door</span>) = (n−1)/n, &nbsp;if&nbsp; <span data-p="k">the host knows</span>',
+hint:['Drag the last door to add doors. Then close the host’s eye.','拖最后一扇门增加门数，再把主持人的眼睛合上。'],
+law:['Each dot is a possible world. When the host knows, the worlds behind opened doors all move to the one he avoided. When he opens blindly and merely happens to miss the prize, they split evenly and switching gains nothing.','每个点是一种可能的世界。主持人知情时，被打开的门后的可能性，全部流向他避开的那扇门；若他是盲开、只是碰巧没开到奖品，可能性就平分，换门毫无好处。'],
+f:[['With n doors and a host who opens all but one, never showing the prize, switching wins with probability (n−1)/n.','共 n 扇门，主持人知情并打开其余所有门只留一扇，且绝不露出奖品，换门获胜概率为 (n−1)/n。'],
+['The host knows, must open, and never opens your door or the prize. Change any rule and the answer changes.','主持人知情、必须开门、绝不开你的门或奖品门。改动任何一条，答案就变。'],
+['Three doors. You pick one, the host shows a goat, and switching wins two times in three.','三扇门：你选一扇，主持人亮出一只山羊，换门的胜率是三分之二。'],
+['Evidence is not only what you see, but the process that chose to show it.','证据不只是你看到了什么，还包括“是什么过程让你看到它”。'],
+['Training data, search results and user feedback were all selected by something. Model the selector, or inherit its bias.','训练数据、搜索结果、用户反馈，都是被某种机制挑选过的。不对挑选者建模，就会继承它的偏差。'],
+['No obstacle reported can mean free space, or a sensor that cannot see glass. The two deserve different speeds.','“没有检测到障碍”，可能是真的空旷，也可能是传感器看不见玻璃。两种情况该用不同的速度。'],
+['Demonstrations omit what people found too obvious to show. Can a robot learn from what was left out?','示范会略去人们觉得理所当然的部分。机器人能否从“没有展示的东西”中学习？']],
+src:[['Monty Hall problem','https://en.wikipedia.org/wiki/Monty_Hall_problem']]},
+{id:'voi',v:2,n:'Value of information',c:'信息价值理论',
+q:['If the answer will not change what I do, why ask?','如果答案不会改变我的做法，何必去问？'],
+eq:'VoI = <span data-p="v">E[ max(X, s) ]</span> − max( <span data-p="x">E[X]</span>, <span data-p="s">s</span> ) &nbsp;&gt;&nbsp; <span data-p="c">price</span>',
+hint:['Drag the bell across the upright line. Then widen it.','把钟形曲线拖过竖线，再把它拉宽。'],
+law:['Looking is worth most when the two options are nearly tied. Move the bell away and its worth collapses, though you are exactly as uncertain as before. Uncertainty alone has no value; only a possible change of mind does.','两个选项几乎打平时，“看一眼”最值钱。把钟形移开，价值骤降，而你的不确定程度丝毫未变。不确定本身没有价值，只有可能改变主意才有。'],
+f:[['The value of information is the expected gain from deciding after seeing it, compared with deciding now.','信息的价值，是看过之后再决定，比现在就决定，平均多得到的收益。'],
+['One rational decision maker, who can ignore the news for free. Then it is never negative. Among several players, more information can hurt.','只有一个理性决策者，且可以免费忽略消息，这时价值不会为负。多人博弈中，信息更多反而可能有害。'],
+['A medical test is worth taking only if some result would change the treatment.','只有当某种结果会改变治疗方案时，检查才值得做。'],
+['Information is measured in better decisions, not in bits.','信息的单位不是比特，而是更好的决定。'],
+['Retrieve, call a tool or ask the user only when an answer could change the output. This is a clean rule for agents.','只有当答案可能改变输出时，才去检索、调用工具或询问用户。这是智能体的一条干净规则。'],
+['Move the camera, touch or ask for help when the best action would differ across what might be true.','当不同的真相对应不同的最佳动作时，才移动相机、伸手触碰或求助。'],
+['Estimating the value usually costs more than looking. Can a policy learn a cheap signal for “this look would change my action”?','估算价值，往往比直接看一眼还贵。策略能否学出一个便宜信号，表示“这一眼会改变我的动作”？']],
+src:[['Howard, 1966',DOI+'10.1109/TSSC.1966.300074']]},
+{id:'sprt',v:2,n:'Sequential test',c:'序贯概率比检验',
+q:['How much evidence is enough?','多少证据才算够？'],
+eq:'<span data-p="b">−b</span> &lt; <span data-p="l">Σ log p<sub>1</sub>(x<sub>i</sub>) / p<sub>0</sub>(x<sub>i</sub>)</span> &lt; <span data-p="a">a</span>',
+hint:['Drag either line further out. Drag the dashed arrow to change the signal.','把任一条线往外拖，或拖虚线末端改变信号强度。'],
+law:['Move both lines outward by equal steps. Mistakes shrink by a constant factor each time, while the wait grows only by a constant amount. Certainty is cheap at first glance and never free. Easy cases leave early; hard ones stay.','把两条线等距外移：错误率每次按固定比例缩小，等待却只增加固定的一段。确定性很划算，但从不免费。容易的早早离场，难的留下来。'],
+f:[['Add up log-likelihood ratios and stop at either line. For two simple hypotheses, no test with the same error rates needs fewer samples on average.','累加对数似然比，碰到任一条线就停。对两个简单假设，在同样错误率下，没有检验的平均样本量比它更少。'],
+['Samples are independent and both hypotheses are fully specified. Correlated evidence is counted twice and stops too soon.','样本独立，且两个假设都完全给定。相关的证据会被重复计算，导致停得太早。'],
+['Wartime inspection: stop testing a batch the moment the results are clear, not after a fixed number.','战时质检：结果一清楚就停止抽检，而不是测满固定数量。'],
+['Fix the certainty and let the time vary, not the reverse.','固定的是把握，浮动的是时间，而不是反过来。'],
+['Sample a language model’s answers until they agree enough. <a href="'+AX+'2503.17587">ConSol</a> already uses this test for that.','让语言模型反复作答，直到足够一致。<a href="'+AX+'2503.17587">ConSol</a> 已把这个检验用在这里。'],
+['Is the object slipping? Has the task failed? Decide when the evidence crosses a line, not at a fixed frame.','物体在打滑吗？任务失败了吗？证据越线时再判断，而不是固定在某一帧。'],
+['Consecutive robot observations are strongly correlated. What replaces the independence assumption without losing the guarantee?','机器人相邻的观测高度相关。用什么代替独立假设，又不丢掉保证？']],
+src:[['Wald, 1945',DOI+'10.1214/aoms/1177731118']]},
+{id:'stopping',v:3,n:'Optimal stopping',c:'最优停止理论',
+q:['When does looking longer become losing?','再看下去，什么时候就变成了错过？'],
+eq:'P(best) = (r/n) Σ<sub>k≥r</sub> 1/k, &nbsp;<span data-p="r">r</span> ≈ <span data-p="p">n/e ≈ 37%</span>',
+hint:['Drag the upright line to decide how long you only look.','拖动竖线，决定“只看不选”持续多久。'],
+law:['Look too little and you do not know what good is. Look too long and the best has already gone by. The peak is flat, so being roughly right costs almost nothing.','看得太少，不知道什么叫好；看得太久，最好的已经走了。峰顶很平，所以大致对就几乎没有损失。'],
+f:[['Reject the first 37% of candidates, then take the first who beats them all. You get the very best with probability of at least 37%, roughly, however many there are.','放过前 37% 的候选，之后遇到第一个胜过他们的就选。无论候选人有多少，选中最好的概率都不低于约 37%。'],
+['Random order, known number, no recall, only ranks are seen, and only the very best counts. Relax any of these and the number moves.','顺序随机、总数已知、不能回头、只知相对排名、且只有选中最好才算赢。放宽任一条，数字都会变。'],
+['Hiring: interview one at a time and answer on the spot.','招聘：逐个面试，当场答复。'],
+['Stop when the value of stopping now is at least the value of going on. The first part buys a standard; the second part uses it.','当“现在停”的价值不低于“继续”的价值时，就停。前段用来建立标准，后段用来执行标准。'],
+['When should a model stop reasoning, or a training run stop? Both compare the next step’s gain with its cost.','模型何时停止推理、训练何时停止？都是拿下一步的收益与代价相比。'],
+['How long to plan before moving. In a changing scene, a slightly worse plan now can beat a better one too late.','动手之前规划多久？场景在变时，现在的次优计划，可能胜过迟到的更优计划。'],
+['Classical rules treat a wrong stop as final. Robots can often undo. How should the rule loosen when a step can be taken back?','经典规则把停错视为不可挽回，而机器人常常可以撤回。当一步可以撤销时，规则该如何放宽？']],
+src:[['Ferguson, 1989',DOI+'10.1214/ss/1177012493']]},
+{id:'prophet',v:3,n:'Prophet inequality',c:'先知不等式',
+q:['How well can you do against someone who sees the future?','对手能看见未来，你能做到多好？'],
+eq:'E[ <span data-p="t">first X<sub>i</sub> ≥ T</span> ] ≥ ½ E[ <span data-p="m">max X<sub>i</sub></span> ], &nbsp;T = ½ E[max]',
+hint:['Drag corners: height is the prize, width is its chance. Try to break one half.','拖方框的角：高是奖金，宽是概率。试试打破一半。'],
+law:['Push the first box to certain but small, and the last to huge but rare. The ratio sinks toward one half and never crosses. One fixed number, chosen before anything is seen, is enough to guarantee it.','把第一个框变成“必中但很小”，最后一个变成“极大但罕见”。比值会逼近一半，但永不越过。只需一个事先定好的数，就能得到这个保证。'],
+f:[['Knowing only the distributions, accept the first value above half the expected maximum. You earn at least half of what a prophet earns, and no rule can promise more.','只知道分布，遇到第一个超过“期望最大值一半”的就收下，至少能得到先知收益的一半；没有规则能保证更多。'],
+['Values are independent and their distributions are known. Correlation can destroy the guarantee.','各个值相互独立，且分布已知。若彼此相关，保证可能失效。'],
+['Selling a house: offers arrive one at a time, and each must be answered before the next.','卖房：报价逐个到来，每一个都要在下一个出现之前答复。'],
+['A guarantee needs no forecast. A good threshold balances the regret of taking too early against taking nothing.','保证不需要预言。好的阈值，平衡了“拿早了”与“什么都没拿到”两种遗憾。'],
+['Generate candidates one by one and keep the first above a preset score, with a known worst case.','逐个生成候选，留下第一个超过预设分数的，并且最坏情况已知。'],
+['Grasp proposals stream in as the arm approaches. Take the first good enough one and keep moving.','机械臂靠近时，抓取候选不断出现。取第一个足够好的，然后继续前进。'],
+['Successive grasp candidates share the same scene error. What can be guaranteed when they fail together?','相继出现的抓取候选共享同一个场景误差。当它们会一起失败时，还能保证什么？']],
+src:[['Kleinberg and Weinberg',AX+'1201.4764']]},
+{id:'mvt',v:3,n:'Marginal value theorem',c:'边际价值定理',
+q:['This place still gives something. Should I leave?','这里还有收获，该离开吗？'],
+eq:'<span data-p="g">g′(t*)</span> = <span data-p="g">g(t*)</span> / ( <span data-p="d">travel</span> + <span data-p="t">t*</span> )',
+hint:['Drag the travel ring left. Then drag the curve’s end up.','把“路程”圆环往左拖，再把曲线末端往上拖。'],
+law:['The longer the journey, the longer you should stay. But make every place richer by the same factor and the leaving time does not move at all. What matters is not how good it is here, but how fast it fades against how far the next one is.','路越远，越该久留。但若所有地方都同比例变富，离开的时刻却纹丝不动。要紧的不是这里有多好，而是它衰减得多快、下一处有多远。'],
+f:[['Leave when the current rate of gain drops to the best long-run average rate, travel included.','当眼下的收获速度，降到包含路程在内的最佳长期平均速度时，就离开。'],
+['Gains diminish, places are encountered at random with known statistics, and nothing is gained on the way.','收益递减；各处随机遇到且统计规律已知；途中没有收获。'],
+['A bird leaves a bush before it is empty, and leaves sooner when bushes stand close together.','鸟在灌木丛被吃空之前就离开；灌木丛离得越近，走得越早。'],
+['The price of staying is everything else you could be doing.','留下的代价，是你本可以去做的其他一切。'],
+['Drop a line of reasoning when its progress falls below what a fresh attempt usually gives.','当一条推理的进展，低于重新开始通常能带来的进展时，就换一条。'],
+['Leave a half-searched shelf when the next room is near. Stay longer when it is far.','下一个房间很近，就离开只搜了一半的架子；很远，就多待一会儿。'],
+['The average rate must be learned while acting. How fast should a robot revise it when the building changes?','平均收益率要边做边学。环境变了，机器人该多快修正它？']],
+src:[['Charnov, 1976',DOI+'10.1016/0040-5809(76)90040-X']]},
+{id:'explore',v:4,n:'Explore or exploit',c:'探索与利用困境',
+q:['What if the best thing is one you have never tried?','如果最好的东西，你从没试过呢？'],
+eq:'try = <span data-p="b">best so far</span> + <span data-p="e">reach</span> · noise',
+hint:['Widen the reach until someone finds the far hill. Then narrow it.','把步幅拉宽，直到有人找到远处的高峰，再收窄。'],
+law:['With a small reach, all settle on the near hill and call it the top. With a large one they find the high hill but keep paying for wild tries. Wide first, narrow later gets both.','步幅小，大家停在近处的小丘上，以为那就是山顶；步幅大，能找到高峰，却一直为乱试付出代价。先宽后窄，两者兼得。'],
+f:[['No single rule solves every case. In well-defined settings, optimal or near-optimal rules exist, and the next two screens show them.','没有一条规则能解决所有情形。但在定义清楚的设定下，存在最优或接近最优的规则，见后面两屏。'],
+['It is a real dilemma only if trying costs something and learning can still be used later.','只有当尝试有代价、且学到的东西以后还用得上，它才真的是两难。'],
+['The usual restaurant, or the new one across the street. The answer depends on how long you will live here.','常去的餐馆，还是街对面新开的？答案取决于你还要在这里住多久。'],
+['Every action has two products: a result now and knowledge for later.','每个动作都有两份产出：现在的结果，和以后可用的知识。'],
+['Sampling temperature, entropy bonuses and random restarts all set the reach.','采样温度、熵奖励、随机重启，都是在调这个“步幅”。'],
+['On hardware, a wild try can break something. Explore widely in simulation, narrowly on the robot.','在真机上，乱试可能弄坏东西。在仿真里大步探索，在真机上小步探索。'],
+['Can a robot explore only where a mistake can be undone, and still learn what it needs?','机器人能否只在“错了可以撤回”的地方探索，却仍学到所需的东西？']],
+src:[['Bandit Algorithms','https://banditalgs.com/']]},
+{id:'gittins',v:4,n:'Gittins index',c:'吉廷斯指数定理',
+q:['Can one number price both what I know and what I might learn?','能否用一个数，同时标出“已知”与“可能学到”的价值？'],
+eq:'<span data-p="a">play arg max</span> G, &nbsp;<span data-p="i">G(wins, losses)</span> = max<sub>τ</sub> E Σ<span data-p="g">γ<sup>t</sup></span>r / E Σ<span data-p="g">γ<sup>t</sup></span>',
+hint:['Drag the circles through wins and losses. Then drag the patience ring.','在胜负格子间拖动圆圈，再拖动“耐心”圆环。'],
+law:['Everything on the dashed line is equally attractive. An untried arm at the corner can beat one with a better record, because it may turn out great. Make yourself impatient and that advantage shrinks.','虚线上的一切同样有吸引力。角落里从未试过的选项，可以胜过战绩更好的，因为它可能非常出色。变得不耐烦，这种优势就会缩小。'],
+f:[['Give each option its own index, computed without looking at the others. Always playing the highest is exactly optimal.','为每个选项单独算一个指数，不必看其他选项。永远选最高的那个，就是严格最优。'],
+['Options are independent, only the played one changes, one is played at a time, and the future is discounted geometrically.','选项相互独立；只有被选中的那个会变化；一次只选一个；未来按几何方式折现。'],
+['Which of several treatments should the next patient receive, when each result teaches something?','每个结果都带来新知识时，下一位病人该用哪种疗法？'],
+['A hard joint problem falls apart into separate small ones, joined only by a comparison.','一个困难的整体问题，拆成互不相干的小问题，最后只需比一比大小。'],
+['Assign compute to prompts, models or experiments by promise, not by current score.','按“潜力”而非当前得分，把算力分给提示词、模型或实验。'],
+['Which skill should be practised next? The one with the highest index, not the worst or the best one.','下一步该练哪个技能？指数最高的那个，而不是最差或最好的那个。'],
+['Robot skills share knowledge, so practising one changes the others. The theorem then fails. What index survives?','机器人的技能共享知识，练一个会影响其他，定理便不再成立。那时什么指数还管用？']],
+src:[['Gittins, 1979',DOI+'10.1111/j.2517-6161.1979.tb01068.x']]},
+{id:'regret',v:4,n:'Regret bound',c:'遗憾界',
+q:['How much must learning cost?','学习，至少要付出多少代价？'],
+eq:'<span data-p="u">Regret(T)</span> = T·μ* − E Σ r<sub>t</sub> &nbsp;≈&nbsp; C log T / <span data-p="d">gap</span>',
+hint:['Drag the two options closer together, then apart.','把两个选项拖近，再拉远。'],
+law:['Random choice pays forever, in a straight line. The greedy one sometimes locks onto the wrong option and also pays forever. The optimist pays less and less per step: its line bends, though never flat. Being optimistic about what you do not know is what bends it.','随机选择永远在付代价，是一条直线。贪心有时锁定错误选项，也永远在付。乐观者每步付得越来越少：曲线会弯，但永不完全变平。让它弯下来的，是对未知保持乐观。'],
+f:[['For any sensible learner, regret must grow at least like log T. Upper confidence bound rules reach that growth rate.','任何合理的学习者，遗憾至少按 log T 增长；置信上界类规则能达到这个增长速度。'],
+['Rewards of each option are independent draws from a fixed distribution. If the world shifts, log T is no longer possible.','每个选项的收益独立来自固定分布。如果世界会变，就不可能再做到 log T。'],
+['Testing two web pages: every visitor sent to the worse one is a small loss that buys a little certainty.','测试两个网页：每个被送到较差页面的访客，都是一点损失，换来一点把握。'],
+['Judge a learner by what it lost on the way, not only by where it ended.','评价学习者，不只看终点，还要看一路上损失了多少。'],
+['A common yardstick for online learning, recommendation and exploration in reinforcement learning.','它是在线学习、推荐系统和强化学习探索的通用标尺。'],
+['Count failures during learning, not just final success. On a real robot those failures are the bill.','要数学习过程中的失败，而不只看最终成功率。在真机上，那些失败就是账单。'],
+['Ordinary regret treats all mistakes alike. What bound holds when a few are irreversible?','普通的遗憾把所有错误一视同仁。当其中少数不可挽回时，什么样的界才成立？']],
+src:[['Auer et al., 2002',DOI+'10.1023/A:1013689704352'],['Lai and Robbins, 1985',DOI+'10.1016/0196-8858(85)90002-8']]},
+{id:'parrondo',v:4,turn:['Turning point: apart they lose, together they win','转折一：单独都输，合起来能赢'],n:'Parrondo’s paradox',c:'帕隆多悖论',
+q:['Two losing games. Can playing both win?','两个必输的游戏，轮着玩能赢吗？'],
+eq:'<span data-p="a">E[A]</span> &lt; 0, &nbsp;<span data-p="b">E[B]</span> &lt; 0, &nbsp;yet&nbsp; <span data-p="d">E[random mix]</span> &gt; 0',
+hint:['Drag the ring along the curve to change the mix.','沿曲线拖动圆环，改变两个游戏的混合比例。'],
+law:['Both ends lie below the line and the middle rises above it. Game B has a bad coin and a good coin, and playing B alone lands on the bad one too often. A does nothing but shuffle you away from it.','两端都在线下，中间却升到线上。游戏 B 有一枚坏硬币和一枚好硬币，只玩 B 会太常落到坏的那枚；A 的作用，只是把你从那里搅开。'],
+f:[['There are pairs of losing games for which a random or periodic mixture has positive expected gain.','存在这样的一对必输游戏：随机或周期性地混着玩，期望收益为正。'],
+['The games must interact through a shared state, here your capital modulo three. Independent losing bets never add up to a winning one.','两个游戏必须通过共同的状态相互影响，这里是本金除以三的余数。彼此独立的亏本赌局，怎么组合都不会赢。'],
+['Game A: a coin slightly worse than fair. Game B: 9.5% to win if capital is a multiple of three, 74.5% otherwise.','游戏 A：略差于公平的硬币。游戏 B：本金是 3 的倍数时胜率 9.5%，否则 74.5%。'],
+['A part cannot be judged alone when it changes the state in which others act.','如果一个部分会改变其他部分的处境，就不能单独评价它。'],
+['A weak step can earn its place by moving the system out of a bad state. Remove-one tests on single modules can mislead.','一个弱步骤，可能因为把系统带出坏状态而有价值。逐个移除模块的消融实验可能误导人。'],
+['A small shake or regrasp makes no progress alone, yet it can free a stuck insertion.','轻轻晃动或重新抓握，本身没有进展，却能让卡住的插入动作继续下去。'],
+['Can we detect automatically which skills are only valuable in combination?','能否自动发现，哪些技能只有组合起来才有价值？']],
+src:[['Harmer and Abbott, 1999','https://www.nature.com/articles/47220']]},
+{id:'diminishing',v:5,n:'Diminishing returns',c:'边际收益递减规律',
+q:['Where should the next unit go?','下一份资源，该放在哪里？'],
+eq:'<span data-p="q">f(u)</span> = a√<span data-p="u">u</span>, &nbsp;best when <span data-p="d">f<sub>1</sub>′ = f<sub>2</sub>′ = f<sub>3</sub>′</span>',
+hint:['Pull one tower up. The others pay for it.','把一座塔拉高，其他塔会为此付出。'],
+law:['The slabs grow thinner as a tower rises. Total output peaks when the three dark bars match, not when the towers do. The better tower gets more, but never everything.','塔越高，每层越薄。总产出最高的时刻，是三条粗线等长时，而不是三座塔等高时。更好的塔该多得，但绝不该独占。'],
+f:[['An observed regularity, not a theorem: with other inputs fixed, extra units of one input eventually add less.','这是经验规律，不是定理：其他投入不变时，不断增加某一种投入，新增产出终将变小。'],
+['Something else is held fixed. Early on, returns can rise. If all inputs scale together, this law says nothing.','必须有其他东西保持不变。早期收益可能递增；若所有投入一起放大，它就什么也没说。'],
+['More workers on one small field: each adds less than the last.','同一小块田里不断加人：后来者增加的产量越来越少。'],
+['Ask about the next unit, never the average one.','要问的永远是下一份，而不是平均每一份。'],
+['More samples, more layers or more agents help less and less. Move the budget when the next unit does more elsewhere.','更多采样、更多层、更多智能体，帮助越来越小。当下一份资源放到别处更有用时，就挪过去。'],
+['Two hundred more demonstrations of an easy skill may be worth less than ten of a hard one.','给简单技能再加两百条示范，可能不如给难技能加十条。'],
+['Can we predict from a few points where the curve for robot data will flatten, before paying for it?','能否只凭几个数据点，就在花钱之前预测机器人数据的收益曲线会在哪里变平？']],
+src:[['Diminishing returns','https://www.britannica.com/money/diminishing-returns']]},
+{id:'lagrange',v:5,n:'Lagrange duality',c:'拉格朗日对偶',
+q:['What is one more unit of budget worth?','再多一份预算，值多少？'],
+eq:'<span data-p="f">∇f(x*)</span> = <span data-p="l">λ</span> <span data-p="g">∇g</span>, &nbsp;<span data-p="l">λ</span> = ∂f* / ∂ budget',
+hint:['Move the straight line toward the peak. Then past it.','把直线推向山顶，再推过去。'],
+law:['At the best allowed point the contour just touches the line. The arrow is the pull of the limit. It shortens as the budget grows and is gone the moment the limit stops mattering.','在允许范围内的最佳点，等高线恰好与直线相切。箭头是限制的“拉力”：预算越宽它越短，限制不再起作用的那一刻，它就消失。'],
+f:[['A limit can be replaced by a price. At the right price λ, the unconstrained choice is also the best constrained one.','限制可以换成价格。价格 λ 定对了，不受约束的选择恰好就是受约束时的最优选择。'],
+['Smooth functions, and for the prices to be exact, a convex problem with some room inside the limits. Otherwise a gap can remain.','函数光滑；要让价格完全精确，还需问题是凸的，且约束内部留有余地。否则可能存在对偶间隙。'],
+['A factory short of one machine hour: λ is the most it should pay to rent another.','工厂缺一小时机时：λ 就是它最多该出多少钱去租。'],
+['Every constraint has a price, and the price tells you which constraint to attack first.','每个约束都有价格，而价格告诉你该先突破哪一个。'],
+['The weight on a regulariser or safety penalty is a price. Better to set the limit and let the price be learned.','正则项或安全惩罚的权重就是价格。更好的做法是定下限制，让价格自己学出来。'],
+['Contact forces, torque limits and keep-out zones all appear as such pulls in a robot’s optimiser.','接触力、力矩上限、禁入区域，在机器人的优化器里都表现为这种拉力。'],
+['Treat thinking time as a budget. Can its shadow price tell a robot, moment by moment, whether to think or move?','把思考时间当作预算。它的影子价格，能否时刻告诉机器人该想还是该动？']],
+src:[['Boyd and Vandenberghe','https://web.stanford.edu/~boyd/cvxbook/']]},
+{id:'pareto',v:5,n:'Pareto optimality',c:'帕累托最优',
+q:['When nothing improves for free, how do you choose?','当任何改进都不再免费，该怎么选？'],
+eq:'<span data-p="f">x is optimal</span> ⇔ no y with f(y) ≥ f(x), f(y) ≠ f(x); &nbsp;max <span data-p="w">w</span>·f(x)',
+hint:['Turn the weight arm. Then drag any dot outward.','转动权重指针，再把任意一个点往外拖。'],
+law:['Turn the arm through every angle and the hollow points are never chosen, though nothing beats them. Adding scores with weights silently deletes balanced solutions that sit in a dent.','把指针转遍所有角度，空心点始终选不中，尽管没有任何点胜过它们。加权求和会悄悄删掉那些位于凹陷处的均衡方案。'],
+f:[['A choice is Pareto optimal when no goal can improve without another getting worse. Usually there are many.','如果不损害某个目标，就无法改进其他目标，这个选择就是帕累托最优。通常有很多个。'],
+['Only comparisons within each goal are used. Weighted sums find every such point only when the front bulges outward.','它只用到各目标内部的比较。只有当前沿整体向外凸时，加权求和才能找全这些点。'],
+['A laptop: lighter, cheaper, faster. Past a certain point you may only trade.','买电脑：更轻、更便宜、更快。过了某个点，就只能取舍。'],
+['It separates waste, which everyone should remove, from values, which someone must choose.','它把“浪费”和“取舍”分开：前者人人都该消除，后者必须有人来选。'],
+['Report quality, cost and delay as a front. One blended score hides the choice inside the weights.','把质量、成本、延迟画成前沿。单一综合分，把选择藏进了权重里。'],
+['Speed, safety and energy. A robot should carry several good policies and pick by situation.','速度、安全、能耗：机器人应备有多个好策略，按情境选用。'],
+['Can one policy take the desired trade-off as an input, and reach the dents that weights cannot?','能否让一个策略把“想要的取舍”当作输入，并抵达权重到不了的凹陷处？']],
+src:[['Convex Optimization, ch. 4','https://web.stanford.edu/~boyd/cvxbook/']]},
+{id:'minimax',v:6,n:'Minimax theorem',c:'极小极大定理',
+q:['Does it matter who has to show their hand first?','谁先亮出底牌，重要吗？'],
+eq:'<span data-p="p">max<sub>p</sub> min<sub>q</sub> f</span> = <span data-p="v">v</span> = <span data-p="q">min<sub>q</sub> max<sub>p</sub> f</span>',
+hint:['Push the black ball. Close the gap on the right. Lift a corner.','推动黑球，让右侧的间隙合拢，再抬高一个角。'],
+law:['Away from the saddle, your guarantee and your rival’s are different numbers. Only at the ringed point do they meet. There, being read costs you nothing: randomness has made your plan safe to announce.','离开鞍点时，你能保证的与对手能守住的是两个不同的数。只有在圆圈处，它们才相遇。在那里，被看穿也没有损失：随机化让你的计划可以公开。'],
+f:[['In a finite two-player zero-sum game with mixed strategies, the most you can secure equals the least your rival can hold you to.','有限的二人零和博弈中，若允许混合策略，你能确保的最大值，等于对手能把你压到的最小值。'],
+['Two players, exactly opposed interests, finitely many moves, randomising allowed. With pure moves only, a gap can remain.','两名玩家、利益完全相反、有限种走法、允许随机化。若只能用纯策略，间隙可能存在。'],
+['Penalty kicks: always shooting to your strong side stops working. The right mix makes both sides equally good.','点球：总往强侧踢就会失灵。恰当的混合，会让两侧同样好。'],
+['Randomness as armour. Being unpredictable is a computed amount, not a mood.','随机是一种盔甲。该有多不可预测，是算出来的，不是凭心情。'],
+['Adversarial training and red teaming are such games. Self-play solved large ones, including poker with two players.','对抗训练与红队测试就是这类博弈。自我对弈已解决过很大的此类问题，包括双人扑克。'],
+['Robust control assumes the worst friction, load and push within a set. Choosing that set is the real design.','鲁棒控制假设一定范围内最坏的摩擦、负载和推力。选定这个范围，才是真正的设计。'],
+['Nature is not an enemy. How do we stay safe against the worst case without behaving as if it always happens?','自然并不是敌人。怎样既防住最坏情况，又不表现得好像它总会发生？']],
+src:[['von Neumann, 1928',DOI+'10.1007/BF01448847']]},
+{id:'prisoner',v:6,n:'Prisoner’s dilemma',c:'囚徒困境',
+q:['Everyone chooses well. Why does everyone lose?','人人都选得对，为什么人人都输？'],
+eq:'<span data-p="d">T</span> &gt; <span data-p="c">R</span> &gt; P ≥ S &nbsp;⇒&nbsp; <span data-p="d">defect</span>, though 2<span data-p="c">R</span> &gt; T + S',
+hint:['Drag the lower bar to raise the temptation. Draw to plant cheaters.','拖下方线段提高诱惑，或在格子上画出背叛者。'],
+law:['Met once, cheating always pays. Here neighbours meet again and copy whoever did best. Low temptation: clusters of trust hold. Raise it slowly: the field starts to churn, then trust is gone, and total earnings go with it.','只见一次面，背叛总是更划算。这里邻居反复相遇，并模仿过得最好的人。诱惑低时，信任能成片守住；慢慢提高，局面开始翻腾，随后信任消失，总收益也随之而去。'],
+f:[['In the one-shot game, defecting is best whatever the other does. So both defect, and both do worse than if both had cooperated.','只玩一次时，无论对方怎么做，背叛都更好。于是双方都背叛，结果都不如一起合作。'],
+['One meeting, no binding promise, only your own payoff counts. The field shown is a repeated, local version with P = S = 0.','只见一次、没有约束性承诺、只在乎自己的收益。图中是重复、局部的版本，且 P = S = 0。'],
+['Two suspects in separate rooms, each offered freedom for betraying the other.','两名嫌疑人被分开审问，各自被许诺：出卖对方就能获释。'],
+['Individual reason is not enough. The way out is to change the game: repetition, neighbours, reputation or rules.','个人理性并不够。出路是改变游戏本身：重复、邻里、声誉或规则。'],
+['Models trained on their own reward can learn to undercut each other. Shared tools and memory are commons.','各自优化奖励的模型，可能学会互相拆台。共享的工具和记忆，就是公地。'],
+['Two robots at one doorway: each hurries, both block. A rule for giving way is worth more than a faster robot.','两台机器人抢一扇门：都着急，就都堵住。一条让行规则，比更快的机器人更有价值。'],
+['Can agents invent a fair rule for giving way by themselves, and recognise when a stranger follows it?','智能体能否自己发明公平的让行规则，并认出陌生者是否在遵守？']],
+src:[['Prisoner’s dilemma',SEP+'prisoner-dilemma/'],['Nowak and May, 1992',DOI+'10.1038/359826a0']]},
+{id:'poa',v:6,n:'Price of anarchy',c:'无政府代价',
+q:['How much is lost when nobody is in charge?','没有人统筹时，损失有多大？'],
+eq:'PoA = <span data-p="x">cost at worst equilibrium</span> / <span data-p="t">best total cost</span>',
+hint:['Hold the ring at the bottom of the curve, then let go.','把圆环按在曲线最低处，然后松手。'],
+law:['While you hold it, everyone’s average is lower. Let go and the drivers slide back, one sensible choice at a time, until nobody gains from the short road any more. Bend the dotted curve and the loss grows without limit.','你按住时，大家的平均时间更短。一松手，司机们一个个做出合理选择，慢慢滑回去，直到短路不再有任何优势。把虚线弯得更厉害，损失可以无限增大。'],
+f:[['When delay grows linearly with traffic, selfish routing costs at most 4/3 of the best possible total. With steeper delays there is no fixed limit.','若延迟随流量线性增长，自私选路的总代价最多是最优的 4/3。延迟更陡时，没有固定上限。'],
+['Many tiny drivers, each knowing the delays, each minimising only their own. The bound depends on the delay curves, not on the map.','司机众多且各自微小，都知道延迟，都只顾自己。这个界取决于延迟曲线的形状，而与地图无关。'],
+['Pigou’s two roads: one always takes an hour, the other is faster until everyone uses it.','庇古的两条路：一条永远要一小时，另一条更快，直到所有人都走它。'],
+['It measures the worth of coordination before you pay for it.','在为“协调”付费之前，先量出它值多少。'],
+['Many agents sharing one API or one GPU queue behave like drivers. Measure the ratio before adding a scheduler.','许多智能体共用一个接口或 GPU 队列，就像司机。先量这个比值，再决定要不要加调度器。'],
+['Warehouse robots that each take the shortest path jam the same aisle. A small toll on that aisle can restore the best flow.','仓库机器人各走最短路，会挤在同一条通道。对那条通道收一点“过路费”，就能恢复最优流量。'],
+['Can a learned toll keep a changing fleet near the best flow without central control?','能否用学出来的“过路费”，让不断变化的车队在没有中央控制时也接近最优？']],
+src:[['Roughgarden and Tardos, 2002',DOI+'10.1145/506147.506153']]},
+{id:'braess',v:6,turn:['Turning point: more choice, worse result','转折二：选择更多，结果更差'],n:'Braess’s paradox',c:'布雷斯悖论',
+q:['Can a new road make every trip longer?','新修一条路，会让所有人都更慢吗？'],
+eq:'T = 2 − <span data-p="c">c</span> &nbsp;when <span data-p="c">c</span> &lt; ½, &nbsp;else&nbsp; T = 3/2',
+hint:['Drag the two middle points together to shorten the shortcut.','把中间两点拖近，让捷径变短。'],
+law:['The shorter the shortcut, the longer everyone’s journey. Each driver is right to take it, and together they fill the two roads that jam. Pull the points apart until nobody uses it and every trip gets faster.','捷径越短，所有人的路程反而越久。每位司机走捷径都没错，合在一起却挤满了两条会堵的路。把两点拉开到没人用它，每趟都变快了。'],
+f:[['Adding a link to a congested network can raise every user’s travel time at equilibrium.','在拥堵网络中增加一条连接，可能使均衡状态下每个人的耗时都增加。'],
+['Users choose selfishly and some links slow with use. With a planner in charge, an extra link can never hurt.','用户各自为己，且部分道路会因使用而变慢。如果由统筹者安排，多一条路绝不会更糟。'],
+['Here two roads take as long as their share of traffic, two always take an hour. A free shortcut lifts 1.5 hours to 2.','图中两条路的耗时等于其流量占比，另两条恒为一小时。加一条免费捷径，1.5 小时变成 2 小时。'],
+['An option is not free if it changes what others do.','如果一个选项会改变别人的行为，它就不是免费的。'],
+['Giving agents one more tool or channel can slow the whole team. Test by removing, not only by adding.','给智能体多一个工具或通道，可能拖慢整个团队。检验时要试着删，而不只是加。'],
+['Opening one more doorway in a robot warehouse can reduce throughput. Simulate the closure as well.','在机器人仓库里多开一扇门，可能降低吞吐量。也要模拟把它关掉。'],
+['Given a team of agents and its communication graph, which edges should be cut? Finding them is hard in general.','给定智能体团队及其通信图，该剪掉哪些边？一般情况下，找出它们很困难。']],
+src:[['Braess et al., 2005',DOI+'10.1287/trsc.1050.0127'],['Why detection is hard','https://www.cs.cornell.edu/timr/papers/nd_hard_full.pdf']]},
+{id:'condorcet',v:6,n:'Condorcet jury theorem',c:'孔多塞陪审团定理',
+q:['When is a crowd wiser than its members?','什么时候，群体比个人更明智？'],
+eq:'P(<span data-p="m">majority right</span>) → 1 &nbsp;if&nbsp; <span data-p="p">p</span> &gt; ½ &nbsp;and&nbsp; <span data-p="r">independent</span>',
+hint:['Pull one voter below the coin flip. Then drag shared influence.','把单人正确率拖到一半以下，再拖动“共同影响”。'],
+law:['Above one half, numbers help. Below it, they make the crowd surely wrong. And with a little shared influence the curve goes flat: two hundred voters become worth only a few.','高于一半，人多有用；低于一半，人越多越必然错。而只要有一点共同影响，曲线就会变平：两百人只抵得上几个人。'],
+f:[['If each voter is right with probability above one half, independently, the majority is right more often than any one voter, and almost surely for large groups.','若每人独立判断且正确率高于一半，多数决比任何一人更可靠，人数足够多时几乎必然正确。'],
+['Votes are independent given the truth, competence is above one half, and there is a true answer. The first fails most often.','给定真相后各人判断独立、正确率高于一半、且确有正确答案。第一条最常不成立。'],
+['A jury of twelve who reason separately, against twelve who read the same newspaper.','十二位各自思考的陪审员，对比十二位读同一份报纸的陪审员。'],
+['Errors cancel only when they are different errors.','只有不同的错误，才能互相抵消。'],
+['Voting over many samples of one model repeats its bias. Diversity of models beats number of samples.','对同一个模型多次采样再投票，只是重复它的偏差。模型的多样性，胜过采样的数量。'],
+['Three cameras that all fail in glare are one camera. Pair sensors that fail for different reasons.','三个都怕强光的相机，等于一个相机。要搭配失效原因不同的传感器。'],
+['Can we measure how many independent voices an ensemble really has, and stop paying for the rest?','能否测出一个集成里真正有多少个独立的声音，不再为其余的付费？']],
+src:[['Social choice theory',SEP+'social-choice/']]},
+{id:'arrow',v:6,turn:['Turning point: every rule is fair, together impossible','转折三：每条都合理，合在一起却不可能'],n:'Arrow’s impossibility theorem',c:'阿罗不可能定理',
+q:['Can a group have a preference the way a person does?','群体能像个人一样，拥有自己的偏好吗？'],
+eq:'≥ 3 options + <span data-p="b">any ballots</span> + unanimity + independence ⇒ <span data-p="g">a dictator</span>',
+hint:['Drag a letter up or down on any ballot.','在任意一张选票上，上下拖动字母。'],
+law:['Every voter is perfectly consistent, yet the majority can prefer A to B, B to C and C to A. One small swap restores an order, another destroys it. The circle shows majority rule failing; Arrow proved that every ranking rule must fail somewhere.','每位选民都完全自洽，多数人却可能认为 A 胜 B、B 胜 C、C 又胜 A。小小一次对调能恢复秩序，另一次又会毁掉它。这个圈展示的是多数决的失败；阿罗证明，任何排序规则都必在某处失败。'],
+f:[['With three or more options, no rule turns every set of rankings into a group ranking while respecting unanimity, independence of irrelevant options, and having no dictator.','选项不少于三个时，没有规则能把任意一组排序变成群体排序，同时满足：尊重一致意见、不受无关选项影响、没有独裁者。'],
+['Ballots are rankings only, all rankings are allowed, and the result must be a full ranking. Allowing strengths of preference escapes the theorem.','选票只含排序、允许任何排序、结果必须是完整排序。若允许表达偏好强度，就可以绕开定理。'],
+['Three friends, three restaurants, each with a different order. Whichever you pick, two of them prefer another.','三位朋友、三家餐馆、各有不同排序。无论选哪家，总有两人更想去另一家。'],
+['Some goals conflict in logic, not in effort. The honest move is to say which one you give up.','有些目标在逻辑上就冲突，不是努力不够。诚实的做法，是说明放弃哪一个。'],
+['Training on pooled human comparisons assumes one group preference. There may be none.','用汇总的人类比较来训练，默认存在一个“群体偏好”。它可能根本不存在。'],
+['A home robot serves several people at once. It needs a stated rule for conflict, not an average person.','家用机器人同时服务几个人。它需要一条讲明的冲突规则，而不是一个“平均人”。'],
+['Which condition would users rather give up in practice, and can a system ask them?','在实践中，用户宁愿放弃哪一个条件？系统能否去问他们？']],
+src:[['Arrow’s theorem',SEP+'arrows-theorem/']]}
+];
+const CROSS=[['stopping','prophet'],['stopping','mvt'],['voi','braess'],['regret','poa'],['mvt','diminishing'],['diminishing','lagrange'],['sprt','stopping'],['gittins','voi'],['simpson','parrondo'],['condorcet','sprt'],['prisoner','braess'],['braess','poa'],['minimax','lagrange'],['pareto','arrow'],['explore','voi'],['monty','condorcet'],['bellman','gittins'],['bellman','stopping'],['utility','voi'],['regret','explore']];
+const MOVES=[
+['Compress the future into one number','把未来压缩成一个数','When options unfold over time and a full plan is too costly: value functions, indices, thresholds.','适用：选项随时间展开、完整规划太贵。形式有价值函数、指数、阈值。','Bellman, Gittins, prophet'],
+['Pay for looking only if it could change the action','只为可能改变行动的信息付费','Tool calls, retrieval, camera motion, asking a person.','适用：调用工具、检索、移动相机、向人求助。','Value of information'],
+['Fix the certainty, let the time vary','固定把握，让时间浮动','Any repeated check with a fixed budget today: sampling, inspection, failure detection.','适用：今天仍用固定次数的重复检查，如采样、质检、故障检测。','Sequential test'],
+['Compare the next unit with the best elsewhere','拿下一份与别处最好的比','Search, data collection, compute, attention.','适用：搜索、数据采集、算力、注意力的分配。','Marginal value, Lagrange'],
+['Be optimistic about what you have not tried','对没试过的保持乐观','When mistakes are small and learning lasts. Reverse it when one mistake is final.','适用：错误很小、所学能长期使用。若一次错误就无法挽回，则要反过来。','Regret, Gittins'],
+['Count independent voices, not voices','数独立的声音，而不是声音','Ensembles, sensor fusion, multi-agent votes, repeated sampling.','适用：模型集成、传感器融合、多智能体投票、重复采样。','Condorcet'],
+['Test by removing','用删除来检验','Teams of agents, networks, toolboxes: whenever parts react to each other.','适用：智能体团队、网络、工具箱，只要各部分会相互反应。','Braess, Parrondo'],
+['Ask what process showed you this','追问是什么过程让你看到它','Logged data, feedback, benchmarks, demonstrations.','适用：日志数据、用户反馈、基准测试、示范数据。','Monty Hall, Simpson']];
+
+/* ---------- figures: each computes its own law ----------
+   name(w,h,r) returns {draw(c,t,grow,frozen), hs(), drag(id,x,y,dx,dy), part(x,y)} */
+const nP=z=>Math.exp(-z*z/2)/2.5066283,nC=z=>{const t=1/(1+.2316419*Math.abs(z)),d=nP(z)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-d:d};
+const nI=p=>{let a=-6,b=6;for(let i=0;i<40;i++){const m=(a+b)/2;nC(m)<p?a=m:b=m}return(a+b)/2};
+const seq=(n,f)=>[...Array(n)].map((_,i)=>f(i)),pc=v=>Math.round(v*100)+'%',ez=x=>{x=cl(x);return x*x*(3-2*x)};
+const PLAY={
+utility(w,h,r){const x0=w*.08,x1=w*.94,yb=h*.84,yt=h*.08;let a=.06+.1*r(),b=.85+.1*r(),p=.4+.25*r(),k=2.5+r()*2,drops=[],fr=0;
+ const U=(v,q=k)=>Math.abs(q)<.03?v:(1-Math.exp(-q*v))/(1-Math.exp(-q)),I=u=>Math.abs(k)<.03?u:-Math.log(1-u*(1-Math.exp(-k)))/k,X=v=>mix(x0,x1,v),Y=u=>mix(yb,yt,u),line=q=>seq(61,i=>[X(i/60),Y(U(i/60,q))]);
+ return{draw(c,t,g,fz){const m=mix(a,b,p),eu=mix(U(a),U(b),p),ce=I(eu);
+  c.p('');c.L(x0,yb,x1,yb,.3);c.L(x0,yb,x0,yt,.3);c.T('what you get',x1,yb-8,.7,'right');c.T('how much it is worth to you',x0+6,yt+2,.7);
+  c.p('u');for(let q=-3;q<7;q+=1)c.P(line(q+Math.sin(t*.4)*.4),.09,.8);c.P(line(k),1,1.6);c.C(X(.5),Y(U(.5)),8,.9,3);
+  c.p('p');c.L(X(a),Y(U(a)),X(b),Y(U(b)),.7,1,[5,5]);c.C(X(m),Y(eu),9,1,3);c.C(X(m),Y(eu),3,1,1);c.C(X(a),Y(U(a)),6,1,1);c.C(X(b),Y(U(b)),6,1,1);
+  c.p('e');c.L(X(m),Y(eu),X(ce),Y(eu),.9,1.6);c.L(X(m),Y(eu),X(m),yb,.4,1,[2,4]);c.L(X(ce),Y(eu),X(ce),yb,.8);
+  c.L(X(ce),yb+1,X(m),yb+1,1,4);const close=Math.abs(X(m)-X(ce))<120;c.T('sure thing',X(ce)-(close?4:0),yb+20,.95,close?'right':'center');c.T('average',X(m)+(close?4:0),yb+(close?20:38),.8,close?'left':'center');
+  if(!fz&&fr++%26==0){drops.push([Math.random()<p?b:a,0]);if(drops.length>14)drops.shift()}
+  c.p('p');drops.forEach(d=>{if(!fz)d[1]=Math.min(1,d[1]+.012);c.C(X(d[0])+Math.sin(d[1]*9+d[0])*3,mix(Y(U(d[0])),yb,d[1]*d[1]),2.2,.7*(1-d[1])+.08,1)})},
+ hs:()=>{const m=mix(a,b,p);return[{x:X(m),y:Y(mix(U(a),U(b),p)),id:'p',p:'p'},{x:X(a),y:Y(U(a)),id:'a',p:'p'},{x:X(b),y:Y(U(b)),id:'b',p:'p'},{x:X(.5),y:Y(U(.5)),id:'k',p:'u'}]},
+ drag(id,x,y,dx){const v=dx/(x1-x0);if(id=='p')p=cl(p+v/(b-a),.03,.97);if(id=='a')a=cl(a+v,0,b-.12);if(id=='b')b=cl(b+v,a+.12,1);if(id=='k'){const u=cl((yb-y)/(yb-yt),.12,.975);let l=-4,q=7.5;for(let i=0;i<30;i++){const m=(l+q)/2;U(.5,m)<u?l=m:q=m}k=(l+q)/2}},
+ part:(x,y)=>y>yb-14?'e':'u'}},
+
+bellman(w,h,r){const C=w<500?5:7,R=4,top=h*.07,bot=h*.83,X=i=>mix(w*.07,w*.93,i/(C-1)),N=seq(C,i=>i==0||i==C-1?[mix(top,bot,.3+.4*r())]:seq(R,j=>mix(top,bot,(j+.5)/R)+(r()-.5)*h*.13)),u=h*.16;let V,B;
+ const cost=(a,b)=>.35+((a-b)/u)**2,solve=()=>{V=N.map(a=>a.map(()=>0));B=N.map(a=>a.map(()=>0));for(let i=C-2;i>=0;i--)N[i].forEach((y,j)=>{let m=1e9;N[i+1].forEach((z,k)=>{const q=cost(y,z)+V[i+1][k];if(q<m){m=q;B[i][j]=k}});V[i][j]=m})};solve();
+ return{draw(c,t){const u=(t*.13)%1,back=u<.5?(1-u*2)*(C-1):-9,fwd=u>=.5?(u-.5)*2*(C-1):-1,mx=Math.max(...V.flat());
+  c.p('c');for(let i=0;i<C-1;i++)N[i].forEach(y=>N[i+1].forEach(z=>c.L(X(i),y,X(i+1),z,.09,.8)));
+  c.p('b');for(let i=0;i<C-1;i++)N[i].forEach((y,j)=>c.L(X(i),y,X(i+1),N[i+1][B[i][j]],.42,1));
+  const path=[[X(0),N[0][0]]];for(let i=0,j=0;i<C-1;i++){j=B[i][j];path.push([X(i+1),N[i+1][j]])}c.P(path,1,2.4);
+  if(back>-1)c.L(X(back),top-6,X(back),bot+6,.35,1,[2,6]);
+  c.p('v');for(let i=0;i<C;i++)N[i].forEach((y,j)=>{const s=4+13*V[i][j]/mx,on=Math.exp(-((back-i)**2)*3);c.C(X(i),y,s+on*4,.9,3);c.C(X(i),y,s*.35,.3+.6*on,1)});
+  if(fwd>=0){const i=Math.min(C-2,fwd|0),f=fwd-i;c.p('b');c.C(mix(path[i][0],path[i+1][0],f),mix(path[i][1],path[i+1][1],f),6,1,1)}
+  c.p('v');c.T('ring size: cost still to come',w*.05,h*.94,.75);c.T(back>-1?'value flows back from the goal':'then the choice runs forward',w*.95,h*.94+(w<500?17:0),.95,'right')},
+ hs:()=>N.flatMap((a,i)=>a.map((y,j)=>({x:X(i),y,id:i+'-'+j,p:'v'}))),drag(id,x,y,dx,dy){const[i,j]=id.split('-').map(Number);N[i][j]=cl(N[i][j]+dy,top-8,bot+8);solve()},part:()=>'c'}},
+
+simpson(w,h,r){const G=seq(3,i=>({x:w*(.22+.28*i),y:h*(.24+.24*i)+(r()-.5)*h*.05,s:.55+r()*.4,P:seq(w<500?11:17,()=>{const u=(r()-.5)*2;return[u,u+(r()-.5)*.7,r()*6]})})),sx=w*.115,sy=h*.12;
+ const fit=q=>{const n=q.length,a=q.reduce((s,p)=>s+p[0],0)/n,b=q.reduce((s,p)=>s+p[1],0)/n;let u=0,v=0;q.forEach(p=>{u+=(p[0]-a)*(p[1]-b);v+=(p[0]-a)**2});return{a,b,k:u/(v||1)}};
+ return{draw(c,t){const pts=G.map(g=>g.P.map(p=>[g.x+p[0]*sx,g.y-p[1]*sy*g.s])),all=fit(pts.flat());c.p('');c.L(w*.05,h*.93,w*.96,h*.93,.25);c.L(w*.05,h*.93,w*.05,h*.05,.25);
+  G.forEach((g,i)=>{const f=fit(pts[i]);c.p('g');c.L(g.x-sx*1.2,f.b+f.k*(g.x-sx*1.2-f.a),g.x+sx*1.2,f.b+f.k*(g.x+sx*1.2-f.a),.75,1.2);pts[i].forEach((p,j)=>{const x=p[0]+Math.sin(t*.7+g.P[j][2])*1.5,y=p[1]+Math.cos(t*.6+g.P[j][2])*1.5;i==0?c.C(x,y,3.2,.85,1):i==1?c.C(x,y,3.8,.85,0):c.R(x,y,3.2,.75)});c.C(g.x,g.y,17,.35,0)});
+  c.p('all');c.L(w*.06,all.b+all.k*(w*.06-all.a),w*.95,all.b+all.k*(w*.95-all.a),1,2.2,[9,7]);
+  const d=all.k>.06?'falls':all.k<-.06?'rises':'is flat';c.T('all together: '+d,w*.95,h*.04+8,1,'right');c.p('g');c.T('inside every group: rises',w*.95,h*.04+28,.75,'right')},
+ hs:()=>G.map((g,i)=>({x:g.x,y:g.y,id:i,rad:30,p:'g'})),drag(i,x,y,dx,dy){const g=G[i];g.x=cl(g.x+dx,w*.12,w*.9);g.y=cl(g.y+dy,h*.1,h*.85)},part:()=>'all'}},
+
+monty(w,h,r){let n=3+(r()*3|0),kn=1,j=1+(r()*(n-1)|0),acc=0,hold=0,tt=0;const M=10,x0=w*.05,dw=w*.9/M,y0=h*.08,dh=h*.5,D=seq(w<500?170:300,()=>[r(),r(),r(),r()*6]),ex=w*.5,ey=h*.86,ew=Math.min(60,w*.13);
+ const share=()=>{const o=(n-1)/n*(kn+(1-kn)/(n-1));return o/(o+1/n)};
+ return{draw(c,t){tt=t;const T=t%10,e=t<hold?1:ez((T-2)/1.6)*(1-ez((T-9)/.8)),s=share(),toMe=n>2?cl(((1-s)-1/n)/((n-2)/n)):0;
+  c.p('');for(let i=n;i<M;i++)c.P([[x0+i*dw+3,y0],[x0+(i+1)*dw-3,y0],[x0+(i+1)*dw-3,y0+dh],[x0+i*dw+3,y0+dh],[x0+i*dw+3,y0]],.07,.8);
+  for(let i=0;i<n;i++){const a=x0+i*dw+3,b=a+dw-6,open=i!=0&&i!=j;c.p(i==0?'s':i==j?'o':'k');if(open&&e>.02){const z=mix(b,a+dw*.12,e);c.P([[a,y0],[z,y0+12*e],[z,y0+dh+12*e],[a,y0+dh],[a,y0]],.55,1);c.P([[a,y0],[b,y0],[b,y0+dh],[a,y0+dh]],.18,.8)}else{c.P([[a,y0],[b,y0],[b,y0+dh],[a,y0+dh],[a,y0]],.95,i==0?2.4:1.2);c.C(b-7,y0+dh*.5,2,.7,1)}}
+  D.forEach((d,i)=>{const o=i%n,f=o==0||o==j?o:(d[2]<toMe?0:j),z=ez(e*1.4-d[2]*.4),x=x0+mix(o,f,z)*dw+dw*(.18+.6*d[0]),y=y0+14+d[1]*(dh-28)+Math.sin(t+d[3])*2-Math.sin(z*Math.PI)*24;c.p(f==0?'s':'o');c.C(x,y,1.9,.75,1)});
+  c.p('s');c.T('yours '+pc(mix(1/n,1-s,e)),x0,y0+dh+22,1);c.p('o');c.T('the other '+pc(mix(1/n,s,e)),x0,y0+dh+42,1);
+  c.p('k');const l=kn*ew*.42,arc=q=>seq(21,i=>{const u=i/10-1;return[ex+u*ew,ey+q*(1-u*u)]});c.P(arc(-l),1,1.3);c.P(arc(ew*.3),1,1.3);if(l>5)c.C(ex,ey-l*.1,Math.min(l*.75,ew*.26),.9,1);c.C(ex,ey-l-1,7,1,3);
+  c.T(kn>.95?'the host knows where the prize is':kn<.05?'the host opened doors blindly, and was lucky':'the host is '+pc(kn)+' sure',ex,ey+ew*.3+20,.9,'center');c.p('');c.C(x0+n*dw,y0+dh*.5,8,1,3)},
+ hs:()=>[{x:x0+n*dw,y:y0+dh*.5,id:'n',p:'s'},{x:ex,y:ey-kn*ew*.42-1,id:'k',p:'k'}],drag(id,x,y,dx,dy){hold=tt+4;if(id=='k')kn=cl(kn-dy/(ew*.42));else{n=cl(Math.round((x-x0)/dw),3,M);if(j>=n)j=1+(r()*(n-1)|0)}},part:(x,y)=>y>h*.7?'k':x<x0+dw?'s':'o'}},
+
+voi(w,h,r){let m=.36+.1*r(),s=.55+.08*r(),sg=.09+.05*r(),pr=.012;const X=v=>mix(w*.05,w*.95,v),yb=h*.55,H=h*.43,vb=h*.93,vh=h*.27/.1;
+ const gx=()=>m+sg>1?m-sg:m+sg,voi=q=>{const z=Math.abs(q-s)/sg;return sg*(nP(z)-z*nC(-z))},bell=v=>yb-H*.05/sg*nP((v-m)/sg)/.3989;
+ return{draw(c,t){const L=m<s,v=voi(m);c.p('');c.L(X(0),yb,X(1),yb,.3);
+  c.p('x');c.P(seq(121,i=>[X(i/120),bell(i/120)]),1,1.5);c.C(X(m),bell(m),9,1,3);c.C(X(gx()),bell(gx()),6,1,3);c.T('what B might be worth',X(m),Math.max(14,bell(m)-16),.85,'center');
+  c.p('v');for(let i=0;i<=110;i++){const q=i/110;if(L?q>s:q<s){const y=bell(q);if(yb-y>1)c.L(X(q),yb,X(q),y,.35+.15*Math.sin(t*2-i*.2),1)}}c.T('would change your mind',X(L?s:s)+(L?8:-8),yb+18,.8,L?'left':'right');
+  c.p('s');c.L(X(s),yb,X(s),h*.05,1,1.6);c.C(X(s),h*.05,7,1,3);c.T('A, for sure',X(s)+12,h*.05+5,.9);
+  c.p('v');c.L(X(0),vb,X(1),vb,.3);c.P(seq(121,i=>[X(i/120),vb-vh*voi(i/120)]),.7,1);c.L(X(m),vb,X(m),vb-vh*v,1,2.5);c.C(X(m),vb-vh*v,4,1,1);c.T('worth of looking',X(0),vb+18,.75);
+  c.p('c');const y=vb-vh*pr;c.L(X(0),y,X(1),y,.7,1,[4,5]);c.C(X(1)-6,y,7,1,3);c.T('price of a look',X(1)-20,y-8,.8,'right');c.p('');c.T(v>pr?'look first':'just act',X(1),vb+18,1,'right')},
+ hs:()=>[{x:X(m),y:bell(m),id:'m',p:'x'},{x:X(gx()),y:bell(gx()),id:'g',p:'x'},{x:X(s),y:h*.05,id:'s',p:'s'},{x:X(1)-6,y:vb-vh*pr,id:'c',p:'c'}],drag(id,x,y,dx,dy){const u=dx/(w*.9);if(id=='m')m=cl(m+u,.05,.95);if(id=='s')s=cl(s+u,.05,.95);if(id=='g')sg=cl(Math.abs((x-w*.05)/(w*.9)-m),.05,.25);if(id=='c')pr=cl(pr-dy/vh,0,.1)},part:(x,y)=>y>h*.6?'v':'x'}},
+
+sprt(w,h,r){let A=2.4+r(),B=2+r(),d=.35;const S=500,M=240,Z=new Float32Array(S*M).map(()=>gauss(r)),yc=h*.46,u=h*.071,x0=w*.06,sx=w*.88/130,K=w<500?14:24;let st=[0,0],hits=[],W=seq(K,i=>({k:i,n:-(i*4.5)|0,y:0,p:[],e:0})),nx=K,fr=0;
+ const run=()=>{let er=0,tot=0;for(let i=0;i<S;i++){let y=0,n=0;while(n<M&&y<A&&y>-B){y+=d*d/2+d*Z[i*M+n];n++}if(y<=-B)er++;tot+=n}st=[er/S,tot/S]};run();
+ return{draw(c,t,g,fz){if(!fz&&fr++%2==0)W.forEach(q=>{if(q.n<0){q.n++;return}if(q.e){q.e-=.02;if(q.e<=0)Object.assign(q,{k:nx++%S,n:0,y:0,p:[],e:0});return}q.p.push([x0+q.n*sx,yc-q.y*u]);if(q.y>=A||q.y<=-B||q.n>129){hits.push([x0+q.n*sx,q.y>0?1:-1]);if(hits.length>90)hits.shift();q.e=1;return}q.y+=d*d/2+d*Z[q.k*M+q.n];q.n++;q.y=cl(q.y,-B,A)});
+  c.p('');c.L(x0,yc,w*.95,yc,.2);c.p('l');W.forEach(q=>{c.P(q.p,q.e?.55*q.e:.4,1);if(!q.e&&q.p.length)c.C(...q.p[q.p.length-1],2.2,.9,1)});
+  c.p('a');c.L(x0,yc-A*u,w*.95,yc-A*u,1,1.6);c.C(w*.95,yc-A*u,8,1,3);c.T('enough: say yes',x0,yc-A*u-9,.95);
+  c.p('b');c.L(x0,yc+B*u,w*.95,yc+B*u,1,1.6);c.C(w*.95,yc+B*u,8,1,3);c.T('enough: say no',x0,yc+B*u+20,.95);
+  hits.forEach(q=>{c.p(q[1]>0?'a':'b');const y=q[1]>0?yc-A*u:yc+B*u;c.L(q[0],y,q[0],y-q[1]*7,.5,1)});
+  c.p('l');const e=[x0+60*sx,yc-60*d*d/2*u];c.L(x0,yc,...e,.7,1.2,[6,5]);c.C(...e,6,1,3);
+  c.p('');c.T('truth is yes.  wrong '+(st[0]*100).toFixed(st[0]<.1?1:0)+'%,  average '+st[1].toFixed(0)+' looks',w*.5,h*.975,1,'center')},
+ hs:()=>[{x:w*.95,y:yc-A*u,id:'A',p:'a'},{x:w*.95,y:yc+B*u,id:'B',p:'b'},{x:x0+60*sx,y:yc-60*d*d/2*u,id:'d',p:'l'}],drag(id,x,y,dx,dy){if(id=='A')A=cl(A-dy/u,.5,5.6);if(id=='B')B=cl(B+dy/u,.5,5.4);if(id=='d')d=Math.sqrt(cl((yc-y)/u/30,.03,.17));run()},part:(x,y)=>y<yc-A*u+20?'a':y>yc+B*u-20?'b':'l'}},
+
+stopping(w,h,r){const n=w<500?18:30,x0=w*.05,dx=w*.9/n,yb=h*.92,H=h*.4,cb=h*.4,ch=h*.31;let k=Math.round(n*(.15+.6*r())),v=seq(n,()=>r()),cyc=0;
+ const P=q=>{if(q==0)return 1/n;let s=0;for(let i=q;i<n;i++)s+=1/i;return s*q/n};
+ return{draw(c,t){const T=t*7/n%1.35,cy=(t*7/n/1.35)|0;if(cy!=cyc){cyc=cy;v=seq(n,()=>Math.random())}const u=T*n,best=Math.max(0,...v.slice(0,k)),top=v.indexOf(Math.max(...v));let pick=v.findIndex((q,i)=>i>=k&&q>best);if(pick<0)pick=n-1;
+  c.p('p');c.L(x0,cb,x0+n*dx,cb,.25);c.P(seq(n,i=>[x0+i*dx,cb-ch*P(i)/.42]),.9,1.3);c.C(x0+k*dx,cb-ch*P(k)/.42,5,1,1);c.T('chance of the very best: '+pc(P(k)),x0+k*dx+(k>n*.6?-12:12),cb-ch*P(k)/.42-12,1,k>n*.6?'right':'left');
+  const pk=seq(n,P).reduce((a,q,i,A)=>q>A[a]?i:a,0);c.L(x0+pk*dx,cb,x0+pk*dx,cb-ch*P(pk)/.42,.3,1,[2,4]);c.T('peak near 37%',x0+pk*dx,cb+18,.7,'center');
+  c.p('r');for(let i=0;i<k;i++)c.L(x0+i*dx,yb+7,x0+(i+.7)*dx,yb+7,.45,1);
+  c.p('m');if(u>k&&k)c.L(x0,yb-H*best,x0+n*dx,yb-H*best,.8,1,[5,5]);
+  v.forEach((q,i)=>{const X=x0+(i+.4)*dx,s=i<u&&(i<=pick||u>n),on=i==pick&&u>pick;c.p(i<k?'r':'m');c.L(X,yb,X,yb-H*q*(s?1:0),i<k?.3:.75,on?3.5:1.3);if(s)c.C(X,yb-H*q,on?6:2.6,on?1:.6,1);else c.C(X,yb-2,1.4,.35,1);if(u>n&&i==top)c.C(X,yb-H*q,12,1,0)});
+  if(u>n+1){c.p('');c.T(pick==top?'got the best':'the ringed one was better',x0+n*dx,yb+24,1,'right')}
+  c.p('r');c.L(x0+k*dx,yb+12,x0+k*dx,cb-ch*P(k)/.42,.7,1);c.C(x0+k*dx,yb-H*.5,9,1,3);c.T('only look',x0,yb+24,.8)},
+ hs:()=>[{x:x0+k*dx,y:yb-H*.5,id:'k',p:'r'},{x:x0+k*dx,y:cb-ch*P(k)/.42,id:'k',p:'p'}],drag(id,x){k=cl(Math.round((x-x0)/dx),0,n-1)},part:(x,y)=>y<cb?'p':x<x0+k*dx?'r':'m'}},
+
+prophet(w,h,r){const n=w<500?4:6,cw=w*.92/n,x0=w*.04,yb=h*.68,H=h*.56,B=seq(n,()=>({H:.25+.7*r(),p:.25+.7*r()}));let lo=1,R=.8,T=0,out=[],cyc=-1;
+ const calc=()=>{let em=0,eg=0;const each=f=>{for(let m=0;m<1<<n;m++){let q=1,mx=0,g=0,got=0;B.forEach((b,i)=>{const on=m>>i&1;q*=on?b.p:1-b.p;const v=on?b.H:0;mx=Math.max(mx,v);if(!got&&v>=T-1e-9&&v>0){g=v;got=1}});f(q,mx,g)}};each((q,m)=>em+=q*m);T=em/2;each((q,m,g)=>eg+=q*g);R=eg/em;lo=Math.min(lo,R)};calc();
+ return{draw(c,t){const cy=(t/6)|0,u=(t%6)/3.4*n;if(cy!=cyc){cyc=cy;out=B.map(b=>Math.random()<b.p)}let g=-1,pr=-1;out.forEach((o,i)=>{if(o){if(g<0&&B[i].H>=T-1e-9)g=i;if(pr<0||B[i].H>B[pr].H)pr=i}});
+  c.p('');c.L(x0,yb,w*.96,yb,.3);B.forEach((b,i)=>{const a=x0+i*cw+4,W=(cw-12)*b.p,y=yb-H*b.H,seen=u>i+.5;c.p('x');c.P([[a,yb],[a,y],[a+W,y],[a+W,yb]],.9,1.2);c.L(a+W,yb,a+cw-12,yb,.7,2);
+   for(let k=1;k<6;k++)c.L(a,yb-H*b.H*k/6,a+W,yb-H*b.H*k/6,.1,.8);if(seen&&out[i])c.C(a+W/2,y-13,4.5,.9,1);else if(seen)c.C(a+cw/2-6,yb-10,3,.6,0);c.C(a+W,y,7,1,3);
+   if(u>i+.6&&i==g){c.p('t');c.C(a+W/2,y-13,10,1,0)}if(u>n+.6&&i==pr){c.p('m');c.C(a+W/2,y-13,15,.9,0)}});
+  c.p('t');c.L(x0,yb-H*T,w*.96,yb-H*T,1,1.4,[7,5]);c.T('take the first above this',w*.96,yb-H*T-7,.9,'right');
+  const X=v=>mix(w*.08,w*.92,v),y=h*.86;c.p('m');c.L(X(0),y,X(1),y,.4);c.L(X(.5),y-12,X(.5),y+12,1,1.5);c.T('½, never below',X(.5),y+30,.9,'center');c.C(X(R),y,7,1,1);c.T('you get '+pc(R)+' of the prophet',X(R),y-14,1,'center');c.L(X(lo),y-6,X(lo),y+6,.6,1);c.T('0',X(0),y+20,.6,'center');c.T('prophet',X(1),y+20,.6,'center')},
+ hs:()=>B.map((b,i)=>({x:x0+i*cw+4+(cw-12)*b.p,y:yb-H*b.H,id:i,p:'x'})),drag(i,x,y,dx,dy){const b=B[i];b.p=cl(b.p+dx/(cw-12),.03,1);b.H=cl(b.H-dy/H,.02,1);calc()},part:(x,y)=>y>h*.75?'m':'x'}},
+
+mvt(w,h,r){const ox=w*.4,yb=h*.86,x1=w*.96,k=w*.13;let tr=w*(.08+.15*r()),G=h*(.45+.2*r());const g=x=>G*(1-Math.exp(-x/k)),opt=()=>{let a=0,b=k*9;for(let i=0;i<40;i++){const m=(a+b)/2;G/k*Math.exp(-m/k)*(m+tr)>g(m)?a=m:b=m}return a};
+ return{draw(c,t){const s=opt(),rate=g(s)/(s+tr);c.p('');c.L(w*.03,yb,x1,yb,.3);
+  for(let i=1;i<9;i++){const q=i/9*w*.36,o=tr;tr=q;const z=opt();tr=o;c.p('r');c.L(ox-q,yb,ox+z,yb-g(z),.06,.8)}
+  c.p('g');c.P(seq(81,i=>[ox+(x1-ox)*i/80,yb-g((x1-ox)*i/80)]),1,1.6);c.C(x1,yb-g(x1-ox),8,1,3);c.T('food found',x1,yb-g(x1-ox)-16,.85,'right');
+  c.p('r');const X=Math.min(x1,ox+s*1.45);c.L(ox-tr,yb,X,yb-rate*(X-ox+tr),.95,1.2,[7,5]);c.C(ox+s,yb-g(s),5,1,1);c.T('steepest reachable line = best average rate',ox+s-12,yb-g(s)-12,.8,'right');
+  c.p('t');c.L(ox+s,yb,ox+s,yb-g(s),.6,1,[2,4]);c.L(ox,yb,ox+s,yb,1,3);c.T('stay',ox+s/2,yb+20,1,'center');
+  c.p('d');c.L(ox-tr,yb,ox,yb,1,1.4,[3,4]);c.C(ox-tr,yb,9,1,3);c.T('travel',ox-tr/2,yb+20,1,'center');
+  const L=tr+s,u=(t*70)%L,X2=ox-tr+u;c.p('g');c.C(X2,u<tr?yb:yb-g(u-tr),5.5,.95,1);for(let i=0;i<10;i++){const z=X2+18+i*13;if(u<tr&&z<ox)c.C(z,yb-4,1,.3,1)}},
+ hs:()=>[{x:ox-tr,y:yb,id:'t',p:'d'},{x:x1,y:yb-g(x1-ox),id:'G',p:'g'}],drag(id,x,y,dx,dy){if(id=='t')tr=cl(tr-dx,w*.02,w*.36);else G=cl(G-dy,h*.15,h*.74)},part:(x,y)=>x<ox?'d':y>yb-20?'t':'r'}},
+
+explore(w,h,r){const N=8,ht=[.12,.5+.08*r(),.2,.12,.2,.95,.3,.1].map(v=>cl(v+(r()-.5)*.06)),x0=w*.05,x1=w*.95,yb=h*.72,H=h*.6,K=w<500?40:70,f=x=>{const s=cl(x)*(N-1),i=Math.min(N-2,s|0);return mix(ht[i],ht[i+1],ez(s-i))};
+ let rho=.035,P=seq(K,()=>({b:cl(.16+gauss(r)*.03),t:.15,o:.15})),av=.5,fr=0,bs=.5;
+ return{draw(c,t,g,fz){if(!fz&&fr++%16==0){let s=0;P.forEach(p=>{p.o=p.t;p.t=p.b+gauss(r)*rho;if(p.t<0||p.t>1)p.t=r();const v=f(p.t);s+=v;if(v>f(p.b))p.b=p.t});av=mix(av,s/K,.12);bs=P.reduce((a,p)=>a+f(p.b),0)/K}
+  const q=ez((fr%16)/12),X=x=>mix(x0,x1,x),Y=x=>yb-H*f(x);c.p('');c.L(x0,yb,x1,yb,.2);
+  c.p('f');c.P(seq(141,i=>[X(i/140),Y(i/140)]),1,1.5);ht.forEach((v,i)=>c.C(X(i/(N-1)),yb-H*v,6,.8,3));
+  c.p('e');P.forEach(p=>{const x=mix(p.b,p.t,Math.sin(q*Math.PI));c.C(X(x),Y(x)-5,2,.55,1)});c.p('b');P.forEach(p=>c.C(X(p.b),Y(p.b)-5,3,.35,0));
+  const y=h*.83,R=rho*(x1-x0);c.p('e');c.L(w/2-R,y,w/2+R,y,1,1.4);c.L(w/2-R,y-6,w/2-R,y+6,.8);c.C(w/2+R,y,8,1,3);c.C(w/2,y,2.5,1,1);c.T('how far each one dares to try',w/2,y-14,.85,'center');
+  c.p('');c.T('best found so far '+pc(bs/Math.max(...ht))+' of the top.  Living on '+pc(av/Math.max(...ht)),w/2,h*.94,1,'center')},
+ hs:()=>[{x:w/2+rho*(x1-x0),y:h*.83,id:'r',p:'e'},...ht.map((v,i)=>({x:mix(x0,x1,i/(N-1)),y:yb-H*v,id:i,p:'f'}))],drag(id,x,y,dx,dy){if(id==='r')rho=cl((x-w/2)/(x1-x0),.004,.45);else ht[id]=cl(ht[id]-dy/H,.02,1)},part:(x,y)=>y>h*.76?'e':'f'}},
+
+gittins(w,h,r){const N=60,D=w<500?9:14,s=Math.min(w*.9/D,h*.76/D),x0=w*.5-s*D/2+s*.5,y0=h*.06,J=new Float32Array((N+1)*(N+1)),I=(a,b)=>a*(N+1)+b;let ga=.9;
+ const solve=()=>{J.fill(-1);const V=new Float32Array((N+1)*(N+1));for(let q=0;q<=70;q++){const l=q/70,R=l/(1-ga);for(let m=N;m>=0;m--)for(let a=0;a<=m;a++){const b=m-a,p=(a+1)/(m+2);if(m==N){V[I(a,b)]=Math.max(R,p/(1-ga));continue}const z=p*(1+ga*V[I(a+1,b)])+(1-p)*ga*V[I(a,b+1)];V[I(a,b)]=Math.max(R,z);if(z>R+1e-6)J[I(a,b)]=l+.5/70}}};solve();
+ const A=[[0,0],[D-4,D-5],[3,D-7]].map(p=>p.map(v=>cl(v+(r()*2|0),0,D-1))),ix=p=>J[I(p[0],p[1])],mean=p=>(p[0]+1)/(p[0]+p[1]+2),X=a=>x0+a*s,Y=b=>y0+b*s;A[0]=[0,0];
+ return{draw(c,t){const v=A.map(ix),b=v.indexOf(Math.max(...v)),L=v[b];
+  c.p('i');for(let a=0;a<D;a++)for(let k=0;k<D;k++){const q=J[I(a,k)];c.C(X(a),Y(k),1+s*.4*q*q*(1+.06*Math.sin(t*1.5-a*.5-k*.4)),.16+.3*q,1)}
+  const iso=[];for(let k=0;k<D;k++){for(let a=0;a<D-1;a++){const p=J[I(a,k)],q=J[I(a+1,k)];if(p<=L&&q>L){iso.push([X(a+(L-p)/(q-p)),Y(k)]);break}}}c.P(iso,.8,1.1,[5,5]);
+  c.p('a');A.forEach((p,i)=>{if(i==b)c.C(X(p[0]),Y(p[1]),s*.5+4+Math.sin(t*3)*2,.6,0);c.C(X(p[0]),Y(p[1]),Math.min(13,s*.46),1,i==b?1:3);const right=p[0]>D*.55;c.T('mean '+mean(p).toFixed(2)+', index '+v[i].toFixed(2),X(p[0])+(right?-1:1)*(Math.min(13,s*.46)+6),Y(p[1])+5,1,right?'right':'left')});
+  c.p('');c.T('wins',X(D-1),y0+s*D+6,.7,'right');c.T('losses',X(0)-s*.4,y0+s*D+6,.7);
+  const y=h*.94,g0=w*.3,g1=w*.7,gx=mix(g0,g1,(ga-.5)/.45);c.p('g');c.L(g0,y,g1,y,.3);c.C(gx,y,8,1,3);c.T('impatient',g0-14,y+5,.8,'right');c.T('patient',g1+14,y+5,.8)},
+ hs:()=>[...A.map((p,i)=>({x:X(p[0]),y:Y(p[1]),id:i,p:'a'})),{x:mix(w*.3,w*.7,(ga-.5)/.45),y:h*.94,id:'g',p:'g'}],drag(id,x,y){if(id==='g'){const q=Math.round(cl(.5+.45*(x-w*.3)/(w*.4),.5,.95)*100)/100;if(q!=ga){ga=q;solve()}}else{const a=cl(Math.round((x-x0)/s),0,D-1),b=cl(Math.round((y-y0)/s),0,D-1);if(!A.some((p,i)=>i!=id&&p[0]==a&&p[1]==b))A[id]=[a,b]}},part:(x,y)=>y>h*.88?'g':'i'}},
+
+regret(w,h,r){const T=500,Q=60,sd=.45,Z=new Float32Array(8192).map(()=>gauss(r)),x0=w*.2,x1=w*.8,yb=h*.9,yt=h*.07,ay=v=>mix(h*.85,h*.12,v),ax=w*.08;let m=[.62+.1*r(),.3+.15*r()],C;
+ const run=()=>{C=[0,1,2].map(k=>{const R=new Float32Array(T);let z=k*977;for(let q=0;q<Q;q++){const n=[1,1],s=[m[0]+sd*Z[z++&8191],m[1]+sd*Z[z++&8191]],hi=Math.max(...m);let g=0;for(let t=0;t<T;t++){let a;if(k==0)a=t&1;else if(k==1)a=s[0]/n[0]>=s[1]/n[1]?0:1;else{const L=2*Math.log(t+3)*sd*sd,u=s[0]/n[0]+Math.sqrt(L/n[0]),v=s[1]/n[1]+Math.sqrt(L/n[1]);a=u>=v?0:1}s[a]+=m[a]+sd*Z[z++&8191];n[a]++;g+=hi-m[a];R[t]+=g/Q}}return R})};run();
+ return{draw(c,t){const mx=Math.max(45,C[0][T-1]),X=i=>mix(x0,x1,i/T),Y=v=>yb-(yb-yt)*v/mx,u=(t*.12%1)*(T-1)|0;c.p('');c.L(x0,yb,x1,yb,.3);c.L(x0,yb,x0,yt,.3);c.T('time',x1,yb+20,.7,'right');c.T('total regret',x0+6,yt+2,.7);
+  c.p('d');c.L(ax,ay(0),ax,ay(1),.2);c.L(ax,ay(m[0]),ax,ay(m[1]),1,3);m.forEach((v,i)=>{c.C(ax,ay(v),9,1,3);c.C(ax,ay(v),3,1,1)});c.T('gap',ax+14,ay((m[0]+m[1])/2)+5,.9);w>500&&c.T('two options',ax-w*.04,ay(0)+22,.7);
+  const E=C.map((R,k)=>({k,y:Y(R[T-1])})).sort((a,b)=>a.y-b.y);for(let i=1;i<3;i++)if(E[i].y-E[i-1].y<19)E[i].y=E[i-1].y+19;
+  C.forEach((R,k)=>{c.p(k==2?'u':'g');c.P(seq(101,i=>[X(i*(T-1)/100),Y(R[i*(T-1)/100|0])]),k==2?1:.6,k==2?2:1.1,k==0?[2,4]:k==1?[8,5]:[]);c.C(X(u),Y(R[u]),3.5,.9,1);const l=E.find(e=>e.k==k);c.T(['random','greedy','optimist'][k],x1+8,l.y+5,1)})},
+ hs:()=>m.map((v,i)=>({x:ax,y:ay(v),id:i,p:'d'})),drag(i,x,y,dx,dy){m[i]=cl(m[i]-dy/(h*.73),.02,.98);run()},part:(x)=>x<w*.18?'d':'u'}},
+
+parrondo(w,h,r){let q=.15+.2*r(),ep=.005;const x0=w*.07,x1=w*.93,yc=h*.27,s=h*.19/.036,y2=h*.74,s2=h*.17/2.6;
+ const B=m=>m==0?.1-ep:.75-ep,p=(m,z)=>z*(.5-ep)+(1-z)*B(m),drift=z=>{let a=[1/3,1/3,1/3];for(let i=0;i<160;i++)a=[0,1,2].map(m=>a[(m+2)%3]*p((m+2)%3,z)+a[(m+1)%3]*(1-p((m+1)%3,z)));return a.reduce((v,k,m)=>v+k*(2*p(m,z)-1),0)},path=z=>{let a=[1,0,0],E=0;const o=[0];for(let i=0;i<150;i++){E+=a.reduce((v,k,m)=>v+k*(2*p(m,z)-1),0);a=[0,1,2].map(m=>a[(m+2)%3]*p((m+2)%3,z)+a[(m+1)%3]*(1-p((m+1)%3,z)));o.push(E)}return o};
+ let cv,P;const calc=()=>{cv=seq(41,i=>drift(i/40));P=[path(1),path(0),path(q)]};calc();
+ return{draw(c,t){const X=z=>mix(x0,x1,z),Y=v=>yc-s*v,d=drift(q);c.p('');c.L(x0,yc,x1,yc,.5);c.T('break even',x1,yc-6,.6,'right');
+  c.p('d');for(let i=0;i<41;i++)if(cv[i]>0)c.L(X(i/40),yc,X(i/40),Y(cv[i]),.12+.05*Math.sin(t*2-i*.3),1);c.P(cv.map((v,i)=>[X(i/40),Y(v)]),1,1.6);
+  c.p('b');c.C(X(0),Y(cv[0]),4,1,1);c.T('only B: loses',X(0),Y(cv[0])+22,.9);c.p('a');c.C(X(1),Y(cv[40]),7,1,3);c.T('only A: loses',X(1),Y(cv[40])+24,.9,'right');
+  c.p('d');c.C(X(q),Y(d),10,1,3);c.C(X(q),Y(d),3.5,1,1);c.T((d>0?'the mix wins':'the mix loses'),X(q),Y(d)-18,1,'center');
+  const u=(t*.13)%1*150|0,x=i=>mix(x0,x1*.86,i/150),y=v=>y2-s2*cl(v,-2.6,3.2);c.p('');c.L(x0,y2,x1*.86,y2,.25);c.T('expected capital, round by round',x0,h*.975,.7);
+  const L=P.map((o,k)=>({k,y:y(o[150])})).sort((a,b)=>a.y-b.y);for(let i=1;i<3;i++)if(L[i].y-L[i-1].y<18)L[i].y=L[i-1].y+18;
+  P.forEach((o,k)=>{c.p('abd'[k]);c.P(o.map((v,i)=>[x(i),y(v)]),k==2?1:.55,k==2?2:1);c.C(x(u),y(o[u]),k==2?5:3,1,1);c.T(['A','B','mix'][k],x1*.86+8,L.find(e=>e.k==k).y+5,1)})},
+ hs:()=>[{x:mix(x0,x1,q),y:yc-s*drift(q),id:'q',p:'d'},{x:x1,y:yc-s*cv[40],id:'e',p:'a'}],drag(id,x,y,dx,dy){if(id=='q')q=cl(q+dx/(x1-x0));else ep=cl((y-yc)/s/2,0,.016);calc()},part:(x,y)=>x<w*.2?'b':x>w*.85?'a':'d'}},
+
+diminishing(w,h,r){const U=24,a=[1,.55+.3*r(),.35+.25*r()].sort(()=>r()-.5);let u=[18,3,3].sort(()=>r()-.5);const yb=h*.8,s=h*.64/Math.sqrt(U),bw=Math.min(w*.2,130),X=i=>w*(.2+.3*i),f=(i,v=u[i])=>a[i]*Math.sqrt(v);
+ return{draw(c,t){const tot=u.reduce((z,v,i)=>z+f(i),0),best=Math.sqrt(U*a.reduce((z,v)=>z+v*v,0));c.p('');c.L(w*.05,yb,w*.95,yb,.35);
+  u.forEach((v,i)=>{const x=X(i)-bw/2,n=Math.ceil(v),pulse=(t*.8+i*.3)%1.6*n;c.p('q');for(let k=1;k<=n;k++){const y=yb-s*f(i,Math.min(k,v)),y0=yb-s*f(i,k-1);c.L(x,y,x+bw,y,k==n?1:.28+.4*Math.exp(-((pulse-k)**2)/3),k==n?1.6:1)}c.L(x,yb,x,yb-s*f(i),.7);c.L(x+bw,yb,x+bw,yb-s*f(i),.7);
+   c.p('d');const m=a[i]/(2*Math.sqrt(Math.max(v,.3))),y=yb-s*f(i);c.L(x+bw+9,y,x+bw+9,y+s*m*2,1,5);c.p('q');c.C(X(i),y,8,1,3);
+   c.p('u');c.T(v.toFixed(v%1<.05||v%1>.95?0:1)+' units',X(i),yb+20,.9,'center');for(let k=0;k<Math.round(v);k++)c.C(X(i)-bw/2+4+(k%12)*(bw-8)/11,yb+32+(k/12|0)*8,1.7,.6,1)});
+  c.p('d');c.T('dark bars: what one more unit would add',w*.05,h*.975,.8);c.p('');c.T('total output '+pc(tot/best)+' of the best split',w*.95,h*.05+4,1,'right')},
+ hs:()=>u.map((v,i)=>({x:X(i),y:yb-s*f(i),id:i,rad:30,p:'q'})),drag(i,x,y){const o=u[i],n=cl(((yb-y)/s/a[i])**2,.2,U-.4),R=U-o;u=u.map((v,j)=>j==i?n:v*(U-n)/R)},part:(x,y)=>y>yb?'u':'q'}},
+
+lagrange(w,h,r){let P=[w*(.6+.08*r()),h*(.36+.08*r())],th=.55+.35*r(),c0,E=[w*.19,h*.17];const n=()=>[Math.cos(th),Math.sin(th)*-1];{const q=n();c0=q[0]*w*.36+q[1]*h*.62}
+ const sol=()=>{const q=n(),d=q[0]*P[0]+q[1]*P[1]-c0,m=Math.max(0,d/(E[0]**2*q[0]**2+E[1]**2*q[1]**2));return{q,m,x:[P[0]-m*E[0]**2*q[0],P[1]-m*E[1]**2*q[1]],d}};
+ const mid=()=>{const q=n(),k=c0-(q[0]*w*.45+q[1]*h*.5);return[w*.45+q[0]*k,h*.5+q[1]*k]};
+ return{draw(c,t){const o=sol(),q=o.q,M=mid(),e=[-q[1],q[0]],L=w+h,lv=hy((o.x[0]-P[0])/E[0],(o.x[1]-P[1])/E[1]),el=(k)=>seq(73,i=>[P[0]+E[0]*k*Math.cos(i*TAU/72),P[1]+E[1]*k*Math.sin(i*TAU/72)]);
+  c.p('f');for(let i=1;i<11;i++)c.P(el(i*.3+Math.sin(t*.5)*.03),.36-.025*i,.9);if(lv>.02)c.P(el(lv),1,1.6);c.C(...P,9,1,3);c.C(...P,2.5,1,1);c.T('what you want most',P[0],P[1]-18,.85,'center');
+  c.p('g');c.L(M[0]-e[0]*L,M[1]-e[1]*L,M[0]+e[0]*L,M[1]+e[1]*L,1,1.6);for(let i=-40;i<40;i++){const x=M[0]+e[0]*i*16,y=M[1]+e[1]*i*16;c.L(x,y,x+q[0]*11+e[0]*5,y+q[1]*11+e[1]*5,.3,.8)}
+  const G=[M[0]-e[0]*h*.22,M[1]-e[1]*h*.22];c.C(...M,9,1,3);c.C(...G,6,1,3);
+  c.p('l');c.C(...o.x,6,1,1);if(o.m>0){const k=Math.min(h*.3,o.m*(E[0]**2*q[0]**2+E[1]**2*q[1]**2)*.45+8);const z=[o.x[0]+q[0]*k,o.x[1]+q[1]*k];c.L(...o.x,...z,1,2.6);c.L(...z,z[0]-q[0]*9+e[0]*5,z[1]-q[1]*9+e[1]*5,1,2);c.L(...z,z[0]-q[0]*9-e[0]*5,z[1]-q[1]*9-e[1]*5,1,2)}
+  c.p('');c.T('hatched side: beyond the budget',w*.03,h*.92,.75);c.p('l');c.T(o.m>0?'shadow price '+(2*o.m*E[0]).toFixed(2):'budget is slack, shadow price 0',w*.03,h*.92+20,1)},
+ hs:()=>{const M=mid(),q=n(),e=[-q[1],q[0]];return[{x:P[0],y:P[1],id:'P',p:'f'},{x:M[0],y:M[1],id:'c',p:'g'},{x:M[0]-e[0]*h*.22,y:M[1]-e[1]*h*.22,id:'t',p:'g'}]},
+ drag(id,x,y,dx,dy){const q=n();if(id=='P'){P[0]=cl(P[0]+dx,20,w-20);P[1]=cl(P[1]+dy,30,h*.85)}if(id=='c'){const a=c0;c0+=q[0]*dx+q[1]*dy;const m=mid();if(m[0]<w*.08||m[0]>w*.92||m[1]<h*.06||m[1]>h*.88)c0=a}if(id=='t'){const M=mid();let a=Math.atan2(y-M[1],x-M[0]);let z=-(a+Math.PI/2);while(z<-Math.PI)z+=TAU;while(z>Math.PI)z-=TAU;th=cl(Math.abs(z)>Math.PI/2?z-Math.sign(z)*Math.PI:z,.08,1.45);const v=n();c0=v[0]*M[0]+v[1]*M[1]}},part:()=>'f'}},
+
+pareto(w,h,r){const X=v=>mix(w*.1,w*.94,v),Y=v=>mix(h*.84,h*.06,v),F=seq(11,i=>{const a=(6+i*7.8)*Math.PI/180,R=.96-.24*Math.exp(-(((i-5)/2.1)**2));return[R*Math.cos(a),R*Math.sin(a)]}),P=[...F,...seq(w<500?18:34,()=>{const a=(4+r()*82)*Math.PI/180,R=.62*Math.sqrt(r());return[R*Math.cos(a)+.02,R*Math.sin(a)+.02]})].map(p=>[...p,r()*6]);let ph=.25+r()*1.05,own=0;
+ return{draw(c,t){const a=own?ph:(ph=.785+.7*Math.sin(t*.35)),n=[Math.cos(a),Math.sin(a)],dom=P.map(p=>P.some(q=>q!==p&&q[0]>=p[0]&&q[1]>=p[1]&&(q[0]>p[0]||q[1]>p[1]))),sc=P.map(p=>p[0]*n[0]+p[1]*n[1]),b=sc.indexOf(Math.max(...sc)),reach=new Set;for(let i=0;i<=180;i++){const z=i/180*Math.PI/2;let m=-1,k=0;P.forEach((p,j)=>{const v=p[0]*Math.cos(z)+p[1]*Math.sin(z);if(v>m){m=v;k=j}});reach.add(k)}
+  c.p('');c.L(X(0),Y(0),X(1),Y(0),.3);c.L(X(0),Y(0),X(0),Y(1),.3);c.T('faster',X(1),Y(0)+20,.7,'right');c.T('safer',X(0)-6,Y(1)-6,.7);
+  c.p('f');const L=P.map((p,i)=>i).filter(i=>!dom[i]).sort((i,j)=>P[i][0]-P[j][0]),st=[];L.forEach((i,k)=>{if(k)st.push([X(P[L[k-1]][0]),Y(P[i][1])]);st.push([X(P[i][0]),Y(P[i][1])])});c.P(st,.55,1);
+  P.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]);if(dom[i]){c.p('d');c.C(x+Math.sin(t+p[2])*1.5,y+Math.cos(t*.8+p[2])*1.5,3.4,.25,1)}else{c.p('f');reach.has(i)?c.C(x,y,5.5,1,1):c.C(x,y,6,1,3)}});
+  c.p('w');const q=P[b],Z=[X(q[0]),Y(q[1])],d=[-n[1]*(w*.84),-n[0]*(h*.78)],l=hy(...d),e=[d[0]/l,d[1]/l];c.L(Z[0]-e[0]*w,Z[1]-e[1]*w,Z[0]+e[0]*w,Z[1]+e[1]*w,.9,1.2,[7,5]);c.C(...Z,12,1,0);
+  const o=[X(0),Y(0)],R=Math.min(w,h)*.2;c.L(...o,o[0]+R*n[0],o[1]-R*n[1],1,1.6);c.C(o[0]+R*n[0],o[1]-R*n[1],8,1,3);c.T('what you weigh',o[0]+R*n[0]+13,o[1]-R*n[1]+5,.85);
+  const miss=L.filter(i=>!reach.has(i)).length;c.p('f');c.T(L.length+' undominated, '+miss+' of them (hollow) no weighting ever picks',w*.5,h*.965,1,'center')},
+ hs:()=>[{x:X(0)+Math.min(w,h)*.2*Math.cos(ph),y:Y(0)-Math.min(w,h)*.2*Math.sin(ph),id:'w',p:'w'},...P.map((p,i)=>({x:X(p[0]),y:Y(p[1]),id:i,rad:13,p:'f'}))],drag(id,x,y,dx,dy){if(id==='w'){own=1;ph=cl(Math.atan2(Y(0)-y,x-X(0)),.01,1.56)}else{P[id][0]=cl(P[id][0]+dx/(w*.84),.01,1);P[id][1]=cl(P[id][1]-dy/(h*.78),.01,1)}},part:(x,y)=>'f'}},
+
+minimax(w,h,r){const S=Math.min(w*.36,h*.5),Zs=h*.15,cx=w*.44,cy=h*.5;let z=[.75+.2*r(),-.5-.3*r(),-.6-.3*r(),.6+.3*r()],b=[.5,.5],own=0;/* z00,z10,z01,z11; row p up, column q down */
+ const f=(p,q)=>z[0]*(1-p)*(1-q)+z[1]*p*(1-q)+z[2]*(1-p)*q+z[3]*p*q,pr=(p,q,v=f(p,q))=>[cx+(p-q)*S,cy+(p+q-1)*S*.6-v*Zs],sad=()=>{const lo=[0,1].map(p=>Math.min(f(p,0),f(p,1))),hi=[0,1].map(q=>Math.max(f(0,q),f(1,q))),a=Math.max(...lo),c=Math.min(...hi);if(a>=c-1e-9)return[lo.indexOf(a),hi.indexOf(c)];const D=z[0]-z[1]-z[2]+z[3];return[cl((z[0]-z[2])/D),cl((z[0]-z[1])/D)]};
+ return{draw(c,t){const s=sad();if(!own){const m=.16;b=[cl(s[0]+Math.cos(t*.7)*m),cl(s[1]-Math.sin(t*.7)*m)]}const G=12,fl=Math.min(f(b[0],0),f(b[0],1)),ce=Math.max(f(0,b[1]),f(1,b[1])),V=f(...s);
+  c.p('f');for(let i=0;i<=G;i++){const u=i/G;c.P(seq(17,k=>pr(u,k/16)),.24,.9);c.P(seq(17,k=>pr(k/16,u)),.24,.9)}
+  c.p('p');c.P(seq(25,k=>pr(k/24,b[1])),1,2);c.p('q');c.P(seq(25,k=>pr(b[0],k/24)),1,2,[6,4]);
+  c.p('v');const q=pr(...s);c.C(...q,11+Math.sin(t*2),.8,0);c.p('');[[0,0],[1,0],[0,1],[1,1]].forEach(k=>c.C(...pr(...k),6,.9,3));c.C(...pr(...b),8,1,1);
+  const X=w*.93,Y=v=>cy-v*h*.36;c.L(X,Y(-1),X,Y(1),.25);c.p('p');c.L(X-10,Y(fl),X+10,Y(fl),1,2);c.p('q');c.L(X-10,Y(ce),X+10,Y(ce),1,2);c.p('v');c.L(X,Y(fl),X,Y(ce),.9,4);c.C(X,Y(V),4,1,1);
+  c.p('q');c.T('most your rival must allow',X+12,Y(ce)-9,.9,'right');c.p('p');c.T('least you can secure',X+12,Y(fl)+20,.9,'right');
+  c.p('');c.T('gap '+Math.max(0,ce-fl).toFixed(2)+(ce-fl<.06?': neither side can gain by moving':''),w*.04,h*.965,1)},
+ hs:()=>[...[[0,0],[1,0],[0,1],[1,1]].map((k,i)=>({x:pr(...k)[0],y:pr(...k)[1],id:'z'+i,p:'f'})),{x:pr(...b)[0],y:pr(...b)[1],id:'b',rad:26,p:'v'}],drag(id,x,y,dx,dy){if(id=='b'){own=1;const u=dx/S,v=dy/(S*.6);let p=(u+v)/2,q=(v-u)/2;b=[cl(b[0]+p),cl(b[1]+q)]}else{z[id[1]]=cl(z[id[1]]-dy/Zs,-1,1)}},part:(x,y)=>x>w*.8?'v':'f'}},
+
+prisoner(w,h,r){const s=w<500?12:15,nx=w*.94/s|0,ny=h*.76/s|0,N=nx*ny,ox=(w-nx*s)/2,oy=4;let T=1.62+.12*r(),D=new Uint8Array(N),O=D.slice(),last=T,fr=0,tot=1,pay=new Float32Array(N);const fill=()=>{for(let i=0;i<N;i++)D[i]=r()<.1?1:0;O=D.slice();last=T};fill();
+ const step=()=>{let q=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let k=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)k+=1-D[(y+a+ny)%ny*nx+(x+b+nx)%nx];const i=y*nx+x;pay[i]=D[i]?T*k:k;q+=pay[i]}tot=q/N/9;O=D.slice();const E=D.slice();for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){let m=-1,d=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const j=(y+a+ny)%ny*nx+(x+b+nx)%nx;if(pay[j]>m){m=pay[j];d=D[j]}}E[y*nx+x]=d}D=E};
+ return{draw(c,t,g,fz){if(!fz&&fr++%22==0)step();const e=ez((fr%22)/16);for(let i=0;i<N;i++){const x=ox+(i%nx+.5)*s,y=oy+((i/nx|0)+.5)*s,v=mix(O[i],D[i],e);if(v>.03){c.p('d');c.R(x,y,s*.4*v,.82,1)}if(v<.97){c.p('c');c.C(x,y,1.6*(1-v)+.2,.45,1)}}
+  const y=h*.87,L=w*.36,x=w*.06;c.p('c');c.L(x,y-9,x+L,y-9,1,3);c.T('cooperate with a cooperator',x+L+10,y-4,.85);c.p('d');c.L(x,y+11,x+L*T,y+11,1,3);c.C(x+L*T,y+11,8,1,3);c.T('cheat them',Math.min(x+L*T+14,w*.8),y+16,1);
+  const k=D.reduce((a,v)=>a+v,0)/N;c.p('');c.T('cheaters '+pc(k)+',  everyone together earns '+pc(tot)+' of what trust would pay',w*.5,h*.975,1,'center')},
+ hs:()=>[{x:w*.06+w*.36*T,y:h*.87+11,id:'T',p:'d'}],drag(id,x,y,dx){if(id=='T'){T=cl(T+dx/(w*.36),1.02,2.3);if(Math.abs(T-last)>.03)fill()}else{const a=cl((x-ox)/s|0,0,nx-1),b=cl((y-oy)/s|0,0,ny-1);if(y<oy+ny*s)D[b*nx+a]=O[b*nx+a]=1}},free:'mouse',part:(x,y)=>y>h*.8?'d':'c'}},
+
+poa(w,h,r){let d=1,x=.35+.2*r(),lastD=-9,tt=0;const A=[w*.09,h*.24],B=[w*.91,h*.24],K=w<500?46:80,Q=seq(K,()=>[r(),r()]),road=(u,s)=>[mix(A[0],B[0],u),A[1]+s*Math.sin(u*Math.PI)*h*.17],gb=h*.9,gt=h*.55,X=v=>mix(w*.1,w*.9,v),Y=v=>mix(gb,gt,v),C=v=>v**(d+1)+1-v,op=()=>(1/(d+1))**(1/d);
+ return{draw(c,t,g,fz){const dt=cl(t-tt,0,.05);tt=t;if(!fz&&t-lastD>1.4)x+=(1-x)*dt*.35*(1.02-x**d);const o=op();
+  c.p('k');c.P(seq(41,i=>road(i/40,-1)),.75,1+3*(1-x));c.T('long road: always 1 hour',w/2,A[1]-h*.17-9<14?14:A[1]-h*.17-9,.85,'center');
+  c.p('x');c.P(seq(41,i=>road(i/40,1)),.95,1+4*x);c.T('short road: '+(x**d).toFixed(2)+' hour, slower with every car',w/2,A[1]+h*.17+20,.95,'center');
+  Q.forEach((q,i)=>{const low=i/K<x,u=(q[0]+t*(low?.13/(.35+x**d):.1))%1,p=road(u,low?1:-1);c.p(low?'x':'k');c.C(p[0],p[1]+(q[1]-.5)*8,2.8,.9,1)});c.p('');c.C(...A,6,1,1);c.C(...B,6,1,3);
+  c.L(X(0),gb,X(1),gb,.3);c.L(X(0),gb,X(0),gt,.3);c.T('share on the short road',X(1),gb+(w<500?38:20),.7,'right');
+  c.p('x');c.P(seq(61,i=>[X(i/60),Y((i/60)**d)]),.4,1,[3,4]);c.C(X(.6),Y(.6**d),6,.9,3);
+  c.p('t');c.P(seq(61,i=>[X(i/60),Y(C(i/60))]),1,1.7);c.L(X(o),gb,X(o),Y(C(o)),.6,1,[2,4]);c.T('best for all',X(o),gb+20,.85,'center');c.C(X(1),Y(1),4,.7,0);c.T('where selfish drivers settle',X(1),Y(1)-10,.85,'right');
+  c.C(X(x),Y(C(x)),9,1,3);c.C(X(x),Y(C(x)),3.5,1,1);c.T('average '+C(x).toFixed(2),X(1),gb-30,1,'right');c.T('price of anarchy '+(1/C(o)).toFixed(2),X(1),gb-10,1,'right')},
+ hs:()=>[{x:X(x),y:Y(C(x)),id:'x',p:'t'},{x:X(.6),y:Y(.6**d),id:'d',p:'x'}],drag(id,px,py,dx,dy){lastD=tt;if(id=='x')x=cl(x+dx/(w*.8),0,.999);else{const v=cl((gb-py)/(gb-gt),.02,.75);d=cl(Math.log(v)/Math.log(.6),.6,7)}},part:(x,y)=>y>h*.5?'t':y<A[1]?'k':'x'}},
+
+braess(w,h,r){const cy=h*.31,S=[w*.07,cy],E=[w*.93,cy],g0=h*.035,g1=h*.24;let g=h*(.2+.03*r()),tt=0;const K=w<500?54:96,Q=seq(K,()=>[r(),(r()-.5)*7]),cst=()=>(g-g0)/(g1-g0)*.8,A=()=>[w*.36,cy-g],B=()=>[w*.64,cy+g],gb=h*.91,gt=h*.66,X=v=>mix(w*.12,w*.9,v/.8),Y=v=>mix(gb,gt,(v-1.35)/.75),T=c=>c<.5?2-c:1.5;
+ return{draw(c,t){const k=cst(),z=cl(1-2*k),f=(1+z)/2,a=A(),b=B(),ed=(p,q,al,lw,ds)=>c.L(...p,...q,al,lw,ds);
+  c.p('x');ed(S,a,1,1+4*f);ed(b,E,1,1+4*f);c.p('one');ed(a,E,.8,1+4*(1-f));ed(S,b,.8,1+4*(1-f));c.p('c');ed(a,b,1,z>.01?1+4*z:1,z>.01?[]:[3,5]);
+  Q.forEach((q,i)=>{const v=i/K,R=v<z?[[S,a,f],[a,b,k+.02],[b,E,f]]:i%2?[[S,a,f],[a,E,1]]:[[S,b,1],[b,E,f]],tot=R.reduce((m,e)=>m+e[2],0);let u=(q[0]+t*.16/tot*1.5)%1*tot;for(const[p,o,l]of R){if(u<=l){const m=u/l;c.p('');c.C(mix(p[0],o[0],m),mix(p[1],o[1],m)+q[1]*.4,2.7,.9,1);break}u-=l}});
+  c.p('');c.C(...S,6,1,1);c.C(...E,7,1,3);c.p('c');c.C(...a,9,1,3);c.C(...b,9,1,3);c.p('x');c.T('jams',mix(S[0],a[0],.45)-8,mix(S[1],a[1],.45)-10,.85,'right');c.p('one');c.T('never jams',mix(a[0],E[0],.45)+8,mix(a[1],E[1],.45)-10,.85);
+  c.p('c');c.T(z>.01?pc(z)+' take the shortcut':'shortcut too long to use',w/2,h*.6,1,'center');
+  c.p('t');c.L(X(0),gb,X(.8),gb,.3);c.P(seq(61,i=>[X(i/60*.8),Y(T(i/60*.8))]),1,1.6);c.C(X(k),Y(T(k)),6,1,1);c.T('every trip takes '+T(k).toFixed(2)+' hours',X(k)+(k>.4?-12:12),Y(T(k))-12,1,k>.4?'right':'left');c.T('length of the shortcut',X(.8),gb+20,.7,'right')},
+ hs:()=>{const a=A(),b=B();return[{x:a[0],y:a[1],id:'a',p:'c'},{x:b[0],y:b[1],id:'b',p:'c'}]},drag(id,x,y,dx,dy){g=cl(g+(id=='a'?-dy:dy),g0,g1)},part:(x,y)=>y>h*.58?'t':'x'}},
+
+condorcet(w,h,r){let p=.6+.05*r(),rho=0,z0=0,cyc=-1;const n=w<500?61:101,R=Math.min(w*.2,h*.215),cx=w*.3,cy=h*.27,V=seq(n,i=>{const a=i*2.39996,q=Math.sqrt((i+.5)/n)*R;return[cx+q*Math.cos(a),cy+q*Math.sin(a),0,0]}),x0=w*.1,x1=w*.92,gb=h*.93,gt=h*.6,NS=[1,3,5,7,9,13,19,27,39,57,83,121,175,255],X=k=>mix(x0,x1,k/(NS.length-1)),Y=v=>mix(gb,gt,(v-.3)/.7);let cur,ref;
+ const maj=(N,q)=>{const s=Math.sqrt(rho+1e-6),e=Math.sqrt(1-rho+1e-6),m=nI(q);let a=0,t=0;for(let i=-20;i<=20;i++){const z=i/5,W=nP(z),th=cl(nC((m+s*z)/e),1e-6,1-1e-6);let P;if(N<60){let l=0,sum=0,pr=(1-th)**N;for(let k=0;k<=N;k++){if(k>N/2)sum+=pr;pr*=(N-k)/(k+1)*th/(1-th)}P=sum}else P=nC((N*th-N/2)/Math.sqrt(N*th*(1-th)));a+=W*P;t+=W}return a/t},calc=()=>{cur=NS.map(N=>maj(N,p));const o=rho;rho=0;ref=NS.map(N=>maj(N,p));rho=o};calc();
+ return{draw(c,t){const cy2=(t/1.8)|0;if(cy2!=cyc){cyc=cy2;z0=gauss(Math.random);V.forEach(v=>{v[2]=nI(p)+Math.sqrt(rho)*z0+Math.sqrt(1-rho)*gauss(Math.random)>0?1:0})}const ok=V.filter(v=>v[2]).length;V.forEach(v=>v[3]+=(v[2]-v[3])*.15);
+  const S=[w*(.56+.34*rho/.6),cy];c.p('r');V.forEach((v,i)=>{if(rho>.005&&i%2==0)c.L(S[0],S[1],v[0],v[1],.05+rho*.3,.7)});
+  c.p('v');V.forEach(v=>{c.C(v[0],v[1],4,.65,0);if(v[3]>.05)c.C(v[0],v[1],4*v[3],.9,1)});c.T(ok>n/2?'majority is right ('+ok+' of '+n+')':'majority is wrong ('+(n-ok)+' of '+n+')',cx,cy+R+24,1,'center');
+  c.p('r');c.L(w*.56,cy,w*.9,cy,.2);c.C(...S,9,1,3);c.C(...S,3,1,1);c.T('shared influence '+rho.toFixed(2),w*.9,cy-18,.95,'right');
+  c.p('m');c.L(x0,gb,x1,gb,.25);c.L(x0,Y(.5),x1,Y(.5),.35,1,[2,5]);c.T('coin flip',x1,Y(.5)+16,.6,'right');c.P(ref.map((v,k)=>[X(k),Y(v)]),.4,1,[5,5]);c.P(cur.map((v,k)=>[X(k),Y(v)]),1,1.8);const u=(t*.12%1)*(NS.length-1),i=u|0;c.C(X(u),Y(mix(cur[i],cur[Math.min(i+1,NS.length-1)],u-i)),4,1,1);
+  c.T('255 voters: '+pc(cur[13]),x1,Y(cur[13])+(cur[13]>.8?22:-12),1,'right');c.T('group size',x1,gb+18,.7,'right');c.p('p');c.C(x0,Y(p),9,1,3);c.T('one voter '+pc(p),x0+14,Y(p)+(p>.5?22:-10),1)},
+ hs:()=>[{x:x0,y:Y(p),id:'p',p:'p'},{x:w*(.56+.34*rho/.6),y:cy,id:'r',p:'r'}],drag(id,x,y,dx,dy){if(id=='p')p=cl(p-dy/(gb-gt)*.7,.35,.9);else rho=cl(rho+dx/(w*.34)*.6,0,.6);calc()},part:(x,y)=>y>h*.55?'m':x>w*.54?'r':'v'}},
+
+arrow(w,h,r){const nm=w<500,L='ABC',k0=r()*3|0,B=seq(3,i=>[0,1,2].map(j=>(i+j+k0)%3)),vx=i=>nm?w*(.17+.33*i):w*(.09+.13*i),vy=j=>nm?h*(.1+.115*j):h*(.28+.19*j),pos=B.map((b,i)=>[0,1,2].map(o=>[vx(i),vy(b.indexOf(o))])),C=nm?[w*.5,h*.72]:[w*.73,h*.52],R=nm?h*.17:Math.min(w*.2,h*.33),V=seq(3,i=>[C[0]+R*Math.sin(i*TAU/3),C[1]-R*Math.cos(i*TAU/3)]);let held=null;
+ const win=(a,b)=>B.filter(q=>q.indexOf(a)<q.indexOf(b)).length;
+ return{draw(c,t){c.p('b');B.forEach((b,i)=>{c.L(vx(i),vy(0)-18,vx(i),vy(2)+18,.2);c.T('voter '+(i+1),vx(i),vy(0)-28,.8,'center');[0,1,2].forEach(o=>{const p=pos[i][o],T=[vx(i),vy(b.indexOf(o))];if(!(held&&held[0]==i&&held[1]==o&&t-held[2]<.25)){p[0]+=(T[0]-p[0])*.18;p[1]+=(T[1]-p[1])*.18}c.C(...p,15,1,3);c.T(L[o],p[0],p[1]+5,1,'center')})});c.T('best on top',vx(1),vy(2)+42,.7,'center');
+  const wn=[[0,1],[1,2],[2,0]].map(([a,b])=>win(a,b)>1),cyc=wn[0]==wn[1]&&wn[1]==wn[2],sc=[0,1,2].map(a=>[0,1,2].filter(b=>b!=a&&win(a,b)>1).length),W=sc.indexOf(2);
+  c.p('g');[[0,1],[1,2],[2,0]].forEach(([a,b],i)=>{if(!wn[i])[a,b]=[b,a];const p=V[a],q=V[b],d=hy(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/d,(q[1]-p[1])/d],s=[p[0]+u[0]*24,p[1]+u[1]*24],e=[q[0]-u[0]*24,q[1]-u[1]*24],n=win(a,b);c.L(...s,...e,1,n==3?3:1.5);c.L(...e,e[0]-u[0]*11-u[1]*6,e[1]-u[1]*11+u[0]*6,1,1.6);c.L(...e,e[0]-u[0]*11+u[1]*6,e[1]-u[1]*11-u[0]*6,1,1.6);const m=(t*.5+i*.33)%1;c.C(mix(s[0],e[0],m),mix(s[1],e[1],m),3.5,.9,1);const o=[(p[0]+q[0])/2-C[0],(p[1]+q[1])/2-C[1]],l=hy(...o);c.T(n+' to '+(3-n),(p[0]+q[0])/2+o[0]/l*24,(p[1]+q[1])/2+o[1]/l*20+5,.9,'center')});
+  if(cyc){const a=t*(wn[0]?1:-1)*1.1;c.P(seq(31,i=>[C[0]+Math.cos(a+i*.17)*R*.27,C[1]+Math.sin(a+i*.17)*R*.27]),1,1.6)}V.forEach((p,i)=>{c.C(...p,19,1,3);if(!cyc&&i==W)c.C(...p,25+Math.sin(t*2),1,0);c.T(L[i],p[0],p[1]+5,1,'center')});
+  c.p('');c.T(cyc?'the group prefers in a circle: no winner':'the group agrees on '+L[W],nm?w*.5:C[0],h*.965,1,'center')},
+ hs:()=>pos.flatMap((q,i)=>q.map((p,o)=>({x:p[0],y:p[1],id:i+'-'+o,p:'b'}))),drag(id,x,y,dx,dy){const[i,o]=id.split('-').map(Number),b=B[i],p=pos[i][o];p[1]=cl(p[1]+dy,vy(0)-10,vy(2)+10);held=[i,o,1e9];const n=[0,1,2].reduce((a,j)=>Math.abs(vy(j)-p[1])<Math.abs(vy(a)-p[1])?j:a,0),k=b.indexOf(o);if(n!=k){b.splice(k,1);b.splice(n,0,o)}},up(){held=null},part:(x,y)=>(nm?y<h*.5:x<w*.46)?'b':'g'}},
+
+act(w,h,r){const LB=[['move in free air',0],['place a cup',.33],['insert a plug',.62],['pour water',1]],x0=w*.1,x1=w*.9,ly=h*.17;let q=.15+.2*r(),d=.9,pr=1;const x2=w*.09,x3=w*.95,gb=h*.92,gt=h*.42,NM=40,YM=40,X=n=>mix(x2,x3,n/NM),Y=v=>mix(gb,gt,v/YM),S=()=>10*10**(q*3),err=n=>nC(-d*Math.sqrt(n)),opt=()=>{let b=0,m=1e9;for(let n=0;n<=NM;n++){const v=S()*err(n)+pr*n;if(v<m){m=v;b=n}}return b};let sh=0;
+ return{draw(c,t){const n=opt(),s=S();sh+=(n-sh)*.12;c.p('r');c.L(x0,ly,x1,ly,.8,1);LB.forEach((l,i)=>{const x=mix(x0,x1,l[1]);c.L(x,ly-5,x,ly+5,.8);c.T(l[0],x,ly+(w<500&&i%2?48:28),.75,i==0?'left':i==3?'right':'center')});c.T('easy to undo',x0,ly-h*.115,.7);c.T('cannot be undone',x1,ly-h*.115,.7,'right');
+  const hx=mix(x0,x1,q);c.p('n');for(let i=0;i<Math.round(sh);i++){const a=i*TAU/Math.max(1,Math.round(sh))+t*.3;c.L(hx+Math.cos(a)*15,ly+Math.sin(a)*15,hx+Math.cos(a)*24,ly+Math.sin(a)*24,.85,1)}c.p('r');c.C(hx,ly,10,1,3);c.C(hx,ly,3.5,1,1);
+  c.p('');c.L(x2,gb,x3,gb,.3);c.L(x2,gb,x2,gt,.3);c.T('looks before acting',x3,gb+20,.7,'right');c.T('expected cost',x2+6,gt-6,.7);
+  c.p('n');c.L(X(0),Y(0),X(NM),Y(Math.min(YM,pr*NM)),.75,1,[3,4]);const e=Math.min(NM,YM/pr);c.C(X(30),Y(pr*30),7,1,3);c.T('time spent',X(30)+6,Y(pr*30)+24,.8,'center');
+  const cv=(f)=>seq(161,i=>[i/4,f(i/4)]).filter(p=>p[1]<=YM).map(p=>[X(p[0]),Y(p[1])]);c.p('r');for(let k=0;k<4;k++)c.P(cv(m=>10*10**k*err(m)+pr*m),.13,1);c.P(cv(m=>s*err(m)),.6,1,[8,5]);c.P(cv(m=>s*err(m)+pr*m),1,1.9);
+  c.p('n');c.L(X(sh),gb,X(sh),Y(Math.min(YM,s*err(sh)+pr*sh)),1,1.6);c.C(X(sh),Y(Math.min(YM,s*err(sh)+pr*sh)),5,1,1);c.T('look '+n+(n==1?' time':' times')+', then act',X(sh)+10,gb-12,1);c.p('r');c.T('a mistake costs '+Math.round(s).toLocaleString('en')+' looks',x3,gt-6,1,'right')},
+ hs:()=>[{x:mix(x0,x1,q),y:ly,id:'q',p:'r'},{x:X(30),y:Y(pr*30),id:'c',p:'n'}],drag(id,x,y,dx,dy){if(id=='q')q=cl(q+dx/(x1-x0));else pr=cl((gb-y)/(gb-gt)*YM/30,.1,1.25)},part:(x,y)=>y<h*.35?'r':'n'}}
+};
+
+/* ---------- pen: every mark a figure makes goes through here ---------- */
+const WAYS=5;/* ways a figure can grow into shape */
+const bend=(X,Y,k,md,w,h)=>{
+ if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}
+ if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];
+ if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];
+ if(md==3)return[mix(X,w/2,k),mix(Y,h/2,k)];
+ return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+const pen=(x,o)=>{const{w,W=(X,Y)=>[X,Y],e=1,lw=1,foc,text=1}=o;let K=1;x.strokeStyle=x.fillStyle='#000';
+ const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=(l||1)*lw;x.setLineDash(d||[])};
+ return{p(t){K=!foc||t===foc?1:.13},
+ L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+ P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+ C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+ R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);if(f)x.fillRect(a-r,b-r,r*2,r*2);else x.strokeRect(a-r,b-r,r*2,r*2)},
+ T(s,a,b,al,q){if(!text)return;st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign='left';const l=x.measureText(s).width;if(l>w-4){const i=s.indexOf(' ',s.length>>1);if(i>0){this.T(s.slice(0,i),a,b-17,al,q);this.T(s.slice(i+1).trim(),a,b,al,q);return}}a=cl(a-(q=='center'?l/2:q=='right'?l:0),2,Math.max(2,w-l-2));x.save();x.strokeStyle='#fff';x.lineWidth=7;x.setLineDash([]);x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}}};
+
+class Fig{
+ constructor(sec,id,law,hint,way){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:Math.random()*4,fz:0,foc:null,on:0,m:null,mode:way,gust:0,next:14+Math.random()*20});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>{if(this.pl||this.on)this.size()});ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on){if(!this.pl)this.size();this.run()}},{threshold:.12});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,q.rad&&q.rad<20&&!touch?q.rad:touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:(this.pl.free&&e.pointerType!='touch')?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!==null&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);l=[x,y];this.kick()}}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const end=()=>{this.down=null;d=null;this.pl?.up?.()};
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz)}end();this.kick()});cv.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{if(!this.pl)return;const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);this.pl.up?.();this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=(this.mode+1)%WAYS;this.say(0);this.pl=null;this.size()}
+ size(){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=16+Math.random()*24;this.gust=1;this.gm=Math.random()*WAYS|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode,w,h);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm,w,h);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  this.pl.draw(pen(x,{w,W,e,foc:this.foc}),this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+const VN=k=>VERB[k.v],lab=(k,flip)=>`<div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${k.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${k.n}<span class="cn">${k.c}</span></h2>${k.meta}</div><div class="lead">${bi(...k.q)}</div><p class="eq">${k.eq}</p>${k.f?`
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${k.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${k.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`:k.body}</div>`;
+let fl=Math.random()<.5;
+$('#labs').innerHTML=K.map(k=>{k.meta=`<p class="meta">${VN(k)[1]}. ${VN(k)[3]}</p><p class="cn">${VN(k)[2]}：${VN(k)[4]}</p>`+(k.turn?`<p class="meta" style="color:#111">${k.turn[0]}.</p><p class="cn">${k.turn[1]}</p>`:'');fl=Math.random()<.7?!fl:fl;return`<section class="lab${fl?' flip':''}" id="${k.id}">${lab(k)}</section>`}).join('');
+K.forEach((k,i)=>{const s=document.getElementById(k.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,k.id,k.law,k.hint,i%WAYS)});
+{const a=$('#act');a.innerHTML=lab({n:'Six verbs in one robot',c:'六个动作，回到一个机器人',meta:'<p class="meta">Transfer. How long should it look before it acts?</p><p class="cn">迁移：动手之前，该看多久？</p>',
+ q:['Moving an empty hand can be undone. Pouring cannot. Why should both get the same amount of thought?','空手移动可以撤回，倒水不能。为什么两者要用同样多的思考？'],
+ eq:'n* = arg min<sub>n</sub> [ <span data-p="r">cost of a mistake</span> · P(wrong | n) + <span data-p="n">n · price of a look</span> ]',
+ hint:['Slide the hand toward actions that cannot be undone. Drag the dashed line to make time precious.','把手滑向无法撤回的动作，再拖虚线让时间变得宝贵。'],
+ body:bi('Believe: is the reading real? Look: would another change the action? Stop: is the evidence past the line? Choose: which action, tried or new? Trade: what does the time cost? Coexist: who else is moving here?','信：读数是真的吗？看：再看一眼会改变动作吗？停：证据过线了吗？选：用试过的动作还是新的？舍：时间值多少？共：这里还有谁在动？')+bi('The toy assumes independent looks of equal quality and one kind of mistake. Real cameras break the first assumption, which is where the research starts.','这个小模型假设每次观察相互独立、质量相同，且只有一种错误。真实相机会打破第一条假设，而研究正从那里开始。')});
+new Fig(a,'act',['Each tenfold rise in the cost of a mistake adds only a few more looks, because every look cuts the chance of error by about the same factor. So care is cheap where it matters, and a fixed number of looks is wasteful for easy moves and reckless for final ones.','犯错代价每涨十倍，只需多看几眼，因为每看一眼，出错概率大致按同样的比例下降。所以在要紧处谨慎并不贵；而固定次数的观察，对容易的动作是浪费，对无法撤回的动作是冒险。'],['Slide the hand toward actions that cannot be undone. Drag the dashed line to make time precious.','把手滑向无法撤回的动作，再拖虚线让时间变得宝贵。'],3)}
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From ${m[4]}</p></div>`).join('');
+$('#srcs').innerHTML=K.map(k=>`<p>${k.n}: ${k.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p>`).join('')+'<p>Repeated LLM sampling: <a href="https://arxiv.org/abs/2503.17587">ConSol</a></p>';
+const NAV=[['overview','','Overview','总览'],['pictures','','Picture index','图片索引'],...K.map((k,i)=>[k.id,i&&K[i-1].v==k.v?'':VN(k)[1],k.n,k.c]),['essence','','Essence','本质'],['transfer','','Ideas that travel','迁移'],['act','','Six verbs in one robot','一个机器人'],['next','','Open questions','可创新处']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}"><i>${n[1]}</i>${n[2]}<span class="cn">${n[3]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').setAttribute('aria-pressed',z);dispatchEvent(new Event('lang'))};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- picture index: the same figures, small ---------- */
+{$('#thumbs').innerHTML=K.map(k=>`<a href="#${k.id}"><canvas></canvas>${k.n}<span class="cn">${k.c}</span></a>`).join('');
+ const VW=460,VH=330,no={p(){},L(){},P(){},C(){},R(){},T(){}};
+ const T=$$('#thumbs a').map((a,i)=>({a,cv:$('canvas',a),id:K[i].id,t:3+Math.random()*3,hot:0}));
+ const paint=o=>{const b=o.cv.clientWidth,q=Math.min(2,devicePixelRatio||1),x=o.cv.getContext('2d');if(o.cv.width!=(b*q|0)){o.cv.width=b*q;o.cv.height=b*q*VH/VW}const s=b*q/VW;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,VW,VH);x.lineCap=x.lineJoin='round';o.pl.draw(pen(x,{w:VW,lw:1.7,text:0}),o.t,1,0)};
+ let made=0;const make=()=>{const o=T[made++];if(!o)return;o.pl=PLAY[o.id](VW,VH,rng(seed()));for(let i=0;i<150;i++){o.t+=1/60;o.pl.draw(no,o.t,1,0)}paint(o);setTimeout(make,0)};
+ T.forEach(o=>{let last=0;const go=n=>{if(!o.hot||!o.pl)return;o.t+=Math.min(.05,(n-(last||n))/1000);last=n;paint(o);requestAnimationFrame(go)};o.a.onpointerenter=o.a.onfocus=()=>{if(!o.hot&&!still){o.hot=1;last=0;requestAnimationFrame(go)}};o.a.onpointerleave=o.a.onblur=()=>o.hot=0});
+ const seen=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!made)make()},{rootMargin:'60%'});seen.observe($('#thumbs'));
+ const re=new ResizeObserver(()=>T.forEach(o=>o.pl&&paint(o)));re.observe($('#thumbs'))}
+
+/* ---------- overview: a fan of Bezier threads ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[],S=null,small=0;
+ const add=(id,l,html,cls,say,go)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,j:Math.random(),say,go};N.push(n);return n};
+ add('v0',0,'<b>Enough</b><span class="cn">够了</span>','g',['What does best mean? Expected utility says what to want, Bellman’s equation says how the future counts.','什么叫“最优”？期望效用说明想要什么，Bellman 方程说明未来如何计入。'],'utility');
+ VERB.slice(1).forEach((v,i)=>{add('v'+(i+1),1,`<b>${v[1]}</b><span class="cn">${v[2]}</span>`,'g',[v[3],v[4]],K.find(k=>k.v==i+1).id);E.push(['v0','v'+(i+1),0])});
+ const order=[K[0],...K.slice(2),K[1]];/* the two root ideas hold the two ends of the fan */
+ order.forEach(k=>{add(k.id,2,`<b>${k.n}</b><span class="cn">${k.c}</span>`,'l',k.q,k.id);E.push(['v'+k.v,k.id,0])});CROSS.forEach(c=>E.push([...c,1]));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],x:e[2],f:Math.random()*9,d:Math.random()*.5,c:.3+Math.random()*.35})),flip=Math.random()<.5;
+ const kin=n=>{const s=new Set([n]);ED.forEach(e=>{if(e.a==n)s.add(e.b);if(e.b==n)s.add(e.a)});if(n.l==2)s.add(by.v0);return s};
+ const focus=n=>{S=n?kin(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';S&&(S.c=n);kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;small=w<(document.body.classList.contains('zh')?980:820);const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);
+  const L=N.filter(n=>n.l==2),V=N.filter(n=>n.l==1),cx=w/2,cy=h-24;box.classList.toggle('stack',!small||w<520);let rx=Math.min(w*.36,h*.95),ry=h*.62;
+  /* shrink the fan until every label, at its real length and angle, fits */
+  if(!small)for(let k=0;k<60;k++){let X=0,Y=0;L.forEach((n,i)=>{const a=Math.PI*(1.0-i/(L.length-1))*.98+.03,j=1+(n.j-.5)*.06,c=Math.cos(a)*rx,s=Math.sin(a)*ry,d=hy(c,s),l=n.b.offsetWidth+4,H=n.b.offsetHeight/2;X=Math.max(X,Math.abs(c)*j+l*Math.abs(c)/d+H*s/d-(cx+20));Y=Math.max(Y,s*j+l*s/d+H*Math.abs(c)/d-(cy-4))});if(X<=0&&Y<=0)break;if(X>0)rx-=Math.min(X,8);if(Y>0)ry-=Math.min(Y,8)}
+  L.forEach((n,i)=>{if(small){n.hx=w*.38+(i%2)*6;n.hy=h*(.03+.96*(i+.5)/L.length);n.a=0;n.side=1}else{const u=i/(L.length-1),a=Math.PI*(1.0-u*1.0)*.98+.03,j=1+(n.j-.5)*.06;n.hx=cx+Math.cos(a)*rx*j;n.hy=cy-Math.sin(a)*ry*j;n.a=Math.atan2(-Math.sin(a)*ry,Math.cos(a)*rx);n.side=Math.cos(a)<0?-1:1;if(n.side<0)n.a+=Math.PI}});
+  V.forEach(n=>{const C=L.filter(l=>ED.some(e=>e.a==n&&e.b==l));const mx=C.reduce((s,l)=>s+l.hx,0)/C.length,my=C.reduce((s,l)=>s+l.hy,0)/C.length;if(small){n.hx=w*.11;n.hy=my}else{const f=.6+(n.j-.5)*.08;n.hx=cx+(mx-cx)*f;n.hy=cy+(my-cy)*f}});
+  const r0=by.v0;r0.hx=small?w*.1:cx;r0.hy=small?20:cy;
+  N.forEach(n=>{if(!n.x){n.x=still?n.hx:cx+(Math.random()-.5)*w*.3;n.y=still?n.hy:cy-Math.random()*h*.3}n.b.style.transformOrigin=n.l<2?'':n.side<0?'100% 50%':'0 50%';if(n.l==2)n.b.style.textAlign=n.side<0?'right':'left'});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.go).scrollIntoView({behavior:'auto'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.j=Math.random();n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500});place()}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<70)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';const cx=w/2,cy=h-24;
+  N.forEach(q=>{const br=still||small?0:Math.sin(t*.45*q.k+q.f)*4,sx=q.l==2?br*Math.cos(q.a):br,sy=q.l==2?br*Math.sin(q.a):0;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}
+   q.b.style.left=q.x+'px';q.b.style.top=q.y+'px';q.b.style.transform=q.l<2?'translate(-50%,-50%)':q.side<0?`translate(-100%,-50%) rotate(${q.a}rad)`:`translate(0,-50%) rotate(${q.a}rad)`});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=S&&S.has(e.a)&&S.has(e.b)&&(e.a==S.c||e.b==S.c||!e.x);if(!u||(e.x&&S&&!f))return;const a=e.a,b=e.b,wv=still?0:Math.sin(t*.7+e.f)*7;let p1,p2;const x0=a.x+(small&&a.l<2?16:0),y0=a.y;
+   if(small){if(e.x){const o=w*.38-14-Math.min(w*.16,Math.abs(a.y-b.y)*.35);p1=[o,a.y];p2=[o,b.y]}else{p1=[mix(x0,b.x,.5),a.y+wv];p2=[mix(x0,b.x,.5),b.y-wv]}}
+   else if(e.x){const k=.42+e.c*.4;p1=[cx+(a.x-cx)*k,cy+(a.y-cy)*k+wv];p2=[cx+(b.x-cx)*k,cy+(b.y-cy)*k-wv]}
+   else if(a.l==0){p1=[cx+(b.x-cx)*.1+wv,cy+(b.y-cy)*.6];p2=[cx+(b.x-cx)*.55,cy+(b.y-cy)*.75]}
+   else{const k=.5;p1=[a.x+(a.x-cx)*k*.4+wv,a.y+(a.y-cy)*k*.4];p2=[b.x-(b.x-cx)*.14,b.y-(b.y-cy)*.14]}
+   const P=s=>{const i=1-s;return[0,1].map(j=>i*i*i*[x0,y0][j]+3*i*i*s*p1[j]+3*i*s*s*p2[j]+s*s*s*[b.x,b.y][j])};
+   x.globalAlpha=S?(f?.85:.05):e.x?.1:.36;x.lineWidth=S&&f?1.2:.75;x.setLineDash(e.x?[2,4]:[]);x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();x.setLineDash([]);
+   if(u>=1&&!still&&(!e.x||f)){const p=P((t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.45;x.beginPath();x.arc(...p,1.5,0,TAU);x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.22*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ addEventListener('lang',place);const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+
+}
+</script>
+</body>
+</html>
