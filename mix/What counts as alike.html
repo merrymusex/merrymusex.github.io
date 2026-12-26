@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What counts as alike</title>
+<meta name="claude:search" content="An interactive knowledge page on alignment and similarity in AI: mapping, metric learning, contrastive learning, clustering and the representation-learning ideas around them, explained through human-to-robot transfer and EgoScale. Opens on a Bezier knowledge network and a picture index, then gives each concept a full-screen figure to drag. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;line-height:1.3;padding:1vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:3px 0;white-space:nowrap;width:210px}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 82%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">What counts as alike</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:900px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic}.n.t{color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>A human hand and a robot hand pick up the same cup. In what sense did they do the same thing? Most of representation learning is an answer to that question. Touch a word to follow its threads, pull it, click to enter.</p>
+    <p class="cn">人手和机器人手拿起同一个杯子，凭什么说它们做了同一件事？表示学习的大部分内容，都是在回答这个问题。移到词上看脉络，可拖动，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 40px}.four>div{display:grid;gap:4px;align-content:start}
+.when{color:var(--mid);font-style:italic}
+#pics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 34px}
+#pics a{color:#111;display:grid;gap:2px;transition:opacity .5s}#pics:hover a{opacity:.35}#pics a:hover,#pics a:focus-visible{opacity:1}
+#pics canvas{height:auto;aspect-ratio:3/2;touch-action:auto}#pics b{font:400 20px/1.15 "Yanone Kaffeesatz",sans-serif}#pics p{font-size:14px;line-height:1.35;color:var(--mid)}
+.srcs{columns:2;column-gap:56px}.srcs p{break-inside:avoid;margin-bottom:8px}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.srcs{columns:1}.four,#pics{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+</style>
+<section class="deep" id="gist">
+  <div><h2>The conversation in short<span class="cn">对话要点</span></h2>
+  <p>Three questions were asked. These are the answers, checked against the papers and tightened.</p><p class="cn">对话里问了三个问题。以下是对照论文核对并收紧后的答案。</p></div>
+  <div class="three">
+    <div><h3>Is a shared action space a mapping?<span class="cn">共享动作空间是映射吗？</span></h3><p>Yes. A rule carries each body’s action into coordinates where the two can be compared. In EgoScale the rule is geometry: wrist motion relative to its starting pose, and fingers solved into the robot hand’s joints.</p><p class="cn">是。用一条规则，把不同身体的动作变到可以比较的坐标里。EgoScale 用的规则是几何：手腕取相对起始位姿的运动，手指则求解为机器人手的关节角。</p></div>
+    <div><h3>Is contrastive learning clustering?<span class="cn">对比学习是聚类吗？</span></h3><p>It can look like it. Clustering finds groups under a distance you already have. Contrastive learning changes the distance itself, by pulling chosen pairs together and pushing the rest apart. Groups are a by-product.</p><p class="cn">看起来像。聚类是在已有的距离下找出群组；对比学习改变的是距离本身：拉近指定的配对，推开其余。成群只是副产品。</p></div>
+    <div><h3>What is metric learning?<span class="cn">度量学习是什么？</span></h3><p>Learning what “close” should mean for a task. A black dog is near a white dog by species and near a black cat by coat. Neither is wrong. The task decides, and the model learns the ruler.</p><p class="cn">学习“近”在某个任务里该是什么意思。按物种，黑狗靠近白狗；按毛色，黑狗靠近黑猫。都没错，由任务决定，模型学的是那把尺子。</p></div>
+  </div>
+  <div><h2>One line to keep<span class="cn">只记一句</span></h2><p>Mapping converts. Metric learning compares. Clustering groups. Contrastive learning uses comparison to build the space in which all three become easy.</p><p class="cn">映射负责转换，度量学习负责比较，聚类负责归类；对比学习用“比较”造出一个空间，让前三件事都变容易。</p></div>
+</section>
+<section class="deep" id="pictures" style="gap:18px">
+  <div><h2>Picture index<span class="cn">图片索引</span></h2></div>
+  <div id="pics"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:700px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{flex:none;height:126px;padding-top:6px;color:var(--mid);font-style:italic;max-width:700px}.zh .cap{max-width:none;display:grid;grid-template-columns:3fr 2fr;gap:26px}.zh .cap .cn{font-style:normal}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:14px;padding-bottom:20px}
+.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap,.zh .cap{height:auto;display:block}.txt{width:100%}
+ .n{font-size:14px}.n.g{display:none}#overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<section class="deep" id="compare">
+  <div><h2>Known rule, or learned rule<span class="cn">规则已知，还是规则要学</span></h2><p>Alignment always needs a correspondence. The only question is who supplies it.</p><p class="cn">对齐总需要一种对应关系，唯一的问题是由谁来提供。</p></div>
+  <div class="three">
+    <div><h3>Write it down<span class="cn">直接写出来</span></h3><p>Geometry, kinematics and units are known, so convert exactly. No data needed, and errors can be inspected. It carries only what the equations mention: posture, not purpose.</p><p class="cn">几何、运动学、单位都已知，就精确转换。不需要数据，误差可检查。但它只能搬运方程里写到的东西：姿态，而非意图。</p><p class="when">EgoScale wrist motion and hand retargeting.<span class="cn">EgoScale 的手腕运动与手部重定向</span></p></div>
+    <div><h3>Learn it from pairs<span class="cn">从配对中学</span></h3><p>You cannot state the rule, but you can point at matches. A contrastive loss turns the matches into a space. The quality of the pairs is the ceiling.</p><p class="cn">说不清规则，但能指出哪些是配对。对比损失把配对变成一个空间。配对的质量就是上限。</p><p class="when"><a href="https://arxiv.org/abs/2406.14235" target="_blank" rel="noopener">HR-Align</a> on paired videos; <a href="https://arxiv.org/abs/2506.14608" target="_blank" rel="noopener">Latent Action Diffusion</a> on end-effectors.</p></div>
+    <div><h3>Let the task find it<span class="cn">让任务自己找到</span></h3><p>Train one network on both bodies in matched scenes and let shared weights do the work. This is EgoScale’s middle stage: about 50 human hours and 4 robot hours, with matched cameras and no contrastive loss mentioned in the paper.</p><p class="cn">在匹配的场景里用两种身体的数据训练同一个网络，由共享权重完成对齐。这正是 EgoScale 的中间阶段：约 50 小时人类、4 小时机器人数据，相机匹配，论文没有提到对比损失。</p><p class="when">Use when a little aligned data exists.<span class="cn">适合：有少量对齐数据</span></p></div>
+  </div>
+  <div><h2>What they share<span class="cn">共同的本质</span></h2><p>Each one chooses what to ignore. A mapping ignores the camera. A metric ignores the coat. A contrastive loss ignores whatever differs inside a positive pair. To say two things are alike is to name the differences that do not matter, and generalisation reaches exactly as far as that list is right.</p><p class="cn">它们都在选择忽略什么。映射忽略相机，度量忽略毛色，对比损失忽略正样本对内部的一切差异。说两件事相似，就是列出哪些差别不重要；这张清单对到哪里，泛化就到哪里。</p></div>
+</section>
+
+<section class="deep" id="around">
+  <div><h2>One level up: twelve questions<span class="cn">再上一层：十二个问题</span></h2><p>Metric learning sits inside representation learning. Beside it stand fields defined by other questions. They overlap; this is a map, not a tree.</p><p class="cn">度量学习属于表示学习。与表示学习并列的，是由其他问题定义的领域。它们相互交叉，这是地图，不是分类树。</p></div>
+  <div class="four" id="twelve"></div>
+</section>
+
+<section class="deep" id="transferable">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Questions small enough to test<span class="cn">小到能检验的研究问题</span></h2></div>
+  <div class="three">
+    <div><h3>Geometry or pairs?<span class="cn">几何还是配对？</span></h3><p>Take one simulated task and two hands. Align by retargeting, by contrastive pairs, and by both, at 1, 5 and 20 robot demonstrations. Then remove joints from the robot hand and see which one breaks first.</p><p class="cn">一个仿真任务、两只手，分别用重定向、对比配对、两者结合来对齐，机器人示范取 1、5、20 条。再逐步减少机器人手的关节，看哪种先失效。</p></div>
+    <div><h3>Which negatives are lying?<span class="cn">哪些负样本在说谎？</span></h3><p>Pouring from a cup and pouring from a bottle are pushed apart if labelled as different tasks. Weight each negative by how alike its effect on the object is, and measure transfer to unseen objects.</p><p class="cn">用杯子倒水和用瓶子倒水，若标成不同任务就会被推开。按“对物体造成的效果有多像”给负样本加权，再测量对新物体的迁移。</p></div>
+    <div><h3>Can the ruler adapt?<span class="cn">尺子能否现场调整？</span></h3><p>Keep the encoder fixed and let one demonstration change only a small matrix M. If that is enough for a new task, fast adaptation is a change of metric, not of knowledge.</p><p class="cn">固定编码器，只让一条示范去改一个很小的矩阵 M。如果这就够完成新任务，那么快速适应改变的是度量，而不是知识。</p></div>
+  </div>
+  <div><h2>What was corrected<span class="cn">对原对话的修正</span></h2><p>The conversation described a neutral shared space for both bodies. The paper is more lopsided: only relative wrist motion is neutral, while human fingers are written directly in the joints of one 22-joint robot hand, and other hands need small adapters. The conversation also listed disentanglement as a goal to pursue; without supervision or built-in assumptions it is provably not identifiable.</p><p class="cn">对话把共享空间描述成对两种身体都中立。论文其实并不对称：只有相对手腕运动是中立的，人的手指被直接写成某一只 22 关节机器人手的关节角，换别的手需要小型适配器。对话还把解耦列为追求目标；而在没有监督或内置假设时，已证明它无法被唯一确定。</p></div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 26 December 2026. Built from a shared ChatGPT conversation, which gave no sources. EgoScale, Latent Action Diffusion, EXE and the metric-learning reality check were looked up for this page; older classics are linked from general knowledge and were not reread. Every figure really computes a small model, but none runs a paper’s code. Essence, reuse and open questions are this page’s reading.</p><p class="cn">核查于 2026 年 12 月 26 日。内容来自一段分享的 ChatGPT 对话，原文没有给出处。EgoScale、Latent Action Diffusion、EXE 和度量学习现实检验为本页查阅；更早的经典论文凭已有知识链接，未重读。每张图都真实计算了一个小模型，但都不是论文代码。本质、复用与开放问题是本页的解读。</p><p style="margin-top:8px"><a href="https://chatgpt.com/share/6b301495-6944-83eb-833c-22acc62c70f4" target="_blank" rel="noopener">Source conversation</a></p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const AX='https://arxiv.org/abs/';
+const EGO=['EgoScale',AX+'2602.16710'];
+
+/* ---------- content: one entry per concept ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Essence','本质'],['In robots','机器人'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'map',n:'Mapping',c:'映射',fam:['convert'],th:['cross','ego'],one:'Same motion, different starting points.',
+lead:['Move the camera and everything you see changes, except the motion itself.','移动相机，看到的一切都变了，唯独运动本身没变。'],
+eq:'ΔW<sup>t</sup> = (<span data-p="s">W<sup>0</sup></span>)<sup>−1</sup> <span data-p="w">W<sup>t</sup></span>',
+hint:['Drag the camera, or its aim. Drag either hand. Then bend the human path by its rings.','拖动相机或它的朝向，拖动任意一只手，再拖人手路径上的圆环改变动作。'],
+law:['In camera coordinates the human and robot paths lie apart, and every camera move rewrites both. Expressed relative to its own first pose, each path becomes the same curve and the camera drops out. Nothing was learned: a change of coordinates did all the work.','在相机坐标里，人和机器人的路径分处两地，相机一动，数字全变。改为相对各自的起始位姿，两条路径就成了同一条曲线，相机也随之消失。这里没有学习，全靠坐标变换。'],
+f:[['A rule f that carries points from one space into another, so that both can be read in the same coordinates.','一条规则 f，把一个空间的点带到另一个空间，使两者能用同一套坐标来读。'],
+['EgoScale writes arm motion as wrist pose relative to the first pose of the clip. Human video and robot logs then predict the same quantity.','EgoScale 把手臂动作写成“相对片段起始位姿的手腕运动”，于是人类视频和机器人日志预测的是同一个量。'],
+['Choose coordinates in which the nuisance cancels. Alignment by algebra.','选一套坐标，让干扰项自行约掉。这是靠代数完成的对齐。'],
+['The same step hides in hand-eye calibration, end-effector control and egocentric video, where the camera moves with the head.','手眼标定、末端执行器控制、随头移动的第一视角视频里，都藏着这一步。'],
+['Before training a model to ignore something, check whether subtracting or dividing removes it exactly.','训练模型去忽略某个因素之前，先看能否用减法或除法把它精确消掉。'],
+['Relative motion forgets where the object is. When does a policy need that back?','相对运动忘掉了物体的位置。策略在什么时候又需要把它找回来？']],
+src:[EGO,['Project page','https://research.nvidia.com/labs/gear/egoscale/']]},
+{id:'fit',n:'Retargeting',c:'动作重定向',fam:['convert'],th:['cross','ego'],one:'The closest legal posture.',
+lead:['When two bodies cannot match, ask for the nearest thing the second one can do.','当两个身体无法完全对应，就求第二个身体能做到的最接近的动作。'],
+eq:'q* = arg min<sub>q</sub> ‖ <span data-p="r">FK(q)</span> − <span data-p="h">x<sub>human</sub></span> ‖², &nbsp;<span data-p="l">q<sub>min</sub> ≤ q ≤ q<sub>max</sub></span>',
+hint:['Drag the ring at the human fingertip. Drag the black square to change the robot’s joint limit.','拖人手指尖的圆环，再拖黑色方块改变机器人关节的上限。'],
+law:['Inside the dotted region the robot fingertip meets the human one exactly, with different joint angles. Step outside and a gap opens: the solver returns the best legal posture, not the asked-for one. Tighten one joint limit and part of the human’s vocabulary has no translation.','在点状区域内，机器人指尖与人的指尖完全重合，尽管关节角不同。一旦出界，差距就出现：求解器给出的是合法范围内最好的姿势，而非你要的姿势。收紧一个关节，人的一部分动作就无法翻译。'],
+f:[['A mapping defined by optimisation instead of a formula: match key points while obeying joint limits.','由优化而非公式定义的映射：在遵守关节限位的前提下匹配关键点。'],
+['EgoScale solves for the 22 joint angles of a robot hand in every frame of human video, starting from the previous frame’s answer.','EgoScale 对人类视频的每一帧求解机器人手的 22 个关节角，并以上一帧的解为起点。'],
+['Translation with a limited vocabulary. What cannot be said is replaced by its nearest neighbour.','用有限词汇做翻译：说不出来的，换成最接近的说法。'],
+['The paper found retargeted joint actions more consistent than fingertip targets, and wrist motion alone performed poorly.','论文发现，重定向后的关节动作比指尖目标更稳定，只用手腕运动则表现很差。'],
+['State what must match as the objective and what is possible as the constraint. The residual tells you what was lost.','把“必须匹配什么”写成目标，把“能做到什么”写成约束。残差会告诉你丢了什么。'],
+['Could the residual itself be a training signal, marking the human clips this robot should not imitate?','残差本身能否成为训练信号，标出这台机器人不该模仿的片段？']],
+src:[EGO]},
+{id:'scale',n:'Scaling',c:'规模规律',fam:['reuse'],th:['ego','few'],one:'Every doubling buys the same step.',
+lead:['The next equal step always costs as much as everything before it.','下一个同样大小的进步，代价总等于此前的全部。'],
+eq:'<span data-p="loss">L</span> = a − 0.003 · ln(<span data-p="d">D</span>), &nbsp;so <span data-p="step">L(2D) − L(D) = −0.0021</span>',
+hint:['Drag the ring along the line to add hours of human video.','沿直线拖动圆环，增加人类视频的小时数。'],
+law:['On a logarithmic axis the loss falls in a straight line, so each doubling lowers it by the same amount while the pile of data below doubles. The fit was measured from 1,000 to 20,000 hours only. The dashed part is a hope, not a finding.','在对数坐标上，损失沿直线下降：每翻一倍，降幅相同，而下方的数据堆却翻了一番。拟合只覆盖 1,000 到 20,000 小时，虚线部分是期待，不是结论。'],
+f:[['A regular relation between resources and performance, stable enough to plan with.','资源与性能之间的规律关系，稳定到可以据此做规划。'],
+['With 1,000 hours of human pretraining, average task completion was 0.30. With 20,000 it was 0.71.','用 1,000 小时人类数据预训练，平均任务完成度 0.30；用 20,000 小时，为 0.71。'],
+['Diversity is bought at a logarithmic price: new hours mostly repeat what old hours already showed.','多样性按对数计价：新增的小时大多在重复旧数据已经展示过的东西。'],
+['The practical news is that offline loss tracked real robot results, so a cheap number can steer an expensive experiment.','更实用的结论是：离线损失与真机表现同步，于是便宜的数字可以指导昂贵的实验。'],
+['Before scaling, find a cheap proxy that moves with the thing you care about.','扩大规模之前，先找到一个与真正目标同步变化的廉价代理指标。'],
+['Which hours are worth more? A law in hours says nothing about choosing them.','哪些小时更值钱？以小时计的规律，对如何挑选只字未提。']],
+src:[EGO],note:1},
+{id:'metric',n:'Metric learning',c:'度量学习',fam:['compare'],th:['ret','gen'],one:'Learn the ruler, not the objects.',
+lead:['Similarity is not in the things. It is in the ruler.','相似不在事物里，而在尺子里。'],
+eq:'d<sub>M</sub>(x, y)² = (<span data-p="x">x − y</span>)<sup>T</sup> <span data-p="m">M</span> (<span data-p="x">x − y</span>)',
+hint:['Stretch and turn the ellipse by its two rings. Drag its centre to ask about another animal.','拖两个圆环拉伸、旋转椭圆，拖中心去询问另一只动物。'],
+law:['Everything on the ellipse is equally far from the centre. Make it wide and the neighbours share a species, whatever their coat. Make it tall and they share a coat, whatever their species. No animal moved. Learning a metric means learning the shape of this ellipse.','椭圆上的每一点到中心都“一样远”。把它拉宽，邻居就是同一物种，毛色无所谓；把它拉高，邻居就是同一毛色，物种无所谓。动物一只都没动。学习度量，就是学习这个椭圆的形状。'],
+f:[['Learning a distance suited to a task from examples of what should be near and what should be far. M must be positive semi-definite.','从“谁该近、谁该远”的例子中，学出适合任务的距离。M 必须半正定。'],
+['Face recognition: two photos forty years apart should be close, two strangers with the same haircut far.','人脸识别：同一个人相隔四十年的两张照片应该近，发型相同的两个陌生人应该远。'],
+['Using M is the same as stretching the space by a linear map and then using an ordinary ruler. Deep versions replace the stretch with a network.','使用 M，等于先用线性映射拉伸空间，再用普通尺子去量。深度方法只是把这次拉伸换成网络。'],
+['A human grasp and a robot grasp look different and should measure as close. Only the task can say so.','人的抓取和机器人的抓取看起来不同，量起来却应该近。只有任务能这么规定。'],
+['When a nearest-neighbour method fails, suspect the ruler before the method.','最近邻方法失灵时，先怀疑尺子，再怀疑方法。'],
+['One fixed ruler per model is a strong assumption. How should M depend on the instruction?','一个模型只有一把固定的尺子，是很强的假设。M 该如何随指令变化？']],
+src:[['Xing et al., 2002','https://papers.nips.cc/paper/2002/hash/c3e4035af2a1cde9f21e1ae1951ac80b-Abstract.html'],['A Metric Learning Reality Check',AX+'2003.08505']]},
+{id:'triplet',n:'Triplet and margin',c:'三元组与间隔',fam:['compare'],th:['ret'],one:'Only the near mistakes teach.',
+lead:['Being right is not enough. Be right by a margin.','对了还不够，要对得有余量。'],
+eq:'L = max(0, <span data-p="pos">d(a, p)</span> − <span data-p="neg">d(a, n)</span> + <span data-p="mar">α</span>)',
+hint:['Drag the positive, the anchor or any square. Drag the outer ring to change the margin.','拖动正样本、锚点或任意方块，拖外圈改变间隔。'],
+law:['Only the squares inside the outer ring are pushed. Everything beyond it gives exactly zero loss, so it teaches nothing. As training succeeds the ring empties and learning stalls, which is why finding hard negatives matters as much as the loss.','只有外圈以内的方块会被推开。圈外的损失恰好为零，什么也教不了。训练越成功，圈里越空，学习就停住了。所以找到难负样本，与损失函数本身同样重要。'],
+f:[['A loss on three things at once: an anchor should be nearer to its positive than to a negative, by at least α.','同时看三个样本的损失：锚点到正样本的距离，应至少比到负样本小 α。'],
+['FaceNet trained face embeddings this way. LMNN and NCA are earlier relatives built for nearest-neighbour classification.','FaceNet 用它训练人脸嵌入。LMNN 与 NCA 是更早的近亲，为最近邻分类而设计。'],
+['It asks for order, not for value. “Nearer than” is often known when “how near” is not.','它要求的是次序，不是数值。我们常常知道“谁更近”，却说不出“有多近”。'],
+['Anchor: a human opening a drawer. Positive: the robot doing it. Hard negative: the robot closing it, which looks almost the same.','锚点：人打开抽屉。正样本：机器人打开抽屉。难负样本：机器人关上抽屉，看上去几乎一样。'],
+['Spend effort where the model is almost wrong. Curriculum learning and preference tuning share this instinct.','把力气花在模型差点出错的地方。课程学习与偏好微调也出于同样的直觉。'],
+['The hardest negatives are often mislabelled positives. How can a model tell the two apart?','最难的负样本往往是标错的正样本。模型怎样分辨两者？']],
+src:[['FaceNet',AX+'1503.03832'],['LMNN','https://www.jmlr.org/papers/v10/weinberger09a.html']]},
+{id:'contrast',n:'Contrastive learning',c:'对比学习',fam:['compare','represent'],th:['cross','gen','ret'],one:'Pull pairs in, push the rest out.',
+lead:['Pulling makes things the same. Pushing makes them mean something.','拉近让事物相同，推开才让它们有意义。'],
+eq:'L = <span data-p="al">‖z<sub>i</sub> − z′<sub>i</sub>‖²</span> + λ · <span data-p="un">log E e<sup>−2‖z<sub>i</sub> − z<sub>j</sub>‖²</sup></span>',
+hint:['Dots are human clips, squares robot clips. Drag any of them. Then drag the inner ring to its centre to remove the push.','圆点是人的片段，方块是机器人的片段。拖动任意一个，再把内圈拖到中心，去掉推力。'],
+law:['Each pair closes up because it is pulled. The tasks spread around the circle because everything pushes. Remove the push and drag two tasks together: they stay on top of each other, and the loss is perfectly content. Agreement alone never makes a useful space.','配对靠拉力合拢，各任务靠互推在圆上散开。去掉推力，再把两个任务拖到一起：它们就叠在那里不动，损失却毫无怨言。只有一致，造不出有用的空间。'],
+f:[['Learning a representation by comparison: matching pairs should land together, everything else apart.','通过比较来学习表示：配对的落在一起，其余的分开。'],
+['CLIP pairs images with their captions. HR-Align pairs human and robot videos of the same task.','CLIP 把图片与说明配对；HR-Align 把同一任务的人类视频与机器人视频配对。'],
+['Two forces, named alignment and uniformity by Wang and Isola. The space is where they balance.','两种力，Wang 与 Isola 称之为对齐与均匀。所谓空间，就是二者平衡之处。'],
+['Latent Action Diffusion aligns hands and a gripper with a contrastive loss, and reports up to 25.3% higher success from co-training.','Latent Action Diffusion 用对比损失对齐多种灵巧手与夹爪，自报联合训练后成功率最多提升 25.3%。'],
+['Any two records of one event can be a pair: sound and image, code and comment, plan and outcome.','同一事件的任意两种记录都可以成对：声音与图像、代码与注释、计划与结果。'],
+['Two clips of the same skill in different tasks are pushed apart by default. What should replace the yes-or-no pair?','同一技能出现在不同任务里，默认会被推开。该用什么来代替非此即彼的配对？']],
+src:[['Alignment and uniformity',AX+'2005.10242'],['CLIP',AX+'2103.00020'],['HR-Align',AX+'2406.14235'],['Latent Action Diffusion',AX+'2506.14608']]},
+{id:'cluster',n:'Clustering',c:'聚类',fam:['compare'],th:['ret','int'],one:'Groups follow the ruler you bring.',
+lead:['Clustering finds what the distance already believes.','聚类找到的，是距离早已相信的东西。'],
+eq:'min Σ<sub>k</sub> Σ<sub>x∈C<sub>k</sub></sub> ‖ <span data-p="x">x</span> − <span data-p="c">μ<sub>k</sub></span> ‖²',
+hint:['Drag sideways to stretch or squeeze the space. The two groups are recomputed as you go.','左右拖动，拉伸或压缩空间，两个群组会随时重新计算。'],
+law:['Stretch the space one way and the best two groups are the two tasks. Squeeze it and the best two groups are the two bodies. The switch is sudden, though the points slide smoothly. The algorithm never chose; the scale of the axes did.','把空间往一个方向拉，最优的两组是两种任务；往另一个方向压，最优的两组就变成两种身体。点在平滑移动，结果却突然翻转。做选择的从来不是算法，而是坐标轴的尺度。'],
+f:[['Dividing data into groups without labels. k-means puts each point with its nearest centre and moves the centres until nothing changes.','在没有标签时把数据分组。k-means 让每个点归最近的中心，再移动中心，直到不再变化。'],
+['Discovering reusable skills by grouping short clips of robot motion.','把机器人动作的短片段分组，从中发现可复用的技能。'],
+['It reveals structure but cannot question it. Contrastive learning can.','它揭示结构，却不能质疑结构；对比学习可以。'],
+['Cluster raw features of human and robot video and you usually recover “human” and “robot”, which is the one grouping you did not want.','直接对人与机器人视频的原始特征聚类，得到的往往就是“人”和“机器人”，恰恰是你最不想要的分法。'],
+['Use clusters as a test of a representation: whatever falls out first is what the space cares about most.','用聚类来检验表示：最先分出来的，就是这个空间最在意的东西。'],
+['Can the grouping that helps control be found without naming tasks?','不给任务命名，能否找到对控制真正有用的分组？']],
+src:[['Xing et al., 2002','https://papers.nips.cc/paper/2002/hash/c3e4035af2a1cde9f21e1ae1951ac80b-Abstract.html']]},
+{id:'repr',n:'Representation learning',c:'表示学习',fam:['represent'],th:['gen','wm'],one:'Make the hard question easy to ask.',
+lead:['A good representation turns a hard question into a straight line.','好的表示，把难题变成一条直线。'],
+eq:'ŷ = sign(<span data-p="w">w</span> · <span data-p="f">f(x)</span>), &nbsp;<span data-p="f">f(x) = (x<sub>1</sub>, ‖x‖²)</span>',
+hint:['Turn and slide the straight cut by its two ends. Then drag the ring on the right edge upward.','拖直线的两端来转动、平移，再把右侧的圆环往上拖。'],
+law:['In the raw view no straight cut separates the core from the shell, however you turn it. Change one coordinate to “distance from the centre” and a level line does it at once. The classifier stayed simple; the representation did the thinking.','在原始视角里，怎么转动直线都分不开内核与外壳。把一个坐标换成“到中心的距离”，一条水平线立刻就行。分类器依然简单，思考的是表示。'],
+f:[['Learning to turn raw input into features that make later tasks simple. The layer above metric learning.','学习把原始输入变成让后续任务变简单的特征。它是度量学习的上一层。'],
+['Convolutional networks, language models, world models and VLA backbones all learn representations before they do anything visible.','卷积网络、语言模型、世界模型、VLA 骨干，在做出任何可见的事情之前，都先学了表示。'],
+['Moving difficulty from the decision to the description.','把困难从“决策”转移到“描述”。'],
+['A policy that sees pixels must learn seeing and acting together. One that sees good features only has to learn acting, from far fewer trials.','直接看像素的策略要同时学会看和做；看到好特征的策略只需学会做，试验次数少得多。'],
+['If a simple model fails, change what it sees before making it bigger.','简单模型失败时，先改变它看到的东西，再考虑把它变大。'],
+['How can we judge a representation before knowing the task it will serve?','还不知道要服务哪个任务时，怎样评判一个表示？']],
+src:[['Bengio, Courville, Vincent',AX+'1206.5538']]},
+{id:'embed',n:'Embedding',c:'嵌入',fam:['represent'],th:['ret','wm'],one:'Give every symbol a place.',
+lead:['A name says which one. A place says what it is near.','名字只说明是哪一个，位置说明它与谁相近。'],
+eq:'<span data-p="w">word i</span> → <span data-p="v">v<sub>i</sub> ∈ ℝ<sup>d</sup></span>, &nbsp;<span data-p="c">seen together ⇒ v<sub>i</sub> near v<sub>j</sub></span>',
+hint:['Drag any word and watch who follows. Drag the lower dot left to forget the contexts.','拖动任意词，看谁跟着走。把下方圆点往左拖，忘掉上下文。'],
+law:['With no context the words stand in a ring, all strangers. As shared contexts count for more, words used together settle together and move as a group. Position now carries meaning that no single word contained. The contexts here were set by hand.','没有上下文时，词围成一圈，彼此陌生。共同语境的作用越大，常一起出现的词就越靠近，并成群移动。位置带上了任何单个词都不具备的意义。这里的语境是人工设定的。'],
+f:[['Representing discrete things, such as words, objects or actions, as vectors.','把词、物体、动作这类离散的东西表示成向量。'],
+['word2vec for words, text embeddings for retrieval, action tokens for VLA models.','词的 word2vec、检索用的文本嵌入、VLA 模型的动作标记。'],
+['Turning identity into geometry, so that algebra can work on meaning.','把“是谁”变成几何，让代数能作用于意义。'],
+['Language, image patches and actions enter one transformer only after each has been embedded.','语言、图像块和动作，都要先被嵌入，才能进入同一个 Transformer。'],
+['Embed anything that has relations: users, molecules, tools, papers.','凡是有关系的东西都可以嵌入：用户、分子、工具、论文。'],
+['A static place gives every use the same meaning. How much of a place should be decided by the situation?','固定的位置让每次使用含义都一样。位置中有多少该由情境决定？']],
+src:[['word2vec',AX+'1301.3781']]},
+{id:'manifold',n:'Manifold learning',c:'流形学习',fam:['represent'],th:['gen','wm'],one:'Walk the surface, not the shortcut.',
+lead:['The shortest line may pass through places that do not exist.','最短的直线，可能穿过并不存在的地方。'],
+eq:'<span data-p="g">d<sub>along</sub>(a, b)</span> ≥ <span data-p="e">‖a − b‖</span>',
+hint:['Slide the two rings along the curve. Pull the free end sideways to unroll it.','沿曲线滑动两个圆环，再左右拉动末端把它展开。'],
+law:['Two points on neighbouring turns are close in a straight line and far along the curve. Unroll it and the straight distance grows until it equals the path, which never changed. One number was enough to describe every point all along.','相邻两圈上的点，直线距离很近，沿曲线却很远。把它展开，直线距离不断增大，直到等于路径长度，而路径长度从未变过。原来每个点始终只需一个数就能描述。'],
+f:[['Finding the low-dimensional surface that high-dimensional data actually lies on.','找出高维数据真正所在的低维曲面。'],
+['Isomap measures distance through a chain of neighbours instead of straight across. t-SNE and UMAP are later ways to draw such structure.','Isomap 通过一连串邻居来量距离，而不是直线穿越。t-SNE 和 UMAP 是后来描绘这类结构的方法。'],
+['Data has fewer freedoms than coordinates.','数据的自由度比坐标少。'],
+['A 22-joint hand rarely uses 22 freedoms. Grasps move along a few coordinated patterns, often called synergies.','22 个关节的手很少真正用到 22 个自由度。抓握沿着少数几种协同模式变化。'],
+['Never average or interpolate until you know the space between the points is real.','在确认两点之间的空间真实存在之前，不要取平均，也不要插值。'],
+['Contact splits the surface into pieces. What replaces a manifold when touching something changes its dimension?','接触会把曲面切成碎片。当碰到物体就改变维度时，用什么来代替流形？']],
+src:[['Isomap','https://doi.org/10.1126/science.290.5500.2319']]},
+{id:'disent',n:'Disentanglement',c:'解耦表示',fam:['represent'],th:['int','gen'],one:'One knob, one change.',
+lead:['Turn one knob. If two things change, you do not yet understand the machine.','拧一个旋钮，若有两样东西在变，你就还不懂这台机器。'],
+eq:'(<span data-p="a">size</span>, <span data-p="b">tilt</span>) = <span data-p="r">R</span> · <span data-p="z">z</span>',
+hint:['Drag the black dot through the code. Drag the ring to rotate the code’s axes.','在编码平面里拖动黑点，再拖圆环旋转编码轴。'],
+law:['With the axes straight, the row below changes only its tilt. Rotate the axes and the same row changes tilt and size together. Yet the cloud of codes looks identical in both cases. The data alone cannot say which axes are right, so something outside the data must.','轴摆正时，下面一排杯子只改变倾角；把轴旋转，同一排的倾角和大小就一起变。可是编码的点云在两种情况下看上去一模一样。单靠数据说不出哪组轴是对的，必须由数据之外的东西来决定。'],
+f:[['A representation in which separate parts correspond to separate causes, such as shape, colour and pose.','表示中的不同部分对应不同的成因，如形状、颜色、位姿。'],
+['EXE, October 2026, splits actions into a shared part and a body-specific part, and gives the robot only the shared one.','2026 年 10 月的 EXE 把动作拆成共享部分与身体特有部分，机器人只学共享的那份。'],
+['Finding the joints along which the world can be taken apart.','找到世界可以被拆开的接缝。'],
+['EgoScale does it by design: shared backbone and wrist output, small adapters for what belongs to a body.','EgoScale 靠结构设计做到：骨干与手腕输出共享，属于某个身体的部分交给小型适配器。'],
+['If you know which factor is private, give it its own small module, and let the rest be shared.','知道哪个因素是私有的，就给它单独的小模块，其余全部共享。'],
+['Can acting supply the missing supervision, since a robot can change one thing at a time?','机器人可以一次只改变一件事。行动能否提供这份缺失的监督？']],
+src:[['Locatello et al., 2019',AX+'1811.12359'],['EXE',AX+'2610.33685']]},
+{id:'sym',n:'Invariance, equivariance',c:'不变与等变',fam:['represent','convert'],th:['cross','gen'],one:'What stays, and what turns along.',
+lead:['Know which answers should stay still, and which should turn with the world.','要知道哪些答案该静止，哪些该随世界一起转。'],
+eq:'<span data-p="i">f(g·x) = f(x)</span>, &nbsp; <span data-p="e">h(g·x) = g·h(x)</span>',
+hint:['Turn the object by its outer ring. Then pull one of its corners.','拖外圈转动物体，再拉动它的一个角。'],
+law:['Turn the object. Its set of corner-to-corner lengths does not move at all, and the arrow turns exactly as far as the object did. The raw coordinates change without any order. Pull a corner and the lengths change too: invariance forgets the pose, not the shape.','转动物体：角与角之间的长度纹丝不动，箭头则恰好转过同样的角度，而原始坐标乱成一片。拉动一个角，长度才会变。不变性忘掉的是位姿，不是形状。'],
+f:[['Invariant: the output ignores a change of input. Equivariant: the output changes in the matching way.','不变：输出不理会输入的变换。等变：输出按对应的方式一起变换。'],
+['What an object is should be invariant to rotation. Where to grasp it should be equivariant.','“它是什么”应对旋转不变，“从哪里抓”应对旋转等变。'],
+['Symmetry as free knowledge: one example stands for all its transformed copies.','对称性是免费的知识：一个例子代表它的所有变换。'],
+['Policies with built-in rotation symmetry can learn a grasp once and use it at any angle.','内置旋转对称的策略，学会一次抓取，就能用在任何角度。'],
+['For each nuisance ask: should my answer ignore it, or follow it? Augment for the first, build structure for the second.','对每种变化先问：答案该忽略它，还是跟随它？前者可用数据增强，后者可用结构。'],
+['Changing bodies is not a clean symmetry group. What is the weaker law that human and robot hands do obey?','更换身体并不是干净的对称群。人手与机器人手共同遵守的、更弱的规律是什么？']],
+src:[['Group equivariant networks',AX+'1602.07576'],['Geometric deep learning',AX+'2104.13478']]},
+{id:'sparse',n:'Sparse representation',c:'稀疏表示',fam:['represent'],th:['int'],one:'Say it with fewer words.',
+lead:['Say the same thing with fewer words, until one word too few.','用更少的词说同一件事，直到少了那关键的一个。'],
+eq:'<span data-p="x">x</span> ≈ Σ<sub>k</sub> <span data-p="z">z<sub>k</sub></span> φ<sub>k</sub>, &nbsp;keep if <span data-p="t">|z<sub>k</sub>| &gt; θ</span>',
+hint:['Raise the threshold. Draw on the upper curve to change the signal.','抬高阈值，再在上方曲线上涂画来改变信号。'],
+law:['Raise the threshold and most coefficients vanish with hardly any damage, because they were noise. Then one more disappears and the whole shape breaks. A sparse description is robust to losing nearly everything except the few parts that matter.','抬高阈值，大部分系数消失却几乎无损，因为它们本就是噪声。再丢掉一个，整个形状就垮了。稀疏的描述几乎什么都丢得起，唯独丢不起那关键的几个。'],
+f:[['Describing each input with a few active features out of many available ones.','用众多可用特征中的少数几个，来描述每一个输入。'],
+['Sparse coding of natural images yields edge detectors like those in visual cortex. Sparse autoencoders are now used to read language models.','对自然图像做稀疏编码，会得到类似视觉皮层的边缘检测器。稀疏自编码器如今被用来解读语言模型。'],
+['Many possible causes, few at work at any moment.','可能的原因很多，每一刻起作用的很少。'],
+['Contact is sparse. Most of the time, most fingers touch nothing.','接触是稀疏的：大部分时间里，大多数手指什么也没碰到。'],
+['When a representation is hard to read, make it wider and quieter, not smaller.','当表示难以读懂时，让它更宽、更安静，而不是更小。'],
+['Do sparse features found in a policy match skills a person would name?','策略中找到的稀疏特征，是否对应人会命名的技能？']],
+src:[['Olshausen and Field, 1996','https://doi.org/10.1038/381607a0']]},
+{id:'compose',n:'Compositionality',c:'组合表示',fam:['reuse','represent'],th:['gen','few'],one:'Learn the parts, get the grid.',
+lead:['Learn the parts, and the combinations come free.','学会零件，组合便不请自来。'],
+eq:'<span data-p="all">n × m tasks</span> &nbsp;from&nbsp; <span data-p="seen">n + m − 1 demonstrations</span>',
+hint:['Drag the ring across the grid to add demonstrations.','拖动圆环划过网格，添加示范。'],
+law:['Black dots were shown. Rings were never shown but can be worked out, because a chain of demonstrations links their verb to their object. A few well-placed dots light the whole grid. Many dots in one block light only that block. Coverage beats count, provided verb and object really combine by adding.','黑点是示范过的；圆环从未示范，却能推出来，因为有一串示范把它的动词与物体连了起来。几个位置得当的点就能点亮整张网，挤在一处的许多点只能点亮那一块。覆盖胜过数量，前提是动词与物体真的能相加组合。'],
+f:[['Building new meanings from known parts by known rules.','用已知的部件，按已知的规则，造出新的意义。'],
+['Knowing “pour the cup” and “lift the bottle” should give “pour the bottle”. On the SCAN benchmark, standard sequence models often failed at just this.','会“倒杯子”和“拿起瓶子”，就该会“倒瓶子”。在 SCAN 基准上，标准序列模型恰恰常常败在这里。'],
+['Sums instead of products: effort grows with the parts, ability with the combinations.','用加法换乘法：努力随部件增长，能力随组合增长。'],
+['It is the honest version of a generalist robot. No one can demonstrate every verb on every object.','这才是通用机器人的现实路径。没有人能把每个动词在每个物体上都示范一遍。'],
+['Plan a dataset as a connected grid: chain verbs through shared objects before repeating any cell.','把数据集规划成连通的网格：先用共同的物体把动词串起来，再考虑重复。'],
+['Where does adding fail? Cutting bread and cutting glass share a verb and little else.','相加在哪里失效？切面包和切玻璃共用一个动词，此外几乎没有共同点。']],
+src:[['SCAN',AX+'1711.00350']]},
+{id:'transfer',n:'Transfer learning',c:'迁移学习',fam:['reuse'],th:['few','ego','cross'],one:'One example, if you know the family.',
+lead:['One example is plenty, if you already know the family.','如果你早已熟悉这个家族，一个例子就足够。'],
+eq:'E[<span data-p="k">f</span> | <span data-p="d">demo</span>] = <span data-p="s">μ</span> + <span data-p="s">K</span><sub>·d</sub> <span data-p="s">K</span><sub>dd</sub><sup>−1</sup> (<span data-p="d">demo</span> − <span data-p="s">μ</span>)',
+hint:['Drag the black demonstration. Pull in the spare ones from below.','拖动黑色的示范点，再从下方拉入备用的点。'],
+law:['Both curves pass near your one demonstration. The solid one learned from a hundred earlier motions, so a single point moves its whole length sensibly. The dashed one starts from nothing and bends only where it was touched. Ask for something outside the family and the prior misleads instead of helping.','两条曲线都经过你给的那个示范点附近。实线从一百条旧动作中学过，所以一个点就能让它整条合理地变化；虚线从零开始，只在被碰到的地方弯一下。若要求的动作不属于这个家族，先验就从帮忙变成误导。'],
+f:[['Using knowledge gained on one problem to learn another with less data.','把一个问题上获得的知识，用来以更少的数据学会另一个。'],
+['EgoScale: with human pretraining and aligned mid-training, one robot demonstration gave 0.88 success on folding a shirt and 0.55 on unscrewing bottles.','EgoScale：经过人类预训练和对齐中训后，一条机器人示范使叠衣成功率达 0.88，拧瓶盖达 0.55。'],
+['The past narrows what the future can be, so little evidence is needed to choose.','过去缩小了未来的可能，于是只需很少证据就能选定。'],
+['Its authors report that removing either stage makes one-shot learning fail. Broad experience and a short, matched bridge are both needed.','作者报告，去掉任一阶段，单示范学习都会失败。广泛的经验与一段短而匹配的桥梁，缺一不可。'],
+['Ask what varies within the family. Pretrain on that, then spend scarce data only on choosing the member.','先问这个家族内部什么在变。用预训练学它，稀缺数据只用来选定具体成员。'],
+['How can a model notice that a new task lies outside its family, before acting on a confident mistake?','模型如何在自信地犯错之前，发觉新任务不属于自己熟悉的家族？']],
+src:[EGO,['MAML',AX+'1703.03400']]}
+];
+const FAM=[['convert','Convert','转换'],['compare','Compare','比较'],['represent','Represent','表示'],['reuse','Reuse','复用']];
+const TH=[['ego','EgoScale',''],['cross','Cross-embodiment','跨本体'],['few','Few-shot adaptation','少样本适应'],['gen','Generalisation','泛化'],['wm','World models','世界模型'],['ret','Retrieval','检索'],['int','Interpretability','可解释性']];
+const TWELVE=[['Representation learning','表示学习','How should knowledge be described?','知识该如何表示？'],['Self-supervised learning','自监督学习','How can data teach itself?','如何从数据自身获得监督？'],['Generative modelling','生成建模','How is new data made?','如何生成新的数据？'],['Multi-task learning','多任务学习','What can tasks share?','任务之间能共享什么？'],
+['Transfer learning','迁移学习','What carries over?','哪些知识能带过去？'],['Domain adaptation','领域自适应','What if the data shifts?','数据分布变了怎么办？'],['Meta-learning','元学习','How does one learn to learn?','如何学会学习？'],['Continual learning','持续学习','How to learn without forgetting?','如何学新而不忘旧？'],
+['Reinforcement learning','强化学习','How does consequence teach?','如何从后果中学习？'],['Imitation learning','模仿学习','How does example teach?','如何从示范中学习？'],['Causal learning','因果学习','What made it happen?','是什么导致了它？'],['Active learning','主动学习','Which data is worth asking for?','哪些数据最值得去要？']];
+const MOVES=[
+['Cancel before you learn','能约掉就别去学','If a nuisance can be removed by a change of coordinates, remove it. Learn only what algebra cannot do. Works for cameras, units, time zones, sensor offsets.','能用坐标变换消掉的干扰就先消掉，只学代数做不到的。适用：相机、单位、时区、传感器偏置。','map'],
+['Put the wish in the objective, the body in the constraint','愿望写进目标，身体写进约束','For any translation between unequal systems: summarising to a length, porting code, adapting a design to a cheaper material.','适用于不对等系统间的一切翻译：限定长度的摘要、代码移植、把设计换成更便宜的材料。','fit'],
+['Ask for order when you cannot ask for value','给不出数值，就给次序','People judge “better than” more reliably than scores. Works for preference tuning, ranking, medical grading.','人判断“谁更好”比打分更可靠。适用：偏好微调、排序、医学分级。','triplet'],
+['Balance every pull with a push','每个拉力都要配一个推力','Any objective that rewards agreement alone can be satisfied by saying nothing. Check for collapse in consensus systems and self-training too.','只奖励一致的目标，什么都不说就能满足。共识系统、自训练同样要防坍缩。','contrast'],
+['Read a space by what splits first','看最先分开的是什么','Cluster your features before trusting them. If they split by camera, author or hospital, fix that first.','信任特征之前先聚一次类。如果先按相机、作者或医院分开，就先解决它。','cluster'],
+['Cover the grid, do not fill a corner','铺满网格，别填一个角','When data is expensive, choose examples that connect parts. Works for robot demonstrations, test suites, curricula.','数据昂贵时，挑能把部件连起来的例子。适用：机器人示范、测试集、课程设计。','compose']];
+
+/* ---------- figures: each returns {draw, hs, drag, free?, part} ---------- */
+const cat=(q,z)=>{const n=q.length,s=cl(z)*(n-1),i=Math.min(n-2,s|0),f=s-i,p=[q[Math.max(0,i-1)],q[i],q[i+1],q[Math.min(n-1,i+2)]],g=j=>.5*(2*p[1][j]+(p[2][j]-p[0][j])*f+(2*p[0][j]-5*p[1][j]+4*p[2][j]-p[3][j])*f*f+(3*p[1][j]-p[0][j]-3*p[2][j]+p[3][j])*f*f*f);return[g(0),g(1)]};
+const solve=(A,b)=>{const n=b.length;A=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];for(let j=i+1;j<n;j++){const f=A[j][i]/A[i][i];for(let k=i;k<=n;k++)A[j][k]-=f*A[i][k]}}const x=Array(n);for(let i=n-1;i>=0;i--){x[i]=A[i][n];for(let k=i+1;k<n;k++)x[i]-=A[i][k]*x[k];x[i]/=A[i][i]}return x};
+const ik=(p,L,tx,ty)=>{const n=p.length-1,b=p[0].slice(),S=L.reduce((a,v)=>a+v,0),d=hy(tx-b[0],ty-b[1])||1;
+ if(d>=S){let a=0;for(let i=1;i<=n;i++){a+=L[i-1];p[i]=[b[0]+(tx-b[0])/d*a,b[1]+(ty-b[1])/d*a]}return}
+ for(let k=0;k<12;k++){p[n]=[tx,ty];for(let i=n-1;i>=0;i--){const e=hy(p[i][0]-p[i+1][0],p[i][1]-p[i+1][1])||1;p[i]=[p[i+1][0]+(p[i][0]-p[i+1][0])/e*L[i],p[i+1][1]+(p[i][1]-p[i+1][1])/e*L[i]]}
+  p[0]=b.slice();for(let i=1;i<=n;i++){const e=hy(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])||1;p[i]=[p[i-1][0]+(p[i][0]-p[i-1][0])/e*L[i-1],p[i-1][1]+(p[i][1]-p[i-1][1])/e*L[i-1]]}}};
+const PLAY={
+map(w,h,r){const S=Math.min(w,h*1.25),sh=h*.57,q=[[0,0],[S*(.08+.05*r()),-S*(.08+.05*r())],[S*(.17+.04*r()),S*(.01+.06*r())],[S*.27,-S*(.05+.06*r())]];
+ const H={x:w*.1,y:sh*.52,a:-.15+r()*.4},B={x:w*.6,y:sh*(.5+.1*r()),a:-.5+r()*.6},C={x:w*.5,y:sh*.93,a:-Math.PI/2+(r()-.5)*.5};
+ const out=(F,p)=>[F.x+Math.cos(F.a)*p[0]-Math.sin(F.a)*p[1],F.y+Math.sin(F.a)*p[0]+Math.cos(F.a)*p[1]],inn=(F,p)=>{const u=p[0]-F.x,v=p[1]-F.y;return[Math.cos(F.a)*u+Math.sin(F.a)*v,-Math.sin(F.a)*u+Math.cos(F.a)*v]};
+ const pts=[...Array(41)].map((_,i)=>i/40),by=h*.8,k=.36;
+ return{draw(c,t){const P=pts.map(z=>cat(q,z)),hp=P.map(p=>out(H,p)),bp=P.map(p=>out(B,p)),u=(t*.16)%1*40,i=u|0;
+  c.p('w');for(const[F,a]of[[H,.13],[B,.13]])for(let j=0;j<=40;j+=8)c.L(C.x,C.y,...out(F,P[j]),a*.8,.7);
+  c.P(hp,.9,3);c.P(bp,.9,1);c.C(...hp[i],6,1,1);c.R(...bp[i],5.5,1,1);
+  c.p('s');c.C(H.x,H.y,10,.9,3);c.R(B.x,B.y,8,.9);c.L(...out(H,[14,0]),...out(H,[34,0]),.6);c.L(...out(B,[14,0]),...out(B,[34,0]),.6);
+  c.p('w');q.slice(1).forEach(p=>c.C(...out(H,p),7,.8,3));
+  c.p('');c.T('human wrist',H.x-8,H.y+30,.8);c.T('robot wrist',B.x-8,B.y+30,.8);
+  const e=.42,d=S*.07;c.P([[C.x+Math.cos(C.a-e)*d,C.y+Math.sin(C.a-e)*d],[C.x,C.y],[C.x+Math.cos(C.a+e)*d,C.y+Math.sin(C.a+e)*d],[C.x+Math.cos(C.a-e)*d,C.y+Math.sin(C.a-e)*d]],.9,1.2);c.C(C.x,C.y,5,1,1);c.C(C.x+Math.cos(C.a)*d*1.35,C.y+Math.sin(C.a)*d*1.35,5,.8,3);
+  c.L(0,sh+22,w,sh+22,.1);
+  const v=p=>{const z=inn(C,p);return[w*.23+z[1]*k,by+h*.13-z[0]*k]};
+  c.p('w');c.L(w*.23,by+h*.13,w*.23,sh+44,.12);c.L(w*.02,by+h*.13,w*.44,by+h*.13,.12);c.P(hp.map(v),.9,3);c.P(bp.map(v),.9,1);c.C(...v(hp[i]),4,1,1);c.R(...v(bp[i]),4,1,1);c.T(w<500?'camera view':'what the camera sees',w*.02,h-8,.8);
+  c.p('s');const s=p=>[w*.58+p[0]*1.1,by+p[1]*1.1];c.L(w*.58,by-h*.13,w*.58,by+h*.13,.12);c.L(w*.52,by,w*.98,by,.12);c.P(P.map(s),.35,7);c.P(P.map(s),1,1.2);c.C(...s(P[i]),6,1,3);c.R(...s(P[i]),2.5,1,1);c.T(w<500?'relative: one curve':'relative to the first pose: one curve',w*.52,h-8,.95)},
+ hs:()=>[{x:C.x,y:C.y,id:'C',p:'w'},{x:C.x+Math.cos(C.a)*S*.095,y:C.y+Math.sin(C.a)*S*.095,id:'A',p:'w'},{x:H.x,y:H.y,id:'H',p:'s'},{x:B.x,y:B.y,id:'B',p:'s'},...[1,2,3].map(i=>{const p=out(H,q[i]);return{x:cl(p[0],0,w),y:cl(p[1],0,h),id:'q'+i,p:'w'}})],
+ drag(id,x,y){if(id=='A')C.a=Math.atan2(y-C.y,x-C.x);else if(id[0]=='q'){const p=inn(H,[x,y]),m=S*.33;q[id[1]]=[cl(p[0],-m*.4,m),cl(p[1],-h*.13,h*.13)]}else{const F={C,H,B}[id];F.x=cl(x,10,w-10);F.y=cl(y,h*.12,sh)}},part:(x,y)=>y>sh?(x<w*.48?'w':'s'):'w'}},
+fit(w,h,r){const u=Math.min(w*.4,h*.52),b=[w*.42,h*.86],HL=[u*.62,u*.42,u*.3],RL=[u*(.6+.12*r()),u*(.42+.1*r())],lo=-Math.PI*.78,flex=2.1;let hi=-Math.PI*.3,T=null,ph=r()*6,q=[-1.6,.6],cur=[0,0],hp=[b.slice(),[b[0],b[1]-HL[0]],[b[0],b[1]-HL[0]-HL[1]],[b[0],b[1]-u*1.3]],cloud=[],ch=null;
+ const fk=(a,d)=>{const e=[b[0]+Math.cos(a)*RL[0],b[1]+Math.sin(a)*RL[0]];return[e,[e[0]+Math.cos(a+d)*RL[1],e[1]+Math.sin(a+d)*RL[1]]]};
+ const mk=()=>{ch=hi;cloud=[];const R=rng(7);for(let i=0;i<620;i++)cloud.push(fk(mix(lo,hi,R()),flex*R())[1])};
+ return{draw(c,t){if(ch!==hi)mk();cur=T||[b[0]+u*(.42+.55*Math.sin(t*.4+ph)),b[1]-u*(.72+.3*Math.sin(t*.63+ph))];ik(hp,HL,...cur);
+  let best=1e9,A=0,D=0;for(let i=0;i<=30;i++)for(let j=0;j<=24;j++){const a=mix(lo,hi,i/30),d=flex*j/24,e=fk(a,d)[1],v=(e[0]-cur[0])**2+(e[1]-cur[1])**2;if(v<best){best=v;A=a;D=d}}
+  let st=.06;for(let k=0;k<60;k++){let g=0;for(const[x,y]of[[st,0],[-st,0],[0,st],[0,-st]]){const a=cl(A+x,lo,hi),d=cl(D+y,0,flex),e=fk(a,d)[1],v=(e[0]-cur[0])**2+(e[1]-cur[1])**2;if(v<best){best=v;A=a;D=d;g=1}}if(!g)st*=.6}
+  q=[mix(q[0],A,.35),mix(q[1],D,.35)];const[e,p]=fk(...q),gap=Math.sqrt(best)/u;
+  c.p('l');cloud.forEach(z=>c.C(...z,1.1,.28,1));const R=u*.3,arc=[];for(let i=0;i<=30;i++){const a=mix(lo,hi,i/30);arc.push([b[0]+Math.cos(a)*R,b[1]+Math.sin(a)*R])}c.P(arc,.7,1);c.R(b[0]+Math.cos(hi)*R,b[1]+Math.sin(hi)*R,6,1,1);c.T('joint limit',b[0]+Math.cos(hi)*R+13,b[1]+Math.sin(hi)*R+5,.7);
+  c.p('h');c.P(hp,.16,15);c.P(hp,.35,1);hp.slice(1,-1).forEach(z=>c.C(...z,4,.45,0));c.C(...cur,14+Math.sin(t*2),.9,0);
+  c.p('r');c.P([b,e,p],1,2.4);c.C(...b,9,1,3);c.C(...e,7,1,3);c.C(...p,5,1,1);c.L(b[0]-40,b[1]+9,b[0]+40,b[1]+9,.7);
+  if(gap>.01)c.P([p,cur],.9,1,[3,5]);c.T(gap<.01?'fingertips meet, joint angles differ':'nearest legal posture, off by '+gap.toFixed(2),w*.03,h-8,1);c.p('l');c.T('dots: every place the robot can reach',w*.03,h*.05,.7);c.p('h');c.T('grey: human finger',w*.03,h*.05+20,.7)},
+ hs:()=>[{x:cur[0],y:cur[1],id:'T',p:'h'},{x:b[0]+Math.cos(hi)*u*.3,y:b[1]+Math.sin(hi)*u*.3,id:'L',p:'l'}],
+ drag(id,x,y){if(id=='T')T=[cl(x,10,w-10),cl(y,10,h*.93)];else{let a=Math.atan2(y-b[1],x-b[0]);if(a>Math.PI/2)a-=TAU;hi=cl(a,lo+.25,.1)}},part:(x,y)=>hy(x-cur[0],y-cur[1])<50?'h':hy(x-b[0],y-b[1])<u*.4?'l':'r'}},
+scale(w,h,r){let D=4+r()*4,v=1;const lo=1,hi=40,X=d=>w*.07+w*.86*Math.log(d/lo)/Math.log(hi/lo),y0=h*.09,y1=h*.42,Y=d=>mix(y0,y1,Math.log(d/lo)/Math.log(hi/lo)),R=r(),gx=w<500?25:50,cell=w*.86/gx,rows=800/gx,ch=Math.min(cell,h*.42/rows),jit=[...Array(800)].map(()=>[(r()-.5)*.5,(r()-.5)*.5]);
+ return{draw(c,t){v+=(D-v)*.12;c.p('loss');c.P([[X(1),Y(1)],[X(20),Y(20)]],.95,1.4);c.P([[X(20),Y(20)],[X(40),Y(40)]],.5,1,[4,6]);c.T('validation loss',X(1),y0-14,.75);
+  c.p('step');for(let d=1;d<v*.999;d*=2){const e=Math.min(d*2,v),full=d*2<=v*1.001;c.P([[X(d),Y(d)],[X(e),Y(d)],[X(e),Y(e)]],full?.55:.2,1);if(full&&w>500)c.T('−0.0021',X(e)+7,(Y(d)+Y(e))/2+5,.7)}
+  c.p('d');for(const d of[1,2,5,10,20,40]){c.L(X(d),y1+12,X(d),y1+20,.5);c.T(d+'k',X(d),y1+38,.7,'center')}if(w>500)c.T('hours of human video',X(1),y1+58,.7);
+  c.p('loss');c.C(X(1),Y(1),4,1,1);c.C(X(20),Y(20),4,1,1);if(w>500)c.T('completion 0.71',X(20)-8,Y(20)+26,.9,'right');c.T(w>500?'completion 0.30 at 1k':'0.30',X(1),Y(1)+58,.9);
+  c.p('d');c.C(X(v),Y(v),12+Math.sin(t*2),1,3);c.C(X(v),Y(v),3,1,1);const n=v*20|0,top=h-10-rows*ch;for(let i=0;i<n;i++){const x=i%gx,y=i/gx|0,a=Math.sin(t*1.3+i*1.7)*.6;c.C(w*.07+(x+.5+jit[i][0])*cell,top+(y+.5+jit[i][1])*ch+a,1.7,i<400?.8:.25,1)}c.T((v*1000/100|0)*100+' hours, one dot is 50',w*.93,top-10,.9,'right')},
+ hs:()=>[{x:X(v),y:Y(v),id:'D',p:'d'}],drag(id,x,y,dx){D=id=='*'?cl(D*Math.exp(dx/(w*.86)*Math.log(hi)),1,40):cl(Math.exp((x-w*.07)/(w*.86)*Math.log(hi)),1,40)},free:1,part:(x,y)=>y>y1?'d':'step'}},
+metric(w,h,r){const s=Math.min(w,h),g=s*.034,A=[];for(let i=0;i<7;i++){A.push({k:0,u:cl((i+.5)/7+(r()-.5)*.1,.05,.95),v:.24+(r()-.5)*.17});A.push({k:1,u:cl((i+.5)/7+(r()-.5)*.1,.05,.95),v:.72+(r()-.5)*.17})}
+ const P=a=>[w*(.06+.88*a.u),h*(.03+.88*a.v)];let q=P(A[2]).map((v,i)=>v+(i?g*.4:g*.4)),a=r()<.5?Math.PI/2:0,ra=s*.6,rb=s*.11;const ends=()=>{const pk=(u,v)=>{const g=k=>Math.min(q[0]+k*u,w-q[0]-k*u,q[1]+k*v,h-q[1]-k*v),k=g(1)>=Math.min(8,g(-1))?1:-1;return[cl(q[0]+k*u,9,w-9),cl(q[1]+k*v,9,h-9)]};return[pk(Math.cos(a)*ra,Math.sin(a)*ra),pk(-Math.sin(a)*rb,Math.cos(a)*rb)]};q=[mix(w*.3,w*.6,r()),h*.27];
+ return{draw(c,t){const d=A.map(o=>{const[x,y]=P(o),u=x-q[0],v=y-q[1],e=u*Math.cos(a)+v*Math.sin(a),f=-u*Math.sin(a)+v*Math.cos(a);return hy(e/ra,f/rb)}),ord=d.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),near=ord.slice(0,4).map(o=>o[1]);
+  c.p('m');for(let k=1;k<=3;k++){const e=[];for(let i=0;i<=80;i++){const z=TAU*i/80,x=Math.cos(z)*ra*k/2,y=Math.sin(z)*rb*k/2;e.push([q[0]+x*Math.cos(a)-y*Math.sin(a),q[1]+x*Math.sin(a)+y*Math.cos(a)])}c.P(e,k==2?.9:.16,k==2?1.3:.8)}
+  c.p('x');near.forEach((i,j)=>c.L(...q,...P(A[i]),.95-j*.15,2.6-j*.55));
+  A.forEach((o,i)=>{const[x,y]=P(o),G=g*(near.includes(i)?1.2:.9),al=.92-.88*o.u,b=Math.sin(t*1.1+i*2)*1.2,Y=y+b;
+   const L=o.k?[[-.95,-.35],[-.85,-1.45],[-.25,-.92],[.25,-.92],[.85,-1.45],[.95,-.35],[.75,.55],[0,.95],[-.75,.55]]:[[-.55,-.85],[.55,-.85],[.8,-.1],[.6,.6],[.3,1.15],[-.3,1.15],[-.6,.6],[-.8,-.1]];const pp=L.map(z=>[x+z[0]*G,Y+z[1]*G]);c.G(pp,al);c.P([...pp,pp[0]],.85,1);
+   if(!o.k)for(const e of[-1,1]){const E=[[.5,-.85],[1.15,-.6],[1.3,.5],[.95,.75],[.78,-.1]].map(z=>[x+z[0]*G*e,Y+z[1]*G]);c.G(E,al);c.P([...E,E[0]],.85,1)}
+   const ink=o.u<.45;c.D(x-G*.32,Y-G*.1,G*.1,ink);c.D(x+G*.32,Y-G*.1,G*.1,ink);c.D(x,Y+G*(o.k?.3:.75),G*(o.k?.1:.18),ink)});
+  c.p('m');c.C(...q,8,1,3);c.C(...q,2.5,1,1);ends().forEach(e=>c.C(...e,8,.9,3));
+  const uq=(q[0]/w-.06)/.88,sp=q[1]<h*.45?0:1,ns=near.filter(i=>A[i].k==sp).length,nc=near.filter(i=>Math.abs(A[i].u-uq)<.17).length;c.p('x');c.T(`nearest four: ${ns} share the species, ${nc} share the coat`,w*.04,h-26,1);c.p('');c.T('coat, dark to light →',w*.04,h-6,.6)},
+ hs:()=>[...ends().map((e,i)=>({x:e[0],y:e[1],id:'ab'[i],p:'m'})),{x:q[0],y:q[1],id:'q',p:'x'}],
+ drag(id,x,y){if(id=='q')q=[cl(x,10,w-10),cl(y,10,h*.9)];else if(id=='a'){a=Math.atan2(y-q[1],x-q[0]);ra=cl(hy(x-q[0],y-q[1]),24,s*.75)}else rb=cl(Math.abs(-(x-q[0])*Math.sin(a)+(y-q[1])*Math.cos(a)),24,s*.75)},part:(x,y)=>hy(x-q[0],y-q[1])<ra?'m':'x'}},
+triplet(w,h,r){const s=Math.min(w,h),A=[w*.5,h*.47];let an=r()*TAU,P=[A[0]+Math.cos(an)*s*.17,A[1]+Math.sin(an)*s*.17],al=s*.13;const N=[...Array(w<500?14:22)].map((_,i,o)=>{const z=TAU*(i+r()*.6)/o.length,d=s*(.13+.36*r());return[A[0]+Math.cos(z)*d*(w>h?1.25:1),A[1]+Math.sin(z)*d,r()*6]}),mh=()=>{const R=hy(P[0]-A[0],P[1]-A[1])+al,z=Math.atan2(h*.47-A[1]+1,w/2-A[0]+1.5);return[cl(A[0]+Math.cos(z)*R,9,w-9),cl(A[1]+Math.sin(z)*R,9,h-34)]};
+ return{draw(c,t){const dp=hy(P[0]-A[0],P[1]-A[1]),R=dp+al;let act=0,L=0;
+  c.p('mar');for(let i=0;i<72;i++){const z=TAU*i/72+t*.02;c.L(A[0]+Math.cos(z)*dp,A[1]+Math.sin(z)*dp,A[0]+Math.cos(z)*R,A[1]+Math.sin(z)*R,.13)}c.C(...A,R,.85,0);c.C(...mh(),8,.9,3);
+  c.p('pos');c.C(...A,dp,.45,0);c.L(...A,...P,1,2);
+  c.p('neg');N.forEach(n=>{const u=n[0]-A[0],v=n[1]-A[1],d=hy(u,v)||1,l=Math.max(0,R-d);if(l){act++;L+=l;const k=l*(.75+.25*Math.sin(t*3+n[2]));c.L(...A,n[0],n[1],.12);c.L(n[0],n[1],n[0]+u/d*k,n[1]+v/d*k,.95,1.6);const e=Math.atan2(v,u),x=n[0]+u/d*k,y=n[1]+v/d*k;for(const o of[2.6,-2.6])c.L(x,y,x+Math.cos(e+o)*7,y+Math.sin(e+o)*7,.95,1.6)}c.R(n[0],n[1],l?6:4.5,l?1:.4,l?1:0)});
+  c.p('pos');c.C(...A,9,1,1);c.C(...P,9,1,3);c.T('anchor',A[0],A[1]-16,.9,'center');c.T('positive',P[0],P[1]+26,.9,'center');
+  c.p('neg');c.T(act+' of '+N.length+' negatives still teach, mean loss '+(L/N.length/s*4).toFixed(2),w*.03,h-8,1)},
+ hs:()=>[{x:P[0],y:P[1],id:'P',p:'pos'},{x:A[0],y:A[1],id:'A',p:'pos'},{x:mh()[0],y:mh()[1],id:'m',p:'mar'},...N.map((n,i)=>({x:n[0],y:n[1],id:'n'+i,p:'neg'}))],
+ drag(id,x,y,dx,dy){x=cl(x,8,w-8);y=cl(y,8,h-30);if(id=='P')P=[x,y];else if(id=='A'){A[0]=x;A[1]=y}else if(id=='m')al=cl(hy(x-A[0],y-A[1])-hy(P[0]-A[0],P[1]-A[1]),0,s*.4);else{const n=N[id.slice(1)];n[0]=x;n[1]=y}},part:(x,y)=>{const d=hy(x-A[0],y-A[1]),p=hy(P[0]-A[0],P[1]-A[1]);return d<p?'pos':d<p+al?'mar':'neg'}}},
+contrast(w,h,r){const TK=['grasp','pour','open','fold','wipe','stack','cut','twist'],n=8,R=Math.min(w*(w<500?.31:.36),h*.38),cx=w/2,cy=h*.47,Z=[...Array(16)].map(()=>r()*TAU);let lam=.7,held=-1,ht=0;const Rl=()=>10+lam*R*.42,at=(z,d=0)=>[cx+Math.cos(z)*(R+d),cy+Math.sin(z)*(R+d)];
+ return{draw(c,t,g,fz){let al=0,un=0;if(!fz)for(let k=0;k<3;k++){const G=Array(16).fill(0),W=[];let S=0;for(let i=0;i<16;i++)for(let j=0;j<16;j++)if(i!=j){const v=Math.exp(-2*(2-2*Math.cos(Z[i]-Z[j])));W[i*16+j]=v;S+=v}
+   for(let i=0;i<16;i++){const p=i^1;G[i]+=2*Math.sin(Z[i]-Z[p])/8;for(let j=0;j<16;j++)if(j!=i)G[i]-=lam*W[i*16+j]/S*2*4*Math.sin(Z[i]-Z[j])}
+   Z.forEach((z,i)=>{if(i!=held||ht<=0)Z[i]=z-G[i]*.09+(lam>.02?gauss(Math.random)*.0008:0)})}if(ht>0)ht--;
+  let S=0;for(let i=0;i<16;i++)for(let j=0;j<16;j++)if(i!=j)S+=Math.exp(-2*(2-2*Math.cos(Z[i]-Z[j])));un=Math.log(S/240);for(let i=0;i<16;i+=2)al+=(2-2*Math.cos(Z[i]-Z[i+1]))/8;
+  c.p('');c.C(cx,cy,R,.3,0);
+  c.p('un');const ri=Rl();for(let i=0;i<16;i++){const a=at(Z[i],-20),b=[cx+Math.cos(Z[i])*ri,cy+Math.sin(Z[i])*ri];if(lam>.02)c.L(...b,...a,.08+.14*lam)}c.C(cx,cy,ri+(lam>.02?Math.sin(t*2)*2:0),.9,0);c.C(cx+ri*.707,cy+ri*.707,8,1,3);c.T(lam>.02?'push':'no push',cx,cy+(lam>.02?5:36),.9,'center');
+  c.p('al');for(let i=0;i<8;i++){const a=Z[i*2],b=Z[i*2+1],m=Math.atan2(Math.sin(a)+Math.sin(b),Math.cos(a)+Math.cos(b)),A=at(a,8),B=at(b,-9);c.P([...Array(17)].map((_,k)=>{const u=k/16,x=mix(A[0],B[0],u),y=mix(A[1],B[1],u),f=1-.35*Math.sin(Math.PI*u)*Math.min(1,hy(A[0]-B[0],A[1]-B[1])/R);return[cx+(x-cx)*f,cy+(y-cy)*f]}),.75,1.2);c.C(...A,7,1,1);c.R(...B,6,1);const l=at(m,30),co=Math.cos(m);if(Math.cos(a-b)>.6)c.T(TK[i],l[0],l[1]+5,.9,co>.35?'left':co<-.35?'right':'center')}
+  c.T('gap inside pairs '+al.toFixed(2),w*.03,h-8,1);c.p('un');c.T('spread '+(-un).toFixed(2),w*.97,h-8,1,'right')},
+ hs:()=>[...Z.map((z,i)=>{const p=at(z,i%2?-9:8);return{x:p[0],y:p[1],id:'z'+i,p:'al'}}),{x:cx+Rl()*.707,y:cy+Rl()*.707,id:'L',p:'un'}],
+ drag(id,x,y){if(id=='L')lam=cl((hy(x-cx,y-cy)-10)/(R*.42)),lam=lam<.06?0:lam;else{held=+id.slice(1);ht=14;const a=Math.atan2(y-cy,x-cx);if(lam<.02){const d=a-Z[held];Z[held^1]+=d}Z[held]=a}},part:(x,y)=>hy(x-cx,y-cy)<R*.6?'un':'al'}},
+cluster(w,h,r){const n=w<500?16:26,Q=[];for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let i=0;i<n;i++)Q.push({a,b,x:(a-.5)*1.05+gauss(r)*.17,y:(b-.5)*1.05+gauss(r)*.17,f:r()*6});let S=r()<.5?-.35:.35,v=S,C=[[-1,0],[1,0]],who='';const s=Math.min(w,h)*.31,cx=w/2,cy=h*.47;
+ const km=(P,c)=>{let as;for(let k=0;k<12;k++){as=P.map(p=>hy(p[0]-c[0][0],p[1]-c[0][1])<hy(p[0]-c[1][0],p[1]-c[1][1])?0:1);c=[0,1].map(j=>{const g=P.filter((_,i)=>as[i]==j);return g.length?[g.reduce((z,p)=>z+p[0],0)/g.length,g.reduce((z,p)=>z+p[1],0)/g.length]:c[j]})}return{c,as,e:P.reduce((z,p,i)=>z+(p[0]-c[as[i]][0])**2+(p[1]-c[as[i]][1])**2,0)}};
+ return{draw(c,t){v+=(S-v)*.15;const ex=Math.exp(v),P=Q.map(p=>[cx+p.x*s*ex*(w>h*1.3?1.15:1),cy+p.y*s/ex*(w>h*1.3?1:.95)]);
+  const a=km(P,[[cx-s,cy],[cx+s,cy]]),b=km(P,[[cx,cy-s],[cx,cy+s]]),K=a.e<b.e?a:b;who=a.e<b.e?'the two bodies':'the two tasks';C=C.map((z,j)=>[mix(z[0]<2?K.c[j][0]:z[0],K.c[j][0],.12),mix(Math.abs(z[1])<2?K.c[j][1]:z[1],K.c[j][1],.12)]);
+  c.p('c');const mx=(C[0][0]+C[1][0])/2,my=(C[0][1]+C[1][1])/2,dx=C[1][0]-C[0][0],dy=C[1][1]-C[0][1],d=hy(dx,dy)||1,L=s*1.15;c.L(mx-dy/d*L,my+dx/d*L,mx+dy/d*L,my-dx/d*L,.5,1,[5,6]);
+  c.p('x');P.forEach((p,i)=>{const y=p[1]+Math.sin(t+Q[i].f)*1.2;c.L(p[0],y,...C[K.as[i]],.16);const al=Q[i].a?.95:.28;if(Q[i].b)c.R(p[0],y,4.4,al,1);else c.C(p[0],y,5,al,1)});
+  c.p('c');C.forEach(z=>{c.C(...z,13,1,3);c.C(...z,3,1,1)});c.T('best two groups: '+who,w*.03,h-28,1);c.p('x');c.T('shade is the body, shape is the task',w*.03,h-8,.7);
+  c.p('');const gx=cx+s*ex*.5,gy=h*.03+4;c.L(cx-(gx-cx),gy,gx,gy,.5);c.C(gx,gy,7,.9,3);c.C(2*cx-gx,gy,3,.6,1)},
+ hs:()=>[{x:cx+s*.5*Math.exp(v),y:h*.03+4,id:'S',p:'x'}],drag(id,x,y,dx){S=cl(S+dx/(w*.45),-.45,.45)},free:1,part:(x,y)=>C.some(z=>hy(z[0]-x,z[1]-y)<40)?'c':'x'}},
+repr(w,h,r){const s=Math.min(w*.8,h*.8)/2.5,cx=w*.47,cy=h*.46,Q=[];for(let i=0;i<150;i++){const k=i%2,a=r()*TAU,d=k?.86+gauss(r)*.07:Math.sqrt(r())*.5;Q.push([Math.cos(a)*d,Math.sin(a)*d,k,r()*6])}let z=0,zv=0,A=r()*Math.PI,E=[[cx-Math.cos(A)*s*1.25,cy-Math.sin(A)*s*1.25],[cx+Math.cos(A)*s*1.25,cy+Math.sin(A)*s*1.25]];const zy=v=>mix(h*.8,h*.12,v),zx=w*.955;
+ return{draw(c,t){zv+=(z-zv)*.14;const P=Q.map(q=>[cx+q[0]*s,cy+mix(q[1],1.0-2.1*(q[0]**2+q[1]**2),zv)*s]);const u=E[1][0]-E[0][0],v=E[1][1]-E[0][1];let ok=0;const sd=P.map(p=>u*(p[1]-E[0][1])-v*(p[0]-E[0][0])>0);sd.forEach((b,i)=>ok+=b==!!Q[i][2]);const flip=ok<P.length/2;ok=Math.max(ok,P.length-ok)/P.length;
+  c.p('f');for(const R of[.3,.6,.9]){const e=[];for(let i=0;i<=90;i++){const a=TAU*i/90,x=Math.cos(a)*R,y=Math.sin(a)*R;e.push([cx+x*s,cy+mix(y,1-2.1*R*R,zv)*s])}c.P(e,.13,.8)}
+  P.forEach((p,i)=>{const b=Math.sin(t*1.2+Q[i][3])*1.1,bad=(sd[i]!=flip)!=!!Q[i][2];if(Q[i][2])c.C(p[0],p[1]+b,4,.75,0);else c.C(p[0],p[1]+b,4,.9,1);if(bad){c.L(p[0]-8,p[1]+b,p[0]-5,p[1]+b,.9,1.4);c.L(p[0]+5,p[1]+b,p[0]+8,p[1]+b,.9,1.4)}});
+  c.p('w');c.L(...E[0],...E[1],1,1.6);E.forEach(e=>c.C(...e,8,1,3));c.T(`the straight cut is right ${(ok*100).toFixed(0)}% of the time`,w*.03,h-8,1);
+  c.p('f');c.L(zx,zy(0),zx,zy(1),.3);c.C(zx,zy(zv),9,1,3);c.T('raw',zx,zy(0)+26,.8,'center');c.T('feature',zx,zy(1)-14,.8,'right')},
+ hs:()=>[{x:E[0][0],y:E[0][1],id:'0',p:'w'},{x:E[1][0],y:E[1][1],id:'1',p:'w'},{x:zx,y:zy(zv),id:'z',p:'f'}],drag(id,x,y){if(id=='z')z=cl((h*.8-y)/(h*.68));else E[id]=[cl(x,10,w-10),cl(y,10,h-34)]},part:(x,y)=>{const u=E[1][0]-E[0][0],v=E[1][1]-E[0][1];return Math.abs(u*(y-E[0][1])-v*(x-E[0][0]))/(hy(u,v)||1)<14?'w':'f'}}},
+embed(w,h,r){const G=[['cup','bottle','glass','pour'],['drawer','door','open','handle'],['shirt','towel','fold'],['wrist','finger','grasp','grip']],W=G.flatMap((g,i)=>g.map(t=>({t,g:i}))).map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),n=W.length,cx=w/2,cy=h*.44,R=Math.min(w*.4,h*.38);const x2={'pour-grasp':.5,'open-grasp':.5,'fold-grasp':.35,'handle-grip':.6,'cup-handle':.4,'bottle-open':.35},K={};let s=.75,held=null,ht=0;
+ W.forEach((o,i)=>{const a=TAU*i/n-1.5;o.hx=cx+Math.cos(a)*R;o.hy=cy+Math.sin(a)*R;o.x=o.hx;o.y=o.hy;o.vx=o.vy=0;o.f=r()*6});for(let i=0;i<n;i++)for(let j=0;j<i;j++){const a=W[i].t,b=W[j].t;K[i*n+j]=W[i].g==W[j].g?1:x2[a+'-'+b]||x2[b+'-'+a]||0}const bx=v=>w*(.2+.6*v),by=h*.95;
+ return{draw(c,t,g,fz){if(!fz)for(let k=0;k<2;k++){for(let i=0;i<n;i++){const o=W[i];let fx=(o.hx-o.x)*(1-s)*.06+(cx-o.x)*s*.003,fy=(o.hy-o.y)*(1-s)*.06+(cy-o.y)*s*.005;for(let j=0;j<n;j++)if(j!=i){const q=W[j],u=q.x-o.x,v=q.y-o.y,d=hy(u,v)||1,kk=K[Math.max(i,j)*n+Math.min(i,j)];const sk=kk==1?.05:kk*.004;fx+=u*sk*s*(1-66/d);fy+=v*sk*s*(1-66/d);const rp=(1-kk)*s*R*R*.008/(d*d+400);fx-=u/d*rp*4;fy-=v/d*rp*4;if(d<46){fx-=u/d*(46-d)*.03;fy-=v/d*(46-d)*.03}}o.vx=(o.vx+fx)*.82;o.vy=(o.vy+fy)*.82}W.forEach(o=>{if(o==held&&ht>0){o.vx=o.vy=0;return}o.x=cl(o.x+o.vx,30,w-30);o.y=cl(o.y+o.vy,18,h*.85)})}if(ht>0)ht--;
+  c.p('c');for(let i=0;i<n;i++)for(let j=0;j<i;j++){const k=K[i*n+j]*s;if(k>.02)c.L(W[i].x,W[i].y,W[j].x,W[j].y,k*.5,.5+k)}if(s<.98)c.C(cx,cy,R,.16*(1-s),0);
+  c.p('w');W.forEach(o=>c.T(o.t,o.x,o.y+5+Math.sin(t+o.f),1,'center'));
+  c.p('c');c.L(bx(0),by,bx(1),by,.2);c.C(bx(s),by,8,1,3);c.T('names only',bx(0)-14,by+5,.7,'right');c.T('contexts',bx(1)+14,by+5,.7)},
+ hs:()=>[...W.map((o,i)=>({x:o.x,y:o.y,id:'w'+i,p:'v'})),{x:bx(s),y:by,id:'s',p:'c'}],drag(id,x,y){if(id=='s')s=cl((x/w-.2)/.6);else{held=W[id.slice(1)];ht=20;held.x=cl(x,30,w-30);held.y=cl(y,18,h*.85)}},part:(x,y)=>y>h*.88?'c':'w'}},
+manifold(w,h,r){const S=w*.86,N=160,Th=1.62*TAU,sg=r()<.5?1:-1;let u=0,uv=0,A=.09+r()*.04,B=.84+r()*.05,P=[];
+ const mk=()=>{let x=0,y=0;const p=[[0,0]],ds=S/N,k=1-uv;for(let i=1;i<=N;i++){const f=sg*k*Th*Math.sqrt(.02+.98*i/N);x+=Math.cos(f)*ds;y+=Math.sin(f)*ds;p.push([x,y])}const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),mx=(Math.min(...X)+Math.max(...X))/2,my=(Math.min(...Y)+Math.max(...Y))/2;P=p.map(q=>[q[0]-mx+w/2,q[1]-my+h*.4])};mk();const at=s=>P[Math.round(cl(s)*N)],jit=[...Array(N)].map(()=>gauss(r)*4),ly=h*.86;
+ return{draw(c,t){uv+=(u-uv)*.12;mk();const a=at(A),b=at(B),i0=Math.round(Math.min(A,B)*N),i1=Math.round(Math.max(A,B)*N);
+  c.p('');P.forEach((p,i)=>{if(i%2)c.C(p[0]+(jit[i]||0),p[1]+(jit[(i*7)%N]||0),1.6,.35,1)});c.P(P,.22,1);
+  c.p('g');c.P(P.slice(i0,i1+1),1,2.2);const m=P[Math.min(i1,i0+((t*.22)%1*(i1-i0)|0))];c.C(...m,4.5,1,1);c.p('e');c.L(...a,...b,.9,1.2,[5,5]);
+  c.p('');c.C(...a,10,1,3);c.C(...b,10,1,3);c.T('a',a[0],a[1]+5,1,'center');c.T('b',b[0],b[1]+5,1,'center');const e=P[N];c.L(...P[N-1],...e,1);c.R(...e,6,1,1);c.T('pull',e[0],e[1]-14,.8,'center');
+  const ga=Math.abs(A-B),eu=hy(a[0]-b[0],a[1]-b[1])/S,x0=w*.07;c.p('g');c.L(x0,ly,x0+S*ga,ly,1,2.2);c.T('along '+ga.toFixed(2),x0,ly-10,1);c.p('e');c.L(x0,ly+34,x0+S*eu,ly+34,.9,1.2,[5,5]);c.T('straight '+eu.toFixed(2),x0,ly+24,1)},
+ hs:()=>[{x:at(A)[0],y:at(A)[1],id:'A',p:'g'},{x:at(B)[0],y:at(B)[1],id:'B',p:'g'},{x:P[N][0],y:P[N][1],id:'E',p:'e'}],
+ drag(id,x,y,dx,dy){if(id=='E'||id=='*'){u=cl(u+(Math.abs(dx)>Math.abs(dy)?dx:-dy)/(w*.35));return}let b=1e9,k=0;const o=(id=='A'?A:B)*N;P.forEach((p,i)=>{const d=hy(p[0]-x,p[1]-y)+Math.abs(i-o)*.5;if(d<b){b=d;k=i}});if(id=='A')A=cl(k/N,.02,.98);else B=cl(k/N,.02,.98)},part:(x,y)=>y>h*.8?'e':'g'}},
+disent(w,h,r){const s=Math.min(w*.4,h*.52)/2,cx=w*.27,cy=h*.32,ox=w*.74;let z=[(r()-.5)*1.4,(r()-.5)*1.4],e=.5+r()*.35;const cloud=[...Array(170)].map(()=>[gauss(r)*.36,gauss(r)*.36]);
+ const F=p=>[p[0]*Math.cos(e)-p[1]*Math.sin(e),p[0]*Math.sin(e)+p[1]*Math.cos(e)];
+ const mug=(c,x,y,q,al,sc)=>{const k=sc*Math.exp(q[1]*.55),a=q[0]*.95,R=(u,v)=>[x+k*(u*Math.cos(a)-v*Math.sin(a)),y+k*(u*Math.sin(a)+v*Math.cos(a))];c.P([R(-.62,-.8),R(-.55,.75),R(.55,.75),R(.62,-.8)],al,1.3);const el=[];for(let i=0;i<=30;i++){const o=TAU*i/30;el.push(R(Math.cos(o)*.62,-.8+Math.sin(o)*.13))}c.P(el,al,1.3);const hd=[];for(let i=0;i<=16;i++){const o=-1.35+2.7*i/16;hd.push(R(.58+Math.cos(o)*.42,-.05+Math.sin(o)*.42))}c.P(hd,al,1.3)};
+ return{draw(c,t){const w1=[z[0]+Math.sin(t*.6)*.02,z[1]+Math.cos(t*.5)*.02],D=[Math.cos(e),-Math.sin(e)],U=[Math.sin(e),Math.cos(e)];
+  c.p('z');cloud.forEach(p=>c.C(cx+p[0]*s,cy-p[1]*s,1.4,.35,1));c.L(cx-s*1.1,cy,cx+s*1.1,cy,.5);c.L(cx,cy-s*1.1,cx,cy+s*1.1,.5);c.T('z₁',cx+s*1.1+6,cy+5,.8);c.T('z₂',cx,cy-s*1.1-8,.8,'center');
+  c.p('r');c.L(cx-D[0]*s,cy+D[1]*s,cx+D[0]*s,cy-D[1]*s,.9,1.2,[2,5]);c.L(cx-U[0]*s,cy+U[1]*s,cx+U[0]*s,cy-U[1]*s,.9,1.2,[2,5]);c.C(cx+D[0]*s,cy-D[1]*s,8,1,3);const rt=cx+D[0]*s;c.T('true tilt',rt+(D[0]>.2?-6:12),cy-D[1]*s+(D[1]<0?26:-14),.8,D[0]>.2?'right':'left');
+  c.p('z');c.L(cx-s*1.05,cy-z[1]*s,cx+s*1.05,cy-z[1]*s,.25,1,[1,4]);c.C(cx+w1[0]*s,cy-w1[1]*s,8,1,1);
+  c.p('a');const q=F(z);mug(c,ox,cy,F(w1),1,s*.5);c.p('b');c.T(`tilt ${(q[0]*54).toFixed(0)}°, size ${Math.exp(q[1]*.55).toFixed(2)}`,ox,cy+s*1.22,.9,'center');
+  c.p('a');const n=w<500?5:7,row=[...Array(n)].map((_,i)=>[mix(-1,1,i/(n-1)),z[1]]);row.forEach((p,i)=>mug(c,w*(.09+.82*i/(n-1)),h*.78,F(p),.85,Math.min(w/n*.27,h*.075)));c.L(w*.05,h*.78+Math.min(w/n*.27,h*.075)*1.75,w*.95,h*.78+Math.min(w/n*.27,h*.075)*1.75,.15);
+  const pure=Math.abs(Math.sin(e))<.08;c.p('b');c.T(pure?'turn only z₁: only the tilt changes':'turn only z₁: tilt and size both change',w*.03,h-8,1)},
+ hs:()=>[{x:cx+z[0]*s,y:cy-z[1]*s,id:'z',p:'z'},{x:cx+Math.cos(e)*s,y:cy+Math.sin(e)*s,id:'e',p:'r'}],drag(id,x,y){if(id=='z')z=[cl((x-cx)/s,-1,1),cl((cy-y)/s,-1,1)];else{e=cl(Math.atan2(y-cy,x-cx),-1.4,1.4);if(Math.abs(e)<.07)e=0}},part:(x,y)=>y>h*.62?'b':x<w*.5?'z':'a'}},
+sym(w,h,r){const s=Math.min(w*.34,h*.27),cx=w/2,cy=h*.32,Q=[[-.75,.5],[-.6,-.35],[-.1,-.2],[.2,-1],[.6,-.15],[.35,.65]].map(p=>[p[0]+(r()-.5)*.25,p[1]+(r()-.5)*.25]);let a=r()*TAU,sp=0;const R=s*1.12,rot=p=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)],pr=[];for(let i=0;i<6;i++)for(let j=0;j<i;j++)pr.push([i,j]);let own=0;
+ return{draw(c,t,g,fz){if(!own&&!fz)a+=.0022;const P=Q.map(q=>{const v=rot(q);return[cx+v[0]*s,cy+v[1]*s]}),m=[0,1].map(j=>P.reduce((z,p)=>z+p[j],0)/6),D=pr.map(([i,j])=>hy(P[i][0]-P[j][0],P[i][1]-P[j][1])/s).sort((x,y)=>y-x),far=P.map(p=>[hy(p[0]-m[0],p[1]-m[1]),p]).sort((x,y)=>y[0]-x[0])[0][1];
+  c.p('i');pr.forEach(([i,j])=>c.L(...P[i],...P[j],.13));c.p('');c.G(P,.07);c.P([...P,P[0]],1,1.6);P.forEach(p=>c.C(...p,5,.9,3));c.C(cx,cy,R,.18,0);c.C(cx+Math.cos(a)*R,cy+Math.sin(a)*R,8,1,3);
+  c.p('e');const d=Math.atan2(far[1]-m[1],far[0]-m[0]),L=hy(far[0]-m[0],far[1]-m[1])*.86,E=[m[0]+Math.cos(d)*L,m[1]+Math.sin(d)*L];c.L(...m,...E,1,3);for(const o of[2.6,-2.6])c.L(...E,E[0]+Math.cos(d+o)*13,E[1]+Math.sin(d+o)*13,1,3);c.C(...m,4,1,1);
+  const b=h*.9,H=h*.17,bw=w*.27;c.p('i');D.forEach((v,i)=>c.L(w*.04+bw*i/14,b,w*.04+bw*i/14,b-H*v/2.3,1,2.4));c.T('lengths: stay',w*.04,h-8,.95);
+  c.p('e');const qx=w*.5,qy=b-H*.5,z=H*.5;c.C(qx,qy,z,.2,0);c.L(qx,qy,qx+Math.cos(d)*z,qy+Math.sin(d)*z,1,2.4);c.C(qx+Math.cos(d)*z,qy+Math.sin(d)*z,4,1,1);c.T('arrow: turns',qx,h-8,.95,'center');
+  c.p('');c.L(w*.7,b-H*.5,w*.96,b-H*.5,.15);P.flat().forEach((v,i)=>{const k=(v-(i%2?cy:cx))/s;c.L(w*.7+w*.26*i/11,b-H*.5,w*.7+w*.26*i/11,b-H*.5-k*H*.42,.4,2.4)});c.T(w<500?'raw: shifts':'raw coordinates: shift',w*.97,h-8,.75,'right')},
+ hs:()=>[{x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,id:'a',p:'e'},...Q.map((q,i)=>{const v=rot(q);return{x:cx+v[0]*s,y:cy+v[1]*s,id:'q'+i,p:'i'}})],drag(id,x,y){own=1;const u=x-cx,v=y-cy;if(id=='a')a=Math.atan2(v,u);else{const k=Math.min(1,s/(hy(u,v)||1)),X=u*k/s,Y=v*k/s;Q[id[1]]=[X*Math.cos(a)+Y*Math.sin(a),-X*Math.sin(a)+Y*Math.cos(a)]}},part:(x,y)=>y>h*.68?(x<w*.36?'i':x<w*.64?'e':null):'e'}},
+sparse(w,h,r){const n=64,B=[...Array(n)].map((_,k)=>[...Array(n)].map((_,i)=>Math.sqrt((k?2:1)/n)*Math.cos(Math.PI*(i+.5)*k/n))),z0=Array(n).fill(0);[1+(r()*2|0),4+(r()*3|0),9+(r()*4|0),17+(r()*6|0)].forEach((k,i)=>z0[k]=(r()<.5?-1:1)*(2.6-i*.45));let x=[...Array(n)].map((_,i)=>z0.reduce((a,v,k)=>a+v*B[k][i],0)+gauss(r)*.07),th=.55,shown=x.slice();const X=i=>w*(.05+.9*i/(n-1)),cy=h*.25,ay=h*.17,by=h*.72,bs=h*.075;
+ return{draw(c,t){const Z=B.map(b=>b.reduce((a,v,i)=>a+v*x[i],0)),keep=Z.map(v=>Math.abs(v)>th),y=x.map((_,i)=>Z.reduce((a,v,k)=>a+(keep[k]?v*B[k][i]:0),0)),E=x.reduce((a,v)=>a+v*v,0)||1,er=x.reduce((a,v,i)=>a+(v-y[i])**2,0)/E,m=ay/1.05;shown=shown.map((v,i)=>mix(v,y[i],.2));
+  c.p('x');x.forEach((v,i)=>c.C(X(i),cy-v*m,2.6,.38,1));c.P([...Array(190)].map((_,i)=>{const z=i/189*(n-1),j=Math.min(n-2,z|0);return[mix(X(j),X(j+1),z-j),cy-mix(shown[j],shown[j+1],z-j)*m]}),1,1.6);const u=(t*7)%n|0;c.C(X(u),cy-shown[u]*m,4,1,1);
+  c.p('t');c.L(w*.04,by-th*bs,w*.96,by-th*bs,.7,1,[4,5]);c.L(w*.04,by+th*bs,w*.96,by+th*bs,.7,1,[4,5]);c.C(w*.93,by-th*bs,8,1,3);c.T('θ',w*.93+14,by-th*bs+5,.9);
+  c.p('z');c.L(w*.04,by,w*.96,by,.2);Z.forEach((v,k)=>{c.L(X(k),by,X(k),by-v*bs,keep[k]?1:.25,keep[k]?2.4:1);c.C(X(k),by-v*bs,keep[k]?4:1.8,keep[k]?1:.3,1)});
+  c.T(`${keep.filter(Boolean).length} of ${n} kept, ${(er*100).toFixed(0)}% of the signal lost`,w*.04,h-8,1)},
+ hs:()=>[{x:w*.93,y:by-th*bs,id:'t',p:'t'}],drag(id,px,py,dx,dy){if(id=='t')th=cl((by-py)/bs,.02,3.2);else if(py<h*.48){const i=(px/w-.05)/.9*(n-1);x=x.map((v,j)=>cl(v-dy/(ay/1.05)*Math.exp(-(((j-i)/2.6)**2)),-1.3,1.3))}},free:'mouse',part:(x,y)=>y<h*.48?'x':Math.abs(y-(by-th*bs))<14?'t':'z'}},
+compose(w,h,r){const V=['lift','pour','open','wipe','push','turn'],O=['cup','bottle','drawer','towel','box','lamp','door'],m=w<500?5:7,n=6,x0=w*.17,y0=h*.12,dx=(w*.96-x0)/m,dy=(h*.86-y0)/n,D=new Set();{const a=r()*3|0,b=3+r()*3|0,e=r()*2|0,f=3+r()*2|0;[a*m+e,a*m+f,b*m+e].forEach(k=>D.add(k));for(let i=0;i<2;i++)D.add((r()*n|0)*m+(r()*m|0))}const X=j=>x0+(j+.5)*dx,Y=i=>y0+(i+.5)*dy;let p=[X(m-1),Y(n-1)],gl=Array(n*m).fill(0);
+ return{draw(c,t){const par=[...Array(n+m)].map((_,i)=>i),f=i=>par[i]==i?i:par[i]=f(par[i]);D.forEach(k=>{par[f(k/m|0)]=f(n+k%m)});let co=0;const vis=i=>D.size&&[...D].some(k=>(k/m|0)==i);
+  c.p('');V.forEach((v,i)=>c.T(v,x0-14,Y(i)+5,1,'right'));O.slice(0,m).forEach((o,j)=>c.T(o,X(j),y0-12,1,'center'));for(let i=0;i<n;i++)c.L(x0,Y(i),x0+m*dx,Y(i),.07);for(let j=0;j<m;j++)c.L(X(j),y0,X(j),y0+n*dy,.07);
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*m+j,s=D.has(k),l=!s&&f(i)==f(n+j);if(l)co++;gl[k]=mix(gl[k],s||l?1:0,.08);const R=Math.min(dx,dy)*.27;if(s){c.p('seen');c.C(X(j),Y(i),R*.8*gl[k]+1,1,1)}else{c.p('all');c.C(X(j),Y(i),1.6,.35,1);if(gl[k]>.03){c.C(X(j),Y(i),(R+Math.sin(t*1.6+i+j)*1.2)*gl[k],.85*gl[k],0)}}}
+  c.p('seen');const L=[...D];L.forEach((a,i)=>L.slice(0,i).forEach(b=>{if((a/m|0)==(b/m|0)||a%m==b%m)c.L(X(a%m),Y(a/m|0),X(b%m),Y(b/m|0),.5,1.2)}));c.C(...p,15+Math.sin(t*2),1,0);c.C(...p,3,1,1);
+  c.T(`shown ${D.size}, worked out ${co}, out of ${n*m}`,w*.03,h-8,1);c.p('all');if(w>560)c.T(`${n+m-1} well-placed demonstrations are enough`,w*.97,h-8,.7,'right')},
+ hs:()=>[{x:p[0],y:p[1],id:'p',p:'seen'}],drag(id,x,y){if(id=='*'){}p=[cl(x,x0,x0+m*dx-1),cl(y,y0,y0+n*dy-1)];const j=(p[0]-x0)/dx|0,i=(p[1]-y0)/dy|0;if(hy(p[0]-X(j),p[1]-Y(i))<Math.min(dx,dy)*.36)D.add(i*m+j)},free:'mouse',part:(x,y)=>{const j=(x-x0)/dx|0,i=(y-y0)/dy|0;return D.has(i*m+j)?'seen':'all'}}},
+transfer(w,h,r){const n=56,M=100,ph=r()*1.2,sh=x=>[Math.sin(Math.PI*x),Math.sin(TAU*x+ph)*.5,x-.5],U=x=>w*(.05+.9*x),V=y=>h*(.42-.34*y),src=[...Array(M)].map(()=>{const a=.35+gauss(r)*.32,b=.45+gauss(r)*.3,d=gauss(r)*.28;return[...Array(n)].map((_,i)=>{const s=sh(i/(n-1));return a*s[0]+b*s[1]+d*s[2]-.1})}),mu=[...Array(n)].map((_,i)=>src.reduce((a,c)=>a+c[i],0)/M),K=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>src.reduce((a,c)=>a+(c[i]-mu[i])*(c[j]-mu[j]),0)/M)),rb=(i,j)=>.25*Math.exp(-(((i-j)/(n-1)/.09)**2)/2);
+ const by=h*.93,D=[{x:U(.3+.4*r()),y:V(.1+.6*r())},{x:w*.08,y:by},{x:w*.13,y:by}],post=(k,m,P)=>{if(!P.length)return[...Array(n)].map((_,i)=>[m(i),Math.sqrt(k(i,i))]);const A=P.map((p,i)=>P.map((q,j)=>k(p.i,q.i)+(i==j?.0012:0))),al=solve(A,P.map(p=>p.v-m(p.i)));return[...Array(n)].map((_,i)=>{const kv=P.map(p=>k(i,p.i)),be=solve(A,kv);return[m(i)+kv.reduce((a,v,j)=>a+v*al[j],0),Math.sqrt(Math.max(0,k(i,i)-kv.reduce((a,v,j)=>a+v*be[j],0)))]})};let S=null,Q=null;
+ return{draw(c,t){const P=D.filter(d=>d.y<h*.86).map(d=>({i:Math.round(cl((d.x/w-.05)/.9)*(n-1)),v:(.42-d.y/h)/.34})),a=post((i,j)=>K[i][j],i=>mu[i],P),b=post(rb,()=>0,P);S=S?S.map((v,i)=>[mix(v[0],a[i][0],.25),mix(v[1],a[i][1],.25)]):a;Q=Q?Q.map((v,i)=>[mix(v[0],b[i][0],.25),v[1]]):b;const X=i=>U(i/(n-1));
+  c.p('s');src.slice(0,w<500?26:46).forEach((s,k)=>c.P(s.map((v,i)=>[X(i),V(v)]),.055+.04*Math.max(0,Math.sin(t*.5+k)),.8));
+  c.p('k');for(let i=0;i<n;i++)c.L(X(i),V(S[i][0]-S[i][1]),X(i),V(S[i][0]+S[i][1]),.2,1);c.P(S.map((v,i)=>[X(i),V(v[0])]),1,2.4);const u=(t*.18)%1*(n-1),j=Math.min(n-2,u|0);c.C(mix(X(j),X(j+1),u-j),V(mix(S[j][0],S[j+1][0],u-j)),5,1,1);
+  c.p('n');c.P(Q.map((v,i)=>[X(i),V(v[0])]),.75,1.3,[6,6]);
+  c.p('d');c.L(w*.04,h*.88,w*.96,h*.88,.12);D.forEach(d=>{c.C(d.x,d.y,12,.9,0);c.C(d.x,d.y,5,1,1)});if(D.some(d=>d.y>h*.86))c.T('spare demonstrations',w*.17,by+5,.75);c.p('k');c.T('solid: experienced',w*.96,by-2,.95,'right');c.p('n');c.T('dashed: from scratch',w*.96,by+18,.75,'right')},
+ hs:()=>D.map((d,i)=>({x:d.x,y:d.y,id:i+'',p:'d'})),drag(id,x,y){D[id]={x:cl(x,w*.05,w*.95),y:cl(y,10,by)}},part:(x,y)=>'k'}}
+};
+
+/* ---------- pen: every line passes through W, which adds growth, gusts and the pointer's nudge ---------- */
+const pen=(x,q,w,h,o)=>{const e=1-(1-o.g)**3,m=o.m,gu=o.gust||0;x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+ const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];if(md==3)return[mix(X,w/2,k),mix(Y,h/2,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+ const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,o.mode);if(gu>0)[X,Y]=bend(X,Y,Math.sin(gu*Math.PI)*.04,o.gm);if(m){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+ let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=(l||1)*(o.thin||1);x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+ return{p(t){K=!o.foc||t===o.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+  P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+  G(p,al){x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.fillStyle='#000';st(al);x.fill()},
+  D(a,b,r,light){st(1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(1,r),0,TAU);x.fillStyle=light?'#fff':'#000';x.fill();x.fillStyle='#000'},
+  C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+  R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);if(f)x.fillRect(a-r,b-r,r*2,r*2);else{x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)}},
+  T(s,a,b,al,q){if(o.mute)return;st(al);x.font='italic 15px Lora,Georgia,serif';x.textAlign=q||'left';const z=x.measureText(s).width,L0=q=='center'?z/2:q=='right'?z:0;a=cl(a,L0+2,Math.max(L0+2,w-(z-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}}};
+
+/* ---------- one interactive figure ---------- */
+class Fig{
+ constructor(sec,l){Object.assign(this,{sec,id:l.id,law:l.law,hint:l.hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*5|0,gust:0,next:8+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l0=[0,0],sel=0;
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=touch?28:20;if(v<R&&v<bd){bd=v;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l0=xy(e);mv=0;const q=pick(...l0,e.pointerType=='touch');d=q?q.id:(this.pl.free&&(e.pointerType!='touch'||this.pl.free===1))?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l0];clearTimeout(this.ht)});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l0[0],y-l0[1]);this.kick()}l0=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*5|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  this.g=still?1:Math.min(1,this.g+dt/2.4);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=10+Math.random()*16;this.gust=1;this.gm=Math.random()*5|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.pl.draw(pen(this.x,this.q,this.w,this.h,{g:this.g,mode:this.mode,gust:this.gust,gm:this.gm,foc:this.foc,m:this.down?null:this.m}),this.t,this.g,this.fz);
+  if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+}
+
+/* ---------- build ---------- */
+const by=Object.fromEntries(LABS.map(l=>[l.id,l])),ext=s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`;
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+${l.note?bi('<span class="when">The slope is the paper’s. Its printed constant would make the loss negative above about 3,000 hours, so only the slope is used here.</span>','斜率来自论文。论文印出的常数在约 3,000 小时以上会得出负的损失，所以这里只使用斜率。'):''}
+<p class="src">${l.src.map(ext).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,l)});
+$('#pics').innerHTML=LABS.map(l=>`<a href="#${l.id}"><canvas aria-hidden="true"></canvas><b>${l.n}<span class="cn">${l.c}</span></b><p>${l.one}</p></a>`).join('');
+$$('#pics canvas').forEach((cv,i)=>{const w=720,h=480,q=1,x=cv.getContext('2d'),pl=PLAY[LABS[i].id](w,h,rng(seed()));cv.width=w*q;cv.height=h*q;let t=2+Math.random()*4;for(let k=0;k<(LABS[i].id=='embed'?160:70);k++)pl.draw(pen(x,q,w,h,{g:1,mute:1,thin:1.5}),t+=.016,1,0)});
+$('#twelve').innerHTML=TWELVE.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From <a href="#${m[4]}">${by[m[4]].n}</a></p></div>`).join('');
+$('#srcs').innerHTML=LABS.map(l=>`<p>${l.n}: ${l.src.map(ext).join(', ')}</p>`).join('');
+const NAV=[['overview','Overview','总览'],['gist','In short','要点'],['pictures','Picture index','图片索引'],...LABS.map(l=>[l.id,l.n,l.c]),['compare','Known or learned','显式与学习'],['around','Twelve questions','十二个问题'],['transferable','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview network: bowed layers, mirrored or not, different on every visit ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[],sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),mir=Math.random()<.5,bow=(Math.random()<.5?-1:1)*(.03+Math.random()*.05);let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[],S=null;
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say};N.push(n);return n};
+ add('goal',0,'The same thing<span class="cn">同一件事</span>','g',['To call two things the same is to choose which differences do not matter.','说两件事相同，就是选定哪些差别不重要。']);
+ const FS={convert:['Carry one space into another by a rule.','用一条规则把一个空间带到另一个空间。'],compare:['Decide what near and far should mean.','决定远近该是什么意思。'],represent:['Describe things so that later questions become easy.','换一种描述，让后面的问题变简单。'],reuse:['Use what was learned somewhere it was never taught.','把学到的东西用在没教过的地方。']};
+ sh(FAM).forEach(f=>{add(f[0],1,f[1]+`<span class="cn">${f[2]}</span>`,'f',FS[f[0]]);E.push(['goal',f[0]])});
+ sh(LABS).sort((a,b)=>N.findIndex(n=>n.id==a.fam[0])-N.findIndex(n=>n.id==b.fam[0])).forEach(l=>{add(l.id,2,l.n+`<span class="cn">${l.c}</span>`,'l',l.lead);l.fam.forEach(f=>E.push([f,l.id]));l.th.forEach(k=>E.push([l.id,k]))});
+ sh(TH).forEach(k=>{const L=LABS.filter(l=>l.th.includes(k[0]));add(k[0],3,k[1]+(k[2]?`<span class="cn">${k[2]}</span>`:''),'t',[k[1]+' draws on '+L.map(l=>l.n.toLowerCase()).join(', ')+'.',(k[2]||k[1])+'：'+L.map(l=>l.c).join('、')])});
+ const id=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:id[e[0]],b:id[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.3+Math.random()*.35}));
+ const near=n=>{const s=new Set([n]),go=(q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);const dn=[...s];s.clear();s.add(n);go(n,-1);dn.forEach(q=>s.add(q));return s};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820,X=s?[.02,.1,.42,.86]:[.1,.31,.59,.87];for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l);A.forEach((n,i)=>{const j=A.length>1?(i+.5)/A.length:.5,z=(2*j-1)**2;let u=X[l]+(s?0:(Math.random()-.5)*(l==2?.07:.04)+bow*(z-.4)*(l?1:0));if(mir)u=1-u;n.hx=w*u;n.hy=h*(.03+.94*j)+(Math.random()-.5)*(l==2?h*.004:h*.06);if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(n.l==2)document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;place();N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<70)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';const dir=mir?-1:1;
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*5,sy=still?0:Math.cos(t*.6*q.k+q.f)*3;if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,Math.max(q.w2,w-q.w2));q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,vis=a.b.offsetWidth>0,x0=vis?a.X+a.w2*dir:mir?w:0,x1=b.X-b.w2*dir,y0=vis?a.y:h/2,y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*9,k=(x1-x0)*e.c+(w<820?5:20)*dir,P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.24;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.4;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.22*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
