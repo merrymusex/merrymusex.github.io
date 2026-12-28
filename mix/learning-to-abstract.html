@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learning to abstract</title>
+<meta name="claude:search" content="An interactive explainer of Babble, the POPL 2023 library learning tool, and the idea behind it: finding reusable abstractions in many examples. Full-screen drawings to drag, with an atlas of eighty learned patterns, cover e-graphs, anti-unification, cost, beam search, robot skills and compression. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:230px}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Learning to abstract</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:880px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 6px #fff,0 0 8px #fff,0 0 10px #fff}
+.n.g{font:400 30px/1.1 "Yanone Kaffeesatz",sans-serif}.n.dim{opacity:.18}
+.zh .n .cn{display:block;margin:0;font-size:13px;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Babble reads many programs and works out the functions they were quietly sharing. Many threads go in, a few abstractions come out, and those few reach far. Touch a name, pull it, or click to enter.</p>
+    <p class="cn">Babble 读入许多程序，找出它们暗中共享的函数。许多线索进去，少数抽象出来，而这少数又能通向很远。移到名字上看脉络，可拖动，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0}
+.cap{height:154px;flex:none;color:var(--mid);font-style:italic;font-size:15px;line-height:1.42;display:grid;grid-template-columns:minmax(0,680px);align-content:start}.cap.law{color:var(--ink);font-style:normal}
+.cap .cn{font-size:14px;line-height:1.5}.zh .cap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 28px}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap,.zh .cap{height:auto;grid-template-columns:minmax(0,1fr);gap:4px}.txt{align-self:stretch}
+ .n{font-size:14px}.n.g{font-size:24px}#overview .intro{font-size:15px}
+}
+</style>
+<style>
+pre{margin:0;font:italic 400 16px/1.6 Lora,Georgia,serif;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:7px 28px 7px 0;border-bottom:1px solid #eee}
+th{font:400 20px/1.2 "Yanone Kaffeesatz",sans-serif;color:var(--mid)}td:first-child{font-weight:500}td .cn{font-weight:400}.zh td span.cn{display:block;margin:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px}.two>div{display:grid;gap:8px;align-content:start}
+.flow{display:flex;flex-wrap:wrap;gap:12px 0;padding:0;margin:0;list-style:none}.flow li{flex:1 1 130px;padding-right:18px}.flow b{display:block;font-weight:500;border-top:1px solid #111;padding-top:8px;margin-bottom:2px}.flow li:not(:last-child) b::after{content:" \2192";color:var(--soft)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}th,td{padding-right:12px;font-size:14px}th{font-size:18px}}
+</style>
+<section class="deep" id="start"><div><h2>Start with three lines<span class="cn">从三行代码开始</span></h2><p>Babble is a research tool that finds what programs have in common, extracts it, and writes it back as reusable functions. A software architect does this by hand. Babble tries to do it by algorithm.</p><p class="cn">Babble 是一个研究型工具：自动发现代码中的共性，提取抽象结构，生成可复用函数。软件架构师平时手工做的抽象、封装、复用，它试图用算法完成。</p></div><div class="three"><div><h3>Before<span class="cn">原始程序</span></h3><pre>a = x * x + 2 * x + 1
+b = y * y + 2 * y + 1
+c = z * z + 2 * z + 1</pre></div><div><h3>What they share<span class="cn">共同结构</span></h3><pre>def f(t):
+    return t * t + 2 * t + 1</pre></div><div><h3>After<span class="cn">压缩后</span></h3><pre>a = f(x)
+b = f(y)
+c = f(z)</pre></div></div><div><h2>The whole pipeline<span class="cn">完整流程</span></h2><ol class="flow" style="margin-top:14px"><li><b>Program corpus</b>many programs that already exist<span class="cn">大量已有程序</span></li><li><b>Equality saturation</b>explore different but equal forms<span class="cn">探索不同但等价的写法</span></li><li><b>E-graph</b>organise equal forms compactly<span class="cn">紧凑地组织等价表达式</span></li><li><b>Anti-unification</b>find structure shared across programs<span class="cn">寻找程序之间的共同结构</span></li><li><b>Selection</b>keep the set that compresses best<span class="cn">选出总体压缩最好的组合</span></li><li><b>Library</b>reusable functions<span class="cn">可复用函数库</span></li><li><b>Shorter programs</b>the originals, rewritten<span class="cn">重构后的程序</span></li></ol></div><div class="two"><div><h3>Where it comes from<span class="cn">出处</span></h3><p>Published at POPL 2023, a leading programming languages conference, by authors at UC San Diego, the University of Washington and Certora. It belongs to program synthesis and library learning.</p><p class="cn">发表于程序语言顶级会议 POPL 2023，作者来自 UC San Diego、华盛顿大学和 Certora，属于程序综合与程序库学习领域。</p></div><div><h3>Three levels of learning<span class="cn">学习的三个层次</span></h3><table class="t2"><tbody><tr><td>Instance<span class="cn">实例</span></td><td>remember one hexagon<span class="cn">记住某个六边形</span></td></tr><tr><td>Pattern<span class="cn">模式</span></td><td>notice that line segments repeat<span class="cn">发现重复的线段结构</span></td></tr><tr><td>Abstraction<span class="cn">抽象</span></td><td>generate a regular polygon with any number of sides<span class="cn">学会生成任意边数的正多边形</span></td></tr></tbody></table></div></div></section>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.deep>div:first-child{max-width:900px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+#bars{display:grid;gap:12px;max-width:900px}#bars>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+#bars i{display:block;height:1px;background:#999;margin:10px 0;position:relative}#bars i+i{margin-top:18px;height:3px;background:#111}
+#bars i::after{content:attr(data-v);position:absolute;left:calc(100% + 8px);top:-11px;font-size:14px;white-space:nowrap}
+.srcs{display:flex;flex-wrap:wrap;gap:4px 24px}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}#bars>div{grid-template-columns:92px minmax(0,1fr)}}
+</style>
+<style>
+#nine .deepin,#nine{gap:26px}
+#figs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px 10px}
+#figs>div{display:grid;gap:2px;align-content:start;text-align:center;font-size:14px;line-height:1.35;touch-action:pan-y;user-select:none;cursor:ew-resize}
+#figs svg{display:block;width:100%;aspect-ratio:1;overflow:visible}#figs em{font-size:15px}#figs .cn{font-size:13px}
+#nine td:first-child{white-space:nowrap}
+svg path{fill:none;stroke:#111;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}svg path.k{stroke:#999;stroke-width:1}
+@media(max-width:1100px){#figs{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:860px){#figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="deep" id="nine"><div><h2>Nine patterns shown in the paper<span class="cn">论文展示的九个模式</span></h2><p>One opens the paper, eight come from its Figure 14. Drag any of them sideways or up and down to fill the blanks. Grey is fixed by the pattern, black is what you put in.</p><p class="cn">一个来自开篇例子，八个来自图 14。左右或上下拖动，就能填入不同的参数。灰色由模式固定，黑色是填进空格的部分。</p></div>
+<div id="figs"></div>
+<div class="two"><div><h3>Kinds, by their blanks<span class="cn">按空格分</span></h3><table><tbody><tr><td>No variable<span class="cn">无变量</span></td><td>a piece reused exactly as it is<span class="cn">整段原样复用</span></td></tr><tr><td>Linear<span class="cn">线性</span></td><td>each blank appears once, as in X + Y<span class="cn">每个空格只出现一次，如 X + Y</span></td></tr><tr><td>Non-linear<span class="cn">非线性</span></td><td>a blank appears twice, as in X + X, and so remembers that two places agree<span class="cn">同一空格出现多次，如 X + X，记住“两处相同”</span></td></tr></tbody></table></div>
+<div><h3>Kinds, by their fate<span class="cn">按去留分</span></h3><table><tbody><tr><td>Most concrete<span class="cn">最具体</span></td><td>the closest fit to a pair of cases: kept as a candidate<span class="cn">最贴合两个实例的模式：留作候选</span></td></tr><tr><td>Trivial<span class="cn">平凡</span></td><td>almost all blanks, such as X alone: dropped<span class="cn">几乎只剩空格，如单独的 X：丢弃</span></td></tr><tr><td>Single match<span class="cn">只匹配一次</span></td><td>used in one place only: can be dropped<span class="cn">只在一处用到：可以丢弃</span></td></tr><tr><td>Dominated<span class="cn">被支配</span></td><td>another has no extra blanks and is no larger: pruned<span class="cn">另一个模式空格不更多、体积也不更大：剪掉</span></td></tr></tbody></table></div></div>
+<p class="when">The paper gives no total, because the patterns depend on the programs you feed in. The seven kinds are this page’s grouping and overlap. The body, shelf, dial and gadget drawings are this page’s sketches of what the paper describes.<span class="cn">论文没有给总数，因为模式取决于输入的程序。七种分类是本页归纳的，彼此可以重叠。车身、架子、表盘和机身是按论文描述画的示意。</span></p></section>
+<style>
+.lab#atlas{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:32px}#atlas .txt{gap:12px;align-self:start;padding-top:4px}
+#fams{display:grid;gap:1px}#fams>div{display:grid;grid-template-columns:172px minmax(0,1fr);align-items:center;font-size:14px;line-height:1.2}#fams>div>span{color:var(--mid)}
+#fams .cn,.zh #fams span.cn{margin:0;font-size:12px}.zh #fams span.cn{display:block}
+#fams p{display:flex;flex-wrap:wrap}#fams button{width:4.7%;min-width:25px;aspect-ratio:1;padding:2px;transition:opacity .4s}#fams button.off{opacity:.1}#fams button[aria-pressed=true]{outline:1px solid #111}
+#fams svg{display:block;width:100%;height:100%;pointer-events:none;overflow:visible}#fams path{stroke-width:.9}#fams path.k{stroke:#888;stroke-width:.8}
+#pick{min-height:70px}#pick .meta{font-size:14px}
+#sets td,#sets th{padding:4px 14px 4px 0;font-size:14px}#sets th{font-size:17px}#sets td:not(:first-child),#sets th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.zh #sets td span.cn{display:inline;margin-left:.4em}
+@media(max-width:860px){#fams>div{grid-template-columns:minmax(0,1fr);margin-bottom:6px}#fams button{width:11%}}
+</style>
+<section class="lab" id="atlas"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="The chosen pattern filled with its real arguments. Arrow keys change the argument, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>Eighty patterns from Babble’s own data<span class="cn">从 Babble 自带数据算出的八十个模式</span></h2>
+<p class="eq"><span data-p="k">grey: kept by the pattern</span>, <span data-p="v">black: filled in</span></p>
+<div id="pick" aria-live="polite"></div><div id="fams"></div>
+<table id="sets"><thead><tr><th>250 programs each<span class="cn">每组 250 个程序</span></th><th>distinct patterns<span class="cn">不同模式</span></th><th>two blanks at most<span class="cn">至多两个空格</span></th><th>chosen<span class="cn">选出</span></th></tr></thead><tbody><tr data-s="0"><td>Nuts and bolts<span class="cn">螺母螺栓</span></td><td>1,479</td><td>979</td><td>20</td></tr><tr data-s="1"><td>Vehicles<span class="cn">车辆</span></td><td>5,304</td><td>1,067</td><td>20</td></tr><tr data-s="2"><td>Gadgets<span class="cn">小装置</span></td><td>7,066</td><td>884</td><td>20</td></tr><tr data-s="3"><td>Furniture<span class="cn">家具</span></td><td>6,774</td><td>936</td><td>20</td></tr></tbody></table>
+<p class="when" style="font-size:14px">Computed by this page’s own script with the paper’s settings, 20 rounds of one function each. It uses no equations and no beam, so it is not Babble’s output.<span class="cn">由本页自己的脚本按论文设置（20 轮、每轮一个函数）算出，未用等价规则和束搜索，不是 Babble 的输出。</span></p></div></section>
+<section class="deep" id="detail"><div><h2>The details worth keeping<span class="cn">值得记住的细节</span></h2><p>The drawings show each law. Here are the exact pieces behind them.</p><p class="cn">前面的图展示规律，这里是背后的具体内容。</p></div><div class="two"><div><h3>Five techniques<span class="cn">五项核心技术</span></h3><table class="t2"><tbody><tr><td>Library learning<span class="cn">程序库学习</span></td><td>learn reusable functions from existing programs<span class="cn">从已有程序中学习可复用函数</span></td></tr><tr><td>E-graph<span class="cn">等价图</span></td><td>hold many equal expressions at once<span class="cn">同时表示大量等价表达式</span></td></tr><tr><td>Equality saturation<span class="cn">等式饱和</span></td><td>use equations to explore other forms<span class="cn">利用等价规则探索不同形式</span></td></tr><tr><td>Anti-unification<span class="cn">反合一</span></td><td>extract the structure two expressions share<span class="cn">从不同表达式提取共同结构</span></td></tr><tr><td>Program compression<span class="cn">程序压缩</span></td><td>shrink total size through reuse<span class="cn">通过复用减少总体大小</span></td></tr></tbody></table></div><div><h3>How general is right?<span class="cn">泛化到什么程度才对？</span></h3><p>Two cases: (a+1) × (a+1) and (b+1) × (b+1).</p><p class="cn">两个实例：(a+1) × (a+1) 与 (b+1) × (b+1)。</p><table class="t2"><tbody><tr><td>(a+1) × (a+1)</td><td>too specific, misses the second case<span class="cn">太具体，无法覆盖第二个实例</span></td></tr><tr><td>(X+1) × (X+1)</td><td>right: keeps everything they share<span class="cn">恰当的共同抽象</span></td></tr><tr><td>(X+1) × (Y+1)</td><td>too general, forgets both sides are equal<span class="cn">过度泛化，丢失两边相同的关系</span></td></tr><tr><td>Z</td><td>says almost nothing<span class="cn">过于抽象，几乎失去全部结构</span></td></tr></tbody></table></div><div><h3>Rules of equality<span class="cn">等价规则</span></h3><pre>a + b = b + a
+a + 0 = a
+a (b + c) = ab + ac</pre><p>Without the first rule, a + 1 and 1 + b share only X + Y. With it they share X + 1. New forms are added and old ones kept, so nothing is decided too early.</p><p class="cn">没有第一条规则，a + 1 与 1 + b 只能得到 X + Y；有了它，就能得到 X + 1。新形式加入，旧形式保留，不必过早决定。</p></div><div><h3>When does it pay?<span class="cn">什么时候开始划算？</span></h3><p>Say a fragment costs 10, a definition 15 and each call 3. Ten uses cost 100 written out, or 15 + 10 × 3 = 45 as a function: a saving of 55%. At two uses it still loses, 21 against 20. At three it wins, 24 against 30.</p><p class="cn">假设片段成本 10，定义 15，每次调用 3。用十次：不抽象要 100，抽象后 15 + 10 × 3 = 45，节省 55%。用两次仍亏（21 对 20），用三次开始赚（24 对 30）。</p></div></div></section>
+<section class="deep" id="skills"><div><h2>The same idea, written for a robot<span class="cn">同一个思想，写给机器人</span></h2><p>Suppose first-person videos of people could be turned into symbolic action programs. This is a transfer of the idea, not something Babble does.</p><p class="cn">假设能把人类第一视角视频转成符号化的动作程序。这是思想上的迁移，不是 Babble 已实现的能力。</p></div><div class="three"><div><h3>Three demonstrations<span class="cn">三个示范</span></h3><pre>reach(cup); align(cup)
+grasp(cup); lift(cup)
+
+reach(apple); align(apple)
+grasp(apple); lift(apple)
+
+reach(screwdriver); align(screwdriver)
+grasp(screwdriver); lift(screwdriver)</pre></div><div><h3>One skill<span class="cn">一个技能</span></h3><pre>def pick_up(object):
+    reach(object)
+    align(object)
+    grasp(object)
+    lift(object)</pre></div><div><h3>Skills made of skills<span class="cn">技能再组合</span></h3><pre>pick_and_place =
+    pick_up + transport + release
+
+clear_table =
+    repeat(pick_and_place)
+
+organize_room =
+    plan + navigate + clear_table</pre></div></div><div class="two"><div><h3>Fields it touches<span class="cn">连接到的研究方向</span></h3><table class="t2"><tbody><tr><td>Skill discovery<span class="cn">技能发现</span></td><td>find the reusable pieces of behaviour<span class="cn">找出行为中可复用的片段</span></td></tr><tr><td>Hierarchical RL<span class="cn">分层强化学习</span></td><td>choose among skills, then act within one<span class="cn">先选技能，再在技能内行动</span></td></tr><tr><td>Compositional generalisation<span class="cn">组合泛化</span></td><td>solve new tasks by recombining known skills<span class="cn">重组已知技能来解决新任务</span></td></tr><tr><td>Transfer learning<span class="cn">迁移学习</span></td><td>carry a skill to an unseen object<span class="cn">把技能带到没见过的物体上</span></td></tr><tr><td>Fast adaptation<span class="cn">快速适应</span></td><td>learn only the new argument, not the whole task<span class="cn">只学新参数，不重学整个任务</span></td></tr></tbody></table></div><div><h3>What the symbols leave out<span class="cn">符号没有包含的</span></h3><p>A real robot must also learn object geometry, grasp pose, force and contact dynamics. These are continuous. Two tasks can share the same steps and still need different control.</p><p class="cn">真实机器人还要学习物体几何、抓取姿态、力度和接触动力学，这些都是连续量。两个任务步骤相同，执行策略仍可能不同。</p></div></div></section>
+<section class="deep" id="compare"><div><h2>Babble and deep learning, side by side<span class="cn">Babble 与深度学习对照</span></h2></div><table class="t3"><thead><tr><th></th><th>Babble</th><th>Deep learning<span class="cn">深度学习</span></th></tr></thead><tbody><tr><td>Learns from<span class="cn">学习对象</span></td><td>symbolic programs<span class="cn">符号化程序</span></td><td>statistical regularities in data<span class="cn">数据中的统计规律</span></td></tr><tr><td>Knowledge is<span class="cn">知识表示</span></td><td>explicit functions and symbols<span class="cn">显式函数、符号</span></td><td>network weights and vectors<span class="cn">网络权重、向量</span></td></tr><tr><td>Shared structure<span class="cn">共同结构</span></td><td>program structure and equations<span class="cn">程序结构与等价规则</span></td><td>features and latent representations<span class="cn">特征与潜在表征</span></td></tr><tr><td>Optimises by<span class="cn">优化方法</span></td><td>graph search, dynamic programming<span class="cn">图搜索、动态规划</span></td><td>gradients<span class="cn">梯度优化</span></td></tr><tr><td>Interpretability<span class="cn">可解释性</span></td><td>usually strong<span class="cn">通常较强</span></td><td>relatively weak<span class="cn">相对较弱</span></td></tr><tr><td>Generalises by<span class="cn">泛化方式</span></td><td>parameters, reuse and composition<span class="cn">参数化、复用与组合</span></td><td>learned representations and distributions<span class="cn">学到的表征与分布规律</span></td></tr><tr><td>Main limit<span class="cn">局限</span></td><td>needs suitable symbols and rules<span class="cn">依赖合适的符号与规则</span></td><td>may fail outside its distribution<span class="cn">可能存在分布外泛化问题</span></td></tr></tbody></table><div><h2>Six theories, one question<span class="cn">六种理论，同一个问题</span></h2><p>How little must you store to explain how much, and still solve what you have never met?</p><p class="cn">能否用更少的知识表示，更准确地解释更多现象，并解决没遇到过的问题？</p></div><div class="two"><div><table class="t2"><tbody><tr><td>Minimum description length<span class="cn">最小描述长度</span></td><td>find regularity through compression<span class="cn">通过压缩寻找规律</span></td></tr><tr><td>Occam’s razor<span class="cn">奥卡姆剃刀</span></td><td>prefer less unnecessary complexity<span class="cn">优先选择不必要复杂度更少的解释</span></td></tr><tr><td>Anti-unification<span class="cn">反合一</span></td><td>draw the common abstraction from cases<span class="cn">从具体实例提取共同抽象</span></td></tr></tbody></table></div><div><table class="t2"><tbody><tr><td>Compositionality<span class="cn">组合性</span></td><td>build much from a few basic parts<span class="cn">用有限基本知识组合出复杂知识</span></td></tr><tr><td>Program induction<span class="cn">程序归纳</span></td><td>infer the program that made the examples<span class="cn">从实例归纳出生成它们的程序</span></td></tr><tr><td>Inductive bias<span class="cn">归纳偏置</span></td><td>narrow the search with prior constraints<span class="cn">用先验约束缩小搜索空间</span></td></tr></tbody></table></div></div></section>
+<section class="deep" id="essence">
+  <div><h2>What it is, underneath<span class="cn">往下看，它究竟是什么</span></h2>
+  <p>Three facts make an abstraction good. It keeps what the examples share. It turns what differs into a variable. It pays for its own definition. Each rules out a different failure: memorising, over-generalising, and collecting clever functions nobody needs.</p>
+  <p class="cn">好的抽象要满足三点：保留实例共有的部分，把不同之处变成变量，并且省下的比自身定义花掉的多。三点各防一种失败：死记、过度泛化、收集没人需要的巧妙函数。</p></div>
+  <div class="three">
+    <div><h3>Babble<span class="cn">符号抽象</span></h3><p>Learns explicit functions by search. The result can be read, checked and composed. It needs a symbolic language and hand-given equations before it can start.</p><p class="cn">通过搜索学到显式函数，可读、可检查、可组合。但前提是有合适的符号语言和人给定的等式。</p><p class="when">Use when structure is discrete and must be inspected.<span class="cn">适合：结构离散，且需要检查</span></p></div>
+    <div><h3>Deep learning<span class="cn">深度学习</span></h3><p>Learns weights by gradient. It takes raw images and forces that no one can write as symbols. Whatever structure it finds stays spread across the network and may fail outside the training distribution.</p><p class="cn">用梯度学习权重，能直接处理无法写成符号的图像与力。但学到的结构散布在网络中，离开训练分布可能失效。</p><p class="when">Use when the input is continuous and data is plentiful.<span class="cn">适合：输入连续、数据充足</span></p></div>
+    <div><h3>Contrastive learning<span class="cn">对比学习</span></h3><p>Learns which things should sit close together. It says that two cases match, not what they share. Anti-unification says exactly what they share, but only when both are already symbols.</p><p class="cn">学习哪些东西应当靠近。它告诉你两个例子相似，却不说共享了什么。反合一能说清共享的是什么，但两者必须先是符号。</p><p class="when">Use one to find the pairs, the other to name the pattern.<span class="cn">组合：前者找配对，后者说出模式</span></p></div>
+  </div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, then where it could work outside program synthesis. These are proposals, not results from the paper.</p><p class="cn">先说思想动作，再说它在别处何时可能有用。这些是推想，不是论文结论。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>From reading to a research question<span class="cn">从阅读到研究问题</span></h2><p>Library learning has already begun to reach robots. LRLL grows a skill library with a language model and human guidance; SkillComposer learns skills from accepted robot programs. What Babble could add is a formal notion of two programs being the same. These questions start there.</p><p class="cn">程序库学习已经走向机器人：LRLL 用语言模型加人类引导扩充技能库，SkillComposer 从已通过的机器人程序中学技能。Babble 可以补上的，是“两个程序等价”的形式化定义。下面的问题就从这里出发。</p></div>
+  <div class="three">
+    <div><h3>What are the equations of action?<span class="cn">动作的等价规则是什么？</span></h3><p>Write a dozen rules for a tabletop simulator, such as swapping two independent picks. Compare the skill library learned with and without them.</p><p class="cn">为桌面仿真写十几条规则，例如交换两个互不影响的抓取，比较有无规则时学到的技能库。</p></div>
+    <div><h3>Does a smaller library adapt faster?<span class="cn">库更小，适应更快吗？</span></h3><p>Learn libraries at several compression levels. Measure how many demonstrations each needs on a new task. The best compressor may not be the best learner.</p><p class="cn">在不同压缩程度下学习技能库，测量新任务所需示范数。压缩最好的未必学得最快。</p></div>
+    <div><h3>Can equality be approximate?<span class="cn">等价可以是近似的吗？</span></h3><p>Replace exact equality with “same outcome within a tolerance”, judged by a world model. Find where chained small errors break the abstraction.</p><p class="cn">把严格等价换成“结果在容差内相同”，由世界模型判断，找出小误差连锁到何时会毁掉抽象。</p></div>
+  </div>
+</section>
+
+<section class="deep" id="evidence">
+  <div><h2>How well it works<span class="cn">效果如何</span></h2><p>Compression on four sets of 2D CAD programs, from Table 2 of the paper. Thin line: no equations. Thick line: with equations. Knowing what counts as equal helped every time.</p><p class="cn">四组二维 CAD 程序的压缩倍数，取自论文表 2。细线为不用等价规则，粗线为使用。知道“什么算相等”，每一组都有提升。</p></div>
+  <div id="bars"></div>
+  <div class="three">
+    <div><h3>Speed<span class="cn">速度</span></h3><p>On DreamCoder’s own benchmarks the authors report better compression, 10 to 100 times faster. Hardware differed: one 2.0 GHz core for Babble, eight 3.0 GHz cores for DreamCoder.</p><p class="cn">在 DreamCoder 自己的基准上，作者报告压缩更好且快 10 到 100 倍。硬件不同：Babble 用单核 2.0 GHz，DreamCoder 用八核 3.0 GHz。</p></div>
+    <div><h3>Limits<span class="cn">局限</span></h3><p>Experts must supply the equations. Candidates come from pairs, so some patterns that need three or more examples are missed. Beam search is approximate. Stitch, by contrast, can guarantee the best single pattern.</p><p class="cn">等式需专家提供；候选只来自两两比较，会漏掉需要三个以上实例的模式；束搜索是近似的。相比之下，Stitch 能保证单个模式最优。</p></div>
+    <div><h3>About this page<span class="cn">关于本页</span></h3><p>Built from a shared ChatGPT conversation and checked against the paper on 27 December 2026. The drawings compute small toy models, not Babble itself. The eighty patterns come from a script written for this page, run on the data in Babble’s repository. Links to robots, essence and research questions are interpretation.</p><p class="cn">依据一段分享的 ChatGPT 对话整理，并于 2026 年 12 月 27 日对照论文核查。图形实时计算的是小型玩具模型，不是 Babble 本身。八十个模式由为本页写的脚本在 Babble 仓库的数据上算出。与机器人的联系、本质和研究问题属于解读。</p></div>
+  </div>
+  <div><h2>In plain words<span class="cn">大白话总结</span></h2><p>Look at many examples. Rewrite them until their likeness shows. Keep the likeness, leave a blank where they differ, and save it only if you will use it often enough. That is a function, a skill, and perhaps a concept.</p><p class="cn">看很多例子，换着写法直到相似处露出来。留下相似的，不同处留空，只有用得够多才存下来。这就是一个函数、一项技能，也许就是一个概念。</p></div>
+  <p class="srcs"><a href="https://arxiv.org/abs/2212.04596">Babble paper</a><a href="https://github.com/dcao/babble">Babble code</a><a href="https://par.nsf.gov/biblio/10404367-top-down-synthesis-library-learning">Stitch</a><a href="https://arxiv.org/abs/2310.19791">LILO</a><a href="https://arxiv.org/abs/2406.18746">LRLL</a><a href="https://arxiv.org/abs/2608.14944">SkillComposer</a></p>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI and robots','AI 与机器人'],['Reuse','可复用'],['Open question','可创新']];
+const PAPER=['Paper','https://arxiv.org/abs/2212.04596'],CODE=['Code','https://github.com/dcao/babble'];
+const LABS=[
+{id:'learn',n:'What it learns',nc:'学到了什么',full:'Library learning',fc:'程序库学习',
+lead:['Do not remember the hexagon. Learn how to make any polygon.','不要记住那个六边形，要学会画任意多边形。'],
+eq:'<span data-p="raw">line, turn, line, turn, …</span> &nbsp;→&nbsp; <span data-p="call">Polygon(n, size)</span>',
+hint:['Drag the black dot around the centre for more sides, outward for size.','拖动黑点：绕中心转改变边数，向外拉改变大小。'],
+law:['Written out, a shape costs more with every side. Called from the library, it always costs the same three nodes: a name and two numbers. The definition is paid for once. So the richer the examples, the more the abstraction is worth. Node counts here are a toy version.','逐边写出来，每多一条边就更贵；从库里调用，永远只要三个节点：一个名字、两个数。定义只付一次。实例越丰富，抽象越值钱。这里的节点数是简化模型。'],
+f:[['Library learning takes a corpus of programs and extracts their common structure into reusable functions. The output is the library plus the same programs, rewritten to use it.','程序库学习从一批程序中提取共同结构，做成可复用函数。输出是函数库，加上用它重写后的原程序。'],
+['The paper opens with three programs that draw scaled polygons. Together they take 208 syntax-tree nodes. After Babble learns one polygon function, library and programs together take 72.','论文开篇有三个画缩放多边形的程序，共 208 个语法树节点。Babble 学到一个多边形函数后，库加程序一共 72 个。'],
+['Two phases. Propose candidate abstractions, then choose the set that makes everything shortest. The next five screens follow that path.','两个阶段：先提出候选抽象，再选出让总长度最短的一组。后面五屏就沿着这条路走。'],
+['Three levels of knowing: the instance, the pattern repeated inside it, and the rule that generates both seen and unseen cases. Only the third one generalises.','三个层次：实例本身，其中重复的模式，以及能生成已见与未见情形的规则。只有第三层能泛化。'],
+['This is a symbolic cousin of representation learning. A learned function plays the part of a feature, except that you can read it and run it.','它是表征学习的符号版近亲。学到的函数相当于特征，只是你能读它、运行它。'],
+['Ask of any repeated work: what are the two numbers? Everything else belongs in the definition.','面对任何重复工作都可以问：那“两个数”是什么？其余的都该放进定义。'],
+['Shortness is a stand-in for usefulness. When does the shortest library fail to be the one people, or agents, actually want?','“短”只是“有用”的替身。什么时候最短的库并不是人或智能体真正想要的？']],
+src:[PAPER,CODE]},
+{id:'au',n:'Anti-unification',nc:'反合一',full:'Anti-unification',fc:'反合一',
+lead:['Keep what agrees. Name what differs. Lose nothing else.','保留一致的，给不同的起名，此外什么都不丢。'],
+eq:'lgg(<span data-p="a">A</span>, <span data-p="a">B</span>) = <span data-p="g">the least general pattern that matches both</span>',
+hint:['Drag any symbol in the upper trees up or down to change it.','上下拖动上方树中的任意符号来改变它。'],
+law:['Where the two trees agree, the pattern keeps the symbol. Where they differ, a variable appears. The same difference met twice gets the same variable, and that is how the rule “both sides are equal” survives. Change just one leaf and the variable splits in two: a relation has been lost.','两棵树一致处，模式保留符号；不同处出现变量。同样的差异出现两次，用的是同一个变量，“两边相等”这一关系才得以保留。只改一个叶子，变量就一分为二：一个关系丢了。'],
+f:[['Anti-unification finds the least general generalisation of two expressions: the most specific pattern that still covers both.','反合一求两个表达式的“最小一般泛化”：在仍能覆盖两者的前提下，最具体的那个模式。'],
+['(a+1)×(a+1) and (b+1)×(b+1) give (X+1)×(X+1). Keeping a would be too specific. Writing (X+1)×(Y+1) would forget that both sides match. Writing Z would forget everything.','(a+1)×(a+1) 与 (b+1)×(b+1) 得到 (X+1)×(X+1)。保留 a 太具体；写成 (X+1)×(Y+1) 忘了两边相同；写成 Z 则忘了一切。'],
+['Walk both trees together from the root. Same symbol: keep it and go down. Different: stop and put a variable, named after that exact pair.','从根开始同步走两棵树。符号相同就保留并往下；不同就停下，放一个以这对差异命名的变量。'],
+['Generalising is not throwing detail away. It is deciding which details are constants and which are blanks.','泛化不是丢掉细节，而是决定哪些细节是常量、哪些是空格。'],
+['Given two demonstrations of one task, the same walk would separate the skill from its arguments, if the demonstrations were already symbolic.','给定同一任务的两次示范，同样的走法能把技能与参数分开，前提是示范已经符号化。'],
+['Compare examples in pairs before averaging them. A pair shows you the variable; an average blurs it.','先两两比较，再谈平均。一对例子能显出变量，平均只会把它抹糊。'],
+['What is the least general generalisation of two continuous motions, where nothing is ever exactly equal?','两段连续动作之间没有什么严格相等，它们的“最小一般泛化”是什么？']],
+src:[PAPER,CODE]},
+{id:'egraph',n:'E-graph',nc:'等价图',full:'E-graphs and equality saturation',fc:'等价图与等式饱和',
+lead:['Do not choose the best way to say it. Keep every way at once.','不急着选最好的说法，先把所有说法都留着。'],
+eq:'<span data-p="t">(2n−2)! / (n−1)!</span> forms, &nbsp;<span data-p="n">3<sup>n</sup> − 2<sup>n+1</sup> + n + 1</span> nodes',
+hint:['Drag the ring at the end of the sum to add or remove terms.','拖动算式末端的圆环，增减加数。'],
+law:['Allow a+b = b+a and regrouping, and one sum of six terms can be written 30,240 ways. The graph holds all of them in 608 nodes, because every form shares its parts with the others. The dark path is one form being read out. Growth is still exponential, so real tools stop at a limit.','允许交换与重新结合后，六个加数的和有 30,240 种写法。图只用 608 个节点就全部装下，因为每种写法都与别的共享零件。深色路径是正在读出的一种写法。增长仍是指数级，所以实际工具会设上限。'],
+f:[['An e-graph stores many equal expressions compactly. An e-node is one operation; an e-class is a set of e-nodes known to be equal. Equality saturation fills the graph by applying rewrite rules.','等价图紧凑地存储大量相等的表达式。e-node 是一个运算，e-class 是一组已知相等的 e-node。等式饱和则通过反复应用规则把图填满。'],
+['a+b, b+a, (a+b)+0 and a+(b+0) look different and mean the same. All four live in one e-class.','a+b、b+a、(a+b)+0、a+(b+0) 样子不同，意思相同，都住在同一个 e-class 里。'],
+['Apply a rule such as a(b+c) = ab+ac. Add the new form beside the old one instead of replacing it. Repeat until nothing new appears or time runs out. Choose at the end.','应用如 a(b+c) = ab+ac 的规则，把新形式加在旧形式旁边而不替换。重复到没有新东西或超时，最后再选。'],
+['It separates how something is written from what it means, and postpones commitment until there is enough information to choose.','把“怎么写”与“是什么意思”分开，并把决定推迟到信息足够时再做。'],
+['A robot task also has many equal orderings. Fetching two unrelated objects in either order is one plan, not two.','机器人任务同样有许多等价次序：先后取两个互不相关的物体，是一个计划而不是两个。'],
+['Delay choices that are cheap to keep open. Share the parts so that keeping them open stays cheap.','能低成本保留的选择就先不做；靠共享零件，让“保留”一直便宜。'],
+['The rules must come from someone. Could a model propose equations and a checker throw out the false ones?','规则必须有人给。能否让模型提出等式，再由检查器剔除错误的？']],
+src:[PAPER,CODE]},
+{id:'modulo',n:'Modulo theory',nc:'模理论学习',full:'Library learning modulo theory',fc:'模理论的程序库学习',
+lead:['Turn one of them round, and they were the same all along.','把其中一个转过来，它们原本就是一样的。'],
+eq:'<span data-p="m">rewrite by equations</span>, then <span data-p="r">anti-unify</span>',
+hint:['Grab a hanging symbol and swing it to the other side of its beam.','抓住悬挂的符号，把它荡到横梁另一侧。'],
+law:['Swinging a beam uses a+b = b+a, so the meaning never changes. What the two share changes a great deal. Of the sixteen arrangements, only the four large dots line up and reveal (X+1)×2. An e-graph holds all sixteen, so it need not be lucky.','翻转横梁用的是 a+b = b+a，含义从不改变，但两者“看得出的共同点”变化很大。十六种摆法里，只有四个大点能对齐，露出 (X+1)×2。等价图同时装着全部十六种，所以不必碰运气。'],
+f:[['Babble’s central step, called LLMT. It looks for shared structure between classes of equal programs, not between the particular texts someone wrote.','Babble 的核心一步，称为 LLMT：在“相等程序的类”之间找共同结构，而不是在某人恰好写下的文本之间找。'],
+['a+1 and 1+b anti-unify to X+Y, which has lost the 1. Swap the second into b+1 first and the answer is X+1.','a+1 与 1+b 直接反合一得到 X+Y，常数 1 丢了。先把后者换成 b+1，答案就是 X+1。'],
+['Anti-unify pairs of e-classes. Recurse where operations match, collect every resulting pattern, and drop any pattern that another one beats on both size and variables.','对 e-class 两两做反合一。运算相同处递归，收集所有结果，再删掉在大小与变量上都不如别人的模式。'],
+['Likeness is relative to what you agree to call equal. Give better equations and deeper similarity becomes visible.','相似是相对于“你认定什么相等”而言的。等式给得更好，更深的相似才会显现。'],
+['Data augmentation in vision does something close: it tells the learner which changes do not matter. There it is a hint; here it is a rule.','视觉里的数据增强与此相近：告诉学习者哪些变化不要紧。在那里是暗示，在这里是规则。'],
+['When two cases refuse to match, change the notation before you change the theory.','两个例子对不上时，先换写法，再怀疑理论。'],
+['Which equations matter most? Removing them one at a time would show what a domain’s real symmetries are.','哪些等式最关键？逐条去掉，就能看出一个领域真正的对称性。']],
+src:[PAPER]},
+{id:'cost',n:'Cost',nc:'代价',full:'When an abstraction pays',fc:'抽象何时划算',
+lead:['Every function is a small loan. Reuse is how you pay it back.','每个函数都是一笔小贷款，复用就是还款。'],
+eq:'cost = <span data-p="def">size(p)</span> + <span data-p="use">n (1 + v)</span>, &nbsp;instead of&nbsp; <span data-p="sav">n · size(p)</span>',
+hint:['Drag the corner ring: down for more uses, right for a larger fragment. Drag the top ring for more arguments.','拖角上的圆环：向下增加使用次数，向右增大片段；拖顶部圆环增加参数。'],
+law:['Dark dots are what you still write: the definition once, then a name and its arguments at each use. Hollow dots are what you no longer write. Use it once and you lose. Use it often and the hollow field grows. Give it too many arguments and the saving closes again.','黑点是仍要写的：定义一次，每次使用再写名字和参数。空心点是省掉的。只用一次会亏，用得多空心区就扩大；参数太多，节省又会消失。'],
+f:[['Babble measures cost as total size: the library plus the rewritten programs, counted in syntax-tree nodes. The best library makes that sum smallest.','Babble 用总大小衡量代价：函数库加重写后的程序，按语法树节点计。最好的库使这个和最小。'],
+['A ten-node fragment used ten times costs 100. As a function with two arguments it costs 10 to define and 3 per call: 40 in all.','十个节点的片段用十次要 100。做成两个参数的函数，定义 10，每次调用 3，总共 40。'],
+['Each use saves size(p) − 1 − v nodes, where v is the number of variables. Patterns matched only once are thrown out before the search begins.','每次使用节省 size(p) − 1 − v 个节点，v 是变量个数。只匹配一次的模式在搜索前就被丢弃。'],
+['An abstraction is judged by the whole system, never on its own elegance.','抽象由整个系统来评判，从不凭自身是否优雅。'],
+['The same trade decides whether a robot should store a skill or plan it afresh each time.','机器人该把技能存下来，还是每次重新规划，也由同样的权衡决定。'],
+['Software architects feel this as “too early to abstract”. The formula says when early becomes on time.','软件架构师把它感受为“现在抽象太早”。公式告诉你什么时候就不早了。'],
+['Size ignores how hard a function is to find, trust or adapt. What cost would include those?','大小没有计入函数有多难找到、信任或改用。怎样的代价才能包含这些？']],
+src:[PAPER]},
+{id:'beam',n:'Beam search',nc:'束搜索',full:'Choosing the library',fc:'选择函数库',
+lead:['The best first step is not always on the best path.','最好的第一步，不一定在最好的路上。'],
+eq:'min<sub>L</sub> <span data-p="c">|L| + |P rewritten with L|</span>, &nbsp;keeping <span data-p="k">K</span> at a time',
+hint:['Drag the ring below the starting point to widen the beam.','拖动起点下方的圆环，放宽搜索束。'],
+law:['Each dot is a possible library; lower is cheaper; each column adds one function. With K = 1 the search grabs the best single function and never recovers. Widen the beam and a weaker start survives long enough to win. Past some point the paths usually turn upward: another function costs more than it saves.','每个点是一个可能的函数库，越低越便宜，每往右一列多一个函数。K = 1 时只抓住当前最好的函数，再也回不了头。放宽后，起步较差的方案能存活到最后胜出。过了某点，路径通常会上翘：再加函数就得不偿失。'],
+f:[['Candidates overlap and compete, so the value of a function depends on which others are chosen. Picking a library is a search over sets.','候选之间会重叠、竞争，一个函数的价值取决于还选了谁。选库是在集合上搜索。'],
+['Two middling functions that cover different programs can beat one excellent function that overlaps with everything.','两个覆盖不同程序的中等函数，可以胜过一个与谁都重叠的优秀函数。'],
+['Babble works bottom-up through the e-graph. Each class keeps a short list of libraries with their costs, drops dominated ones, caps library size, and keeps the top K. This drawing shows only that last idea, on seven invented candidates.','Babble 在等价图中自底向上：每个类保留一小串函数库及其代价，去掉被支配的，限制库大小，再留前 K 个。本图只演示最后这一点，用的是七个虚构候选。'],
+['Keep a few rivals alive. It is the cheapest insurance against being clever too soon.','留几个对手活着，这是防止聪明得太早的最便宜的保险。'],
+['Language models decode this way too. Model-based planners keep several imagined futures for the same reason.','语言模型的解码也用束搜索；基于模型的规划器保留多条想象未来，也是同样的道理。'],
+['When choices interact, compare combinations, not items.','当选择相互影响时，比较组合，而不是比较单项。'],
+['Could a learned scorer keep the right rivals, so that a narrow beam does the work of a wide one?','能否用学到的打分器留下对的对手，让窄束做到宽束的效果？']],
+src:[PAPER]},
+{id:'robot',n:'Robot skills',nc:'机器人技能',full:'From functions to skills',fc:'从函数到技能',
+lead:['Cup, apple, screwdriver. One verb.','杯子、苹果、螺丝刀，同一个动词。'],
+eq:'<span data-p="f">pick_up</span>(<span data-p="x">object</span>) = reach, align, grasp, lift',
+hint:['Drag the dark object anywhere. Drag its side to make it wider.','把深色物体拖到任何地方，拖它的侧边让它变宽。'],
+law:['The dashed path replays one recorded motion and misses as soon as the object moves. The solid path calls the skill with a new argument and arrives. Then make the object too wide: the plan is still right and the grasp still fails. Shared structure is not shared physics.','虚线是重放一次录下的动作，物体一动就落空；实线是用新参数调用技能，总能到达。再把物体拉得太宽：计划仍然正确，抓取却失败。结构相同，不等于物理相同。'],
+f:[['An analogy, not a Babble result. If demonstrations are written as symbolic programs, library learning could extract the skill they share.','这是类比，不是 Babble 的结果。如果示范能写成符号程序，程序库学习就可能提取它们共享的技能。'],
+['Picking up a cup, an apple and a screwdriver all read reach, align, grasp, lift. Only the object differs, so it becomes the argument.','拿杯子、苹果、螺丝刀都是：接近、对准、抓取、抬起。只有物体不同，于是它成了参数。'],
+['Segment the demonstrations, name the segments, anti-unify, keep what pays. Skills then combine: pick and place is pick up, carry, release; clearing a table repeats it.','切分示范、给片段命名、反合一、留下划算的。技能还能组合：拿取放置 = 拿起 + 搬运 + 放开；清桌子就是重复它。'],
+['A skill is a function whose argument is part of the world.','技能就是以世界的一部分为参数的函数。'],
+['It touches skill discovery, hierarchical reinforcement learning and compositional generalisation. LRLL and SkillComposer already build reusable skill libraries for robots.','它触及技能发现、分层强化学习与组合泛化。LRLL 和 SkillComposer 已经在为机器人构建可复用技能库。'],
+['Let symbols carry the order of steps and let a learned policy carry the contact. Each does what the other cannot.','让符号负责步骤次序，让学到的策略负责接触。各做对方做不到的事。'],
+['Where do the symbols come from? Turning raw video into the right segments may be harder than everything after it.','符号从哪里来？把原始视频切成恰当的片段，可能比之后的一切都难。']],
+src:[['LRLL','https://arxiv.org/abs/2406.18746'],['SkillComposer','https://arxiv.org/abs/2608.14944']]},
+{id:'mdl',n:'Compression',nc:'压缩与智能',full:'Compression as understanding',fc:'压缩即理解',
+lead:['The best explanation is the shortest one that still tells the truth.','最好的解释，是仍然说真话的最短的那个。'],
+eq:'min<sub>M</sub> <span data-p="m">bits(M)</span> + <span data-p="d">bits(data | M)</span>',
+hint:['Drag the points. Bend them into a line, a wave, or noise.','拖动这些点，把它们弯成直线、波浪或一团噪声。'],
+law:['The black curve is the degree with the shortest total: bits for the model plus bits for its errors. Give the points more true structure and a richer curve earns its place. The dashed curve always uses the most coefficients. It hugs the points and often swings away just outside them. Here each coefficient is charged five bits.','黑线是总长度最短的那个次数：模型的位数加误差的位数。点里真实结构越多，更丰富的曲线才配得上。虚线总用最多的系数，紧贴着点，却常在边缘外甩开。这里每个系数按五位计。'],
+f:[['Minimum description length: prefer the model that gives the shortest description of itself together with the data.','最小描述长度：选择能让“自身加数据”描述最短的模型。'],
+['Babble applies the same principle to code. The library is the model; the rewritten programs are the data given the model.','Babble 把同一原则用于代码：函数库是模型，重写后的程序是“给定模型后的数据”。'],
+['A longer model must shorten the data by more than its own length. That balance penalises both memorising and saying nothing.','更长的模型必须让数据缩短得比自身长度更多。这种平衡同时惩罚死记硬背和言之无物。'],
+['To compress is to find a regularity. To understand may be to find one that holds beyond what you saw.','压缩就是找到规律。理解，也许是找到一个在所见之外仍成立的规律。'],
+['Weight decay, pruning and the information bottleneck all press in this direction inside neural networks.','神经网络中的权重衰减、剪枝和信息瓶颈，都在朝这个方向施压。'],
+['Charge every idea for its own length. Many clever explanations go bankrupt.','让每个想法为自己的长度付费，许多聪明的解释会当场破产。'],
+['Compression does not guarantee generalisation. Which kinds of compression do, and can we tell in advance?','压缩并不保证泛化。哪些压缩能保证，能否事先判断？']],
+src:[PAPER]}
+];
+const MOVES=[
+['Expand first, compress later','先展开，再压缩','When examples look unrelated only because they are written differently: robot plans, SQL queries, mathematical proofs.','适用：例子只因写法不同才显得无关，如机器人计划、SQL 查询、数学证明。','E-graph'],
+['Compare in pairs to find the variable','两两比较，找出变量','When you have few demonstrations and need the argument of a skill, not its average.','适用：示范很少，需要的是技能的参数而不是平均值。','Anti-unification'],
+['Declare what counts as equal','先声明什么算相等','When a learner wastes effort on differences that do not matter: symmetric grasps, reordered steps, paraphrases.','适用：学习者把精力浪费在无关差异上，如对称抓取、步骤换序、同义改写。','Modulo theory'],
+['Make every concept earn its storage','让每个概念挣回自己的存储','When a memory or skill library grows without limit: lifelong agents, prompt libraries, codebases.','适用：记忆或技能库无限膨胀，如终身学习智能体、提示词库、代码库。','Cost'],
+['Judge sets, not items','评判组合，而非单项','When tools or skills overlap: choosing an agent’s tools, features for a model, tasks for training.','适用：工具或技能相互重叠，如为智能体选工具、为模型选特征、选训练任务。','Beam search'],
+['Split the verb from the contact','把动词与接触分开','When the plan transfers but the physics does not: new objects, new hands, new bodies.','适用：计划能迁移而物理不能，如新物体、新手、新本体。','Robot skills']];
+$('#bars').innerHTML=[['Nuts & bolts',9.23,10.90],['Vehicles',5.47,6.44],['Gadgets',5.25,7.09],['Furniture',4.07,4.56]].map(b=>`<div><span>${b[0].replace('&','&amp;')}</span><div><i data-v="${b[1].toFixed(2)}×" style="width:${b[1]*7.4}%"></i><i data-v="${b[2].toFixed(2)}×" style="width:${b[2]*7.4}%"></i></div></div>`).join('');
+
+/* ---------- small symbolic engine shared by two figures ----------
+   A term is [op,left,right] or a string. lgg keeps agreement and names each distinct difference once. */
+const str=t=>typeof t=='string'?t:`(${str(t[1])} ${t[0]} ${str(t[2])})`;
+const show=t=>typeof t=='string'?t:str(t).slice(1,-1);
+const lgg=(a,b,V)=>{
+ if(typeof a!='string'&&typeof b!='string'&&a[0]==b[0])return[a[0],lgg(a[1],b[1],V),lgg(a[2],b[2],V)];
+ if(typeof a=='string'&&a===b)return a;
+ const k=str(a)+'|'+str(b);if(!V.has(k))V.set(k,'XYZWUVT'[V.size]);return V.get(k)};
+const kept=(t,V)=>typeof t=='string'?([...V.values()].includes(t)?0:1):1+kept(t[1],V)+kept(t[2],V);
+
+/* ---------- figures: each returns {draw,hs,drag,free?,part} ---------- */
+const PLAY={
+learn(w,h,r){
+ const C=[w*.31,h*.4],Rm=Math.min(w*.25,h*.34),others=[...Array(6)].map((_,i)=>({n:3+(r()*8|0),s:.45+r()*.5,a:r()*TAU,x:w*(.7+.2*(i%2)),y:h*(.14+.26*(i>>1))}));
+ let th=(.18+r()*.5)*TAU,R=Rm*(.65+.3*r());
+ const sides=()=>3+Math.min(9,Math.floor(th/TAU*10)),raw=n=>4*n+1,call=3,def=14;
+ const poly=(x,y,R,n,a)=>[...Array(n+1)].map((_,i)=>[x+R*Math.sin(a+i*TAU/n),y-R*Math.cos(a+i*TAU/n)]);
+ return{draw(c,t){const n=sides(),P=poly(...C,R,n,0),rm=Math.min(w*.08,h*.105);
+  c.p('raw');c.P(P,.95,1.6);P.slice(0,n).forEach(p=>c.C(...p,2.5,.8,1));
+  const u=(t*.12%1)*n,k=u|0,f=u-k;c.C(mix(P[k][0],P[k+1][0],f),mix(P[k][1],P[k+1][1],f),5,1,3);
+  c.p('call');c.C(...C,R,.13,0);c.L(...C,C[0]+R*Math.sin(th),C[1]-R*Math.cos(th),.3);c.C(C[0]+R*Math.sin(th),C[1]-R*Math.cos(th),8,1,1);c.T(`Polygon(${n}, ${Math.round(R/10)})`,C[0],C[1]+5,1,'center');
+  c.p('raw');others.forEach(o=>c.P(poly(o.x,o.y,rm*o.s,o.n,o.a+Math.sin(t*.3+o.a)*.12),.5,.9));
+  const A=raw(n)+others.reduce((s,o)=>s+raw(o.n),0),B=def+call*7,sc=(w*.62)/(7*49),y=h*.86,x0=w*.03;
+  c.p('raw');c.L(x0,y,x0+A*sc,y,.45,1);c.T(A+' nodes, every side written out',x0+A*sc+10,y+5,.8);
+  c.p('call');c.L(x0,y+26,x0+def*sc,y+26,1,4);for(let i=0;i<7;i++)c.L(x0+(def+call*i+.6)*sc,y+26,x0+(def+call*(i+1))*sc,y+26,1,2);c.T(B+' nodes, one definition and seven calls',x0+B*sc+10,y+31,1)},
+ hs:()=>[{x:C[0]+R*Math.sin(th),y:C[1]-R*Math.cos(th),id:'h',p:'call'}],
+ drag(id,x,y){R=cl(hy(x-C[0],y-C[1]),Rm*.3,Rm);th=(Math.atan2(x-C[0],C[1]-y)+TAU)%TAU},part:(x,y)=>y>h*.88||hy(x-C[0],y-C[1])<R*.5?'call':'raw'}},
+
+au(w,h,r){
+ const OPS=['×','+','−'],LV=['a','b','c','1','2'],s=[['a','1','a','1','b','1','b','1'],['a','2','a','2','c','2','c','2'],['1','b','1','b','1','c','1','c']][r()*3|0];
+ /* node order in a heap: 0 root, 1 and 2 inner, 3 to 6 leaves */
+ const T=[['×','+','+',...s.slice(0,4)],['×','+','+',...s.slice(4)]],sp=Math.min(w*.21,150);let acc=0,last='';
+ const term=(a,i=0)=>i<3?[a[i],term(a,2*i+1),term(a,2*i+2)]:a[i];
+ const pos=(cx,y0,dy,i)=>i==0?[cx,y0]:i<3?[cx+(i==1?-1:1)*sp/2,y0+dy]:[cx+(i-4.5)*sp/2+(i<5?-1:1)*0,y0+2*dy];
+ const at=(j,i)=>pos(j?w*.78:w*.22,h*.07,h*.16,i),mid=i=>pos(w*.5,h*.47,h*.16,i);
+ return{draw(c,t){const V=new Map(),G=lgg(term(T[0]),term(T[1]),V),vars=new Set(V.values());
+  const walk=(g,i,f)=>{f(g,i);if(typeof g!='string'){walk(g[1],2*i+1,f);walk(g[2],2*i+2,f)}};
+  walk(G,0,(g,i)=>{const v=typeof g=='string'&&vars.has(g),m=mid(i);c.p(v?'g':'a');[0,1].forEach(j=>{const a=at(j,i),pts=[];for(let k=0;k<=24;k++){const u=k/24,q=u*u*(3-2*u);pts.push([mix(a[0],m[0],q)+Math.sin(t*.8+i+j)*5*Math.sin(u*Math.PI),mix(a[1],m[1],u)])}c.P(pts,v?.4:.2,.8,v?[3,5]:0)})});
+  [0,1].forEach(j=>{c.p('a');for(let i=1;i<7;i++)c.L(...at(j,(i-1)>>1),...at(j,i),.6);for(let i=0;i<7;i++){const a=at(j,i);c.C(...a,14,.25,3);c.T(T[j][i],a[0],a[1]+6,1,'center',17)}});
+  c.p('g');walk(G,0,(g,i)=>{if(i)c.L(...mid((i-1)>>1),...mid(i),1,1.6)});
+  walk(G,0,(g,i)=>{const v=vars.has(g),m=mid(i);c.C(...m,v?17+Math.sin(t*2)*1.2:15,v?1:.7,3);c.T(typeof g=='string'?g:g[0],m[0],m[1]+6,1,'center',18)});
+  c.T('shared pattern:  '+show(G),w*.5,h*.93,1,'center',17);c.T(`${kept(G,V)} symbols kept, ${vars.size} ${vars.size==1?'variable':'variables'}`,w*.5,h*.985,.75,'center')},
+ hs:()=>[0,1].flatMap(j=>[...Array(7)].map((_,i)=>({x:at(j,i)[0],y:at(j,i)[1],id:j+'-'+i,p:'a'}))),
+ drag(id,x,y,dx,dy){if(id!=last){last=id;acc=0}acc+=dy;const[j,i]=id.split('-').map(Number),S=i<3?OPS:LV;while(Math.abs(acc)>=22){const d=Math.sign(acc);acc-=d*22;T[j][i]=S[(S.indexOf(T[j][i])+d+S.length)%S.length]}},part:(x,y)=>y>h*.44?'g':'a'}},
+
+egraph(w,h,r){
+ let n=3+(r()*2|0),pull=0,pick=null,when=-9,P;const N='abcdef',pc=m=>{let k=0;while(m){k+=m&1;m>>=1}return k};
+ const place=()=>{P={};for(let k=1;k<=n;k++){const M=[];for(let m=1;m<1<<n;m++)if(pc(m)==k)M.push(m);M.forEach((m,i)=>{const W=Math.min(w*.92,M.length*w*.17);P[m]={x:w/2+((i+.5)/M.length-.5)*W,y:mix(h*.68,h*.08,n>1?(k-1)/(n-1):0),k,f:m*1.7}})}pick=null};place();
+ const read=m=>{if(pc(m)==1)return N[Math.log2(m)];let s;do s=m&(Math.random()*(1<<n)|0);while(!s||s==m);return['+',read(s),read(m^s),s,m]};
+ const fact=k=>k<2?1:k*fact(k-1),lx=i=>w/2+(i-(n-1)/2)*Math.min(46,w*.1),ly=h*.83;
+ return{draw(c,t){if(!pick||t-when>2.6){pick=read((1<<n)-1);when=t}
+  const q=m=>[P[m].x+Math.sin(t*.5+P[m].f)*3,P[m].y+Math.cos(t*.43+P[m].f)*3],R=m=>Math.min(9+P[m].k*2.4,w/(n>5?48:34)+2);
+  c.p('n');for(const m in P){const M=+m;for(let s=(M-1)&M;s;s=(s-1)&M)if(s>(M^s)||pc(M)==2){const a=q(M);c.L(...a,...q(s),n>5?.05:n>4?.08:.16,.6);c.L(...a,...q(M^s),n>5?.05:n>4?.08:.16,.6)}}
+  c.p('t');const go=x=>{if(typeof x=='string')return;const e=cl((t-when)*1.1-(n-pc(x[4]))*.25);for(const s of[x[3],x[4]^x[3]]){const a=q(x[4]),b=q(s);c.L(...a,mix(a[0],b[0],e),mix(a[1],b[1],e),1,1.7)}go(x[1]);go(x[2])};go(pick);
+  c.p('n');for(const m in P){const M=+m,a=q(M),k=pc(M),z=k==1?1:2**k-2,rr=R(M);c.C(...a,rr,.75,3);if(k==1)c.T(N[Math.log2(M)],a[0],a[1]+5,1,'center',15);else for(let i=0;i<z;i++){const d=rr*.78*Math.sqrt((i+.5)/z),g=i*2.4+t*.15;c.C(a[0]+d*Math.cos(g),a[1]+d*Math.sin(g),z>30?.8:1.3,.8,1)}}
+  c.p('t');for(let i=0;i<n;i++){c.T(N[i],lx(i),ly,1,'center',20);if(i)c.T('+',(lx(i)+lx(i-1))/2,ly,.5,'center',16)}c.C(lx(n)+pull,ly-6,9+Math.sin(t*2),.9,0);
+  c.T('one reading:  '+show(pick),w/2,h*.915,.9,'center',15);
+  const F=fact(2*n-2)/fact(n-1),E=3**n-2**(n+1)+n+1;c.T(`${F.toLocaleString('en')} equal forms, held in ${E} nodes and ${2**n-1} classes`,w/2,h*.98,.8,'center')},
+ hs:()=>[{x:lx(n)+pull,y:ly-6,id:'n',p:'t'}],drag(id,x,y,dx){pull+=dx;const g=Math.min(46,w*.1)*.7;if(pull>g){pull=0;if(n<6){n++;place()}}else if(pull<-g){pull=0;if(n>2){n--;place()}}else if(n==6)pull=Math.min(pull,8);else if(n==2)pull=Math.max(pull,-8)},part:(x,y)=>y>h*.76?'t':'n'}},
+
+modulo(w,h,r){
+ /* side of the inner branch and side of the variable, for each program: -1 left, 1 right */
+ const S=[[-1,-1],[1,1]],U=S.map(a=>a.slice()),L0=Math.min(w*.13,120),L1=Math.max(26,Math.min(w*.07,66)),PX=[w*.25,w*.75],y0=h*.09,y1=h*.29,y2=h*.45;let own=0,tick=0;
+ const term=(a,v)=>{const i=a[1]<0?['+',v,'1']:['+','1',v];return a[0]<0?['×',i,'2']:['×','2',i]};
+ const AR=[[-1,-1],[-1,1],[1,-1],[1,1]],sol=(a,b)=>{const V=new Map(),G=lgg(term(a,'a'),term(b,'b'),V);return[G,kept(G,V)]},M=AR.map(a=>AR.map(b=>sol(a,b)[1])),mx=Math.max(...M.flat());
+ const geo=(j,t)=>{const sw=Math.sin(t*.7+j*2)*4,px=PX[j]+sw*.3,q=U[j],ix=px+q[0]*L0+sw;return{r:[px,y0],i:[ix,y1],k:[px-q[0]*L0+sw,y1+Math.sin(t+j)*3],v:[ix+q[1]*L1+sw,y2],o:[ix-q[1]*L1+sw,y2+Math.cos(t*.9+j)*3]}};let tt=0;
+ return{draw(c,t,g,fz){tt=t;if(!fz&&!own&&g>=1&&t-tick>2.4){tick=t;const j=Math.random()*2|0,k=Math.random()*2|0;S[j][k]*=-1}
+  U.forEach((a,j)=>a.forEach((_,k)=>a[k]+=(S[j][k]-a[k])*.1));
+  c.p('m');[0,1].forEach(j=>{const G=geo(j,t),B=(p,a,b)=>{c.L(p[0],p[1]+(p==G.r?-h*.06:-(y1-y0)*.55),...p,.5);const y=p[1]+22;c.L(a[0],y,b[0],y,.95,1.5);c.L(p[0],p[1],p[0],y,.5);c.L(a[0],y,a[0],a[1]-12,.5);c.L(b[0],y,b[0],b[1]-12,.5)};
+   B(G.r,G.i,G.k);const p=G.i,y=p[1]+22;c.L(G.v[0],y,G.o[0],y,.95,1.5);c.L(...p,p[0],y,.5);c.L(G.v[0],y,G.v[0],G.v[1]-12,.5);c.L(G.o[0],y,G.o[0],G.o[1]-12,.5);
+   c.C(...G.r,14,.8,3);c.T('×',G.r[0],G.r[1]+6,1,'center',18);c.C(...G.i,14,.8,3);c.T('+',G.i[0],G.i[1]+6,1,'center',18);
+   for(const[q,s]of[[G.k,'2'],[G.v,j?'b':'a'],[G.o,'1']]){c.C(...q,13,.35,3);c.T(s,q[0],q[1]+6,1,'center',17)}
+   c.T(show(term(S[j],j?'b':'a')),PX[j],h*.56,.75,'center',15)});
+  const[G,k]=sol(...S);c.p('r');c.T('they share  '+show(G),w/2,h*.65,1,'center',20);
+  const d=Math.min(30,h*.052),x0=w/2-1.5*d,yy=h*.735;M.forEach((row,i)=>row.forEach((v,j)=>{const on=AR[i].join()==S[0].join()&&AR[j].join()==S[1].join(),x=x0+i*d,y=yy+j*d;c.C(x,y,1.2+v/mx*5.2,v==mx?1:.35,1);if(on)c.C(x,y,11+Math.sin(t*2),1,0)}));
+  c.T('16 arrangements,',x0-d*.9,yy+d*1.2,.7,'right');c.T('one meaning each',x0-d*.9,yy+d*1.2+18,.7,'right');c.T(`${k} of ${mx}`,x0+d*3.9,yy+d*1.2,.9);c.T('symbols kept',x0+d*3.9,yy+d*1.2+18,.7)},
+ hs:()=>[0,1].flatMap(j=>{const G=geo(j,tt);return[['i',0,1],['k',0,-1],['v',1,1],['o',1,-1]].map(([q,k,s])=>({x:G[q][0],y:G[q][1],id:[j,k,s].join(),p:'m'}))}),
+ drag(id,x){own=1;const[j,k,s]=id.split(',').map(Number),c=k?PX[j]+U[j][0]*L0:PX[j];if(Math.abs(x-c)>6)S[j][k]=(x>c?1:-1)*s},part:(x,y)=>y>h*.6?'r':'m'}},
+
+cost(w,h,r){
+ const smax=22,nmax=12,d=Math.min((w-60)/(smax+1),(h*.74)/(nmax+2.5)),x0=Math.max(24,(w-d*(smax+1))/2),yd=h*.1,y1=yd+d*2.2;let S=12+(r()*5|0),n=7+(r()*4|0),v=1+(r()*2|0),fx=S,fy=n,fv=v;
+ const X=i=>x0+i*d,Y=j=>y1+j*d;
+ return{draw(c,t){const z=d*.27;
+  c.p('def');for(let i=0;i<S;i++)c.C(X(i),yd,z,1,1);c.T('definition, written once',X(0)-z,yd-d*.8,.8);
+  for(let j=0;j<n;j++)for(let i=0;i<S;i++){if(i<=v){c.p('use');c.C(X(i),Y(j),z,1,1)}else{c.p('sav');const f=Math.sin(t*.8+i*.7+j*1.3);c.C(X(i)+f*1.5,Y(j)+Math.cos(t*.6+i+j)*1.5,z*(.85+.15*f),.33,0)}}
+  c.p('use');const vx=X(v)+d/2;c.L(vx,yd+d*.9,vx,Y(n-1)+d*.6,.5,.8);c.C(vx,yd+d*.95,8,1,3);
+  c.p('sav');c.C(X(S-1)+d*.9,Y(n-1)+d*.9,10+Math.sin(t*2),1,3);
+  const A=n*S,B=S+n*(1+v),q=A-B,by=h*.93;c.p('sav');c.T(`written out: ${A}`,x0-z,by,.75);c.p('def');c.T(`with the function: ${B}`,x0-z,by+20,1);
+  c.p('');c.T(q>0?`saves ${q}`:q<0?`loses ${-q}`:'breaks even',w-x0,by+14,1,'right',22)},
+ hs:()=>[{x:X(S-1)+d*.9,y:Y(n-1)+d*.9,id:'c',p:'sav'},{x:X(v)+d/2,y:yd+d*.95,id:'v',p:'use'}],
+ drag(id,x,y){if(id=='c'){S=cl(Math.round((x-x0)/d+.1),3,smax);n=cl(Math.round((y-y1)/d+.1),1,nmax);v=Math.min(v,S-1)}else v=cl(Math.round((x-x0)/d-.5),0,S-1)},part:(x,y)=>y<y1-d*.6?'def':x<X(v)+d/2?'use':'sav'}},
+
+beam(w,h,r){
+ const m=7,cells=46;let D,opt,K=1,res,memo={};
+ const cost=L=>{const u=new Set();let s=0;for(let i=0;i<m;i++)if(L>>i&1){s+=D[i].d;D[i].c.forEach(q=>u.add(q))}return s+cells-u.size};
+ const run=K=>{let F=[0],lv=[[{L:0,c:cost(0),p:-1,k:1}]],best=cost(0),bl=0;for(let g=1;g<=6;g++){const see=new Map();F.forEach(L=>{for(let i=0;i<m;i++)if(!(L>>i&1)&&!see.has(L|1<<i))see.set(L|1<<i,L)});const A=[...see].map(([L,p])=>({L,p,c:cost(L)})).sort((a,b)=>a.c-b.c);A.forEach((a,i)=>a.k=i<K);F=A.slice(0,K).map(a=>a.L);if(A[0].c<best){best=A[0].c;bl=A[0].L}lv.push(A)}return{lv,best,bl}};
+ /* draw instances until greedy search misses the optimum but a beam of at most six finds it */
+ for(let k=0;k<600;k++){D=[...Array(m)].map(()=>{const c=new Set();const g=2+(r()*3|0);for(let a=0;a<g;a++){const s=r()*cells|0,l=2+(r()*4|0);for(let b=0;b<l;b++)c.add((s+b)%cells)}return{c:[...c],d:2+(r()*4|0)}});opt=1e9;for(let L=0;L<1<<m;L++)opt=Math.min(opt,cost(L));if(run(1).best>opt&&run(5).best==opt)break}
+ res=run(K);const lo=opt-2,hi=cells+8,X=g=>mix(w*.07,w*.93,g/6),Y=c=>mix(h*.8,h*.07,cl((c-lo)/(hi-lo),0,1.02)),ap=()=>18+K*15;
+ return{draw(c,t){const pos={};c.p('c');res.lv.forEach((A,g)=>A.forEach((a,i)=>{const j=Math.sin(a.L*7.3)*Math.min(14,w*.02);pos[g+'-'+a.L]=[X(g)+(g?j:0),Y(a.c)]}));
+  c.L(X(0),Y(opt),X(6),Y(opt),.4,.8,[2,6]);c.T('true best, '+opt,X(6)+w*.03,Y(opt)+18,.75,'right');
+  res.lv.forEach((A,g)=>A.forEach(a=>{const p=pos[g+'-'+a.L];if(g){const q=pos[(g-1)+'-'+a.p];c.L(...q,...p,a.k?.35:.07,a.k?1:.6)}c.C(...p,a.k?4.5:2,a.k?.9:.35,a.k?1:0)}));
+  const path=[];let L=res.bl,g=[...Array(m)].reduce((s,_,i)=>s+(L>>i&1),0),G=g;while(g>=0){path.unshift(pos[g+'-'+L]);const e=res.lv[g].find(a=>a.L==L);L=e.p;g--}c.P(path,1,2.4);
+  if(path.length>1){const u=(t*.18%1)*(path.length-1),k=Math.min(path.length-2,u|0);c.C(mix(path[k][0],path[k+1][0],u-k),mix(path[k][1],path[k+1][1],u-k),6,1,3)}const e=path[path.length-1];c.C(...e,11+Math.sin(t*2),1,0);
+  for(let g=0;g<=6;g++)c.T(g+'',X(g),h*.87,.6,'center');c.T('functions in the library',X(6),h*.92,.6,'right');
+  c.p('k');const y=Y(cells);c.L(X(0),y,X(0),y+ap(),1,1.2);c.C(X(0),y+ap(),9,1,3);c.T('K = '+K,X(0),y+ap()+25,1,'center');
+  c.T(`beam ${K}: found ${res.best}`+(res.best>opt?`, ${res.best-opt} above the best`:', the best there is'),w*.04,h*.985,1,'left',17)},
+ hs:()=>[{x:X(0),y:Y(cells)+ap(),id:'K',p:'k'}],drag(id,x,y){const k=cl(Math.round((y-Y(cells)-18)/15),1,8);if(k!=K){K=k;res=run(K)}},part:(x,y)=>x<w*.12?'k':'c'}},
+
+robot(w,h,r){
+ const ty=h*.76,home=[w*.1,h*.16],G=Math.min(w*.14,86),up=h*.2,K=['cup','apple','screwdriver'],demo=K.map((k,i)=>({k,x:w*(.3+.17*i+(r()-.5)*.05),y:ty,w:[34,30,14][i]*Math.min(1,w/600),h:[44,30,58][i]*Math.min(1,w/600)}));
+ let O={x:w*(.78+.1*r()),y:ty-h*.12*r(),w:G*.5,h:42};const ref=demo[r()*3|0];
+ /* the skill: one program, evaluated on any object */
+ const skill=o=>{const g=[o.x,o.y-o.h*.55],a=[o.x,Math.max(h*.05,g[1]-up)],R=[];for(let i=0;i<=30;i++){const u=i/30,s=u*u*(3-2*u);R.push([mix(home[0],a[0],s),mix(home[1],a[1],u)-Math.sin(u*Math.PI)*h*.05])}return{g,a,R}};
+ const hand=(c,x,y,o,al)=>{c.L(x,y-34,x,y-20,al,1.6);c.L(x-o/2,y-20,x+o/2,y-20,al,1.6);c.L(x-o/2,y-20,x-o/2,y+6,al,1.6);c.L(x+o/2,y-20,x+o/2,y+6,al,1.6)};
+ const thing=(c,o,x,y,al,b)=>c.P([[x-o.w/2,y],[x-o.w/2,y-o.h],[x+o.w/2,y-o.h],[x+o.w/2,y],[x-o.w/2,y]],al,b);
+ return{draw(c,t){const s=skill(O),q=skill(ref),ok=O.w<=G,u=t*.16%1*4,ph=u|0,f=u-ph,e=f*f*(3-2*f);
+  c.p('');c.L(0,ty,w,ty,.35);
+  c.p('d');demo.forEach(o=>{const k=skill(o);c.P(k.R,.16);c.L(...k.a,...k.g,.16);thing(c,o,o.x,o.y,.4,.9);c.T(o.k,o.x,ty+20,.6,'center')});
+  c.P([...q.R,q.g],.75,1.1,[5,5]);hand(c,...q.g,ref.w+10,.35);
+  c.p('f');c.P(s.R,.95,1.5);c.L(...s.a,...s.g,.95,1.5);
+  let p,open=G,obj=[O.x,O.y];if(ph==0){const i=Math.min(29,e*30|0),z=e*30-i;p=[mix(s.R[i][0],s.R[i+1][0],z),mix(s.R[i][1],s.R[i+1][1],z)]}else if(ph==1)p=[s.g[0],mix(s.a[1],s.g[1],e)];else if(ph==2){p=s.g.slice();open=mix(G,Math.max(6,Math.min(O.w,G)),e)}else{p=[s.g[0],mix(s.g[1],s.a[1],e)];open=Math.max(6,Math.min(O.w,G));if(ok)obj[1]-=(s.g[1]-s.a[1])*e}
+  if(!ok&&ph>=1){const top=O.y-O.h-10;p[1]=Math.min(p[1],top)}
+  c.p('x');if(O.y<ty-3)c.L(O.x-O.w/2-14,O.y,O.x+O.w/2+14,O.y,.6);thing(c,O,...obj,1,2.2);c.C(O.x+O.w/2,O.y-O.h/2,5,.9,3);
+  c.p('f');hand(c,...p,open,1);
+  const lab=['reach','align','grasp','lift'];lab.forEach((l,i)=>c.T(l,w*(.05+(w<500?.2:.12)*i),h*.93,i==ph?1:.4,'left',18));
+  c.p(ok?'f':'x');c.T(ok?'the skill arrives':'right plan, but too wide to grasp',w*.97,h*.05,1,'right',w<500?0:17);
+  c.p('d');c.T(`replay misses by ${(hy(O.x-ref.x,(O.y-O.h*.55)-(ref.y-ref.h*.55))/G).toFixed(1)} gripper widths`,w*.05,h*.985,.75)},
+ hs:()=>[{x:O.x+O.w/2,y:O.y-O.h/2,id:'w',p:'x',rad:13},{x:O.x,y:O.y-O.h/2,id:'O',p:'x',rad:24}],
+ drag(id,x,y,dx,dy){if(id=='O'){O.x=cl(O.x+dx,w*.14,w*.95-O.w/2);O.y=cl(O.y+dy,h*.36,ty)}else O.w=cl((x-O.x)*2,10,G*1.7)},part:(x,y)=>hy(x-O.x,y-O.y)<70?'x':y<h*.6?'f':'d'}},
+
+mdl(w,h,r){
+ const n=14,Dg=8,true_=[...Array(1+(r()*4|0)+1)].map((_,i)=>gauss(r)*[.15,.5,.35,.35,.3][i]);
+ const leg=(k,x)=>{let a=1,b=x;if(!k)return 1;for(let i=1;i<k;i++){const q=((2*i+1)*x*b-i*a)/(i+1);a=b;b=q}return b},xs=[...Array(n)].map((_,i)=>-1+2*i/(n-1));
+ let ys=xs.map(x=>cl(true_.reduce((s,q,k)=>s+q*leg(k,x),0)+gauss(r)*.05,-.95,.95)),F;
+ const bot=h*.64,X=x=>mix(w*.14,w*.86,(x+1)/2),Y=y=>mix(bot,h*.05,(y+1)/2);
+ const fit=k=>{const A=[...Array(k)].map((_,i)=>[...Array(k)].map((_,j)=>xs.reduce((s,x)=>s+leg(i,x)*leg(j,x),0)).concat(xs.reduce((s,x,q)=>s+leg(i,x)*ys[q],0)));
+  for(let i=0;i<k;i++){for(let j=i+1;j<k;j++){const f=A[j][i]/A[i][i];for(let q=i;q<=k;q++)A[j][q]-=f*A[i][q]}}const b=Array(k).fill(0);for(let i=k-1;i>=0;i--){b[i]=A[i][k];for(let j=i+1;j<k;j++)b[i]-=A[i][j]*b[j];b[i]/=A[i][i]}
+  const at=x=>b.reduce((s,q,i)=>s+q*leg(i,x),0),e=xs.reduce((s,x,i)=>s+(at(x)-ys[i])**2,0)/n;return{at,m:5*k,d:n/2*Math.log2(Math.max(e,.0004)/.0004)}};
+ const solve=()=>{F=[...Array(Dg)].map((_,k)=>fit(k+1));F.best=F.reduce((b,f,i)=>f.m+f.d<F[b].m+F[b].d?i:b,0)};solve();
+ const curve=f=>[...Array(91)].map((_,i)=>{const x=-1.16+2.32*i/90;return[X(x),Y(f.at(x))]}).filter(p=>p[1]>2&&p[1]<h*.7);
+ return{draw(c,t){const b=F.best;c.p('m');F.forEach((f,i)=>{if(i!=b&&i<Dg-1)c.P(curve(f),.1)});c.P(curve(F[Dg-1]),.55,1,[4,5]);c.P(curve(F[b]),1,2.2);
+  c.p('d');xs.forEach((x,i)=>{const y=Y(ys[i]);c.L(X(x),y,X(x),Y(F[b].at(x)),.6,1);c.C(X(x),y,6+Math.sin(t*1.6+i)*.5,.95,3)});
+  const mx=Math.max(...F.map(f=>f.m+f.d),60),gh=h*.17,by=h*.905,bw=w*.72/Dg;F.forEach((f,i)=>{const x=w*.14+bw*(i+.5),a=f.m/mx*gh,d=f.d/mx*gh,q=i==b?1:.4;c.p('m');c.L(x,by,x,by-a,q,i==b?6:3);c.p('d');c.L(x,by-a-3,x,by-a-3-d,q,i==b?2:1);c.p('');c.T(i+'',x,by+19,q,'center');if(i==b)c.C(x,by+14,12+Math.sin(t*2)*.6,.9,0)});
+  c.p('');c.T('degree',w*.12,by+19,.7,'right');c.T('thick: model bits, thin: error bits',w/2,h*.99,.75,'center')},
+ hs:()=>xs.map((x,i)=>({x:X(x),y:Y(ys[i]),id:i+'',p:'d'})),drag(id,x,y){const i=+id,v=cl((bot-y)/(bot-h*.05)*2-1,-1,1),d=v-ys[i];ys=ys.map((q,j)=>cl(q+d*Math.exp(-((j-i)**2)/1.6),-1,1));ys[i]=v;solve()},part:(x,y)=>y>h*.72?'m':'d'}}
+};
+
+
+/* ---------- Babble's drawing language: M scale rotate x y, T shape matrix, repeat shape n matrix, C join ---------- */
+const parse=q=>{const t=q.match(/[()]|[^\s()]+/g);let i=0;const go=()=>{if(t[i]!='(')return t[i++];const l=[];i++;while(t[i]!=')')l.push(go());i++;return l};return go()};
+const BASE={l:[['l',0,0,1,0]],c:[['c',0,0,1]],empt:[],pi:Math.PI},box=(a,b)=>[['l',-a/2,-b/2,a/2,-b/2],['l',a/2,-b/2,a/2,b/2],['l',a/2,b/2,-a/2,b/2],['l',-a/2,b/2,-a/2,-b/2]];BASE.r=box(1,1);
+const move=(S,f,k=1)=>S.map(q=>{const n=q[0]=='c'?['c',...f(q[1],q[2]),q[3]*Math.abs(k)]:['l',...f(q[1],q[2]),...f(q[3],q[4])];n.h=q.h;return n});
+/* shapes are arrays; a matrix is {m:[scale,angle,x,y]}; h marks what came in through a blank */
+const ev=(e,A,L)=>{if(typeof e=='string'){if(e[0]=='?')return A[+e.slice(1)];return e in BASE?BASE[e]:+e}
+ const o=e[0];if(L&&o[0]=='F'&&L[o]){const v=e.slice(1).map(q=>ev(q,A,L));return ev(L[o],v,L)}const v=e.slice(1).map(q=>ev(q,A,L)),[a,b,c]=v;
+ switch(o){case'+':return a+b;case'-':return a-b;case'*':return a*b;case'/':return a/b;case'^':case'pow':return a**b;case'max':return Math.max(a,b);case'sin':return Math.sin(a);case'cos':return Math.cos(a);case'tan':return Math.tan(a);
+  case'M':return{m:v};case'r_s':return box(a,b);case'C':return v.flat();
+  case'T':{const[s,r,x,y]=b.m,C=Math.cos(r)*s,S=Math.sin(r)*s;return move(a,(p,q)=>[p*C-q*S+x,p*S+q*C+y],s)}
+  case'repeat':{const[s,r,x,y]=c.m,C=Math.cos(r)*s,S=Math.sin(r)*s;let p=a,out=[];for(let i=0;i<Math.floor(b);i++){out=out.concat(p);p=move(p,(u,w)=>[(u+x)*C-(w+y)*S,(u+x)*S+(w+y)*C],s)}return out}}return[]};
+const mark=v=>Array.isArray(v)?v.map(q=>{const n=q.slice();n.h=1;return n}):v;
+/* a matrix is shown as a flag before and after; a number as a box of that height */
+const seen=v=>{if(Array.isArray(v))return v;if(v&&v.m){const f=[...box(1,1),['l',0,0,.5,0]],g=mark(ev(['T','?0','?1'],[f,v],null));return[...f,...g]}return[...mark(box(6,Math.max(0,v)||.01))]};
+const bound=G=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const S of G)for(const q of S){const P=q[0]=='c'?[[q[1]-q[3],q[2]-q[3]],[q[1]+q[3],q[2]+q[3]]]:[[q[1],q[2]],[q[3],q[4]]];for(const[x,y]of P){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}}if(a>c)return[-1,-1,1,1];const m=Math.max(c-a,d-b,.1)*.06;return[a-m,b-m,c+m,d+m]};
+const fitTo=(B,w,h)=>{const k=Math.min(w/(B[2]-B[0]),h/(B[3]-B[1])),X=(B[0]+B[2])/2,Y=(B[1]+B[3])/2;return{k,x:p=>w/2+(p-X)*k,y:p=>h/2-(p-Y)*k}};
+const svg=(S,B)=>{const t=fitTo(B,100,100),n=v=>v.toFixed(2),d=h=>S.filter(q=>!!q.h==h).map(q=>q[0]=='c'?`M${n(t.x(q[1])-q[3]*t.k)} ${n(t.y(q[2]))}a${n(q[3]*t.k)} ${n(q[3]*t.k)} 0 1 0 ${n(2*q[3]*t.k)} 0a${n(q[3]*t.k)} ${n(q[3]*t.k)} 0 1 0 ${n(-2*q[3]*t.k)} 0`:`M${n(t.x(q[1]))} ${n(t.y(q[2]))}L${n(t.x(q[3]))} ${n(t.y(q[4]))}`).join('');return`<path class="k" vector-effect="non-scaling-stroke" d="${d(false)}"/><path vector-effect="non-scaling-stroke" d="${d(true)}"/>`};
+const ATLAS=[
+{"s":0,"i":1,"f":6,"en":"Scaled regular n-gon, the paper’s ngon","zh":"缩放的正 n 边形（同论文 ngon）","u":320,"p":"(T (repeat (T l (M 1 0 -0.5 (/ 0.5 (tan (/ pi ?0))))) ?0 (M 1 (/ (* 2 pi) ?0) 0 0)) (M ?1 0 0 0))","a":[["6","4"],["8","4"],["6","4.25"],["6","2"],["6","1"],["6","2.25"],["8","2"]]},
+{"s":0,"i":2,"f":1,"en":"Shrink a shape by half and place it on the diagonal","zh":"把图形缩小一半，放到对角线位置","u":190,"p":"(T (T ?0 (M 0.5 0 0 0)) (M 1 0 (* ?1 (cos (/ pi 4))) (* ?1 (sin (/ pi 4)))))","a":[["r","3"],["c","1.5"],["r","1.5"],["c","3"]]},
+{"s":0,"i":3,"f":6,"en":"Scaled circle","zh":"缩放的圆","u":168,"p":"(T (T c (M 2 0 0 0)) (M ?0 0 0 0))","a":[["4"],["2"],["1"],["4.25"],["2.25"],["0.5"]]},
+{"s":0,"i":4,"f":1,"en":"Rotation by 2π/n","zh":"旋转 2π/n 的变换","u":190,"p":"(M 1 (/ (* 2 pi) ?0) 0 0)","a":[["4"],["2"],["6"],["8"]]},
+{"s":0,"i":5,"f":2,"en":"Add a square to any shape","zh":"给图形加一个正方形","u":82,"p":"(C ?0 (T r (M ?1 0 0 0)))","a":[["(F1 8 4)","1"],["(F3 4)","2"],["(F3 4)","1"],["(F1 6 4)","2"],["(F1 6 4)","1"],["(F1 8 4)","2"],["(C (F1 6 4) (F1 6 4.25))","2"]]},
+{"s":0,"i":6,"f":5,"en":"Ring of n small squares","zh":"n 个小正方形排成一圈","u":95,"p":"(repeat (F2 r ?0) ?1 (F4 ?1))","a":[["3","4"],["1.5","4"],["1.5","6"],["1.5","2"],["3","6"],["3","8"],["3","2"]]},
+{"s":0,"i":7,"f":5,"en":"Ring of n small circles","zh":"n 个小圆排成一圈","u":95,"p":"(repeat (F2 c ?0) ?1 (F4 ?1))","a":[["3","4"],["1.5","4"],["1.5","8"],["1.5","6"],["1.5","2"],["3","8"],["3","2"]]},
+{"s":0,"i":8,"f":2,"en":"Two nested polygons, a wider con_hex","zh":"两个多边形套在一起（论文 con_hex 的推广）","u":88,"p":"(C (F1 ?0 4) (F1 6 ?1))","a":[["6","4.25"],["8","2"],["8","1"],["6","2"],["6","1"]]},
+{"s":0,"i":9,"f":2,"en":"Fixed double hexagon plus two shapes","zh":"固定双六边形，再加两个图形","u":32,"p":"(C (C (F8 6 4.25) ?0) ?1)","a":[["(F3 2)","(F7 3 6)"],["(F3 1)","(F7 1.5 6)"],["(F3 1)","(F6 1.5 2)"],["(F3 1)","(F6 1.5 4)"],["(F1 6 2)","(F7 3 2)"],["(F1 6 2)","(F7 3 6)"],["(F1 6 1)","(F6 1.5 6)"]]},
+{"s":0,"i":10,"f":2,"en":"Fixed circle plus two shapes","zh":"固定圆，再加两个图形","u":36,"p":"(C (C (F3 4) ?0) ?1)","a":[["(F3 4.25)","(F1 6 2)"],["(F3 2)","(F6 3 4)"],["(F3 1)","(F6 1.5 4)"],["(F3 1)","(F6 1.5 6)"],["(F3 1)","(F6 1.5 8)"],["(F1 6 2)","(F7 3 4)"],["(F1 6 1)","(F7 1.5 4)"]]},
+{"s":0,"i":11,"f":2,"en":"Polygon with a circle","zh":"多边形加圆","u":36,"p":"(C (F1 ?0 4) (F3 ?1))","a":[["6","1"],["8","2"],["8","1"],["6","2"]]},
+{"s":0,"i":12,"f":6,"en":"Scaled hexagon","zh":"缩放的六边形","u":84,"p":"(F1 6 ?0)","a":[["2"],["1"],["4"],["2.25"],["0.5"]]},
+{"s":0,"i":13,"f":5,"en":"Add a ring of circles, radius 1.5","zh":"加一圈小圆，半径 1.5","u":32,"p":"(C ?0 (F7 1.5 ?1))","a":[["(F5 (F3 4) 1)","8"],["(F11 6 1)","6"],["(F5 (F12 4) 1)","4"],["(F5 (F12 4) 1)","6"],["(F5 (F12 4) 1)","8"],["(F11 8 1)","2"],["(F11 8 1)","4"]]},
+{"s":0,"i":14,"f":5,"en":"Add a ring of squares, radius 3","zh":"加一圈小正方形，半径 3","u":32,"p":"(C ?0 (F6 3 ?1))","a":[["(F8 6 2)","6"],["(F8 6 2)","8"],["(F5 (F12 4) 2)","4"],["(F5 (F3 4) 2)","2"],["(F5 (F3 4) 2)","4"],["(F5 (F3 4) 2)","6"],["(F5 (F3 4) 2)","8"]]},
+{"s":0,"i":15,"f":5,"en":"Add a ring of circles, radius 3","zh":"加一圈小圆，半径 3","u":31,"p":"(C ?0 (F7 3 ?1))","a":[["(F5 (F3 4) 2)","6"],["(F11 8 2)","6"],["(F8 8 2)","4"],["(F5 (F1 8 4) 2)","8"],["(F5 (F3 4) 2)","2"],["(F5 (F3 4) 2)","4"],["(F5 (F3 4) 2)","8"]]},
+{"s":0,"i":16,"f":5,"en":"Add a ring of squares, radius 1.5","zh":"加一圈小正方形，半径 1.5","u":31,"p":"(C ?0 (F6 1.5 ?1))","a":[["(F5 (F3 4) 1)","6"],["(F8 6 1)","6"],["(F5 (F12 4) 1)","4"],["(F5 (F12 4) 1)","6"],["(F8 8 1)","4"],["(F5 (F1 8 4) 1)","2"],["(F5 (F3 4) 1)","2"]]},
+{"s":0,"i":17,"f":2,"en":"Octagon plus a square","zh":"八边形加正方形","u":18,"p":"(F5 (F1 8 4) ?0)","a":[["1"],["2"]]},
+{"s":0,"i":18,"f":2,"en":"Double hexagon plus a square","zh":"双六边形加正方形","u":16,"p":"(F5 (F8 6 4.25) ?0)","a":[["2"],["1"]]},
+{"s":0,"i":19,"f":2,"en":"Circle plus a square","zh":"圆加正方形","u":18,"p":"(F5 (F3 4) ?0)","a":[["2"],["1"]]},
+{"s":0,"i":20,"f":2,"en":"Hexagon plus a square","zh":"六边形加正方形","u":18,"p":"(F5 (F12 4) ?0)","a":[["2"],["1"]]},
+{"s":1,"i":1,"f":1,"en":"Move","zh":"平移","u":3465,"p":"(M 1 0 ?0 ?1)","a":[["0","0"],["0.53033","0.53033"],["0","2.5"],["0","1.875"],["-0.5","0"],["0","2.25"],["0","1.6875"]]},
+{"s":1,"i":2,"f":1,"en":"Scale","zh":"缩放","u":1037,"p":"(T ?0 (M ?1 0 0 0))","a":[["c","0.25"],["c","2.25"],["c","1.6875"],["(T l (F1 -0.5 0))","2"],["c","0.5"],["r","0.5"],["c","2.75"]]},
+{"s":1,"i":3,"f":1,"en":"Move sideways","zh":"水平平移","u":1577,"p":"(T ?0 (F1 ?1 0))","a":[["l","-0.5"],["(r_s 0 0)","0"],["(T (T l (M 3 1.5708 0 -2)) (F1 0 0))","0"],["(T l (M 3 1.5708 0 -2))","0"],["(T (r_s 16 4.5) (F1 0 2.25))","0"],["(T (r_s 10 4.5) (F1 0 2.25))","0"],["(T (T l (F1 -0.5 0)) (F1 0 0))","0"]]},
+{"s":1,"i":4,"f":5,"en":"Ring of small circles, the paper’s circle_ring","zh":"小圆排成一圈（同论文 circle_ring）","u":248,"p":"(repeat (T (F2 c 0.25) (F1 0.53033 0.53033)) ?0 (M 1 ?1 0 0))","a":[["8","0.785398"],["4","1.5708"]]},
+{"s":1,"i":5,"f":1,"en":"Move up or down","zh":"竖直平移","u":984,"p":"(T ?0 (F1 0 ?1))","a":[["(r_s 1.5 3.75)","1.875"],["(r_s 7 5)","2.5"],["(r_s 2 3.375)","1.6875"],["(r_s 9 5)","2.5"],["(F2 (F3 l -0.5) 2)","1"],["(r_s 16 4.5)","2.25"],["(r_s 12 1)","5"]]},
+{"s":1,"i":6,"f":3,"en":"Antenna: a mast with crossbars","zh":"竖杆加横杆的天线","u":54,"p":"(F5 (C (C (C (F3 (F3 (T l (M 3 1.5708 0 -2)) 0) 0) (F5 (F2 (F3 l -0.5) 2) 1)) (F3 ?0 0)) (F5 (F2 (F3 l -0.5) ?1) -1)) 8)","a":[["(F3 (F3 l -0.5) 0)","0"],["(F2 (F3 l -0.5) 2)","2"]]},
+{"s":1,"i":7,"f":4,"en":"Wrapper that repeats once","zh":"只重复一次的外壳","u":304,"p":"(repeat ?0 1 (F1 0 0))","a":[["(repeat (F2 r 1.5) 4 (F1 3.66667 0))"],["(repeat (F2 r 1.5) 6 (F1 3.6 0))"],["(repeat (F2 r 1.5) 4 (F1 5 0))"],["(repeat (C (C (F2 c 2.25) (F2 c 0.5)) (F4 8 0.785398)) 2 (F1 7.25 0))"],["(repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 8 0.785398)) 2 (F1 7.25 0))"],["(repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 4 1.5708)) 2 (F1 7.25 0))"],["(repeat (C (C (C (F2 c 2.25) (F2 c 2.75)) (F2 c 0.5)) (F4 4 1.5708)) 2 (F1 6.75 0))"]]},
+{"s":1,"i":8,"f":0,"en":"Three-cabin body","zh":"三节车厢车身","u":32,"p":"(C (C (C (C (C (F3 (F5 (r_s 1.5 3.75) 1.875) -11.75) (F3 (F5 (r_s 7 5) 2.5) -7.25)) (F3 (F5 (r_s 7 5) 2.5) 0)) (F3 (F5 (r_s 7 5) 2.5) 7.25)) (F3 (F5 (r_s 1.5 3.75) 1.875) 11.75)) ?0)","a":[["(T (F7 (repeat (F2 r 1.5) 6 (F1 3.6 0))) (F1 -9 2.5))"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 r 0.375)) (F4 4 1.5708)) 9 (F1 2.85156 0))) -11.4062)"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 c 0.375)) (F4 4 1.5708)) 9 (F1 2.78906 0))) -11.1562)"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 r 0.375)) (F4 8 0.785398)) 9 (F1 2.78906 0))) -11.1562)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 4 1.5708)) 6 (F1 4.5625 0))) -11.4062)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 8 0.785398)) 6 (F1 4.5625 0))) -11.4062)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 r 0.375)) (F4 4 1.5708)) 6 (F1 4.5625 0))) -11.4062)"]]},
+{"s":1,"i":9,"f":0,"en":"Two-cabin body, cabins 7 wide","zh":"两节车厢车身，每节宽 7","u":32,"p":"(C (C (C (C (F3 (F5 (r_s 1.5 3.75) 1.875) -8.125) (F3 (F5 (r_s 7 5) 2.5) -3.625)) (F3 (F5 (r_s 7 5) 2.5) 3.625)) (F3 (F5 (r_s 1.5 3.75) 1.875) 8.125)) ?0)","a":[["(T (F7 (repeat (F2 r 1.5) 4 (F1 3.66667 0))) (F1 -5.5 2.5))"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 c 0.375)) (F4 8 0.785398)) 4 (F1 5.02083 0))) -7.53125)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 4 1.5708)) 4 (F1 5.1875 0))) -7.78125)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 8 0.785398)) 4 (F1 5.1875 0))) -7.78125)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 r 0.375)) (F4 4 1.5708)) 4 (F1 5.1875 0))) -7.78125)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 r 0.375)) (F4 8 0.785398)) 4 (F1 5.1875 0))) -7.78125)"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 c 0.375)) (F4 4 1.5708)) 4 (F1 5.02083 0))) -7.53125)"]]},
+{"s":1,"i":10,"f":0,"en":"Two-cabin body, cabins 9 wide","zh":"两节车厢车身，每节宽 9","u":32,"p":"(C (C (C (C (F3 (F5 (r_s 1.5 3.75) 1.875) -10.125) (F3 (F5 (r_s 9 5) 2.5) -4.625)) (F3 (F5 (r_s 9 5) 2.5) 4.625)) (F3 (F5 (r_s 1.5 3.75) 1.875) 10.125)) ?0)","a":[["(T (F7 (repeat (F2 r 1.5) 4 (F1 5 0))) (F1 -7.5 2.5))"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 8 0.785398)) 4 (F1 6.52083 0))) -9.78125)"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 c 0.375)) (F4 4 1.5708)) 4 (F1 6.35417 0))) -9.53125)"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 c 0.375)) (F4 8 0.785398)) 4 (F1 6.35417 0))) -9.53125)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 4 1.5708)) 6 (F1 3.9125 0))) -9.78125)"],["(F3 (F7 (repeat (C (C (F2 c 1.6875) (F2 c 0.375)) (F4 8 0.785398)) 6 (F1 3.9125 0))) -9.78125)"],["(F3 (F7 (repeat (C (C (C (F2 c 1.6875) (F2 c 2.1875)) (F2 c 0.375)) (F4 4 1.5708)) 6 (F1 3.8125 0))) -9.53125)"]]},
+{"s":1,"i":11,"f":0,"en":"One-segment body, 16 wide","zh":"单段车身，宽 16","u":29,"p":"(C (C (C (C (F3 (F3 (r_s 0 0) 0) -8) (F3 (F5 (r_s 16 4.5) 2.25) 0)) (F3 (F3 (r_s 0 0) 0) 8)) (F5 (r_s 12 1) 5)) ?0)","a":[["(F6 (F3 (F3 l -0.5) 0) 0)"],["(F3 (F7 (repeat (C (C (C (F2 c 2.25) (F2 c 2.75)) (F2 r 0.5)) (F4 4 1.5708)) 2 (F1 12.75 0))) -6.375)"],["(F3 (F7 (repeat (C (C (C (F2 c 2.25) (F2 c 2.75)) (F2 c 0.5)) (F4 4 1.5708)) 6 (F1 2.55 0))) -6.375)"],["(F3 (F7 (repeat (C (C (C (F2 c 2.25) (F2 c 2.75)) (F2 c 0.5)) (F4 8 0.785398)) 6 (F1 2.55 0))) -6.375)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 c 0.5)) (F4 4 1.5708)) 2 (F1 13.25 0))) -6.625)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 c 0.5)) (F4 8 0.785398)) 2 (F1 13.25 0))) -6.625)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 4 1.5708)) 2 (F1 13.25 0))) -6.625)"]]},
+{"s":1,"i":12,"f":2,"en":"Two concentric circles","zh":"两个同心圆","u":183,"p":"(C (F2 c ?0) (F2 c ?1))","a":[["2.25","2.75"],["1.6875","2.1875"],["2.25","0.5"],["1.6875","0.375"]]},
+{"s":1,"i":13,"f":0,"en":"One-segment body, 10 wide","zh":"单段车身，宽 10","u":26,"p":"(C (C (C (C (F3 (F3 (r_s 0 0) 0) -5) (F3 (F5 (r_s 10 4.5) 2.25) 0)) (F3 (F3 (r_s 0 0) 0) 5)) (F5 (r_s 7.5 1) 5)) ?0)","a":[["(F6 (F3 (F3 l -0.5) 0) 0)"],["(F6 (F2 (F3 l -0.5) 2) 2)"],["(F3 (F7 (repeat (C (F12 2.25 0.5) (F4 8 0.785398)) 2 (F1 7.25 0))) -3.625)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 4 1.5708)) 2 (F1 7.25 0))) -3.625)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 8 0.785398)) 2 (F1 7.25 0))) -3.625)"],["(F3 (F7 (repeat (C (C (F12 2.25 2.75) (F2 c 0.5)) (F4 8 0.785398)) 2 (F1 6.75 0))) -3.375)"],["(F3 (F7 (repeat (C (F12 2.25 0.5) (F4 4 1.5708)) 2 (F1 7.25 0))) -3.625)"]]},
+{"s":1,"i":14,"f":0,"en":"One-segment body with side panels, 10 wide","zh":"单段车身带两侧板，宽 10","u":25,"p":"(C (C (C (C (F3 (F5 (r_s 2 3.375) 1.6875) -6) (F3 (F5 (r_s 10 4.5) 2.25) 0)) (F3 (F5 (r_s 2 3.375) 1.6875) 6)) (F5 (r_s 7.5 1) 5)) ?0)","a":[["(F6 (F3 (F3 l -0.5) 0) 0)"],["(F6 (F2 (F3 l -0.5) 2) 2)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 8 0.785398)) 2 (F1 7.25 0))) -3.625)"],["(F3 (F7 (repeat (C (F12 2.25 0.5) (F4 4 1.5708)) 2 (F1 7.25 0))) -3.625)"],["(F3 (F7 (repeat (C (F12 2.25 0.5) (F4 8 0.785398)) 2 (F1 7.25 0))) -3.625)"],["(F3 (F7 (repeat (C (C (F12 2.25 2.75) (F2 c 0.5)) (F4 4 1.5708)) 2 (F1 6.75 0))) -3.375)"],["(F3 (F7 (repeat (C (C (F12 2.25 2.75) (F2 c 0.5)) (F4 8 0.785398)) 2 (F1 6.75 0))) -3.375)"]]},
+{"s":1,"i":15,"f":0,"en":"One-segment body with side panels, 16 wide","zh":"单段车身带两侧板，宽 16","u":24,"p":"(C (C (C (C (F3 (F5 (r_s 2 3.375) 1.6875) -9) (F3 (F5 (r_s 16 4.5) 2.25) 0)) (F3 (F5 (r_s 2 3.375) 1.6875) 9)) (F5 (r_s 12 1) 5)) ?0)","a":[["(F6 (F3 (F3 l -0.5) 0) 0)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 8 0.785398)) 6 (F1 2.65 0))) -6.625)"],["(F3 (F7 (repeat (C (F12 2.25 0.5) (F4 4 1.5708)) 2 (F1 13.25 0))) -6.625)"],["(F3 (F7 (repeat (C (F12 2.25 0.5) (F4 8 0.785398)) 2 (F1 13.25 0))) -6.625)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 4 1.5708)) 2 (F1 13.25 0))) -6.625)"],["(F3 (F7 (repeat (C (C (F2 c 2.25) (F2 r 0.5)) (F4 8 0.785398)) 2 (F1 13.25 0))) -6.625)"],["(F3 (F7 (repeat (C (C (F12 2.25 2.75) (F2 r 0.5)) (F4 4 1.5708)) 2 (F1 12.75 0))) -6.375)"]]},
+{"s":1,"i":16,"f":3,"en":"Two wheels, eight small circles each","zh":"两个车轮，每个带 8 个小圆","u":56,"p":"(repeat (C ?0 (F4 8 0.785398)) 2 (F1 ?1 0))","a":[["(F12 2.25 0.5)","7.25"],["(C (F2 c 2.25) (F2 r 0.5))","7.25"],["(C (F12 2.25 2.75) (F2 c 0.5))","6.75"],["(F12 2.25 0.5)","13.25"],["(C (F2 c 2.25) (F2 r 0.5))","13.25"],["(C (F12 2.25 2.75) (F2 r 0.5))","12.75"],["(C (F12 2.25 2.75) (F2 r 0.5))","6.75"]]},
+{"s":1,"i":17,"f":3,"en":"Two wheels, four small circles each","zh":"两个车轮，每个带 4 个小圆","u":55,"p":"(repeat (C ?0 (F4 4 1.5708)) 2 (F1 ?1 0))","a":[["(C (F2 c 2.25) (F2 r 0.5))","7.25"],["(C (F12 2.25 2.75) (F2 c 0.5))","6.75"],["(C (F12 2.25 2.75) (F2 r 0.5))","6.75"],["(F12 2.25 0.5)","7.25"],["(C (F2 c 2.25) (F2 r 0.5))","13.25"],["(C (F12 2.25 2.75) (F2 r 0.5))","12.75"],["(F12 2.25 0.5)","13.25"]]},
+{"s":1,"i":18,"f":0,"en":"Truck body, 16-wide box, any wheels","zh":"卡车车身，货箱宽 16，车轮可换","u":16,"p":"(C (C (C (F3 (F5 (r_s 16 8) 4) -1.75) (F3 (F5 (r_s 2 6) 3) 7.25)) (F3 (F5 (r_s 1.5 4.5) 2.25) 9)) (F3 (F7 ?0) ?1))","a":[["(F16 (C (F12 2.25 2.75) (F2 c 0.5)) 16.25)","-8.125"],["(repeat (F3 (F17 (C (F2 c 2.25) (F2 r 0.5)) 2.75) -1.375) 2.0 (F1 14 0))","-7"],["(repeat (F3 (F16 (C (F2 c 2.25) (F2 r 0.5)) 2.75) -1.375) 2.0 (F1 14 0))","-7"],["(F17 (F12 2.25 0.5) 16.75)","-8.375"],["(F16 (F12 2.25 0.5) 16.75)","-8.375"],["(F17 (C (F2 c 2.25) (F2 r 0.5)) 16.75)","-8.375"],["(F16 (C (F2 c 2.25) (F2 r 0.5)) 16.75)","-8.375"]]},
+{"s":1,"i":19,"f":0,"en":"Truck body, 20-wide box, any wheels","zh":"卡车车身，货箱宽 20，车轮可换","u":16,"p":"(C (C (C (F3 (F5 (r_s 20 6) 3) -1.75) (F3 (F5 (r_s 2 4.5) 2.25) 9.25)) (F3 (F5 (r_s 1.5 3.375) 1.6875) 11)) (F3 (F7 ?0) ?1))","a":[["(F16 (F12 2.25 0.5) 20.75)","-10.375"],["(F17 (C (F2 c 2.25) (F2 r 0.5)) 20.75)","-10.375"],["(F17 (C (F12 2.25 2.75) (F2 c 0.5)) 20.25)","-10.125"],["(repeat (F3 (F17 (C (F2 c 2.25) (F2 r 0.5)) 2.75) -1.375) 2.0 (F1 18 0))","-9"],["(F17 (F12 2.25 0.5) 20.75)","-10.375"],["(F16 (C (F2 c 2.25) (F2 r 0.5)) 20.75)","-10.375"],["(F16 (C (F12 2.25 2.75) (F2 c 0.5)) 20.25)","-10.125"]]},
+{"s":1,"i":20,"f":3,"en":"Double-rimmed wheel with any hub","zh":"双圈车轮，轮心图形可换","u":72,"p":"(C (F12 2.25 2.75) (F2 ?0 0.5))","a":[["c"],["r"]]},
+{"s":2,"i":1,"f":3,"en":"Fixed post and bar with a bar of any length","zh":"固定的竖杆加横线，长度可变","u":127,"p":"(C (C (T (T (T l (M 3 (/ pi 2) 0 -2)) (M 1 0 0 0)) (M 1 0 0 0)) (T (T (T l (M 1 0 -0.5 0)) (M 2 0 0 0)) (M 1 0 0 1))) (T (T (T l (M 1 0 -0.5 0)) (M ?0 0 0 0)) (M 1 0 0 0)))","a":[["2"],["1"]]},
+{"s":2,"i":2,"f":1,"en":"Move","zh":"平移","u":2235,"p":"(M 1 0 ?0 ?1)","a":[["0","0"],["-0.5","0"],["0","0.5"],["0","2.5"],["2.5","0"],["-1.5","0.5"],["1.5","0.5"]]},
+{"s":2,"i":3,"f":3,"en":"Add a hand at 45° of any length","zh":"加一根 45° 指针，长度可变","u":115,"p":"(C ?0 (T (T (T l (F2 -0.5 0)) (M ?1 (/ pi 4) 0 0)) (F2 (* ?1 (* 0.5 (cos (/ pi 4)))) (* ?1 (* 0.5 (sin (/ pi 4)))))))","a":[["(C (T c (F2 0 0)) (T r (M 1.5 0 0 0)))","1"],["(C (T c (M 2 0 0 0)) (T r (M 2.5 0 0 0)))","2"],["(C (T c (F2 0 0)) (T c (M 1.5 0 0 0)))","1"],["(repeat c 1 (M 1.5 0 0 0))","1"],["(repeat c 1 (M 2.5 0 0 0))","2"],["(C (T c (M 2 0 0 0)) (T c (M 2.5 0 0 0)))","2"]]},
+{"s":2,"i":4,"f":7,"en":"Height from the number of levels","zh":"由层数算高度","u":190,"p":"(- (+ (* 5 (+ 2 0.5)) (* 4 0.5)) (* ?0 (* 4 0.5)))","a":[["0"],["1"]]},
+{"s":2,"i":5,"f":2,"en":"Add the same shape on left and right","zh":"左右对称加两个相同图形","u":113,"p":"(C (C ?0 (T (T ?1 (F2 -1.5 0.5)) (F2 0 0.5))) (T (T ?1 (F2 1.5 0.5)) (F2 0 0.5)))","a":[["(C (T (T (T l (M 3 (/ pi 2) 0 -2)) (F2 0 0)) (F2 0 0)) (T (T (T l (F2 -0.5 0)) (M 2 0 0 0)) (F2 0 1)))","c"],["(C (T (T (T l (M 3 (/ pi 2) 0 -2)) (F2 0 0)) (F2 0 0)) (T (T (T l (F2 -0.5 0)) (M 2 0 0 0)) (F2 0 1)))","r"],["(F1 1)","c"],["(C (F1 1) (T (T (T l (F2 -0.5 0)) (M 0 0 0 0)) (F2 0 -1)))","r"],["(F1 1)","r"],["(C (F1 1) (T (T (T l (F2 -0.5 0)) (M 0 0 0 0)) (F2 0 -1)))","c"],["(F1 2)","c"]]},
+{"s":2,"i":6,"f":0,"en":"Body: one box on another","zh":"机身：两个矩形叠放","u":39,"p":"(C (T (r_s ?0 4.5) (F2 0 0)) (T (r_s ?1 2.25) (F2 0 (+ (* 0.5 0) (* 0.5 (+ (* (+ (* 1 (+ 2 0.5)) (* 4 0.5)) (pow 0.5 1)) (* (+ (* 1 (+ 2 0.5)) (* 4 0.5)) (pow 0.5 0))))))))","a":[["(F4 0)","(F4 1)"],["4.5","2.5"],["9.5","7.5"]]},
+{"s":2,"i":7,"f":1,"en":"Move sideways","zh":"水平平移","u":784,"p":"(T ?0 (F2 ?1 0))","a":[["l","-0.5"],["c","0"],["(T (T l (M 3 (/ pi 2) 0 -2)) (F2 0 0))","0"],["(T l (M 3 (/ pi 2) 0 -2))","0"],["(r_s 9.5 4.5)","0"],["(r_s (F4 0) 4.5)","0"],["(r_s (F4 0) (* (+ (* 1 (+ 10 0.5)) (* 4 0.5)) (pow 0.5 0)))","0"]]},
+{"s":2,"i":8,"f":3,"en":"Dial with an upright hand and any rim","zh":"竖直指针表盘，外圈图形可换","u":42,"p":"(C (C (F7 c 0) (T ?0 (M 1.5 0 0 0))) (T (T (F7 l -0.5) (M 1 (/ pi 2) 0 0)) (F2 (* 1 (* 0.5 (cos (/ pi 2)))) 0.5)))","a":[["r"],["c"]]},
+{"s":2,"i":9,"f":6,"en":"Short bar of any length and height","zh":"可缩放的短横线，高度可变","u":109,"p":"(T (T (F7 l -0.5) (M ?0 0 0 0)) (F2 0 ?1))","a":[["2","1"],["2","-1"],["0","-1"]]},
+{"s":2,"i":10,"f":4,"en":"One part in one cell","zh":"单个部件的排布","u":74,"p":"(F7 (repeat (repeat ?0 1 (F2 2.5 0)) 1 (F2 0 2.5)) 0)","a":[["(F8 r)"],["(F3 (C (F7 c 0) (T c (M 1.5 0 0 0))) 1)"],["(F3 (repeat c 1 (M 2.5 0 0 0)) 2)"],["(C (repeat c 1 (M 1.5 0 0 0)) (T (T (F7 l -0.5) (M 1 (/ pi 2) 0 0)) (F2 (* 1 (* 0.5 (cos (/ pi 2)))) 0.5)))"],["(F3 (C (T c (M 2 0 0 0)) (T r (M 2.5 0 0 0))) 2)"],["(F3 (C (F7 c 0) (T r (M 1.5 0 0 0))) 1)"],["(F3 (repeat c 1 (M 1.5 0 0 0)) 1)"]]},
+{"s":2,"i":11,"f":2,"en":"Add two narrow sides, position A","zh":"左右对称加两条窄边，位置 A","u":34,"p":"(C (C ?0 (F7 (r_s 1 ?1) 7.75)) (F7 (r_s 1 ?1) (- 0 (* 0.5 (+ (F4 0) (* 2 0.5))))))","a":[["(F6 (F4 0) (F4 1))","2.25"],["(F7 (r_s (F4 0) (* (+ (* 1 (+ 10 0.5)) (* 4 0.5)) (pow 0.5 0))) 0)","6.25"],["(F7 (r_s (F4 0) 4.5) 0)","2.25"],["(F7 (r_s (F4 0) 7) 0)","3.5"]]},
+{"s":2,"i":12,"f":2,"en":"Add two antennas","zh":"左右对称加两根天线","u":35,"p":"(F5 (C (F7 (F7 (T l (M 3 (/ pi 2) 0 -2)) 0) 0) (F9 2 1)) ?0)","a":[["c"],["r"]]},
+{"s":2,"i":13,"f":0,"en":"Box of fixed height","zh":"固定高度的矩形机身","u":37,"p":"(F7 (r_s ?0 (* (+ (* 1 (+ 10 0.5)) (* 4 0.5)) (pow 0.5 0))) 0)","a":[["(F4 0)"],["9.5"],["4.5"]]},
+{"s":2,"i":14,"f":3,"en":"Dial with a hand at 45°, single","zh":"45° 指针表盘，单圈","u":47,"p":"(F3 (C (F7 c 0) (T ?0 (M 1.5 0 0 0))) 1)","a":[["r"],["c"]]},
+{"s":2,"i":15,"f":3,"en":"Dial with a hand at 45°, double","zh":"45° 指针表盘，双圈","u":34,"p":"(F3 (C (T c (M 2 0 0 0)) (T ?0 (M 2.5 0 0 0))) 2)","a":[["r"],["c"]]},
+{"s":2,"i":16,"f":0,"en":"Box with something on top","zh":"矩形机身加顶部图形","u":59,"p":"(C (F7 (r_s ?0 4.5) 0) (T ?1 (F2 0 4.25)))","a":[["9.5","(F12 c)"],["(F4 0)","(F12 r)"],["9.5","(F12 r)"],["9.5","(F5 (F1 1) c)"],["9.5","(F5 (F1 1) r)"],["4.5","(C (F1 1) (F9 0 -1))"],["(F4 0)","(C (F7 (F7 (T l (M 3 (/ pi 2) 0 -2)) 0) 0) (F9 2 1))"]]},
+{"s":2,"i":17,"f":4,"en":"Add a row of five shapes","zh":"加一排 5 个图形","u":17,"p":"(C ?0 (F7 (repeat (repeat ?1 5 (F2 2.5 0)) 1 (F2 0 2.5)) (- 0 (* 0.5 (* (- 5 1) (+ 2 0.5))))))","a":[["(F13 (F4 0))","(F14 r)"],["(F13 (F4 0))","(F3 (repeat c 1 (M 1.5 0 0 0)) 1)"],["(F13 (F4 0))","(F15 r)"],["(F11 (F7 (r_s (F4 0) 4.5) 0) 2.25)","(F3 (repeat c 1 (M 1.5 0 0 0)) 1)"],["(F11 (F6 (F4 0) (F4 1)) 2.25)","(F8 r)"],["(F11 (F13 (F4 0)) 6.25)","(F3 (repeat c 1 (M 1.5 0 0 0)) 1)"],["(F13 (F4 0))","(F8 c)"]]},
+{"s":2,"i":18,"f":4,"en":"Row of n shapes","zh":"一排 n 个图形，向左排","u":44,"p":"(repeat (repeat ?0 ?1 (F2 -2.5 0)) 1 (F2 0 2.5))","a":[["(F8 r)","2"],["(F14 r)","2"],["(F14 c)","4"],["(F15 r)","4"],["(C (repeat c 1 (M 1.5 0 0 0)) (T (T (F7 l -0.5) (M 1 (/ pi 2) 0 0)) (F2 (* 1 (* 0.5 (cos (/ pi 2)))) 0.5)))","2"],["(F8 c)","4"],["(F8 r)","4"]]},
+{"s":2,"i":19,"f":2,"en":"Add two narrow sides, position B","zh":"左右对称加两条窄边，位置 B","u":11,"p":"(C (C ?0 (F7 (r_s 1 ?1) 5.25)) (F7 (r_s 1 ?1) (- 0 (* 0.5 (+ (- (+ (* 3 (+ 2 0.5)) (* 4 0.5)) (* 0 (* 4 0.5))) (* 2 0.5))))))","a":[["(F13 9.5)","6.25"],["(F7 (r_s 9.5 4.5) 0)","2.25"],["(F6 9.5 7.5)","2.25"],["(F7 (r_s 9.5 7) 0)","3.5"]]},
+{"s":2,"i":20,"f":4,"en":"Two rows of a shape","zh":"两行图形","u":25,"p":"(T (repeat (repeat ?0 1 (F2 2.5 0)) 2 (F2 0 2.5)) (F2 0 -1.25))","a":[["(F15 r)"],["(F14 r)"],["(F8 r)"],["(F15 c)"],["(F3 (repeat c 1 (M 1.5 0 0 0)) 1)"],["(C (repeat c 1 (M 1.5 0 0 0)) (T (T (F7 l -0.5) (M 1 (/ pi 2) 0 0)) (F2 (* 1 (* 0.5 (cos (/ pi 2)))) 0.5)))"],["(F3 (repeat c 1 (M 2.5 0 0 0)) 2)"]]},
+{"s":3,"i":1,"f":1,"en":"Move up or down","zh":"竖直平移","u":2730,"p":"(T ?0 (M 1 0 0 ?1))","a":[["(r_s 0.75 1.5)","0.75"],["(r_s 1.5 3)","1.5"],["(T (r_s 13.5 3) (M 1 0 0 0))","0"],["(r_s 13.5 3)","0"],["(T (r_s 15 4.5) (M 1 0 0 -2.25))","0"],["(r_s 15 4.5)","-2.25"],["(T c (M 1.5 0 0 0))","0.75"]]},
+{"s":3,"i":2,"f":1,"en":"Sideways shift","zh":"水平平移量","u":2351,"p":"(M 1 0 ?0 0)","a":[["0"],["-0"],["-0.5"],["-7.5"],["5.625"],["-6.75"],["6.375"]]},
+{"s":3,"i":3,"f":0,"en":"Drawer frame, any width and handle","zh":"抽屉框，宽度和把手可变","u":169,"p":"(F1 (T (repeat (repeat (F1 (C (F1 (F1 (r_s ?0 3) 0) 0) ?1) -3) 1 (F2 0)) 1 (F2 0)) (F2 -0)) 0.75)","a":[["15","(T (repeat (repeat (F1 (T c (M 0.84375 0 0 0)) 0) 2 (F2 6.375)) 1 (F2 0)) (M 1 0 -3.1875 -0))"],["13.5","empt"],["13.5","(T (repeat (repeat (F1 (T r (M 0.84375 0 0 0)) 0) 2 (F2 5.625)) 1 (F2 0)) (M 1 0 -2.8125 -0))"],["13.5","(T (repeat (repeat (F1 (T c (M 0.84375 0 0 0)) 0) 2 (F2 5.625)) 1 (F2 0)) (M 1 0 -2.8125 -0))"],["15","(T (repeat (repeat (F1 (T r (M 0.84375 0 0 0)) 0) 2 (F2 6.375)) 1 (F2 0)) (M 1 0 -3.1875 -0))"],["15","empt"]]},
+{"s":3,"i":4,"f":1,"en":"Scale","zh":"缩放","u":688,"p":"(T ?0 (M ?1 0 0 0))","a":[["c","0.84375"],["c","1.5"],["r","0.84375"],["c","3"],["(T (T l (F2 -0.5)) (M 1 1.5708 0 0))","3"],["empt","13.5"],["empt","12"]]},
+{"s":3,"i":5,"f":0,"en":"Chest of drawers, two handles, 16.5 wide","zh":"抽屉柜，双把手，宽 16.5","u":60,"p":"(C (F3 15 (T (repeat (repeat (F1 (F4 ?0 0.84375) 0) 2 (F2 6.375)) 1 (F2 0)) (M 1 0 -3.1875 -0))) (F1 (F1 (r_s 16.5 4.5) -2.25) 0))","a":[["c"],["r"]]},
+{"s":3,"i":6,"f":0,"en":"Chest of drawers, two handles, 15 wide","zh":"抽屉柜，双把手，宽 15","u":59,"p":"(C (F3 13.5 (T (repeat (repeat (F1 (F4 ?0 0.84375) 0) 2 (F2 5.625)) 1 (F2 0)) (M 1 0 -2.8125 -0))) (F1 (F1 (r_s 15 4.5) -2.25) 0))","a":[["r"],["c"]]},
+{"s":3,"i":7,"f":4,"en":"Row of upright lines, 3 long","zh":"一排竖线，长 3","u":70,"p":"(repeat (repeat (F1 (F4 (T (T l (F2 -0.5)) (M 1 1.5708 0 0)) 3) -1.5) ?0 (F2 ?1)) 1 (F2 0))","a":[["3","7.5"],["2","16.5"],["4","5"],["4","5.5"],["2","15"],["3","8.25"]]},
+{"s":3,"i":8,"f":4,"en":"Row of upright lines, 1 long","zh":"一排竖线，长 1","u":64,"p":"(repeat (repeat (F1 (F1 (T (T l (F2 -0.5)) (M 1 1.5708 0 0)) 0) -0.5) ?0 (F2 ?1)) 1 (F2 0))","a":[["2","15"],["4","5.5"],["4","5"],["3","7.5"],["2","16.5"],["3","8.25"],["2","20"]]},
+{"s":3,"i":9,"f":0,"en":"Cabinet on a base","zh":"带底座的柜体","u":28,"p":"(C (F1 (F1 (r_s 20 1) -0.5) 0) (T (C (F1 (T (repeat (repeat (F1 (C (F1 (F1 (r_s 8 4) 0) 0) ?0) 2) 1 (F2 0)) 1 (F2 0)) (F2 -0)) 1) (F1 (F1 (r_s 10 6) 3) 0)) (F2 ?1)))","a":[["(T (repeat (repeat (F1 (C (F4 r 1.125) (F4 c 0.84375)) 0) 2 (F2 2.375)) 1 (F2 0)) (M 1 0 -1.1875 -0))","-5"],["(T (repeat (repeat (F1 (F4 r 0.84375) 0) 2 (F2 2.875)) 1 (F2 0)) (M 1 0 -1.4375 -0))","-5"],["(T (repeat (repeat (F1 (C (F4 (F4 (repeat (T l (M 1 0 -0.5 1.20711)) 8 (M 1 0.785398 0 0)) 0.75) 1.125) (F4 c 0.84375)) 0) 2 (F2 2.375)) 1 (F2 0)) (M 1 0 -1.1875 -0))","5"],["(T (repeat (repeat (F1 (C (F4 (F4 (repeat (T l (M 1 0 -0.5 1.20711)) 8 (M 1 0.785398 0 0)) 0.75) 1.125) (F4 c 0.84375)) 0) 2 (F2 2.375)) 1 (F2 0)) (M 1 0 -1.1875 -0))","-5"],["(T (repeat (repeat (F1 (C (F4 (F4 (repeat (T l (M 1 0 -0.5 1.20711)) 8 (M 1 0.785398 0 0)) 0.75) 1.125) (F4 r 0.84375)) 0) 2 (F2 2.375)) 1 (F2 0)) (M 1 0 -1.1875 -0))","5"],["(T (repeat (repeat (F1 (F4 c 0.84375) 0) 2 (F2 2.875)) 1 (F2 0)) (M 1 0 -1.4375 -0))","5"],["empt","-5"]]},
+{"s":3,"i":10,"f":1,"en":"Raise 0.75 and place","zh":"上移 0.75 并水平放置","u":274,"p":"(T (F1 ?0 0.75) (F2 ?1))","a":[["(r_s 0.75 1.5)","-7.125"],["(F4 c 1.5)","-6"],["(r_s 0.75 1.5)","7.125"],["(r_s 0.75 1.5)","-7.875"],["(r_s 0.75 1.5)","7.875"],["(F4 c 1.5)","-6.75"],["(F4 empt 12)","0.75"]]},
+{"s":3,"i":11,"f":1,"en":"Raise 1.5 and place","zh":"上移 1.5 并水平放置","u":237,"p":"(T (F1 ?0 1.5) (F2 ?1))","a":[["(r_s 1.5 3)","-6.75"],["(r_s 1.5 3)","6.75"],["(r_s 1.5 3)","-7.5"],["(r_s 1.5 3)","7.5"],["(F4 c 3)","-4.5"],["(F4 empt 9)","1.5"],["(F4 c 3)","-5.25"]]},
+{"s":3,"i":12,"f":4,"en":"Wrapper that repeats once","zh":"只重复一次的外壳","u":197,"p":"(repeat ?0 1 (F2 0))","a":[["(repeat (F1 (r_s 1 3) -1.5) 2 (F2 14))"],["(repeat (F1 (r_s 1 1) -0.5) 2 (F2 14))"],["(repeat (F1 (r_s 1 1) -0.5) 2 (F2 15.5))"],["(repeat (F1 (r_s 1 3) -1.5) 2 (F2 15.5))"],["(repeat (F1 (F4 (T (T l (F2 -0.5)) (M 1 1.5708 0 0)) 4) -2) 2 (F2 20))"],["(repeat (F1 (F4 c 0.84375) 0) 2 (F2 5.625))"],["(repeat (F1 (r_s 1 4) -2) 2 (F2 19))"]]},
+{"s":3,"i":13,"f":1,"en":"Lower 4.5 and place","zh":"下移 4.5 并水平放置","u":169,"p":"(F1 (T ?0 (F2 ?1)) -4.5)","a":[["(F12 (repeat (F1 (r_s 1 3) -1.5) 2 (F2 14)))","-7"],["(F7 2 16.5)","-8.25"],["(F8 2 15)","-7.5"],["(F7 3 7.5)","-7.5"],["(F7 4 5.5)","-8.25"],["(F12 (repeat (F1 (r_s 1 1) -0.5) 2 (F2 14)))","-7"],["(F7 4 5)","-7.5"]]},
+{"s":3,"i":14,"f":0,"en":"Two short posts and a circle on top, 14 wide","zh":"顶上两根短柱加一个圆，宽 14","u":20,"p":"(C (C (C (C (F10 (r_s 0.75 1.5) -7.125) (F10 (F4 c 1.5) -6)) (F10 (F4 empt 12) 0.75)) (F10 (r_s 0.75 1.5) 7.125)) ?0)","a":[["(C (F3 13.5 empt) (F1 (F1 (r_s 15 4.5) -2.25) 0))"],["(F6 c)"],["(F6 r)"]]},
+{"s":3,"i":15,"f":3,"en":"Row of two octagonal handles","zh":"一排两个八边形把手","u":17,"p":"(F12 (repeat (F1 (C (F4 (F4 (repeat (T l (M 1 0 -0.5 1.20711)) 8 (M 1 0.785398 0 0)) 0.75) 1.125) (F4 ?0 0.84375)) 0) 2 (F2 ?1)))","a":[["c","2.375"],["r","2.375"],["c","2.875"],["c","14.375"],["r","14.375"],["r","4.375"],["r","2.875"]]},
+{"s":3,"i":16,"f":0,"en":"Cabinet with two layers of drawers","zh":"两层抽屉的柜体","u":10,"p":"(C (F1 (T (repeat (F12 (F1 (C (F1 (F1 (r_s 13.5 3) 0) 0) (T (F12 (repeat (F1 (F4 ?0 0.84375) 0) 2 (F2 5.625))) (M 1 0 -2.8125 -0))) 1.5)) 2 (M 1 0 0 3.75)) (F2 -0)) 0.75) (F1 (F1 (r_s 15 8.25) 4.125) 0))","a":[["c"],["r"]]},
+{"s":3,"i":17,"f":0,"en":"Drawer frame inside an outer frame","zh":"抽屉框加外框","u":50,"p":"(C (F3 ?0 empt) (F1 (F1 (r_s ?1 4.5) -2.25) 0))","a":[["13.5","15"],["15","16.5"]]},
+{"s":3,"i":18,"f":0,"en":"Two short posts on top","zh":"顶上两根短柱","u":18,"p":"(C (C (C (F10 (r_s 0.75 1.5) -7.875) (F1 (F1 (F4 empt 15) 0.75) 0)) (F10 (r_s 0.75 1.5) 7.875)) ?0)","a":[["(F5 c)"],["(F17 15 16.5)"],["(F5 r)"]]},
+{"s":3,"i":19,"f":6,"en":"One small upright block","zh":"一个竖直小方块","u":106,"p":"(F11 (r_s 1.5 3) ?0)","a":[["-6.75"],["6.75"],["-7.5"],["7.5"]]},
+{"s":3,"i":20,"f":0,"en":"Two short posts and a circle on top, 16 wide","zh":"顶上两根短柱加一个圆，宽 16","u":13,"p":"(C (C (C (C (F10 (r_s 0.75 1.5) -7.875) (F10 (F4 c 1.5) -6.75)) (F10 (F4 empt 13.5) 0.75)) (F10 (r_s 0.75 1.5) 7.875)) ?0)","a":[["(F5 c)"],["(F5 r)"],["(F17 15 16.5)"]]}
+],FAMN=[["Whole frames", "整体框架"], ["Placing and transforming", "摆放与变换"], ["Combining and nesting", "组合与嵌套"], ["Parts", "部件"], ["Rows", "成排重复"], ["Rings", "环形排列"], ["Basic shapes", "基本图形"], ["Numbers", "数值计算"]],SETN=[["Nuts and bolts", "螺母螺栓"], ["Vehicles", "车辆"], ["Gadgets", "小装置"], ["Furniture", "家具"]];
+const LIBS=SETN.map((_,s)=>Object.fromEntries(ATLAS.filter(p=>p.s==s).map(p=>['F'+p.i,parse(p.p)])));
+ATLAS.forEach(p=>{const L=LIBS[p.s];p.S=p.a.map(a=>seen(ev(L['F'+p.i],a.map(q=>mark(ev(parse(q),[],L))),L)));p.B=bound(p.S)});
+let CH=ATLAS[Math.random()*80|0];
+PLAY.atlas=(w,h,r)=>{let k=0,own=0,at=0,last=null,ch=CH;const X=i=>w/2+(i-(ch.S.length-1)/2)*Math.min(44,w*.09),ty=h*.94;
+ return{draw(c,t,g,fz){if(ch!=CH){ch=CH;k=0;own=0;at=t}if(!own&&!fz&&t-at>1.9){at=t;k=(k+1)%ch.S.length}
+  const f=fitTo(ch.B,w*.9,h*.78),D=(S,al,gh)=>S.forEach(q=>{c.p(q.h?'v':'k');const a=al*(q.h?1:.5),b=gh?.7:q.h?1.9:1.2;if(q[0]=='c')c.C(f.x(q[1])+w*.05,f.y(q[2])+h*.04,q[3]*f.k,a,0);else c.L(f.x(q[1])+w*.05,f.y(q[2])+h*.04,f.x(q[3])+w*.05,f.y(q[4])+h*.04,a,b)});
+  ch.S.forEach((S,i)=>{if(i!=k)D(S,.09,1)});D(ch.S[k],1);
+  c.p('');if(ch.S.length>1)c.L(X(0),ty,X(ch.S.length-1),ty,.2);ch.S.forEach((_,i)=>c.C(X(i),ty,2,.5,1));c.C(X(k),ty,9+Math.sin(t*2),1,3);
+  c.T('blanks filled with:  '+(s=>s.length>w/8?s.slice(0,w/8|0)+'…':s)(ch.a[k].join('  ,  ')),w/2,h*.875,.8,'center')},
+ hs:()=>[{x:X(k),y:ty,id:'k',p:'v'}],drag(id,x,y,dx){own=1;const s=X(1)-X(0);k=cl(Math.round((x-X(0))/s),0,ch.S.length-1)},part:()=>null}};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?26:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,k[0]*2,k[1]*2);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm==1?3:this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  /* p part, L line, P path, C circle (0 ring, 1 solid, 3 white disc with ring), T text */
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   T(s,a,b,al,q,z){st(al);x.font=`italic ${z||14}px Lora,Georgia,serif`;x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,Math.max(L0+2,w-(o-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.full}<span class="cn">${l.fc}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,l.id,l.law,l.hint)});
+
+/* ---------- atlas and the nine patterns ---------- */
+{const pick=p=>{CH=p;$('#pick').innerHTML=`<p class="lead">${p.en}<span class="cn">${p.zh}</span></p><p class="meta">${SETN[p.s][0]}, chosen in round ${p.i}, used ${p.u.toLocaleString('en')} times<span class="cn">${SETN[p.s][1]}，第 ${p.i} 轮选出，用了 ${p.u} 次</span></p>`;$$('#fams button').forEach(b=>b.setAttribute('aria-pressed',ATLAS[b.dataset.i]==p));fig.kick()};
+ $('#fams').innerHTML=FAMN.map((f,j)=>{const M=ATLAS.map((p,i)=>[p,i]).filter(q=>q[0].f==j);return`<div><span>${f[0]}, ${M.length}<span class="cn">${f[1]}</span></span><p>${M.map(([p,i])=>`<button data-i="${i}" aria-label="${p.en}"><svg viewBox="0 0 100 100" aria-hidden="true">${svg(p.S[0],bound([p.S[0]]))}</svg></button>`).join('')}</p></div>`}).join('');
+ const fig=new Fig($('#atlas'),'atlas',['A pattern is a drawing with holes. What stays the same across its uses is written once; what changes is passed in. Later patterns are built from earlier ones: a wheel uses a ring, a ring uses a move.','模式就是一幅带空格的图。各次使用中不变的部分只写一次，变化的部分当参数传入。后面的模式由前面的搭成：车轮用到圆环，圆环用到平移。'],['Touch a small drawing to open it. Drag the ring to step through real uses; faint lines are the others.','点一张小图来打开它。拖动圆环切换真实用法，浅色线是其余用法。']);
+ $$('#fams button').forEach(b=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')pick(ATLAS[b.dataset.i])};b.onclick=b.onfocus=()=>pick(ATLAS[b.dataset.i])});
+ $$('#sets tr[data-s]').forEach(t=>{t.onpointerenter=()=>$$('#fams button').forEach(b=>b.classList.toggle('off',ATLAS[b.dataset.i].s!=t.dataset.s));t.onpointerleave=()=>$$('#fams button').forEach(b=>b.classList.remove('off'))});pick(CH);
+ const NG=(n,s)=>`(T (repeat (T l (M 1 0 -0.5 (/ 0.5 (tan (/ pi ${n}))))) ${n} (M 1 (/ (* 2 pi) ${n}) 0 0)) (M ${s} 0 0 0))`,D=q=>ev(parse(q),[],null),H=q=>mark(D(q)),put=(S,s,x,y)=>ev(['T','?0',['M',''+s,'0',''+x,''+y]],[S],null),SH=[['circle','c'],['square','r'],['hexagon',NG(6,1)]],sh=u=>SH[Math.min(2,u*3|0)],num=(a,b,u)=>a+Math.round((b-a)*u);
+ const rg=(n,S,R)=>[...Array(n)].flatMap((_,i)=>put(S,.45,R*Math.cos(i*TAU/n),R*Math.sin(i*TAU/n)));
+ /* each entry: name, English, Chinese, frame half-size, draw(u,v) giving [label, shapes] with u and v from 0 to 1 */
+ const F=[
+ ['f0','the opening example, a scaled polygon','开篇例子：缩放的多边形',3.4,(u,v)=>{const s=(1+2*v).toFixed(1),n=num(3,10,u);return[`f0(${s}, ${n})`,H(NG(n,s*1.7*Math.tan(Math.PI/n)))]}],
+ ['ngon','n-gon of side size','边长可变的 n 边形',3.4,(u,v)=>{const s=(.6+1.2*v).toFixed(1),n=num(3,8,u);return[`ngon(${s}, ${n})`,H(NG(n,s))]}],
+ ['con_hex','a hexagon inside a fixed one','固定六边形里套一个',4.4,u=>{const s=(.5+3.2*u).toFixed(1);return[`con_hex(${s})`,[...D(NG(6,4)),...H(NG(6,s))]]}],
+ ['ring','any shape around a ring','任意图形排成一圈',3.6,(u,v)=>{const n=num(2,12,u),q=sh(v);return[`ring(${n}, ${q[0]})`,mark(rg(n,D(q[1]),2.8))]}],
+ ['oneseg_body','a car body, wheels left blank','车身，车轮留空',9.5,u=>{const n=num(3,10,u),W=[...D('(T c (M 2.4 0 0 0))'),...put(rg(n,D('c'),2.8),.55,0,0)];return[`oneseg_body(${n} bolts)`,[...put(D('(r_s 16 4.5)'),1,0,2.6),...put(D('(r_s 12 1)'),1,0,5.4),...mark(put(W,1,-5,-1)),...mark(put(W,1,5,-1))]]}],
+ ['circle_ring','small circles in a ring','一圈小圆',3.6,u=>{const n=num(2,12,u);return[`circle_ring(${n})`,mark(rg(n,D('c'),2.8))]}],
+ ['shelf','a shelf, handle left blank','架子，把手留空',8.5,u=>{const q=sh(u);return[`shelf(${q[0]})`,[...D('(C (r_s 15 11) (C (T (r_s 13.5 4) (M 1 0 0 2.6)) (T (r_s 13.5 4) (M 1 0 0 -2.6))))'),...[2.6,-2.6].flatMap(y=>mark(put(D(q[1]),.8,0,y)))]]}],
+ ['dial','a dial, handle left blank','表盘，把手留空',3.6,u=>{const q=sh(u);return[`dial(${q[0]})`,[...D('(C (T c (M 3 0 0 0)) (T l (M 2.4 0.7853982 0 0)))'),...mark(put(D(q[1]),1.1,0,0))]]}],
+ ['gadget_body','height and top left blank','机身，高度和顶部留空',6.5,(u,v)=>{const g=2+Math.round(v*5),q=sh(u);return[`gadget_body(${g}, ${q[0]})`,[...put(D('(r_s 9.5 3)'),1,0,-4),...mark(put(D(`(r_s 9.5 ${g})`),1,0,-2.5+g/2)),...mark([['l',0,-2.5+g,0,-1.4+g]]),...mark(put(D(q[1]),.6,0,-.8+g))]]}]];
+ const box9=$('#figs');box9.innerHTML=F.map(f=>`<div tabindex="0" role="group" aria-label="${f[0]}, ${f[1]}. Arrow keys fill the blanks."><svg viewBox="0 0 100 100" aria-hidden="true"></svg><em></em><span>${f[1]}</span><span class="cn">${f[2]}</span></div>`).join('');
+ const Q=F.map((f,i)=>({f,el:box9.children[i],u:Math.random(),v:Math.random(),p:Math.random()*9,own:0,key:''})),paint=q=>{const[n,S]=q.f[4](cl(q.u,0,.999),cl(q.v,0,.999)),z=q.f[3],y=JSON.stringify(S.length)+n;if(y==q.key)return;q.key=y;$('svg',q.el).innerHTML=svg(S,[-z,-z,z,z]);$('em',q.el).textContent=n};
+ Q.forEach(q=>{let l=null;q.el.onpointerdown=e=>{l=[e.clientX,e.clientY];q.own=1;q.el.setPointerCapture(e.pointerId)};q.el.onpointermove=e=>{if(!l)return;q.u=cl(q.u+(e.clientX-l[0])/130);q.v=cl(q.v-(e.clientY-l[1])/130);l=[e.clientX,e.clientY];paint(q)};q.el.onpointerup=q.el.onpointercancel=()=>l=null;q.el.ondblclick=()=>{q.own=0;q.p=Math.random()*9};
+  q.el.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];if(k){e.preventDefault();q.own=1;q.u=cl(q.u+k[0]);q.v=cl(q.v+k[1]);paint(q)}};paint(q)});
+ let on9=0,n0=0;const tick=n=>{if(!on9)return;if(n-n0>60){n0=n;Q.forEach(q=>{if(!q.own){q.u=.5+.5*Math.sin(n/2600+q.p);q.v=.5+.5*Math.sin(n/3700+q.p*2);paint(q)}})}requestAnimationFrame(tick)};
+ const io9=new IntersectionObserver(e=>{const w=on9;on9=e[0].isIntersecting&&!still;if(on9&&!w)requestAnimationFrame(tick)});io9.observe(box9)}
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From: ${m[4]}</p></div>`).join('');
+const NAV=[['overview','Overview','总览'],['start','Start here','从这里开始'],...LABS.map(l=>[l.id,l.n,l.nc]),['nine','Nine patterns','九个模式'],['atlas','Eighty patterns','八十个模式'],['detail','Details','细节'],['skills','Robot programs','机器人程序'],['compare','Comparison','对照'],['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题'],['evidence','Evidence and summary','证据与总结']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: many threads narrow into a library, then fan out ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),r=Math.random;let w=0,h=0,vert=false,hot=null,on=1,t=0,g=still?1:0,last=0,raf=0;
+ const by=id=>LABS.find(l=>l.id==id),mk=id=>{const l=by(id);return[id,l.n,l.nc,l.lead]};
+ const COL=[
+  {f:.09,s:.46,n:[['learn','Many programs','许多程序',by('learn').lead]]},
+  {f:.27,s:.17,n:[mk('egraph'),mk('modulo')]},
+  {f:.44,s:.17,n:[mk('au')]},
+  {f:.58,s:.07,n:[mk('cost'),mk('beam')]},
+  {f:.72,s:.012,n:[['essence','Library','函数库',['The narrow place. What passes through here is what was learned.','最窄处。能通过这里的，才是真正学到的。']]]},
+  {f:.9,s:.05,n:[mk('robot'),mk('mdl'),['transfer','Ideas that travel','可迁移的思想',['Six moves that may work outside program synthesis.','六个可能在程序综合之外也有用的思想动作。']],['next','Research questions','研究问题',['Three questions small enough to test.','三个小到可以检验的问题。']]].sort(()=>r()-.5)}];
+ const N=[];COL.forEach((c,k)=>c.n.forEach((q,i)=>{const b=document.createElement('button');b.className='n'+(k==4?' g':'');b.innerHTML=`${q[1]}<span class="cn">${q[2]}</span>`;box.append(b);const o={b,k,i,id:q[0],say:q[3],f:r()*9,x:0,y:0,vx:0,vy:0,ox:0};c.n[i]=o;N.push(o)}));
+ const T=[...Array(110)].map((_,i)=>({via:COL.map(c=>c.n[r()*c.n.length|0]),o:COL.map((c,k)=>k?gauss(r)*c.s*.5:(r()-.5)*c.s*2),end:r()<.55?2+(r()*2|0)+.4+r()*.5:5,f:r()*9,d:r()*.5,q:r()}));
+ const say=n=>{$('#say').innerHTML=n?bi(...n.say):''},focus=n=>{hot=n;N.forEach(q=>q.b.classList.toggle('dim',!!n&&q!=n&&!T.some(a=>a.via[n.k]==n&&a.via[q.k]==q&&a.end>=Math.max(n.k,q.k))));say(n);kick()};
+ const place=()=>{const b=box.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);w=b.width;h=b.height;vert=w<760;cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);
+  N.forEach(n=>{const c=COL[n.k],m=c.n.length,j=m>1?(n.i+.5)/m:.5,z=m==2?mix(.24,.76,n.i):mix(.02,.98,j);if(vert){n.hx=w*(m==4?[.24,.74,.26,.7][n.i]:mix(.5,z,.9));n.hy=h*(c.f*.94+.0)+(m==4?(n.i>1?30:-22):0)}else{n.hx=w*(c.f+(r()-.5)*.02);n.hy=h*(z+(m>1?(r()-.5)*.06:0))}if(!n.x){n.x=still?n.hx:w*r();n.y=still?n.hy:h*r()}else if(still){n.x=n.hx;n.y=n.hy}});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ cv.addEventListener('dblclick',()=>{g=0;N.forEach(n=>{n.vx=gauss(r)*900;n.vy=gauss(r)*500})});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3.4);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{if(!q.drag&&!still){q.vx+=((q.hx+Math.sin(t*.4+q.f)*5-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+Math.cos(t*.5+q.f)*4-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}const a=q.b.offsetWidth/2;q.X=cl(q.x,a,Math.max(a,w-a));q.Y=cl(q.y,14,h-14);q.b.style.left=q.X+'px';q.b.style.top=q.Y+'px'});
+  const S=vert?w:h;T.forEach(a=>{const u=cl(g*1.5-a.d)*a.end;if(u<=0)return;const f=!hot||(a.via[hot.k]==hot&&a.end>=hot.k);
+   const K=k=>{const q=a.via[k],o=(a.o[k]+(still?0:Math.sin(t*.5+a.f+k)*.012*(k==4?.2:1)))*S;return vert?[cl(q.X+o,2,w-2),q.Y]:[q.X,cl(q.Y+o,2,h-2)]},P=K0=>{let k=Math.min(4,K0|0),s=K0-k;const p=K(k),q=K(k+1),m=s*s*(3-2*s);return vert?[mix(p[0],q[0],m),mix(p[1],q[1],s)]:[mix(p[0],q[0],s),mix(p[1],q[1],m)]};
+   x.lineWidth=hot&&f?1:.7;const st=Math.max(2,Math.ceil(u*14));for(let part=0;part<(a.end<5?2:1);part++){x.globalAlpha=(hot?(f?.6:.04):.2)*(part?.45:1);x.beginPath();const i0=part?st-3:0,i1=a.end<5&&!part?st-3:st;for(let i=Math.max(0,i0);i<=i1;i++){const p=P(u*i/st);i==Math.max(0,i0)?x.moveTo(...p):x.lineTo(...p)}x.stroke()}
+   if(a.end<5&&u>=a.end){const p=P(a.end);x.globalAlpha=hot?(f?.6:.05):.35;x.beginPath();x.arc(...p,1.8,0,TAU);x.stroke()}
+   if(!still&&a.q<.45&&g>=1){const p=P((t*.05*(1+a.q)+a.f)%1*a.end);x.globalAlpha=hot?(f?.9:.04):.55;x.beginPath();x.arc(...p,1.5,0,TAU);x.fill()}});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box)}
+}
+</script>
+</body>
+</html>
