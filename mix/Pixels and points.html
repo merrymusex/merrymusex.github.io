@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixels and points</title>
+<meta name="claude:search" content="An interactive knowledge page on RGB images versus point clouds in robot learning. Eight full-screen drawings can be dragged to see scale ambiguity, depth error, occlusion, learning burden, cue fusion and borrowed geometry, followed by essence, reusable ideas, a testable research question and sources. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:260px}
+nav:hover,nav:focus-within,nav.on{width:300px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Pixels and points</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:900px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:17px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>A camera records how the world looks. A point cloud records where its surfaces are. What a robot is given decides what it still has to learn. Touch a name, pull it, click to enter.</p>
+    <p class="cn">相机记录世界看起来什么样，点云记录表面在哪里。给机器人什么，就决定了它还要自己学什么。移到名字上看，拖动可拉扯，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <div id="say" aria-live="polite"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:680px;transition:opacity .4s}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:14px;padding-bottom:20px}
+.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}
+ .n{font-size:15px}#overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+.wide{max-width:980px}
+.srcs{columns:2;column-gap:56px}.srcs p{break-inside:avoid;margin-bottom:8px}
+
+.trial>span .cn{display:none}.zh .trial>span .cn{display:block;margin:0}.trial{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 16px;max-width:760px;align-items:center}
+.trial div{display:grid;gap:5px}.trial i{display:flex;align-items:center;gap:10px;font-style:normal;font-size:14px;color:var(--mid);white-space:nowrap}.trial i::before{content:"";height:1px;width:calc(var(--v)*70%);background:#999}.trial i.p{color:#111}.trial i.p::before{height:3px;background:#111}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.srcs{columns:1}.trial{grid-template-columns:76px minmax(0,1fr)}}
+</style>
+<section class="deep" id="evidence">
+  <div class="wide"><h2>What experiments say<span class="cn">实验怎么说</span></h2>
+  <p>Success rates on a real robot, from the Point Cloud Matters benchmark. Raw depth stacked onto the picture did not reliably help. The same depth, rewritten as points, did.</p><p class="cn">Point Cloud Matters 基准的真机成功率。把深度图直接叠在图片上，效果并不稳定；同样的深度改写成点云，就有用了。</p></div>
+  <div class="trial" id="trial"></div>
+  <div class="three">
+    <div><h3>For points<span class="cn">支持点云</span></h3><p>Over 125 simulated tasks, point clouds often did better than RGB and RGB-D and held up better when viewpoint or lighting changed. Coordinates mattered more than colour; using both was best. <a href="https://arxiv.org/abs/2402.02500" target="_blank" rel="noopener">Paper</a></p><p class="cn">125 个仿真任务中，点云常优于 RGB 和 RGB-D，视角与光照变化时也更稳。坐标比颜色重要，两者并用最好。</p></div>
+    <div><h3>For fewer demonstrations<span class="cn">支持省数据</span></h3><p>DP3 feeds sparse points to a diffusion policy. Ten demonstrations were enough for most of its 72 simulated tasks. <a href="https://arxiv.org/abs/2403.03954" target="_blank" rel="noopener">Paper</a></p><p class="cn">DP3 把稀疏点云喂给扩散策略。72 个仿真任务里，大多数只需 10 条示范。</p></div>
+    <div><h3>For pixels at scale<span class="cn">支持大规模像素</span></h3><p>EgoScale pretrained on 20,854 hours of human video. Its action-prediction loss fell steadily with the logarithm of the hours. No comparable store of point clouds is cited in these sources. <a href="https://arxiv.org/abs/2602.16710" target="_blank" rel="noopener">Paper</a></p><p class="cn">EgoScale 用 20,854 小时人类视频预训练，动作预测损失随时长的对数稳定下降。这里查到的资料中，没有同等规模的点云数据。</p></div>
+  </div>
+  <p class="when wide">The first two study imitation policies on set tasks. They do not show that a large vision-language-action model would gain the same from points.<span class="cn">前两项研究的是特定任务上的模仿学习，不能直接推出大型 VLA 换成点云也会同样受益。</span></p>
+</section>
+
+<section class="deep" id="essence">
+  <div class="wide"><h2>The essence: who does the work?<span class="cn">本质：这份工作由谁来做？</span></h2>
+  <p>Distance has to come from somewhere. A sensor can measure it, a second view can triangulate it, or a model can guess it from what it has seen before. Pixels against points is really a choice of who pays, and in what currency: hardware, calibration or data.</p><p class="cn">距离总得有个来处：由传感器测出来，由第二个视角算出来，或由模型凭见过的东西猜出来。像素与点云之争，其实是在选谁来付账、用什么付：硬件、标定，还是数据。</p></div>
+  <div class="three">
+    <div><h3>Pixels, and more data<span class="cn">像素，靠数据</span></h3><p>Nothing is built in, so nothing is ruled out. The model can use video from anywhere, but it must rediscover geometry.</p><p class="cn">什么都不预设，也就什么都不排除。任何视频都能用，但几何规律要自己重新发现。</p><p class="when">Use when the task turns on colour, text or many kinds of object.<span class="cn">适合：任务取决于颜色、文字或物体种类繁多</span></p></div>
+    <div><h3>Points, and a prior<span class="cn">点云，靠先验</span></h3><p>Space is given, so fewer examples are needed. The price is a depth sensor, calibration, and trouble with glass and shine.</p><p class="cn">空间直接给定，需要的例子更少。代价是深度传感器、标定，以及遇到玻璃和反光就出错。</p><p class="when">Use when demonstrations are few and shape or position decides.<span class="cn">适合：示范少，且成败取决于形状或位置</span></p></div>
+    <div><h3>Pixels in, geometry inside<span class="cn">输入像素，内含几何</span></h3><p>A network trained elsewhere to recover 3D supplies its features. The robot keeps its ordinary cameras and inherits a sense of space, along with that network’s mistakes.</p><p class="cn">借用一个在别处学会恢复三维的网络，取它的特征。机器人仍用普通相机，却继承了空间感，也继承了那个网络的错误。</p><p class="when">Use when you want scale and cannot rely on depth hardware.<span class="cn">适合：想要规模，又不能依赖深度硬件</span></p></div>
+  </div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, then the situation where it works outside robotics.</p><p class="cn">先说思想动作，再说它在机器人之外何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div class="wide"><h2>A question small enough to test<span class="cn">一个小到能检验的问题</span></h2><p class="lead">With the robot demonstrations held fixed, how much of the benefit of real point clouds can geometry learned from human video replace?</p><p class="cn">在机器人示范数量固定时，从人类视频学到的几何，能替代真实点云多少好处？</p>
+  <p style="margin-top:10px">The broad direction is already busy. <a href="https://arxiv.org/abs/2603.08485" target="_blank" rel="noopener">3PoinTr</a> pretrains on casual human video by predicting 3D point tracks, then needs only 20 robot demonstrations. <a href="https://arxiv.org/abs/2610.29716" target="_blank" rel="noopener">SpatialDex</a> turns RGB-only human video into scene geometry and hand motion. <a href="https://arxiv.org/abs/2609.17099" target="_blank" rel="noopener">GeoLAM</a> uses geometry to guide latent actions. “Do it” is no longer new. A careful measure of what replaces what may still be; a full literature search has to confirm that.</p><p class="cn">大方向已经很热闹。3PoinTr 通过预测三维点轨迹，用随手拍的人类视频预训练，之后只需 20 条机器人示范；SpatialDex 把纯 RGB 人类视频转成场景几何与手部运动；GeoLAM 用几何约束潜在动作。“做出来”已不新鲜，“仔细测清楚谁能替代谁”也许还有空间，需要完整文献检索来确认。</p></div>
+  <div class="three">
+    <div><h3>Compare<span class="cn">比较</span></h3><p>Three inputs, one policy: RGB; RGB with frozen geometry features; real point clouds. Use 5, 10, 20 and 50 demonstrations.</p><p class="cn">同一策略，三种输入：RGB、RGB 加冻结的几何特征、真实点云。示范数取 5、10、20、50。</p></div>
+    <div><h3>Change one thing<span class="cn">一次只改一件事</span></h3><p>Shift the camera, resize the object, dim the light, replace a solid cup with glass. Each one attacks a different assumption.</p><p class="cn">移动相机、改变物体大小、调暗灯光、把实心杯换成玻璃杯。每一项打击一个不同的假设。</p></div>
+    <div><h3>Measure<span class="cn">度量</span></h3><p>Report the share of the gap closed: (geometry − RGB) ÷ (points − RGB). If it drops on odd-sized objects, the features carry a guess, not a measurement.</p><p class="cn">报告差距被补上的比例：（几何特征 − RGB）÷（点云 − RGB）。若遇到尺寸反常的物体就下降，说明特征里装的是猜测，不是测量。</p></div>
+  </div>
+</section>
+
+<section class="deep" id="plain">
+  <div class="wide"><h2>In plain words<span class="cn">大白话总结</span></h2>
+  <p>A photo tells you it is a red cup. Points tell you the cup is forty centimetres away. From one photo you can only guess the distance, because a small near cup and a large far cup look the same. Points hand you the distance, but the ruler shakes, cannot see behind things, and often misses glass.</p><p class="cn">照片告诉你“这是红杯子”，点云告诉你“杯子在 40 厘米外”。只看一张照片，距离只能猜，因为近处的小杯和远处的大杯看起来一样。点云直接给出距离，但这把尺子会抖，看不到背面，还常常看不见玻璃。</p>
+  <p style="margin-top:10px">Few examples and a job about position: start with points. Endless video and a job about meaning: start with pixels. Need both: use both, or borrow geometry from a network that has already learned it.</p><p class="cn">例子少、任务看位置，先用点云；视频多、任务看语义，先用像素。两样都要，就一起用，或者从已经学会几何的网络那里借。</p></div>
+  <div class="wide"><h2>Limits of this page<span class="cn">本页的局限</span></h2><p>Checked 27 December 2026. The page grew from a shared ChatGPT answer, with its claims checked, corrected and extended. Every drawing is a small model computed live to show one law; none is a robot experiment, and its numbers are not benchmark results. Several papers were read as abstracts or excerpts, not in full. Essence, reuse and open questions are this page’s reading.</p><p class="cn">核查于 2026 年 12 月 27 日。本页由一段 ChatGPT 分享内容发展而来，做了核对、修正和扩充。每张图都是实时计算的小模型，只为说明一条规律，不是机器人实验，图中数字也不是基准结果。部分论文只读了摘要或节选。本质、可复用与开放问题是本页的解读。</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['Idea','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'record',lean:.5,n:'Two records of one cup',c:'同一只杯子的两种记录',
+lead:['Light changes the picture. It does not move the cup.','光会改变画面，却不会移动杯子。'],
+eq:'<span data-p="px">I(u,v) = (R, G, B)</span> &nbsp;&nbsp; <span data-p="pt">P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>, z<sub>i</sub>)</span>',
+hint:['Drag the small sun around the cup. Drag anywhere else to turn it.','拖动小太阳改变光照，拖动其他地方旋转杯子。'],
+law:['Move the light and the pixels change while the points stay put. Turn the cup and almost every pixel changes, yet the distance between any two points does not. The points here cover the whole cup; a real camera would give only the side it can see.','移动光源，像素变了，点不动。转动杯子，几乎所有像素都变了，但任意两点间的距离不变。这里的点覆盖整只杯子，真实相机只能得到看得见的那一面。'],
+f:[['RGB stores a colour for each direction of view. A point cloud stores positions of surface samples. One is a record of appearance, the other of geometry.','RGB 为每个视线方向存一个颜色，点云存表面采样点的位置。一个记录外观，一个记录几何。'],
+['A shadow crossing a table can look like a new object to a pixel model. To the points, nothing happened.','桌上掠过一道影子，像素模型可能当成新物体；对点云来说，什么都没发生。'],
+['A pixel mixes surface, light and viewpoint into three numbers. A depth sensor measures range along each ray, and camera calibration turns range into coordinates.','一个像素把表面、光照、视角混成三个数。深度传感器沿每条视线测距，再由相机标定换算成坐标。'],
+['A representation is a decision about which changes should matter.','表征就是决定：哪些变化算数，哪些不算。'],
+['Colour jitter in training teaches a network, by many examples, an indifference to light that points have from the start.','训练时做颜色扰动，是用大量例子教网络忽略光照；而点云天生就忽略它。'],
+['List what should not change the answer, then pick an input in which it does not.','先列出哪些变化不该影响答案，再选一种不受其影响的输入。'],
+['Can a model choose, task by task, which changes to ignore?','模型能否按任务自行决定该忽略哪些变化？']],
+src:[['Point Cloud Matters','https://arxiv.org/abs/2402.02500']]},
+{id:'scale',lean:.12,n:'Scale ambiguity',c:'尺度歧义',
+lead:['One eye sees an angle. It takes two to see a distance.','一只眼看到角度，两只眼才看到距离。'],
+eq:'<span data-p="s">s = f S / Z</span> &nbsp;&nbsp; <span data-p="d">d = f B / Z</span>',
+hint:['Drag either cup nearer or farther. Then drag the open eye away from the filled one.','前后拖动任一只杯子，再把空心的眼睛从实心的眼睛旁拉开。'],
+law:['The far cup is resized so that eye 1 always sees both as equal: size over distance is all one view gives. Pull eye 2 away and its two images separate, the near cup shifting more. The gap between the eyes, B, turns shift into real distance.','远处的杯子会自动变大小，让眼睛 1 看到的两只始终一样大：单个视角只给出“大小除以距离”。拉开眼睛 2，两个像就分开了，近的偏移更多。两眼间距 B 把偏移变成真实距离。'],
+f:[['A single image cannot separate a small near object from a large far one. Image size s depends only on the ratio of real size S to distance Z.','单张图无法区分“近处小物体”和“远处大物体”。像的大小 s 只取决于真实尺寸 S 与距离 Z 之比。'],
+['A gripper told only “the cup is 60 pixels wide” could close at 30 cm or at 60 cm. One of them is air.','只告诉夹爪“杯子宽 60 像素”，它可能在 30 厘米处合拢，也可能在 60 厘米处，其中一个是空气。'],
+['Two calibrated views give disparity d. With focal length f and baseline B known, Z follows. Motion of one camera works too, if the motion is measured.','两个已标定视角给出视差 d；已知焦距 f 和基线 B，就能算出 Z。单相机移动也行，前提是知道移动了多少。'],
+['Missing information cannot be computed back. It must come from another measurement or from an assumption.','丢失的信息算不回来，只能靠另一次测量，或一个假设。'],
+['Many policies use several cameras, so “RGB has no depth” is too strong. The ambiguity belongs to one view, not to colour.','很多策略用多个相机，所以“RGB 没有深度”说得太绝对。歧义属于单一视角，不属于颜色。'],
+['When two causes explain the data equally well, add a second viewpoint before adding a bigger model.','当两种原因都能解释数据时，先加一个视角，再考虑加大模型。'],
+['Can a robot choose the smallest movement that removes the ambiguity it currently has?','机器人能否选出最小的一次移动，刚好消除眼前的歧义？']],
+src:[['Evo-0, on RGB-only limits','https://arxiv.org/abs/2507.00416']]},
+{id:'price',lean:.82,n:'The price of depth',c:'深度的代价',
+lead:['A ruler that shakes more, the farther it reaches.','一把尺子，伸得越远，抖得越厉害。'],
+eq:'<span data-p="err">δZ</span> ≈ <span data-p="z">Z²</span> · δd / (f B) &nbsp; must stay below &nbsp; <span data-p="tol">tolerance</span>',
+hint:['Drag the plate away from the camera. Drag the dashed line to set how precise the job must be.','把平板拖离相机，再拖虚线设定任务需要多精确。'],
+law:['Double the distance and the error grows four times. Where the curve crosses the dashed line, measured depth stops being good enough for the job. “Points are better for precise insertion” holds only on the near side of that crossing.','距离加倍，误差变成四倍。曲线与虚线相交处，测得的深度就不够用了。“点云更适合精密插孔”只在交点的近侧成立。'],
+f:[['Points are measurements, and measurements have error. For stereo depth cameras it grows with the square of distance.','点云是测量结果，测量就有误差。双目深度相机的误差随距离平方增长。'],
+['In one test, a RealSense D435 was off by 1.87% on average at 2 m, close to 4 cm. Many assembly fits allow far less than a millimetre.','一项测试中，RealSense D435 在 2 米处平均偏差 1.87%，接近 4 厘米。许多装配间隙远小于 1 毫米。'],
+['Depth comes from matching two images. A fixed matching error of a fraction of a pixel spans more and more depth as the rays grow parallel.','深度来自两张图的匹配。固定的亚像素误差，在视线越来越平行时，对应的深度范围越来越大。'],
+['Explicit does not mean exact. A number you are given still has a spread.','显式不等于精确。给你的数字，同样有分布。'],
+['A policy fed raw coordinates tends to trust them equally. Passing an uncertainty with each point is a natural extension.','直接输入坐标，策略容易对它们一视同仁。给每个点附带不确定度，是自然的扩展。'],
+['Before adding a sensor, compare its error at working distance with the tolerance of the task.','加传感器之前，先拿它在工作距离上的误差与任务容差比一比。'],
+['For tight insertion, when should control pass from depth to a wrist camera, and then to touch?','精密插入时，控制权该在何时从深度交给腕部相机，再交给触觉？']],
+src:[['Four depth cameras compared','https://arxiv.org/abs/2501.07421'],['Why error grows','https://arxiv.org/abs/1912.02908']]},
+{id:'blind',lean:.93,n:'What the sensor misses',c:'传感器看不到的',
+lead:['You can turn what you saw. You cannot turn what you never saw.','看到的可以旋转，没看到的转不出来。'],
+eq:'<span data-p="seen">P′ = R P + t</span> &nbsp; moves points; it adds none',
+hint:['Drag the camera around the room. Drag the ball, the box or the dashed glass.','拖着相机在房间里走，也可以拖动球、箱子或虚线的玻璃杯。'],
+law:['Dots appear only where a ray lands. Behind each solid there is a shadow with no data. Rays pass through the glass and record the wall behind it, so the cup is missing. Moving the camera reveals new faces; no rotation of the old points could.','只有光线落到的地方才有点。实心物体背后是一片没有数据的影子。光线穿过玻璃，记录的是后面的墙，杯子就消失了。移动相机能露出新的面，而旋转旧的点做不到。'],
+f:[['One depth view is a partial shell, not a model of the scene. Some surfaces are hidden, and some materials do not answer.','一个深度视角得到的只是残缺的外壳，不是场景模型。有的面被挡住，有的材质不回应。'],
+['A glass bottle can be plain in the photo and absent from the depth image. ClearGrasp was built to repair exactly that, using the RGB.','玻璃瓶在照片里清清楚楚，在深度图里却可能消失。ClearGrasp 正是用 RGB 来修补这种缺失。'],
+['Transparent and shiny surfaces bend or reflect the sensor’s light. A calibrated transform lines up coordinates between cameras but cannot fill hidden faces.','透明与反光表面会折射或反射传感器的光。标定变换能对齐不同相机的坐标，但补不出被遮住的面。'],
+['Absence of points is not evidence of empty space.','没有点，不等于那里是空的。'],
+['Shape completion guesses the hidden side from learned shapes. That is a prior again, now working inside 3D.','形状补全根据学过的形状猜背面。这又是先验，只不过用在了三维里。'],
+['Keep “unknown” separate from “empty” in any map, table or log.','在任何地图、表格或日志中，把“未知”和“没有”分开。'],
+['Can a policy use the disagreement between picture and depth as a glass detector?','策略能否把“画面与深度不一致”当作玻璃探测器？']],
+src:[['ClearGrasp','https://arxiv.org/abs/1910.02550'],['Google Research note','https://research.google/blog/learning-to-see-transparent-objects/']]},
+{id:'burden',lean:.5,n:'Learning burden',c:'学习负担',
+lead:['Structure is data you did not have to collect.','结构，就是不必去采集的数据。'],
+eq:'error(n) ≈ <span data-p="learn">what n examples have not taught</span> + <span data-p="floor">what the input cannot tell</span>',
+hint:['Drag the right end of either line up or down. Slide the upright line through the number of demonstrations.','上下拖动任一条线的右端，再左右移动竖线改变示范数量。'],
+law:['The same learner is trained live on both inputs. With few examples, points win because the answer is almost written in them. More examples help pixels, until varied cup sizes leave a floor that data cannot remove. Make the sensor noisy and the floor belongs to the points instead.','同一个学习器在两种输入上实时训练。例子少时点云占优，因为答案几乎写在输入里。例子多了，像素会追上来，直到杯子大小不一留下数据消不掉的地板。把传感器调得很吵，地板就轮到点云了。'],
+f:[['The input decides which part of the problem is already solved. That built-in help is an inductive bias.','输入决定了问题的哪一部分已经解好。这份内置的帮助，就是归纳偏置。'],
+['Reaching for a cup: from points, the target is nearly a copy of the input. From one picture, the model must first learn how size relates to distance.','伸手拿杯子：用点云，目标几乎就是照抄输入；用一张图，模型得先学会大小与距离的关系。'],
+['This toy uses kernel regression to predict where a cup is. “Pixels” means position and size in one image; “points” means noisy coordinates.','这个小模型用核回归预测杯子位置。“像素”指单张图中的位置与大小，“点云”指带噪声的坐标。'],
+['Two kinds of error look alike on a chart. One falls with data. The other needs a different input.','两种误差在图上很像：一种随数据下降，另一种只有换输入才能解决。'],
+['Convolution builds in shift, attention builds in very little. Pixels against points is the same trade, made at the sensor.','卷积内置了平移规律，注意力几乎什么都不内置。像素对点云，是同一种取舍，只是发生在传感器这一层。'],
+['Plot error against data before buying more data. A flat tail means change the input.','买更多数据之前，先画误差随数据量的曲线。尾巴平了，就该换输入。'],
+['At how many demonstrations do the lines cross on a real task, and does pretraining move that point?','真实任务中，两条线在多少条示范处相交？预训练会把交点移到哪里？']],
+src:[['DP3','https://arxiv.org/abs/2403.03954'],['EgoScale','https://arxiv.org/abs/2602.16710']]},
+{id:'cues',lean:.36,n:'Meaning and shape',c:'语义与形状',
+lead:['Two weak witnesses can make one strong case.','两个不太可靠的证人，合起来就很有说服力。'],
+eq:'d² = <span data-p="col">d<sub>colour</sub>²</span> + <span data-p="shp">d<sub>shape</sub>²</span>',
+hint:['Drag either group. Try making them differ in colour only.','拖动任一组。试试让两组只在颜色上不同。'],
+law:['Line the groups up so they differ only in colour, and shape is no better than a coin toss. Separate them along both axes and the evidence adds like the sides of a right triangle, so both together never do worse than the better one. That holds here because the cues are independent.','让两组只在颜色上不同，形状就跟抛硬币一样。两个方向都拉开，证据像直角三角形的两边那样相加，合起来不会比较好的那个差。这里成立，是因为两条线索相互独立。'],
+f:[['Some choices turn on appearance, others on shape. Combining the two helps when each carries something the other lacks.','有的选择取决于外观，有的取决于形状。当两者各有对方没有的信息时，合起来才有用。'],
+['Red cup or blue cup: colour decides. Mug or bowl in the dark: shape decides. Reading a label needs pixels.','红杯还是蓝杯，看颜色；昏暗中的杯子还是碗，看形状；读瓶身标签，离不开像素。'],
+['Each group spreads around its centre. The farther apart the centres, measured in spreads, the fewer mistakes. Independent distances add as squares.','每组围绕中心散开。以散布宽度为单位，中心越远错误越少，独立线索的距离按平方相加。'],
+['Fusion is worth its cost only for the information that does not overlap.','融合的价值，只在不重叠的那部分信息。'],
+['Points with colour do this at the input. Other systems keep two encoders and join their features later.','带颜色的点云在输入层就做了融合；另一些系统用两个编码器，之后再合并特征。'],
+['Before fusing two signals, ask when they fail. Fuse those that fail at different times.','融合两个信号前，先问它们何时失灵。要融合的，是不在同一时刻失灵的。'],
+['When one sense breaks at run time, can the policy lower its weight without being told?','当某个感官在运行中失灵，策略能否不经提醒就降低它的权重？']],
+src:[['Coordinates and colour compared','https://neurips.cc/media/neurips-2024/Slides/97424.pdf']]},
+{id:'form',lean:.68,n:'Same depth, another form',c:'同样的深度，换个形式',
+lead:['Neighbours in the picture may be strangers in space.','画面里的邻居，在空间中可能素不相识。'],
+eq:'<span data-p="pix">mean over pixels near u</span> &nbsp;≠&nbsp; <span data-p="spa">mean over points near P</span>',
+hint:['Slide the window across the edge of the cup. Pull the cup nearer or farther.','让窗口滑过杯子边缘，再把杯子拉近或推远。'],
+law:['Inside a surface the two averages agree. At an edge, the pixel window mixes cup and wall and reports a depth where nothing exists. The spatial neighbourhood stays on one surface. The information is the same; what counts as near is not.','在同一表面内，两种平均一致。到了边缘，像素窗口把杯子和墙混在一起，报出一个空无一物的深度；空间邻域则留在同一表面上。信息相同，“谁算邻近”不同。'],
+f:[['A depth image and a point cloud can hold the same numbers. They differ in which numbers a network treats as neighbours.','深度图和点云可以装着同样的数字，区别在于网络把哪些数字当邻居。'],
+['In Point Cloud Matters, adding a depth channel generally hurt, while points made from depth helped.','在 Point Cloud Matters 中，加入深度通道总体上拖了后腿，由深度生成的点云却有帮助。'],
+['A convolution slides over the pixel grid. A point encoder can group by distance in space, or sample points and pool them.','卷积在像素网格上滑动。点云编码器可以按空间距离分组，或采样后再汇总。'],
+['Form is not packaging. It decides which operations are easy.','形式不是包装，它决定哪些运算变得容易。'],
+['Tokenising text is the same decision: identical content, different units, different things that are easy to learn.','给文本分词是同一种决定：内容相同，单位不同，容易学会的东西也不同。'],
+['If good information does not help, change its form before you discard it.','好信息没起作用时，先换形式，别急着丢掉。'],
+['The edge effect is one plausible reason for the benchmark result, not a proven one. A test that isolates it would be useful.','边缘效应只是对基准结果的一种合理解释，尚未证实。设计一个能单独检验它的实验会很有用。']],
+src:[['Benchmark summary','https://neurips.cc/media/neurips-2024/Slides/97424.pdf'],['Paper','https://arxiv.org/abs/2402.02500']]},
+{id:'borrow',lean:.22,n:'Borrowed geometry',c:'借来的几何',
+lead:['Experience is a second eye that is sometimes wrong.','经验是第二只眼，只是有时会看错。'],
+eq:'p(place | views) ∝ <span data-p="v1">view 1</span> · <span data-p="v2">view 2</span> · <span data-p="pr">what cups are usually like</span>',
+hint:['Drag the rim to make the cup unusually large. Then pull the open camera aside.','拖杯沿把杯子变得异常大，再把空心相机拉到一旁。'],
+law:['With both cameras side by side, distance rests on the memory of a usual cup. Make the cup larger than usual and the estimate comes too close. Pull the second camera aside and measurement overrules memory. Pixel-only policies with learned geometry live between these two cases.','两台相机靠在一起时，距离全凭“杯子通常多大”的记忆。杯子比平常大，估计就偏近。把第二台相机拉开，测量便压过记忆。带有几何先验的纯像素策略，就处在这两种情形之间。'],
+f:[['RGB or points is not the whole menu. A network trained to recover 3D from images can lend its features to a policy that sees only pixels.','选择不只有 RGB 和点云。一个学过从图像恢复三维的网络，可以把特征借给只看像素的策略。'],
+['Evo-0 adds features from the geometry model VGGT to an RGB-only policy. OmniVGGT reports a similar gain: its RGB version edged past an RGB-D baseline on one benchmark.','Evo-0 把几何模型 VGGT 的特征加进纯 RGB 策略。OmniVGGT 也有类似结果：在一项基准上，其 RGB 版本略胜 RGB-D 基线。'],
+['Several views pin down shape; training on paired 2D and 3D data fills in the rest. The policy receives features, not coordinates.','多个视角确定形状，2D 与 3D 配对数据的训练补足其余。策略拿到的是特征，不是坐标。'],
+['The prior has moved from the sensor into the weights.','先验从传感器搬进了权重里。'],
+['This is transfer learning with geometry as the subject, just as language models lend meaning to robot policies.','这是以几何为内容的迁移学习，正如语言模型把语义借给机器人策略。'],
+['When a sensor is costly, look for a model that has already learned from it, and test it on unusual cases.','当传感器太贵时，找一个已经从它那里学过的模型，并专门用反常案例检验。'],
+['Can the policy tell a measured distance from a remembered one, and slow down for the second?','策略能否分清“量出来的”和“记起来的”距离，并在后一种情况下放慢？']],
+src:[['Evo-0','https://arxiv.org/abs/2507.00416'],['OmniVGGT','https://arxiv.org/abs/2511.10560']]}
+];
+const MOVES=[
+['Choose what may vary','选择允许什么变化','When a model keeps failing on changes that should not matter: lighting, accent, layout.','适用：模型总在不该在意的变化上出错，如光照、口音、版式。','Two records'],
+['Add a view before adding a model','先加视角，再加模型','When two explanations fit equally well: medical signals, fault finding, user research.','适用：两种解释同样说得通，如医学信号、故障排查、用户研究。','Scale ambiguity'],
+['Find the floor','找到地板','When more data has stopped helping. Decide whether the learner or the input is at fault.','适用：加数据已经没用时，判断问题出在学习器还是输入。','Learning burden'],
+['Keep unknown apart from empty','把未知与没有分开','When missing records may be read as zero: databases, maps, audits.','适用：缺失可能被当成零的场合，如数据库、地图、审计。','What the sensor misses'],
+['Change the form, not the content','换形式，不换内容','When useful information is present and still ignored: tables given to language models, graphs given as text.','适用：信息明明在却没被用上，如把表格交给语言模型、把图结构写成文字。','Another form'],
+['Borrow the prior, then attack it','借来先验，再攻击它','When you reuse a pretrained model. Test it where its habits are wrong.','适用：复用预训练模型时，专挑它的习惯会出错的地方测试。','Borrowed geometry']];
+
+/* ---------- a cup, sampled ---------- */
+const cup=(N,r)=>[...Array(N)].map(()=>{const k=r();if(k<.72){const a=r()*TAU,y=r()*1.2-.6,R=.5+y*.08;return[Math.cos(a)*R,y,Math.sin(a)*R,Math.cos(a),0,Math.sin(a)]}
+ if(k<.82){const a=r()*TAU,q=Math.sqrt(r())*.45;return[Math.cos(a)*q,-.6,Math.sin(a)*q,0,-1,0]}
+ const a=-Math.PI*.55+r()*Math.PI*1.1,b=r()*TAU,t=.07,C=.34+Math.cos(b)*t;return[.48+Math.cos(a)*C,Math.sin(a)*C,Math.sin(b)*t,Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b)]});
+const turn=(p,a,b)=>{const c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b),f=(x,y,z)=>{const X=x*c+z*s,Z=z*c-x*s;return[X,y*C-Z*S,y*S+Z*C]};return[...f(p[0],p[1],p[2]),...f(p[3],p[4],p[5])]};
+const raster=(P,a,b,L,G)=>{const z=new Float32Array(G*G).fill(-9),v=new Float32Array(G*G).fill(1);for(const p of P){const q=turn(p,a,b),i=((q[0]/2.2+.5)*G)|0,j=((.5-q[1]/2.2)*G)|0;if(i<0||j<0||i>=G||j>=G)continue;const k=j*G+i;if(q[2]>z[k]){z[k]=q[2];const n=q[5]<0?-1:1;v[k]=.08+.8*Math.max(0,n*(q[3]*L[0]+q[4]*L[1]+q[5]*L[2]))}}return v};
+const Phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+
+/* ---------- figures ---------- */
+const PLAY={
+record(w,h,r){const D=cup(9000,r),S=D.slice(0,w<500?500:900),G=w<500?26:34,sz=Math.min(w*.235,h*.37),cx=[w*.25,w*.75],cy=h*.45;let a=-.45+r()*.75,b=.35,la=r()*TAU,own=0,t0=0;const a0=a,l0=la;
+ const L=q=>[Math.cos(q)*.75,Math.sin(q)*.75,.66],base=raster(D,a0,b,L(l0),G),pairs=[...Array(40)].map(()=>[S[r()*S.length|0],S[r()*S.length|0]]),len=(A,p,q)=>{const x=turn(p,A,b),y=turn(q,A,b);return hy(x[0]-y[0],x[1]-y[1],x[2]-y[2])},D0=pairs.map(p=>len(a0,...p));
+ const sun=()=>[cx[0]+Math.cos(la)*sz*1.12,cy-Math.sin(la)*sz*1.12];
+ return{draw(c,t){const A=a+(own?0:.35*Math.sin(t*.3)),v=raster(D,A,b,L(la),G),s=sz*2.2/G;let ch=0,un=0;
+  c.p('px');for(let j=0;j<G;j++)for(let i=0;i<G;i++){const k=j*G+i;if(v[k]<1||base[k]<1){un++;if(Math.abs(v[k]-base[k])>.06)ch++}if(v[k]<1)c.R(cx[0]+(i+.5-G/2)*s,cy+(j+.5-G/2)*s,s/2-.35,1-v[k],1)}
+  const u=sun();c.C(...u,7,1,3);c.C(...u,2.5,1,1);for(let i=0;i<8;i++){const q=i/8*TAU+t*.1;c.L(u[0]+Math.cos(q)*11,u[1]+Math.sin(q)*11,u[0]+Math.cos(q)*15,u[1]+Math.sin(q)*15,.7)}
+  c.p('pt');for(const p of S){const q=turn(p,A,b);c.C(cx[1]+q[0]*sz,cy-q[1]*sz,.9+.5*(q[2]+.8),.25+.65*cl((q[2]+.8)/1.6),1)}
+  const e=pairs.reduce((m,p,i)=>Math.max(m,Math.abs(len(A,...p)-D0[i])),0);
+  c.p('px');c.T('pixels changed: '+Math.round(ch/un*100)+'%',cx[0],h*.95,.95,'center');c.p('pt');c.T(w<500?'distances: '+Math.round(e*100)+'%':'distances between points changed: '+Math.round(e*100)+'%',cx[1],h*.95,.95,'center')},
+ hs:()=>{const u=sun();return[{x:u[0],y:u[1],id:'L',p:'px'}]},drag(id,x,y,dx,dy){if(id=='L')la=Math.atan2(cy-y,x-cx[0]);else{own=1;a+=dx*.01}},free:1,part:x=>x<w/2?'px':'pt'}},
+scale(w,h,r){const cy=h*.36,x0=w*.07,f=w*.13;let ZA=w*(.27+.06*r()),ZB=w*(.62+.08*r()),SA=h*(.13+.04*r()),B=0,tB=h*.07,auto=1;
+ const box=(c,z,S,al,l)=>{const x=x0+z,q=S*.42;c.P([[x-q,cy-S/2],[x-q*.8,cy+S/2],[x+q*.8,cy+S/2],[x+q,cy-S/2],[x-q,cy-S/2]],al,l);c.P([...Array(15)].map((_,i)=>{const a=-1.4+2.8*i/14;return[x+q*.9+Math.cos(a)*S*.2,cy+Math.sin(a)*S*.24]}),al,l)};
+ const eye=(c,x,y,on)=>{c.P([...Array(21)].map((_,i)=>[x-11+22*i/20,y-7*Math.sin(Math.PI*i/20)]),.9);c.P([...Array(21)].map((_,i)=>[x-11+22*i/20,y+7*Math.sin(Math.PI*i/20)]),.9);c.C(x,y,4,1,on?1:0)};
+ return{draw(c,t){if(auto)B+=(tB+h*.03*Math.sin(t*.6)-B)*.05;B=Math.max(0,B);SA=Math.min(SA,(w*.98-x0-ZB)/.6*ZA/ZB);const SB=SA*ZB/ZA,s=f*SA/ZA;
+  c.p('s');for(const k of[-1,1])c.L(x0,cy,x0+ZB,cy+k*SB/2,.4,.8);c.L(x0+f,cy-s/2,x0+f,cy+s/2,1,2.2);
+  box(c,ZA,SA,1,1.5);box(c,ZB,SB,.55,1.2);c.T('small, near',x0+ZA,Math.max(16,cy-SA/2-12),.8,'center');c.T('large, far',x0+ZB,Math.max(16,cy-SB/2-12),.8,'center');
+  c.p('d');for(const z of[ZA,ZB])c.L(x0,cy+B,x0+z,cy,.35,.8,[3,4]);c.L(x0,cy,x0,cy+B,.7);eye(c,x0,cy+B,0);c.p('s');eye(c,x0,cy,1);
+  const y=h*.84,g=1.9,R=cl(s*.42*g,6,h*.09),k=g*B/h*w*.22,c1=w*.24,c2=w*.7,dA=k*w*.27/ZA,dB=k*w*.27/ZB;
+  c.p('s');c.C(c1,y,R,1,0);c.C(c1,y,R+3,.4,0);c.T('eye 1 sees one size',c1,h*.985,.85,'center');
+  c.p('d');const sp=Math.min(w*.2,1e3);c.C(c2-cl(dA,0,sp),y,R,1,0);c.C(c2-cl(dB,0,sp),y,R,.45,0);c.L(c2,y-R-8,c2,y+R+8,.2,.8,[2,4]);c.T(B<4?'eye 2 sees the same':'eye 2 sees two shifts',c2-sp*.35,h*.985,.85,'center')},
+ hs:()=>[{x:x0+ZA,y:cy,id:'A',rad:SA*.5,p:'s'},{x:x0+ZB,y:cy,id:'B',rad:Math.min(60,SA*ZB/ZA*.5),p:'s'},{x:x0,y:cy+B+(B<14?8:0),id:'E',rad:26,p:'d'}],
+ drag(id,x,y,dx,dy){if(id=='A')ZA=cl(ZA+dx,f+SA*.5+8,ZB-w*.14);else if(id=='B')ZB=cl(ZB+dx,ZA+w*.14,w*.86);else{auto=0;B=cl(B+dy,0,h*.32)}SA=Math.min(SA,h*.62*ZA/ZB)},part:(x,y)=>x>w*.45&&y>h*.7?'d':'s'}},
+price(w,h,r){const x0=w*.1,x1=w*.94,ty=h*.24,gb=h*.9,gh=h*.4,Zm=2,E=Z=>2.5*Z*Z,X=Z=>mix(x0,x1,Z/Zm),Y=e=>gb-gh*e/10,g=[...Array(w<500?120:220)].map(()=>[gauss(r),r()*2-1,r()*9]);let Z=.6+r()*.9,tol=1.5+r()*3,own=0;const Z0=Z;
+ return{draw(c,t){if(!own)Z=Z0+.12*Math.sin(t*.5);const e=E(Z),s=e/2000*(x1-x0)*18,H=h*.17;
+  c.p('');c.L(x0-6,ty,x1,ty,.12);c.R(x0-14,ty,11,1);c.C(x0-1,ty,5,1,3);
+  c.p('z');c.L(x0+6,ty,X(Z),ty-H,.18);c.L(x0+6,ty,X(Z),ty+H,.18);c.L(X(Z),ty-H,X(Z),ty-11,1,2.4);c.L(X(Z),ty+11,X(Z),ty+H,1,2.4);c.T(Z.toFixed(2)+' m',X(Z),ty+H+20,.9,'center');
+  c.p('err');for(const p of g){const y=ty+p[1]*H,q=p[0]+.25*Math.sin(t*1.3+p[2]);if(Math.abs(y-ty)>11)c.C(X(Z)+q*s,y,1.5,.55,1)}
+  c.p('');c.L(x0,gb,x1,gb,.3);for(const z of[.5,1,1.5,2]){c.L(X(z),gb,X(z),gb+5,.4);c.T(z+' m',X(z),gb+20,.6,'center')}
+  c.p('err');c.P([...Array(61)].map((_,i)=>{const z=Zm*i/60;return[X(z),Y(E(z))]}),1,1.4);c.C(X(Z),Y(e),5,1,1);c.L(X(Z),gb,X(Z),Y(e),.25);
+  const zc=Math.sqrt(tol/2.5);c.p('tol');c.L(x0,Y(tol),x1,Y(tol),.8,1,[6,6]);c.C(x0,Y(tol),7,1,3);if(zc<Zm)c.C(X(zc),Y(tol),9,.7,0);
+  const ok=g.filter(p=>Math.abs(p[0])*e<tol).length/g.length;c.T('tolerance ±'+tol.toFixed(1)+' mm',x0+14,Y(tol)-9,.85);
+  c.p('err');c.T('error '+e.toFixed(1)+' mm: '+Math.round(ok*100)+'% of readings good enough',x0,h*.5-4,1);if(w>=500)c.T('spread drawn 18 times wider',x1,14,.6,'right')},
+ hs:()=>[{x:X(Z),y:ty,id:'Z',rad:h*.12,p:'z'},{x:X(Z),y:Y(E(Z)),id:'Z',p:'err'},{x:x0,y:Y(tol),id:'T',rad:26,p:'tol'}],drag(id,x,y,dx,dy){if(id=='Z'){own=1;Z=cl(Z+dx/(x1-x0)*Zm,.2,Zm)}else tol=cl(tol-dy/gh*10,.3,9.5)},part:(x,y)=>y<h*.45?'z':'err'}},
+blind(w,h,r){const m=14,bot=h*.9,u=Math.min(w,h),C={x:w*(.42+.1*r()),y:h*(.28+.1*r()),R:u*.1},Q={x:w*(.68+.08*r()),y:h*(.5+.1*r()),a:u*.1,b:u*.075},V={x:w*(.25+.06*r()),y:h*(.42+.12*r()),R:u*.075};let K=[w*(.42+.2*r()),h*.82],own=0;const k0=K[0];
+ const circ=(o,p,d)=>{const x=p[0]-o.x,y=p[1]-o.y,b=x*d[0]+y*d[1],q=b*b-x*x-y*y+o.R*o.R;if(q<0)return 1e9;const t=-b-Math.sqrt(q);return t>0?t:1e9},rect=(p,d,x0,y0,x1,y1,inn)=>{const a=(x0-p[0])/d[0],b=(x1-p[0])/d[0],e=(y0-p[1])/d[1],f=(y1-p[1])/d[1],n=Math.max(Math.min(a,b),Math.min(e,f)),x=Math.min(Math.max(a,b),Math.max(e,f));return inn?x:(n<x&&n>0?n:1e9)};
+ const solid=(p,d)=>Math.min(circ(C,p,d),rect(p,d,Q.x-Q.a,Q.y-Q.b,Q.x+Q.a,Q.y+Q.b)),room=(p,d)=>rect(p,d,m,m,w-m,bot,1);
+ const edge=()=>{const o=[];for(let i=0;i<60;i++){const a=i/60*TAU;o.push([C.x+Math.cos(a)*C.R,C.y+Math.sin(a)*C.R])}for(let i=0;i<15;i++){const q=(i+.5)/7.5-1;o.push([Q.x+q*Q.a,Q.y-Q.b],[Q.x+q*Q.a,Q.y+Q.b],[Q.x-Q.a,Q.y+q*Q.b],[Q.x+Q.a,Q.y+q*Q.b])}return o};
+ return{draw(c,t){if(!own)K[0]=k0+w*.1*Math.sin(t*.35);const gx=(C.x+Q.x+V.x)/3,gy=(C.y+Q.y+V.y)/3,A=Math.atan2(gy-K[1],gx-K[0]),fv=.85,n=w<500?90:150;
+  c.p('');c.P([[m,m],[w-m,m],[w-m,bot],[m,bot],[m,m]],.25);let miss=0;
+  for(let i=0;i<n;i++){const a=A-fv+2*fv*i/(n-1)+1e-5,d=[Math.cos(a),Math.sin(a)],s=solid(K,d),R=room(K,d),q=Math.min(s,R),gl=circ(V,K,d)<q,e=[K[0]+d[0]*q,K[1]+d[1]*q];c.p('seen');c.L(...K,...e,gl?.16:.06,.7,gl?[2,4]:0);c.C(...e,s<R?2.6:1.7,s<R?1:.5,gl?0:1);if(gl)miss++}
+  c.p('');c.C(C.x,C.y,C.R,.16,0);c.P([[Q.x-Q.a,Q.y-Q.b],[Q.x+Q.a,Q.y-Q.b],[Q.x+Q.a,Q.y+Q.b],[Q.x-Q.a,Q.y+Q.b],[Q.x-Q.a,Q.y-Q.b]],.16);
+  c.P([...Array(41)].map((_,i)=>[V.x+Math.cos(i/40*TAU)*V.R,V.y+Math.sin(i/40*TAU)*V.R]),.7,1,[3,4]);c.T('ball',C.x,C.y+5,.6,'center');c.T('box',Q.x,Q.y+5,.6,'center');c.T('glass',V.x,V.y+5,.8,'center');
+  const E=edge(),vis=E.filter(p=>{const L=hy(p[0]-K[0],p[1]-K[1])||1,d=[(p[0]-K[0])/L+1e-9,(p[1]-K[1])/L+1e-9];let q=Math.atan2(d[1],d[0])-A;q=Math.atan2(Math.sin(q),Math.cos(q));return Math.abs(q)<fv&&solid(K,d)>L-2}).length/E.length;
+  c.p('seen');c.C(...K,11,1,3);c.C(...K,4,1,1);c.L(K[0]+Math.cos(A)*11,K[1]+Math.sin(A)*11,K[0]+Math.cos(A)*19,K[1]+Math.sin(A)*19,1,2);
+  c.T('this view covers '+Math.round(vis*100)+'% of the solid surfaces',m,h-24,.95);c.T(miss+' rays went through the glass, 0 points on it',m,h-5,.8)},
+ hs:()=>[{x:K[0],y:K[1],id:'K',rad:26,p:'seen'},{x:V.x,y:V.y,id:'V',rad:V.R,p:'seen'},{x:C.x,y:C.y,id:'C',rad:C.R},{x:Q.x,y:Q.y,id:'Q',rad:Q.a}],
+ drag(id,x,y,dx,dy){if(id=='K'){own=1;const N=[cl(K[0]+dx,m+13,w-m-13),cl(K[1]+dy,m+13,bot-13)];if(hy(N[0]-C.x,N[1]-C.y)>C.R+13&&!(Math.abs(N[0]-Q.x)<Q.a+13&&Math.abs(N[1]-Q.y)<Q.b+13))K=N}else{const o={V,C,Q}[id],z=o.R||o.a,X=cl(o.x+dx,m+z,w-m-z),Y=cl(o.y+dy,m+z,bot-z);if(hy(X-K[0],Y-K[1])>z*1.25+15){o.x=X;o.y=Y}}},part:()=>'seen'}},
+burden(w,h,r){const NS=[3,6,12,24,48,96],T=70,SD=4,x0=w*.09,x1=w*.86,y0=h*.8,y1=h*.08,ls=Math.log(32),X=n=>mix(x0,x1,Math.log(n/3)/ls);let v=.06+r()*.14,q=.03+r()*.05,n=8,cur=null,auto=1;
+ const raw=[...Array(SD)].map(()=>[...Array(96+T)].map(()=>[r()*2-1,1+2*r(),gauss(r),gauss(r),gauss(r)]));
+ const ker=(a,b)=>{const d=(a[0]-b[0])**2+(a[1]-b[1])**2;return 1+a[0]*b[0]+a[1]*b[1]+.6*Math.exp(-d/.7)};
+ const fit=pt=>{const ex=raw.map(R=>R.map(e=>{const S=Math.max(.3,1+v*e[2]),z=e[1];return pt?[e[0]+q*e[3],z-2+q*e[4]]:[e[0]/z*1.5,(S/z-.6)*3]}));return NS.map(n=>{let E=0;ex.forEach((F,s)=>{const L=[],B=[];for(let i=0;i<n;i++){L[i]=[];for(let j=0;j<=i;j++){let a=ker(F[i],F[j])+(i==j?.02:0);for(let k=0;k<j;k++)a-=L[i][k]*L[j][k];L[i][j]=i==j?Math.sqrt(Math.max(a,1e-9)):a/L[j][j]}B[i]=[raw[s][i][0],raw[s][i][1]-2]}
+   for(const o of[0,1]){for(let i=0;i<n;i++){for(let k=0;k<i;k++)B[i][o]-=L[i][k]*B[k][o];B[i][o]/=L[i][i]}for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)B[i][o]-=L[k][i]*B[k][o];B[i][o]/=L[i][i]}}
+   for(let t=0;t<T;t++){let a=0,b=0;const f=F[96+t];for(let i=0;i<n;i++){const k=ker(f,F[i]);a+=k*B[i][0];b+=k*B[i][1]}E+=Math.min(4,(a-raw[s][96+t][0])**2+(b-raw[s][96+t][1]+2)**2)}});return Math.sqrt(E/T/SD)})};
+ const calc=()=>cur=[fit(0),fit(1)];calc();const top=.75,Y=e=>mix(y0,y1,cl(e/top)),at=(c,n)=>{const p=cl(Math.log(n/3)/ls*5,0,4.999),i=p|0;return mix(c[i],c[i+1],p-i)};
+ return{draw(c,t){if(auto)n=3*Math.exp(ls*(.35+.22*Math.sin(t*.35)));
+  c.p('');c.L(x0,y0,x1,y0,.35);NS.forEach(k=>{c.L(X(k),y0,X(k),y0+5,.4);c.T(k,X(k),y0+20,.65,'center')});c.T('demonstrations',(x0+x1)/2,y0+40,.7,'center');c.T('error in reaching',x0,y1-8,.7);
+  [0,1].forEach(k=>{const P=cur[k].map((e,i)=>[X(NS[i]),Y(e)]);c.p('learn');c.P(P,k?1:.5,k?2:1.4);P.slice(0,-1).forEach(p=>c.C(...p,2.5,k?1:.5,1));c.p('floor');const e=P[5];c.L(x1,e[1],w-8,e[1],.3,.8,[2,4]);c.C(...e,8,1,3)});
+  const ya=Y(cur[0][5]),yb=Y(cur[1][5]),gap=Math.abs(ya-yb)<20?(20-Math.abs(ya-yb))/2:0,s=ya<yb?-1:1;c.p('floor');c.T('pixels',w-4,ya-8+s*gap,.75,'right');c.T('points',w-4,yb-8-s*gap,1,'right');
+  c.p('learn');c.L(X(n),y0,X(n),y1+6,.35,.8,[3,4]);const a=at(cur[0],n),b=at(cur[1],n);c.L(X(n),Y(a),X(n),Y(b),1,2);c.C(X(n),Y(a),3.5,.6,1);c.C(X(n),Y(b),3.5,1,1);c.R(X(n),y0,6,1);
+  const R=a/b;c.T('at '+Math.round(n)+' demonstrations: '+(R>1.08?'pixels err '+R.toFixed(1)+' times as much':R<.93?'points err '+(1/R).toFixed(1)+' times as much':'about even'),x0,h-6,1)},
+ hs:()=>[{x:x1,y:Y(cur[0][5]),id:'v',rad:22,p:'floor'},{x:x1,y:Y(cur[1][5]),id:'q',rad:22,p:'floor'},{x:X(n),y:y0,id:'n',rad:26,p:'learn'}],
+ drag(id,x,y,dx,dy){if(id=='n'){auto=0;n=cl(3*Math.exp((x-x0)/(x1-x0)*ls),3,96)}else{if(id=='v')v=cl(v-dy*.0022,0,.5);else q=cl(q-dy*.0022,.005,.5);calc()}},part:x=>x>w*.72?'floor':'learn'}},
+cues(w,h,r){const x0=w*.16,y1=h*.76,x1=w*.97,y0=h*.03,s=Math.min(w,h)*.062,N=w<500?45:80,g=[0,1].map(()=>[...Array(N)].map(()=>[gauss(r),gauss(r),r()*9]));let A=[mix(x0,x1,.3+.08*r()),mix(y0,y1,.4+.2*r())],B=[mix(x0,x1,.62+.1*r()),mix(y0,y1,.4+.2*r())];
+ return{draw(c,t){const dx=(A[0]-B[0])/s,dy=(A[1]-B[1])/s,d=hy(dx,dy),pc=z=>Math.round(Phi(z/2)*100)+'%';
+  c.p('');c.L(x0,y1,x1,y1,.3);c.L(x0,y0,x0,y1,.3);
+  [A,B].forEach((M,k)=>{c.p('');g[k].forEach(p=>{const X=M[0]+(p[0]+.12*Math.sin(t+p[2]))*s,Y=M[1]+(p[1]+.12*Math.cos(t*.9+p[2]))*s;if(X>x0&&Y<y1)k?c.R(X,Y,3,.6):c.C(X,Y,2.8,.75,1)});
+   const G=z=>Math.exp(-z*z/2);c.p('col');c.P([...Array(41)].map((_,i)=>{const z=i/5-4;return[M[0]+z*s,y1+h*.1*G(z)]}),k?.45:1,k?1:1.6);c.p('shp');c.P([...Array(41)].map((_,i)=>{const z=i/5-4;return[x0-w*.09*G(z),M[1]+z*s]}),k?.45:1,k?1:1.6)});
+  if(d>.3){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,q=[-(A[1]-B[1])/(d*s),(A[0]-B[0])/(d*s)],l=h*.3;c.p('');c.L(mx-q[0]*l,my-q[1]*l,mx+q[0]*l,my+q[1]*l,.4,.8,[4,5])}
+  c.p('col');c.L(A[0],A[1],B[0],A[1],.8,1.2);c.p('shp');c.L(B[0],A[1],B[0],B[1],.8,1.2);c.p('');c.L(...A,...B,.8,1.2);c.C(...A,9,1,3);c.C(...B,9,1,3);
+  c.p('col');c.T('colour: '+pc(Math.abs(dx)),x1,y1+h*.075,.95,'right');c.p('shp');c.T('shape: '+pc(Math.abs(dy)),x0+10,y0+16,.95);c.p('');c.T('told apart correctly, colour alone '+pc(Math.abs(dx))+', shape alone '+pc(Math.abs(dy))+', both '+pc(d),4,h-6,w<560?0:1);if(w<560)c.T('both '+pc(d),4,h-6,1)},
+ hs:()=>[{x:A[0],y:A[1],id:'A',rad:34},{x:B[0],y:B[1],id:'B',rad:34}],drag(id,x,y,dx,dy){const M=id=='A'?A:B;M[0]=cl(M[0]+dx,x0+s*2.4,x1-s*1.5);M[1]=cl(M[1]+dy,y0+s*1.5,y1-s*2.4)},part:(x,y)=>y>y1?'col':x<x0?'shp':null}},
+form(w,h,r){const N=w<500?46:72,x0=w*.04,x1=w*.96,wy=h*.2,X=i=>mix(x0,x1,(i+.5)/N),c0=(.4+.2*r())*N,hw=N*.17;let D=h*(.3+.1*r()),k=c0+hw*(r()<.5?-1:1),W=N*.07,own=0;const k0=k;
+ const z=i=>{const q=(i-c0)/hw;return Math.abs(q)<1?wy+D+h*.07*Math.sqrt(1-q*q):wy};
+ return{draw(c,t){if(!own)k=k0+N*.1*Math.sin(t*.45);const P=[...Array(N)].map((_,i)=>[X(i),z(i)]),lo=k-W,hi=k+W,In=P.filter((_,i)=>i>=lo&&i<=hi),ci=cl(Math.round(k),0,N-1),o=P[ci],R=X(W)-X(0),Sp=P.filter(p=>hy(p[0]-o[0],p[1]-o[1])<=R);
+  const mean=(a,j)=>a.reduce((s,p)=>s+p[j],0)/a.length,mp=mean(In,1),ms=mean(Sp,1),off=v=>Math.min(...P.map(p=>hy(p[0]-X(k),p[1]-v)))/h*100;
+  c.p('');c.L(x0,wy-8,x1,wy-8,.12);c.T('wall',x0,wy-16,.7);c.T('cup',X(c0),wy+D+h*.07+24,.8,'center');c.L(x0,h*.86,x1,h*.86,.15);
+  P.forEach((p,i)=>{c.p('');c.C(...p,2.4,.75,1);c.L(p[0],h*.86,p[0],h*.845,.5)});c.R(w/2,h*.93,7,.9);c.C(w/2,h*.93-9,3,.9,0);c.T('camera',w/2+16,h*.93+5,.7);
+  c.p('pix');c.L(X(lo),h*.86,X(lo),wy-20,.4,.8,[3,4]);c.L(X(hi),h*.86,X(hi),wy-20,.4,.8,[3,4]);In.forEach(p=>c.L(p[0],p[1],X(k),mp,.3,.7));c.C(X(k),mp,9,1,3);c.L(X(k)-5,mp,X(k)+5,mp,1);
+  c.p('spa');c.C(...o,R,.6,0);c.C(mean(Sp,0),ms,5,1,1);
+  c.p('');c.C(X(k),h*.86,8,1,3);c.C(X(hi),h*.86,4,1,1);const e=off(mp),L=X(k)>w*.62;
+  c.p('pix');c.T(e>4?'pixel average: empty air':'pixel average: on the surface',X(k),e>4?mp-18:mp-R-8,1,'center');c.p('spa');if(Math.abs(ms-mp)>R+30)c.T('average in space',X(k)+(L?-R-8:R+8),ms+5,.9,L?'right':'left')},
+ hs:()=>[{x:X(k),y:h*.86,id:'k',rad:20,p:'pix'},{x:X(k+W),y:h*.86,id:'W',rad:14,p:'pix'},{x:X(c0),y:wy+D+h*.05,id:'D',rad:44}],drag(id,x,y,dx,dy){const dn=dx/(x1-x0)*N;if(id=='k'){own=1;k=cl(k+dn,W,N-1-W)}else if(id=='W')W=cl(W+dn,1.5,N*.16);else D=cl(D+dy,0,h*.47)},part:()=>null}},
+borrow(w,h,r){const g=w<500?8:10,u=Math.min(w,h),R0=u*.075;let a=[w*.12,h*(.62+.1*r())],b=[w*.12+4,a[1]+30],O=[w*(.58+.1*r()),h*(.36+.12*r())],R=R0*1.0,t0=0,own=0;
+ const wrap=q=>Math.atan2(Math.sin(q),Math.cos(q));
+ return{draw(c,t){if(!own)R=R0*(1.15+.35*Math.sin(t*.5));const A=Math.atan2(O[1]-a[1],O[0]-a[0]),B=Math.atan2(O[1]-b[1],O[0]-b[0]),app=R/hy(O[0]-a[0],O[1]-a[1]),dp=R0/app;let S=0,mx=0,my=0,M=0;const V=[];
+  for(let y=g/2;y<h-30;y+=g)for(let x=g/2;x<w;x+=g){const p1=Math.exp(-((wrap(Math.atan2(y-a[1],x-a[0])-A)/.032)**2)/2),p2=Math.exp(-((wrap(Math.atan2(y-b[1],x-b[0])-B)/.032)**2)/2),pr=Math.exp(-(((hy(x-a[0],y-a[1])-dp)/(dp*.24))**2)/2),p=p1*p2*pr;V.push([x,y,p,p1,p2,pr]);S+=p;mx+=x*p;my+=y*p;M=Math.max(M,p)}
+  for(const q of V){const k=q[2]/(M||1);if(k>.02){c.p('');c.C(q[0],q[1],1+g*.42*Math.sqrt(k),.12+.6*k,1)}else{const z=Math.max(q[3],q[4]);if(z>.15){c.p(q[3]>q[4]?'v1':'v2');c.C(q[0],q[1],1.1,.35*z,1)}else if(q[5]>.5){c.p('pr');c.C(q[0],q[1],.8,.22*q[5],1)}}}
+  const far=2*hy(w,h);c.p('v1');c.L(...a,a[0]+Math.cos(A)*far,a[1]+Math.sin(A)*far,.22);c.p('v2');c.L(...b,b[0]+Math.cos(B)*far,b[1]+Math.sin(B)*far,.22);
+  c.p('pr');c.P([...Array(61)].map((_,i)=>{const q=A-.9+1.8*i/60;return[a[0]+Math.cos(q)*dp,a[1]+Math.sin(q)*dp]}),.4,.8,[3,5]);
+  c.p('');c.C(...O,R,1,0);c.C(O[0]+R*.707,O[1]-R*.707,5,1,3);c.T('cup, '+(R/R0).toFixed(1)+' × usual size',O[0],Math.max(16,O[1]-R-14),.95,'center');
+  const E=S>1e-12?[mx/S,my/S]:O,e=hy(E[0]-O[0],E[1]-O[1])/R0;c.L(E[0]-9,E[1],E[0]+9,E[1],1,2);c.L(E[0],E[1]-9,E[0],E[1]+9,1,2);c.L(...E,...O,.7,.9,[2,3]);
+  c.p('v2');c.C(...b,10,1,3);c.p('v1');c.C(...a,10,1,3);c.C(...a,5,1,1);c.p('');c.T('estimate (cross) misses by '+e.toFixed(1)+' cup radii',6,h-6,1)},
+ hs:()=>[{x:O[0]+R*.707,y:O[1]-R*.707,id:'R',rad:18,p:'pr'},{x:O[0],y:O[1],id:'O',rad:Math.max(18,R*.7)},{x:b[0],y:b[1],id:'b',rad:20,p:'v2'},{x:a[0],y:a[1],id:'a',rad:20,p:'v1'}],
+ drag(id,x,y,dx,dy){if(id=='R'){own=1;R=cl(hy(x-O[0],y-O[1]),R0*.5,R0*1.9)}else{const q={O,a,b}[id];q[0]=cl(q[0]+dx,14,w-14);q[1]=cl(q[1]+dy,14,h-44)}},part:()=>null}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:10+Math.random()*14});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  this.ro=new ResizeObserver(()=>this.size());this.ro.observe(this.cv.parentElement);
+  this.io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});this.io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=14+Math.random()*18;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0&&!this.down)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<60&&d>.1){const s=(1-d/60)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+   R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);if(f)x.fillRect(a-r,b-r,r*2,r*2);else{x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)}},
+   T(s,a,b,al,q){if(!al)return;st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+const link=s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`;
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(link).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});l.fig=new Fig(s,l.id,l.law,l.hint)});
+$('#trial').innerHTML=[['Reach cube','够到方块',.6,.3,.8],['Pick cube','抓起方块',.05,.2,.4],['Fold cloth','叠布',.65,.5,.8]].map(t=>`<span>${t[0]}<span class="cn">${t[1]}</span></span><div>${['RGB','RGB-D','Points'].map((n,i)=>`<i class="${i==2?'p':''}" style="--v:${t[i+2]}">${n} ${Math.round(t[i+2]*100)}%</i>`).join('')}</div>`).join('');
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From: ${m[4]}</p></div>`).join('');
+$('#srcs').innerHTML=[['Point Cloud Matters, NeurIPS 2024','https://arxiv.org/abs/2402.02500'],['Its summary slides, with real-robot results','https://neurips.cc/media/neurips-2024/Slides/97424.pdf'],['3D Diffusion Policy (DP3), RSS 2024','https://arxiv.org/abs/2403.03954'],['EgoScale, 2026','https://arxiv.org/abs/2602.16710'],['Evo-0, 2025','https://arxiv.org/abs/2507.00416'],['OmniVGGT, 2025','https://arxiv.org/abs/2511.10560'],['ClearGrasp, ICRA 2020','https://arxiv.org/abs/1910.02550'],['Four stereo depth cameras compared, 2025','https://arxiv.org/abs/2501.07421'],['Camera calibration and depth error, 2019','https://arxiv.org/abs/1912.02908'],['3PoinTr, 2026','https://arxiv.org/abs/2603.08485'],['SpatialDex, 2026','https://arxiv.org/abs/2610.29716'],['GeoLAM, 2026','https://arxiv.org/abs/2609.17099']].map(s=>`<p>${link(s)}</p>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['evidence','What experiments say','实验证据'],['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['next','A question to test','研究问题'],['plain','In plain words','大白话总结']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: threads strung between two records of one cup ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],P=cup(5000,Math.random),Q=P.slice(0,420);let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,hot=null,U=60,ends=[];
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const add=(o,cls)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=o.n+`<span class="cn">${o.c}</span>`;box.append(b);const n={o,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,end:cls=='g'};N.push(n);return n};
+ const E=[add({n:'Pixels',c:'像素',lead:['How it looks. Plentiful, rich in meaning, silent about distance.','看起来什么样。数量多、语义丰富，却不直接说距离。'],lean:0},'g'),add({n:'Points',c:'点云',lead:['Where it is. Ready for action, harder to collect, blind to glass.','在哪里。便于行动，更难采集，看不见玻璃。'],lean:1},'g')];
+ LABS.map(l=>[Math.random(),l]).sort((a,b)=>a[0]-b[0]).forEach(v=>add(v[1],'l'));
+ const weight=(n,k)=>k?n.o.lean:1-n.o.lean;
+ const focus=n=>{hot=n;N.forEach(q=>q.b.classList.toggle('dim',!!n&&q!=n&&!(q.end&&!n.end)&&!(n.end&&!q.end&&weight(q,n==E[1]?1:0)>=.5)));$('#say').innerHTML=n?bi(...n.o.lead):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820;U=s?Math.min(34,w*.085):Math.min(h*.24,w*.1);ends=[[s?U*1.25:w*.1,h*.46],[s?w-U*1.25:w*.9,h*.46]];
+  E.forEach((n,i)=>{n.hx=ends[i][0];n.hy=ends[i][1]+U*1.35+20});const A=N.filter(n=>!n.end);A.forEach((n,i)=>{n.hx=w*(s?mix(.42,.58,n.o.lean):mix(.3,.7,n.o.lean));n.hy=h*(.05+.9*(i+.5)/A.length)});N.forEach(n=>{n.w2=n.b.offsetWidth/2;if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(!n.end)document.getElementById(n.o.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ const frame=now=>{raf=0;const dt=Math.min(.04,(now-(last||now))/1000);last=now;t+=dt;g=still?1:Math.min(1,g+dt/2.6);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const k=still||q.end?0:1;if(!q.drag){q.vx+=((q.hx+k*Math.sin(t*.5+q.f)*7-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+k*Math.cos(t*.6+q.f)*4-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  const a=.7*Math.sin(t*.35)-.1;const G=24,L=[Math.cos(t*.4)*.75,.45,.66],v=raster(P,a,.35,L,G),s=U*2.2/G,dim=k=>hot&&hot.end&&hot!=E[k]?.15:1;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++)if(v[j*G+i]<1&&(i*7+j*13)%G/G<=g){x.globalAlpha=(1-v[j*G+i])*dim(0);x.fillRect(ends[0][0]+(i-G/2)*s,ends[0][1]+(j-G/2)*s,s-.6,s-.6)}
+  Q.forEach((p,i)=>{if(i/Q.length>g)return;const q=turn(p,a,.35);x.globalAlpha=(.25+.6*cl((q[2]+.8)/1.6))*dim(1);x.beginPath();x.arc(ends[1][0]+q[0]*U,ends[1][1]-q[1]*U,w<820?.7:1.1,0,TAU);x.fill()});
+  N.forEach(n=>{if(n.end)return;[0,1].forEach(k=>{const W=weight(n,k),e=ends[k],x0=e[0]+(k?-1:1)*U*1.05,y0=e[1]+(n.hy/h-.5)*U*1.3,x1=n.X+(k?1:-1)*(n.w2+2),y1=n.y,d=(x1-x0)*.5,wv=still?0:Math.sin(t*.7+n.f+k)*8,B=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+d)+3*i*s*s*(x1-d)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   const f=!hot||hot==n||hot==E[k];x.globalAlpha=(hot?(f?.85:.05):.45)*(.15+.85*W);x.lineWidth=.5+1.6*W;x.beginPath();for(let i=0;i<=30;i++){const p=B(g*i/30);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(g>=1&&!still&&W>.2){const p=B((t*.08*(1+W)+n.f)%1);x.globalAlpha=f?.8:.05;x.beginPath();if(k)x.arc(...p,1.6,0,TAU);else x.rect(p[0]-1.6,p[1]-1.6,3.2,3.2);x.fill()}})});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
