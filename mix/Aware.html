@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aware</title>
+<meta name="claude:search" content="An interactive essay on what 'aware' means in AI, as in context-aware, risk-aware or uncertainty-aware systems. It opens on a boundary of awareness you can drag, then gives each of nine ideas one full-screen figure to pull: aware versus agnostic, sensitivity and selectivity, seven ways to build it in, risk, and knowing what you do not know. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:230px}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 82%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Aware</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:900px}
+#net{position:relative;flex:1;margin-top:4px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;left:0;top:0;white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .7s;text-align:center;line-height:1.2;background:radial-gradient(closest-side,#fff 60%,#fff0)}
+.n.out{opacity:.34}.n.dim{opacity:.14}.n:hover{color:var(--hot)}
+.zh .n .cn{display:block;margin:0;font-size:13px;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>What does a system know, and can what it knows change what it does? The ring is the edge of awareness. Pull it inward and see what stops reaching the centre. Click a name to enter.</p>
+    <p class="cn">一个系统知道什么？它知道的东西能否改变它的行为？圆环就是觉察的边界，把它往里拉，看哪些东西不再抵达中心。单击名字进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;position:relative;cursor:crosshair}.stage canvas{position:absolute;inset:0}
+.cap{flex:none;height:132px;margin-top:10px;color:var(--mid);font-style:italic;max-width:900px}.zh .cap p{font-size:15px;line-height:1.4}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:14px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{height:auto}
+ .n{font-size:14px}#overview{height:auto;min-height:100svh}#net{flex:none;height:500px}#overview .intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three,.five,.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}
+.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 30px}.moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.three>div,.five>div,.moves>div{display:grid;gap:6px;align-content:start}
+.when{color:var(--mid);font-style:italic}
+@media(max-width:1000px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.three,.five,.moves{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>Three levels of awareness<span class="cn">觉察的三个层次</span></h2>
+  <p>Read these as a ladder. Each level needs the one before it, and each can be tested in a different way.</p><p class="cn">把它看成一架梯子：每一层都以前一层为前提，也各有不同的检验方法。</p></div>
+  <div class="three">
+    <div><h3>Information<span class="cn">信息觉察</span></h3><p>The relevant factor is acquired and represented. The robot has a reading of 85° somewhere inside.</p><p class="cn">获取并表征相关信息。机器人内部某处有“85°”这个读数。</p><p class="when">Test: can the factor be decoded from the inner state?<span class="cn">检验：能否从内部状态解码出它？</span></p></div>
+    <div><h3>Functional<span class="cn">功能觉察</span></h3><p>The factor takes part in computation and decision. Because of that reading, the hand goes to the handle.</p><p class="cn">相关信息参与计算与决策。正因为这个读数，手伸向了杯柄。</p><p class="when">Test: change only this factor. Does the decision change?<span class="cn">检验：只改这一个因素，决策变不变？</span></p></div>
+    <div><h3>Adaptive<span class="cn">适应性觉察</span></h3><p>Behaviour keeps adjusting as the factor changes. The cup cools, and the hand stops avoiding it. <a href="https://arxiv.org/abs/2107.04034">RMA</a> does this for legged robots, inferring new terrain within fractions of a second.</p><p class="cn">随着信息变化持续调整行为。杯子凉了，手就不再躲开。RMA 让四足机器人在不到一秒内适应新地形。</p><p class="when">Test: change it midway. How fast does behaviour follow?<span class="cn">检验：中途改变它，行为多快跟上？</span></p></div>
+  </div>
+  <div><h2>What it is, underneath<span class="cn">最底层的本质</span></h2><p>To make a system aware is to turn something meaningful in the world into a variable the system can use. Higher intelligence is not a longer list of variables. It is knowing when each one should count, and when to ignore it.</p><p class="cn">让系统“觉察”，就是把现实世界中有意义的因素，变成系统能够使用的变量。更高级的智能不是变量更多，而是知道什么时候该考虑哪个变量，什么时候该忽略它。</p></div>
+  <div><h2>What it is not<span class="cn">它不是什么</span></h2><p>“Aware” in a paper title is a claim about design or behaviour, not about inner experience. A 2023 <a href="https://arxiv.org/abs/2308.08708">review by nineteen researchers</a> concluded that no current AI system appears to be conscious, and that nothing obvious stops people from building one that meets its indicators.</p><p class="cn">论文标题里的 aware 说的是设计或行为，不是内在体验。2023 年一篇由 19 位研究者合写的综述认为，当时的 AI 系统都不像是有意识的，但也没有看到明显的技术障碍阻止人们造出满足其指标的系统。</p></div>
+</section>
+
+<section class="deep" id="read">
+  <div><h2>How to read “X-aware”<span class="cn">读到 “X-aware” 时怎么问</span></h2><p>The prefix is cheap to add. Five questions show what a paper has really done.</p><p class="cn">加个前缀很容易。五个问题能看出一篇论文到底做了什么。</p></div>
+  <div class="five" id="ask"></div>
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p class="cn">先说思想动作，再说它在别处何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>From the idea to a research question<span class="cn">从概念到研究问题</span></h2><p>Each is small enough to run in simulation.</p><p class="cn">每一个都小到能在仿真里检验。</p></div>
+  <div class="three">
+    <div><h3>Encoded, but is it used?<span class="cn">编码了，用上了吗？</span></h3><p>In a pretrained robot policy, decode object mass or friction from each layer. Then erase that direction and measure the change in action. Map where knowing and using come apart.</p><p class="cn">在预训练机器人策略的每一层解码物体质量或摩擦，再抹去该方向，测量动作的变化，画出“知道”与“使用”在哪里分离。</p></div>
+    <div><h3>Can relevance be learned?<span class="cn">相关性能学会吗？</span></h3><p>Give a policy many inputs whose usefulness changes with the task. Compare a fixed mask, attention, and a gate that pays a cost for each input it opens.</p><p class="cn">给策略许多输入，其用处随任务变化。比较固定掩码、注意力，以及每打开一个输入都要付代价的门控。</p></div>
+    <div><h3>Aware or agnostic, when?<span class="cn">何时 aware，何时 agnostic？</span></h3><p>Train across robot bodies while varying how different they are and how much data each has. Find the line where a body-aware policy overtakes a body-agnostic one.</p><p class="cn">在多种机器人本体上训练，改变本体差异与每种本体的数据量，找出 embodiment-aware 超过 embodiment-agnostic 的分界线。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>This page grew from a ChatGPT answer on the word “aware”, reorganised and extended. Checked 28 December 2026; papers were checked at abstract level. The three levels, the five questions and the seven entrances are frameworks for thinking, not standard definitions in the field. Every figure is a small model with hand-set constants. It computes its own law, but it is not data from a real robot.</p><p class="cn">本页由一篇 ChatGPT 关于 “aware” 的回答重新组织并扩展而来，核查于 2026 年 12 月 28 日，论文核对到摘要层面。三个层次、五个问题、七个入口都是帮助思考的框架，并非学界统一定义。每张图都是参数由人设定的小模型：规律是真算出来的，但不是真实机器人的数据。</p></div>
+  <p class="src" id="srcs"></p>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const smooth=v=>{v=cl(v);return v*v*(3-2*v)};
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['Idea','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['In AI','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const S={
+ dey:['Dey 2001, context-aware','https://doi.org/10.1007/s007790170019'],
+ ends:['Situation awareness, a review','https://journals.sagepub.com/doi/10.1177/1555343415572631'],
+ amn:['Amnesic probing','https://arxiv.org/abs/2006.00995'],
+ irm:['Invariant risk minimization','https://arxiv.org/abs/1907.02893'],
+ conf:['Causal confusion in imitation','https://arxiv.org/abs/1905.11979'],
+ cvar:['CVaR decision-making','https://arxiv.org/abs/1506.02188'],
+ know:['Robots that ask for help','https://arxiv.org/abs/2307.01928'],
+ rma:['Rapid motor adaptation','https://arxiv.org/abs/2107.04034'],
+ butlin:['Consciousness in AI','https://arxiv.org/abs/2308.08708']};
+const LABS=[
+{id:'word',n:'See, know, aware',c:'看见、知道、觉察',
+ lead:['The danger is on record in all three. Only one of them moves.','三者都“记录”了危险，只有一个因此改变了路线。'],
+ eq:'<span data-p="see">I see it.</span> &nbsp;<span data-p="know">I know it exists.</span> &nbsp;<span data-p="aware">I am aware of it.</span>',
+ hint:['Drag the danger along or across the paths.','把“危险”沿着或横着路线拖动。'],
+ law:['The same obstacle sits on three paths. The first walker notices it only while it is in view. The second carries it in memory. Both walk straight in. The third bends, and bends only as much as the danger requires. Move the danger aside and all three look alike: awareness is invisible until it matters.','同一个障碍放在三条路上。第一个只在视野内看见它，第二个把它记在心里，两者都径直撞上去。第三个会绕开，而且只绕必要的幅度。把危险移开，三者就看不出差别：觉察在派上用场之前是看不见的。'],
+ f:[['“Aware” means having knowledge or understanding of something. The stress falls on the subject: the information has entered its scope, not merely existed out in the world.','aware 指对某事知晓、意识到。重点在主体：信息已经进入它的认知范围，而不只是客观存在。'],
+ ['“I see the danger” reports perception. “I know the danger exists” reports a stored fact. “I am aware of the danger” suggests it bears on what I do now.','“我看到了危险”说的是感知，“我知道危险存在”说的是存储的事实，“我意识到了危险”则暗示它关系到我此刻的行动。'],
+ ['In X-aware, X stops being an outside factor the system ignores. It becomes something the system can sense, represent or weigh.','在 X-aware 里，X 不再是被系统忽略的外部因素，而是系统能够感知、表征或权衡的东西。'],
+ ['Awareness is a relation between a fact and a subject. The same fact can be inside one system and outside another.','觉察是事实与主体之间的一种关系。同一个事实，可以在一个系统之内，又在另一个系统之外。'],
+ ['Context-aware computing used the word early. Dey’s 2001 definition asks that context be used to serve the user, not only collected.','情境感知计算很早就用了这个词。Dey 2001 年的定义要求系统使用情境来服务用户，而不只是收集它。'],
+ ['When someone says a system “has” some information, ask where it would show in behaviour.','有人说系统“拥有”某信息时，问一句：它会在行为的哪里显现？'],
+ ['How do you detect awareness of something that has not yet needed a response?','如果某件事还没有需要回应的时候，怎样检测系统是否觉察到它？']],
+ src:['dey']},
+{id:'agnostic',n:'Aware or agnostic',c:'有意区分，还是有意不分',
+ lead:['Agnostic is not blind. It is a decision not to look.','Agnostic 不是“看不见”，而是有意不看。'],
+ eq:'<span data-p="aw">aware: σ² / n</span> &nbsp;against&nbsp; <span data-p="ag">agnostic: Var(μ) + σ² / nK</span>',
+ hint:['Drag a ring to make one body unlike the others. Drag the lower ring to give each body more data.','拖圆环，让某个身体与众不同；拖下方圆环，给每个身体更多数据。'],
+ law:['Five robot bodies, a few noisy samples from each. The aware model keeps one estimate per body; the agnostic one shares a single estimate. Make the bodies alike and sharing wins, because it pools all the data. Pull one far away, or give each more samples, and the aware model wins. Neither is better in itself.','五种机器人身体，每种只有少量带噪样本。aware 为每个身体各做一个估计，agnostic 共用一个。身体相似时共用更好，因为它汇集了全部数据；把某个拉远，或让每个样本更多，aware 就胜出。两者没有天然的高下。'],
+ f:[['Three words hide behind the opposite of aware. Blind or unaware: the factor matters and is missed. Agnostic: the method is designed not to depend on it. Invariant: the output provably or measurably does not change with it.','aware 的反面其实有三种。blind / unaware：因素重要却被漏掉；agnostic：设计上就不依赖它；invariant：可证明或可测量地不随它变化。'],
+ ['Context-aware or context-blind; risk-aware or risk-blind; uncertainty-aware or not; resource-aware or not. But task-aware or task-agnostic, physics-aware or physics-agnostic, embodiment-aware or embodiment-agnostic.','上下文、风险、不确定性、资源：对面是“盲”或“未考虑”。任务、物理、本体：对面通常是 agnostic，即不依赖。'],
+ ['Splitting by a factor lowers bias and raises variance. Ignoring it does the reverse. Data and difference decide which error is larger.','按某个因素区分，偏差变小、方差变大；忽略它则相反。数据量和差异大小决定哪种误差更大。'],
+ ['Aware buys fit. Agnostic buys reuse.','aware 换来贴合，agnostic 换来复用。'],
+ ['Cross-body robot learning lives on this line: a shared core that ignores the body, and small parts that know it well.','跨本体机器人学习就走在这条线上：共享的主干不管身体，小的专用部分熟知身体。'],
+ ['Before adding a condition, check whether you have enough data inside each case to pay for it.','增加一个条件之前，先看每种情况里的数据够不够支撑它。'],
+ ['Can a model slide between the two by itself, trusting the shared estimate first and its own later? Statistics calls this partial pooling.','模型能否自己在两者之间滑动，先信共享估计，再逐渐信自己？统计学称之为部分汇集。']],
+ src:['irm']},
+{id:'chain',n:'From world to act',c:'信息怎样变成行动',
+ lead:['A fact can be lost at any step, and the hand will not say where.','一个事实可能丢在任何一步，而手不会告诉你丢在哪。'],
+ eq:'<span data-p="w">world</span> → <span data-p="s">sense</span> → <span data-p="r">represent</span> → <span data-p="a">matter</span> → <span data-p="d">act</span>',
+ hint:['Drag the first dot to heat the cup. Pull any thread down to break it, and back up to mend it.','拖第一个点加热杯子。把任意一根线往下拉断，再往上拉回。'],
+ law:['The reading travels along five steps to the hand. Break one thread and everything after it falls back to a default of 20°. Break the third and look closely: the robot still holds the right number inside, and still burns itself. Information that exists, is sensed, or is even represented has not yet been used.','温度沿五步传到手。断开任意一处，之后都退回默认的 20°。断开第三根线再仔细看：机器人内部仍有正确的数字，却照样被烫。信息存在、被感知、甚至被表征，都不等于被使用。'],
+ f:[['Between a fact in the world and an action lie sensing, representation, a judgement that it matters here, and a decision.','从世界中的事实到行动，中间隔着感知、表征、“此刻是否重要”的判断，以及决策。'],
+ ['A very hot cup stands on the table. The camera sees it, a sensor reads its temperature, an inner state holds place, material and heat. Heat matters for this grasp, so the hand takes the handle.','桌上有个很烫的杯子。相机看到它，传感器读出温度，内部状态存有位置、材质与温度。温度对这次抓取重要，于是手去拿杯柄。'],
+ ['Three gaps to remember. Existing is not being sensed. Being sensed is not being used. Being represented is not taking part in the decision.','记住三道缝隙：存在不等于被感知，被感知不等于被利用，被表征不等于参与了决策。'],
+ ['Awareness is information that has a function: functionally relevant information, not stored information.','觉察是具有功能意义的信息，而不只是被存储的信息。'],
+ ['Amnesic probing found this gap in language models: how well a property can be decoded did not track how much the model relied on it. Human factors research has a kindred ladder, situation awareness: perceive, comprehend, project.','Amnesic probing 在语言模型中发现了这道缝：某属性多容易被解码，与模型多依赖它并不对应。人因研究也有相似的阶梯，即情境意识：感知、理解、预测。'],
+ ['Debug a failure by asking for the last step where the fact was still correct.','排查失败时，去找“事实最后一次还正确”是在哪一步。'],
+ ['Can a policy report which of its inner facts it actually used for this action?','策略能否说出，这次动作真正用到了内部的哪些事实？']],
+ src:['amn','ends']},
+{id:'variable',n:'The missing variable',c:'被忽略的变量',
+ lead:['To a system that ignores it, a cause looks like noise.','对忽略它的系统来说，原因看起来就像噪声。'],
+ eq:'<span data-p="b">y = f(x)</span> &nbsp;becomes&nbsp; <span data-p="z">y = f(x, z)</span>',
+ hint:['Drag the slice through the temperature. Drag the far corner to change how much temperature matters.','拖动切面穿过温度，再拖远处的角，改变温度的影响大小。'],
+ law:['The surface is the right grasp for every position x and temperature z. A model that never sees z can do no better than the dashed line, the average over all temperatures. It is wrong when cold and wrong when hot. Press the far corner down until the surface is flat in z and the two agree: a variable is worth adding only if the answer depends on it.','曲面是每个位置 x、温度 z 下正确的抓取方式。看不到 z 的模型，最好也只能给出虚线，即对所有温度取平均，结果冷时错、热时也错。把远角压平，两者就重合：只有当答案依赖某个变量时，加入它才有价值。'],
+ f:[['A decision system maps x to y. In the world, y also depends on z. Bringing z in is the simplest form of awareness.','决策系统把 x 映射为 y，而现实中 y 还取决于 z。把 z 引入，就是最简单的觉察。'],
+ ['The same cup at 20° and at 85°. A temperature-blind robot grips the body both times. A temperature-aware one moves to the handle when it is hot.','同一个杯子，20° 与 85°。对温度“盲”的机器人两次都抓杯身；对温度 aware 的机器人，热的时候改抓杯柄。'],
+ ['With squared error, the best f(x) is the average of f(x, z) over z. The spread it cannot explain splits into true noise and the part caused by z.','用平方误差时，最好的 f(x) 是 f(x, z) 对 z 的平均。它解释不了的波动，由真正的噪声和 z 造成的部分组成。'],
+ ['Some randomness is only a variable you have not named.','有些随机性，只是你还没有命名的变量。'],
+ ['This is why conditioning helps so widely: goals, prompts, robot state and memory are all a z added to an old f(x).','这就是“加条件”处处有效的原因：目标、提示词、机器人状态、记忆，都是给旧的 f(x) 加上一个 z。'],
+ ['When errors look random, sort them by candidate factors. A pattern means a missing variable.','当误差看似随机时，按候选因素给它排序。出现规律，就说明缺了变量。'],
+ ['Can a system propose its own missing variable from the shape of its errors?','系统能否从自己误差的形状中，提出缺失的变量？']],
+ src:[]},
+{id:'selective',n:'Sensitive and selective',c:'敏感而有选择',
+ lead:['Change with what matters. Stay still for what does not.','随重要的而变，对无关的不动。'],
+ eq:'<span data-p="sens">∂y / ∂(relevant) ≠ 0</span>, &nbsp;<span data-p="sel">∂y / ∂(irrelevant) = 0</span>',
+ hint:['Turn the arrow: it is what the robot listens to. Let go and training pulls it back.','转动箭头，它代表机器人“听”什么。松手后，训练会把它拉回去。'],
+ law:['Filled cups are hot, hollow ones cool. In training, hot cups also happened to share a colour, so listening to colour scores best. In the new world that link is gone and the same rule fails far more often. Turn the arrow flat, toward temperature: a little worse in training, and just as good in both worlds.','实心是烫杯，空心是凉杯。训练时烫杯恰好颜色相近，所以“听颜色”得分最高。到了新世界，这种关联消失，同一规则的错误大幅增加。把箭头转平、指向温度：训练时稍差，但在两个世界里一样好。'],
+ f:[['Real awareness needs two things. Sensitivity: respond when a relevant factor changes. Selectivity: do not respond when an irrelevant one does.','真正有效的觉察需要两点。敏感性：相关因素变化时有反应。选择性：无关因素变化时不受干扰。'],
+ ['Sensitive to a cup’s temperature, indifferent to its colour.','对杯子的温度敏感，对颜色无动于衷。'],
+ ['Fitting rewards any clue that predicts, whether or not it causes. In data from one setting the two look the same. Data from several settings can tell them apart.','拟合会奖励任何有预测力的线索，不管它是不是原因。只有一种环境的数据时两者看起来一样，多种环境才能把它们分开。'],
+ ['Knowing what to ignore is half of knowing.','知道该忽略什么，是“知道”的另一半。'],
+ ['This ties awareness to generalisation and representation learning. Invariant risk minimization looks for a representation on which one classifier is best in every training setting.','这把觉察与泛化、表征学习连在一起。不变风险最小化寻找一种表征，使同一个分类器在每个训练环境中都最优。'],
+ ['Test every claim of awareness twice: vary the factor, then vary everything else.','对任何“觉察”都做两次检验：先改变这个因素，再改变其他一切。'],
+ ['Selectivity here is given one relevant axis. How should it work when relevance itself changes with the task?','这里相关的轴是给定的。当“什么相关”本身随任务变化时，选择性该如何实现？']],
+ src:['irm','conf']},
+{id:'doors',n:'Seven entrances',c:'七个入口',
+ lead:['Where a factor enters decides when it can speak.','一个因素从哪里进入，决定它何时能说话。'],
+ eq:'<span data-p="before">z(t+H)</span>, &nbsp;<span data-p="during">π(a | o, z)</span>, &nbsp;<span data-p="limit">g(z) ≤ d</span>, &nbsp;<span data-p="always">L + λ·Risk</span>, &nbsp;<span data-p="after">z − a</span>',
+ hint:['Drag the top of the first curve to move the change in time or in size.','拖第一条曲线的顶端，改变变化发生的时间与大小。'],
+ law:['One change in the world, seven ways to build it in, seven moments of response. A model moves before it. An input moves with it. A constraint is silent until a limit is crossed. A changed objective is cautious all the time, even when nothing happens. Feedback moves only after something has gone wrong. Shrink the change and see who still notices.','世界发生一次变化，有七种接入方式，也就有七种反应时刻。模型提前动；输入同时动；约束在越界前沉默；改过的目标函数始终谨慎，哪怕什么都没发生；反馈要等出错之后才动。把变化缩小，看看谁还能注意到。'],
+ f:[['There is no need for an Awareness Module. A factor can enter as an input, a representation, attention, an objective, a constraint, a model or feedback.','不需要专门的“觉察模块”。一个因素可以经由输入、表征、注意力、目标、约束、模型或反馈进入系统。'],
+ ['Joint state into a policy; learned 3D geometry; attention on the target object; an energy penalty in the loss; a limit on collision risk; a dynamics model; replanning after a failed grasp.','把关节状态输入策略；学习三维几何；注意目标物体；在损失中加入能耗惩罚；限制碰撞风险；使用动力学模型；抓取失败后重新规划。'],
+ ['Objectives and representations act during training and are then fixed. Inputs, attention, constraints and models act at every step. Feedback acts after an outcome.','目标与表征在训练时起作用，之后就固定了；输入、注意力、约束与模型在每一步起作用；反馈在结果出现后起作用。'],
+ ['The seven differ in timing and in guarantee, more than in the information they carry.','七者的差别，更多在于时机与保证，而不在于携带的信息。'],
+ ['Two methods both called risk-aware may share nothing: one trained with a penalty, one filtered by a safety check at run time.','两个都叫 risk-aware 的方法可能毫无共同点：一个训练时加惩罚，一个运行时用安全检查过滤。'],
+ ['Choose the entrance by asking how fast, how certain, and how often the factor changes.','选择入口时问三件事：要多快反应、要多确定、它多久变一次。'],
+ ['Which entrances back each other up, and which quietly cancel out?','哪些入口能互相补位，哪些会悄悄相互抵消？']],
+ src:['rma']},
+{id:'risk',n:'Changing the question',c:'改变问题本身',
+ lead:['The answer did not get wiser. The question did.','变聪明的不是答案，而是问题。'],
+ eq:'max<sub>π</sub> &nbsp;<span data-p="m">E[R]</span> − <span data-p="l">λ</span> <span data-p="r">Risk(π)</span>',
+ hint:['Drag the ring on the line to care more or less about risk. Drag any action.','拖线上的圆环，改变对风险的在意程度；也可拖动任意一个行动。'],
+ law:['Each dot is an action, with its return as height and its risk as distance to the right. The line joins all points the objective likes equally. Tilt it and the choice does not slide, it jumps from one action to the next. Actions lying below the outer edge are never chosen at any λ. A small change in values can flip a whole behaviour.','每个点是一种行动，高度是收益，越靠右风险越大。直线连接目标函数同样喜欢的点。倾斜它，选择不会滑动，而是从一种行动跳到另一种。位于外缘之下的行动，无论 λ 多大都不会被选中。价值观的微小改变，可能让整个行为翻转。'],
+ f:[['Risk-aware reinforcement learning changes the objective from expected return to return minus a price on risk.','风险感知强化学习，把目标从期望收益改为收益减去风险的代价。'],
+ ['A robot may sprint through a crowd or take a detour. With λ at zero it sprints. As λ rises it turns to the detour, all at once.','机器人可以冲过人群，也可以绕路。λ 为零时它会冲；λ 增大到某一刻，它突然改为绕路。'],
+ ['Risk can be variance, the chance of failure, or the average of the worst cases, known as CVaR. Each draws a different picture of the same action.','风险可以是方差、失败概率，或最坏情形的平均值（CVaR）。同一行动在不同定义下样子不同。'],
+ ['A factor left out of the objective is not neutral. Its price has been set to zero.','没有写进目标的因素并不是中立的，它的价格被定成了零。'],
+ ['Chow and colleagues showed that minimising CVaR also equals minimising expected cost under bounded worst-case model error. Caring about risk and distrusting your model can be the same mathematics.','Chow 等人证明，最小化 CVaR 也等价于在有界的最坏模型误差下最小化期望代价。在意风险与不信任模型，可以是同一套数学。'],
+ ['When behaviour is wrong but the optimiser works, look at what the objective leaves out.','当优化器没问题、行为却不对时，看看目标函数漏掉了什么。'],
+ ['A weighted sum cannot reach actions inside the outer edge. When do we need a constraint in its place?','加权和到不了外缘以内的行动。什么时候必须改用约束？']],
+ src:['cvar']},
+{id:'self',n:'Knowing the edge',c:'知道自己不知道',
+ lead:['The most useful thing to be aware of may be your own ignorance.','最值得觉察的，也许是自己的无知。'],
+ eq:'<span data-p="act">act</span> if <span data-p="s">s(x)</span> ≤ <span data-p="t">τ</span>, &nbsp;else <span data-p="ask">ask</span>',
+ hint:['Drag a dot, a past experience, along or up. Drag the dashed line to set how sure is sure enough.','拖动代表过往经验的圆点；拖虚线，设定“多有把握才算够”。'],
+ law:['The dots are what the robot has lived through. Near them its belief is tight; between them it opens. It acts where the band is narrow and asks for help where it is wide. Crowd the dots together and it becomes certain about one place and lost everywhere else. Spread them and it can act almost anywhere, with the same amount of experience.','圆点是机器人经历过的事。靠近它们，信念收紧；离开它们，信念张开。带子窄的地方它行动，宽的地方它求助。把点挤在一起，它只对一处有把握，别处全然迷失；把点铺开，同样多的经验，几乎处处都能行动。'],
+ f:[['A robot can be aware along several dimensions: itself, its goal, its environment, other agents, and its own uncertainty.','机器人可以在多个维度上觉察：自身能力、目标、环境、其他主体，以及自己的不确定性。'],
+ ['Five questions cover them. What do I know? What don’t I know? What matters now? What can I do? What will happen if I act?','五个问题可以概括：我知道什么？我不知道什么？当前什么最重要？我能做什么？我行动后会发生什么？'],
+ ['The figure runs Gaussian process regression. Uncertainty depends on where past experience lies, not on whether the guess is right.','图中运行的是高斯过程回归。不确定性取决于过往经验的位置，而不取决于猜得对不对。'],
+ ['Knowledge has a shape, and the edge of that shape is itself knowledge.','知识有形状，而这个形状的边缘本身也是知识。'],
+ ['The questions meet world models, metacognition, planning and decision-making. KnowNo gives a language-model planner calibrated doubt, so it asks a person when unsure, with a statistical guarantee on task success.','这些问题与世界模型、元认知、规划、决策相连。KnowNo 让语言模型规划器拥有校准过的怀疑，不确定时向人求助，并对任务成功给出统计保证。'],
+ ['Pair every prediction with a cheap estimate of its own reliability, and a plan for when that is low.','给每个预测配上一个廉价的可靠度估计，以及可靠度低时的预案。'],
+ ['A model can be certain and wrong when the world shifts. How can it notice that its doubt is out of date?','世界改变时，模型可能既自信又错误。它如何发现自己的“怀疑”已经过时？']],
+ src:['know']},
+{id:'levels',n:'When to ignore',c:'何时该忽略',
+ lead:['More awareness helps, until it hurts.','觉察越多越好，直到它开始有害。'],
+ eq:'error = ( <span data-p="miss">σ² + Σ<sub>ignored</sub> β²</span> ) · ( <span data-p="cost">1 + p / (n − p − 1)</span> )',
+ hint:['Drag the dashed line to choose which variables count. Drag a bar to change how relevant it is.','拖虚线决定哪些变量算数；拖竖条改变它的相关程度。'],
+ law:['Bars are variables in the world, tall when relevant. Those above the line are used. Lower the line: error falls while real causes come in, reaches a floor, then climbs again as weak variables cost more to learn than they return. Change the bars, as a new task would, and the best line moves. The skill is not to attend to more, but to place the line.','竖条是世界中的变量，越高越相关，线以上的会被使用。把线降低：真正的原因进来时误差下降，到达最低点后又回升，因为弱变量的学习代价超过了收益。改变竖条，就像换了任务，最佳的线也随之移动。本事不在于关注更多，而在于把线放对位置。'],
+ f:[['Strong intelligence does not only consider more variables. It knows which to consider when, and which to leave out.','更高级的智能不只是考虑更多变量，而是知道何时考虑哪个、忽略哪个。'],
+ ['Colour is useless for grasping a cup and essential for sorting laundry. The variable did not change. The task did.','颜色对抓杯子没用，对分拣衣物却至关重要。变量没变，任务变了。'],
+ ['The curve is the exact expected error of least squares with Gaussian inputs, twelve possible variables and only sixteen samples. Each added variable must be estimated from the same few samples. More data moves the best point toward using more.','曲线是高斯输入下最小二乘的精确期望误差：只有 16 个样本时，变量越多代价越大。数据更多，最佳点就向“多用”移动。'],
+ ['Attention is a budget. Every variable admitted is paid for in data, time or distraction.','注意力是一笔预算。每放进一个变量，都要用数据、时间或分心来付账。'],
+ ['In imitation learning a policy given more information can do worse, because it latches onto a clue that is not a cause. De Haan and colleagues call this causal misidentification.','模仿学习中，给策略更多信息反而可能更差，因为它抓住了并非原因的线索。de Haan 等人称之为因果误识。'],
+ ['Before adding an input, remove one and see whether anything gets worse.','增加一个输入之前，先拿掉一个，看有没有变差。'],
+ ['Can a system learn a policy over its own attention: what to look at, decided by what is at stake?','系统能否学会一种关于注意力的策略：由利害关系决定看什么？']],
+ src:['conf','rma']}
+];
+const ASK=[
+ ['Which X?','哪个 X？','Is it named precisely enough to measure? “Context” rarely is.','定义得够不够精确、能不能测量？“上下文”往往不够。'],
+ ['Which entrance?','从哪进入？','Input, representation, attention, objective, constraint, model or feedback.','输入、表征、注意力、目标、约束、模型，还是反馈。'],
+ ['Is it used?','真的用了吗？','Change X alone. If the output stays the same, it is only on record.','只改 X。输出不变，就说明只是“记录在案”。'],
+ ['Is it selective?','有选择性吗？','Change everything but X. The output should hold still.','改变 X 以外的一切，输出应当保持不变。'],
+ ['Against what?','和谁比？','A fair baseline gets X as a plain input. Often that is enough.','公平的基线应当把 X 直接作为输入。很多时候这就够了。']];
+const MOVES=[
+ ['Name the noise','给噪声命名','When errors seem random: sort them by candidate factors before collecting more data.','适用：误差看似随机时，先按候选因素排序，再决定是否收集更多数据。'],
+ ['Cut, then look','切断，再观察','When a model seems to know something: remove it inside the model and watch the output.','适用：模型似乎“知道”某事时，在内部抹去它，看输出变不变。'],
+ ['Share first, split later','先共享，后区分','When groups are many and data per group is thin: users, robots, languages, hospitals.','适用：群体多而每组数据少，如用户、机器人、语言、医院。'],
+ ['Vary everything else','改变其他一切','When a system must survive a new setting: test what it should ignore, not only what it should notice.','适用：系统要进入新环境时，既测它该注意的，也测它该忽略的。'],
+ ['Put a price on it','给它定个价','When behaviour is efficient but unwelcome: write the ignored cost into the objective.','适用：行为高效却不受欢迎时，把被忽略的代价写进目标。'],
+ ['Plan for doubt','为怀疑留预案','When mistakes are costly and help is near: act, ask or wait, depending on confidence.','适用：犯错代价高、又有人可求助时，按把握程度选择行动、询问或等待。']];
+
+/* ---------- figures: each returns {draw, hs, drag, part} ---------- */
+const PLAY={
+word(w,h,r){
+ const ly=[.2,.5,.8].map(v=>v*h),R=Math.min(w,h*1.3)*.055,ids=['see','know','aware'],nm=['sees it','knows it','is aware of it'];
+ let D=[w*(.45+.2*r()),(r()-.5)*R*1.2],side=D[1]>0?-1:1,am=0;const ph=r();
+ return{draw(c,t){
+   side=D[1]>5?-1:D[1]<-5?1:side;am+=(side*Math.max(0,R*2-Math.abs(D[1]))+0-am)*.12;
+   const bend=x=>am*Math.exp(-(((x-D[0])/(R*2.6))**2)),x=w*((t*.085+ph)%1);
+   ids.forEach((id,i)=>{c.p(id);const y=ly[i],f=q=>i==2?bend(q):0,yx=y+f(x),d=D[0]-x,inside=hy(d,D[1]+y-yx)<R+4;
+    c.L(0,y,w,y,.12);c.P([...Array(81)].map((_,k)=>[w*k/80,y+f(w*k/80)]),i==2?.8:.35,1);
+    c.C(D[0],y+D[1],R,inside?.95:.6,2);c.C(D[0],y+D[1],R,inside?1:.7,0);if(inside)c.C(D[0],y+D[1],R*.55,.5,0);
+    if(d>0&&d<w*.3)for(const s of[-.7,0,.7])c.L(x+8,yx,D[0],y+D[1]+s*R,.28,.7,[2,4]);
+    if(i>0&&d<w*.3){c.L(x,yx-8,x,yx-18,.4);c.C(x,yx-25,6,.7,2);c.C(x,yx-25,6,.8,0)}
+    c.C(x,yx,6,1,1);c.T(nm[i],6,y-12,.85)});
+  },
+  hs:()=>ly.map(y=>({x:D[0],y:y+D[1],id:'D',rad:R,p:'aware'})),
+  drag(id,x,y,dx,dy){D[0]=cl(D[0]+dx,w*.22,w*.9);D[1]=cl(D[1]+dy,-R*2.2,R*2.2)},
+  part:(x,y)=>ids[cl(y/h*3|0,0,2)]}},
+
+agnostic(w,h,r){
+ const K=5,sg=.17,X=k=>w*(.12+.19*k),Y=v=>mix(h*.64,h*.05,v),e=[...Array(K)].map(()=>[...Array(24)].map(()=>[gauss(r),(r()-.5)])),ax0=w*.12,ax1=w*.88,ay=h*.8;
+ let mu=[...Array(K)].map(()=>.5+(r()-.5)*.16),n=3;
+ return{draw(c,t){
+   const m=mu.map((u,k)=>e[k].slice(0,n).reduce((a,v)=>a+v[0],0)/n*sg+u),pool=m.reduce((a,b)=>a+b)/K,mb=mu.reduce((a,b)=>a+b)/K,
+    va=mu.reduce((a,b)=>a+(b-mb)**2,0)/K,ea=sg/Math.sqrt(n),eg=Math.sqrt(va+sg*sg/n/K);
+   mu.forEach((u,k)=>{c.p('');for(let j=0;j<n;j++)c.C(X(k)+e[k][j][1]*w*.07,Y(u+e[k][j][0]*sg)+Math.sin(t+j*2+k)*1.2,1.8,.35,1);
+    c.p('ag');c.L(X(k),Y(u),X(k),Y(pool),.25,1,[1,4]);
+    c.p('aw');c.L(X(k)-w*.05,Y(m[k]),X(k)+w*.05,Y(m[k]),ea<eg?1:.55,ea<eg?2.6:1.4);
+    c.p('');c.C(X(k),Y(u),9,.9,0);c.T('body '+(k+1),X(k),h*.71,.65,'center')});
+   c.p('ag');c.L(w*.03,Y(pool),w*.97,Y(pool),eg<ea?1:.55,eg<ea?2.2:1.2,[8,6]);
+   c.p('aw');c.L(ax0,ay,ax1,ay,.2);c.C(mix(ax0,ax1,(n-1)/23),ay,9,.9,3);c.T(n+(n>1?' samples':' sample')+' per body',mix(ax0,ax1,(n-1)/23),ay+27,.75,'center');
+   c.T('aware, one short line each: error '+ea.toFixed(2)+(ea<eg?', smaller':''),w*.03,h-28,ea<eg?1:.6);
+   c.p('ag');c.T('agnostic, one dashed line: error '+eg.toFixed(2)+(eg<ea?', smaller':''),w*.03,h-7,eg<ea?1:.6)},
+  hs:()=>[...mu.map((u,k)=>({x:X(k),y:Y(u),id:'m'+k,p:'ag'})),{x:mix(ax0,ax1,(n-1)/23),y:ay,id:'n',p:'aw'}],
+  drag(id,x,y){if(id=='n')n=Math.round(cl((x-ax0)/(ax1-ax0))*23)+1;else mu[id[1]]=cl((h*.64-y)/(h*.59),.04,.98)},
+  part:(x,y)=>null}},
+
+chain(w,h,r){
+ const X=k=>w*(.1+.2*k),Y=v=>mix(h*.55,h*.07,(v-10)/90),nm=['world','sense','represent','matter','act'],pt=['w','s','r','a','d'],cut=[0,0,0,0],sag=[0,0,0,0];
+ let T=72+r()*18,v=[T,20,20,20,20],hand=0;
+ const mid=k=>[(X(k)+X(k+1))/2,(Y(v[k])+Y(v[k+1]))/2+(cut[k]?62:sag[k])];
+ return{draw(c,t){
+   v[0]=T;for(let k=1;k<5;k++)v[k]+=((cut[k-1]?20:v[k-1])-v[k])*.09;
+   for(let k=0;k<5;k++){c.p(pt[k]);c.L(X(k),Y(10),X(k),Y(100),.13);c.C(X(k),Y(v[k]),k?5:9,1,k?1:3);if(!k)c.C(X(0),Y(v[0]),3,1,1);
+    c.T(Math.round(v[k])+'°',X(k)+(k==4?-13:13),Y(v[k])+(k==4?21:-9),.9,k==4?'right':'left');c.T(nm[k],X(k),h*.61+(k%2)*17,.8,'center')}
+   for(let k=0;k<4;k++){c.p(pt[k+1]);const a=[X(k),Y(v[k])],b=[X(k+1),Y(v[k+1])],m=mid(k);
+    if(cut[k]){const s=Math.sin(t*1.3+k)*4;c.P([...Array(13)].map((_,i)=>{const u=i/12;return[a[0]+u*w*.04+s*u,a[1]+u*u*44]}),.7,1);c.P([...Array(13)].map((_,i)=>{const u=i/12;return[b[0]-u*w*.04+s*u,b[1]+u*u*44]}),.7,1);c.C(...m,5,.45,0)}
+    else{if(!fzDrag[0])sag[k]*=.86;const q=u=>{const i=1-u,cy=2*m[1]-(a[1]+b[1])/2;return[i*i*a[0]+2*i*u*m[0]+u*u*b[0],i*i*a[1]+2*i*u*cy+u*u*b[1]]};c.P([...Array(25)].map((_,i)=>q(i/24)),.6,1);for(let j=0;j<2;j++)c.C(...q((t*.4+j/2+k*.2)%1),2.2,.9,1);c.C(...m,4,.35,3)}}
+   const hot=T>50,takes=v[4]>50,bx=w*.5,by=h*.86,s=Math.min(h*.095,46);hand+=((takes?1:0)-hand)*.08;c.p('d');
+   c.P([[bx-s,by-s],[bx-s*.86,by+s],[bx+s*.86,by+s],[bx+s,by-s]],.9,1.2);c.P([...Array(33)].map((_,i)=>[bx+Math.cos(TAU*i/32)*s,by-s+Math.sin(TAU*i/32)*s*.2]),.9,1.2);
+   c.P([...Array(21)].map((_,i)=>{const a=-1.35+2.7*i/20;return[bx+s*.9+Math.cos(a)*s*.55-s*.1,by+Math.sin(a)*s*.55]}),.9,1.2);
+   c.p('w');for(let j=-1;j<=1;j++)c.P([...Array(15)].map((_,i)=>[bx+j*s*.45+Math.sin(i*.7+t*2+j)*3,by-s*1.05-i*2.2]),cl((T-30)/90)*.6,1);
+   c.p('d');const hx=mix(bx-s-10,bx+s*1.38+8,hand),hyy=by+Math.sin(hand*Math.PI)*s*1.4;c.C(hx,hyy,8,1,1);c.P([[hx,hyy],[mix(bx-s*2.6,bx+s*3,hand),h-2]],.8,1.2);
+   const msg=takes?(hot?'takes the handle':'takes the handle, no need'):(hot?'takes the body, and burns':'takes the body, safely');c.T(msg,takes?bx-s*1.5:bx+s*1.9,by+4,1,takes?'right':'left')},
+  hs:()=>[{x:X(0),y:Y(v[0]),id:'T',p:'w'},...cut.map((_,k)=>{const m=mid(k);return{x:m[0],y:m[1],id:'c'+k,p:pt[k+1]}})],
+  drag(id,x,y,dx,dy){if(id=='T')T=cl(10+(h*.55-y)/(h*.48)*90,12,98);else{const k=+id[1],b=(Y(v[k])+Y(v[k+1]))/2,s=y-b;if(cut[k]){if(s<22){cut[k]=0;sag[k]=Math.max(0,s)}}else{sag[k]=cl(s,-10,60);if(s>46){cut[k]=1;sag[k]=0}}}},
+  part:(x,y)=>y>h*.7?'d':pt[cl(Math.round((x/w-.1)/.2),0,4)]}},
+
+variable(w,h,r){
+ let A=.5+r()*.1,z0=.75+r()*.15;const ph=r()*.8,B=x=>.12+.1*Math.sin(x*3+ph),G=x=>.7+.3*x,sg=z=>1/(1+Math.exp(-(z-.5)*11)),f=(x,z)=>B(x)+A*sg(z)*G(x);
+ const P=(x,y,z)=>[w*.07+x*w*.56+z*w*.28,h*.86-z*h*.3-y*h*.5],mean=x=>B(x)+A*.5*G(x),N=24;
+ return{draw(c,t){
+   const wob=still?0:Math.sin(t*.8)*.006,z=cl(z0+wob);
+   c.p('');c.L(...P(0,0,0),...P(1,0,0),.5);c.L(...P(1,0,0),...P(1,0,1),.5);c.L(...P(0,0,0),...P(0,0,1),.15);c.L(...P(0,0,1),...P(1,0,1),.15);
+   c.p('z');for(let j=0;j<=16;j++){const q=j/16;c.P([...Array(N+1)].map((_,i)=>P(i/N,f(i/N,q),q)),.16+.16*q,.8)}
+   for(let i=0;i<=10;i++)c.P([...Array(N+1)].map((_,j)=>P(i/10,f(i/10,j/N),j/N)),.2,.8);
+   for(let i=0;i<=16;i++)c.L(...P(i/16,f(i/16,z),z),...P(i/16,mean(i/16),z),.35,.8);
+   c.p('b');c.P([...Array(N+1)].map((_,i)=>P(i/N,mean(i/N),z)),1,1.8,[7,6]);
+   c.p('z');c.P([...Array(N+1)].map((_,i)=>P(i/N,f(i/N,z),z)),1,2.2);c.C(...P(1,f(1,z),z),9,1,3);c.C(...P(0,f(0,1),1),7,.8,3);
+   c.p('');const a=P(.5,0,0);c.T('x, where the cup is',a[0],a[1]+22,.75,'center');const b=P(1,0,.5);c.T('z, how hot',b[0]+12,b[1]+16,.75);
+   let e=0;for(let i=0;i<=16;i++)e+=(f(i/16,z)-mean(i/16))**2;e=Math.sqrt(e/17);
+   c.p('z');c.T('solid: knows z',w*.03,h*.05,1);c.p('b');c.T('dashed: does not, misses by '+e.toFixed(2),w*.03,h*.05+21,1)},
+  hs:()=>{const a=P(1,f(1,z0),z0),b=P(0,f(0,1),1);return[{x:a[0],y:a[1],id:'z',p:'z'},{x:b[0],y:b[1],id:'A',p:'b'}]},
+  drag(id,x,y,dx,dy){if(id=='A')A=cl(A-dy/(h*.5*.7),0,.75);else z0=cl(z0+(Math.abs(dx)>=Math.abs(dy)?dx/(w*.28):-dy/(h*.45)))},
+  part:()=>null}},
+
+selective(w,h,r){
+ const tall=w<560,s=tall?Math.min(w*.8,h*.36):Math.min(w*.41,h*.72),C=tall?[[w/2,h*.07+s/2+6],[w/2,h*.55+s/2+6]]:[[w*.25,h*.47],[w*.76,h*.47]],N=64;
+ const mk=k=>[...Array(N)].map((_,i)=>{const c=i%2?1:-1;return{c,x:cl(c*.2+gauss(r)*.13,-.48,.48),y:cl(k?gauss(r)*.22:c*.26+gauss(r)*.09,-.48,.48),f:r()*6}}),W=[mk(0),mk(1)],goal=1.35;
+ let th=1.35,lt=null;
+ return{draw(c,t){
+   if(lt!==null&&!still)th+=(goal-th)*cl((t-lt)*.22,0,.05);lt=t;const ux=Math.cos(th),uy=Math.sin(th);
+   W.forEach((P,k)=>{const[cx,cy]=C[k];let ok=0;c.p('sens');c.L(cx-s/2,cy+s/2,cx+s/2,cy+s/2,.4);c.p('sel');c.L(cx-s/2,cy+s/2,cx-s/2,cy-s/2,.4);
+    c.p('');P.forEach(p=>{const g=(p.x*ux+p.y*uy)*p.c>0,X=cx+p.x*s+Math.sin(t+p.f),Y=cy-p.y*s+Math.cos(t*.8+p.f);ok+=g;c.C(X,Y,3.6,g?.75:.95,p.c>0?1:0);if(!g)c.C(X,Y,8,.55,0)});
+    const L=s*.52;c.L(cx-uy*L,cy-ux*L,cx+uy*L,cy+ux*L,.9,1.3,[6,5]);
+    const a=s*.36,tx=cx+ux*a,ty=cy-uy*a;c.L(cx,cy,tx,ty,1,2);c.C(tx,ty,9,1,3);c.C(cx,cy,2.5,1,1);
+    c.T((k?'new world, ':'training world, ')+Math.round(ok/N*100)+'% right',cx,cy-s/2-10,1,'center');
+    c.p('sens');c.T('temperature',cx+s/2,cy+s/2+18,.75,'right');c.p('sel');c.T('colour',cx-s/2+7,cy-s/2+14,.75)});
+   if(!tall){c.p('');c.T('filled: hot.  hollow: cool.  ringed: judged wrong.',w*.03,h-8,.7)}},
+  hs:()=>C.map((q,k)=>({x:q[0]+Math.cos(th)*s*.36,y:q[1]-Math.sin(th)*s*.36,id:'a'+k,p:Math.abs(Math.cos(th))>.7?'sens':'sel'})),
+  drag(id,x,y){const q=C[id[1]];th=Math.atan2(q[1]-y,x-q[0])},
+  part:()=>null}},
+
+doors(w,h,r){
+ const N=150,lx=Math.min(128,w*.33),X=i=>lx+(w-lx-10)*i/(N-1),rh=h*.95/8,base=k=>rh*(k+1)-6,am=rh*.66;
+ const nm=['the world, z','model','input','representation','attention','constraint','objective','feedback'],pt=['','before','during','during','during','limit','always','after'];
+ const nz=[...Array(N)].map(()=>gauss(r));let t0=46+r()*18,A=.8+r()*.15;
+ const z=i=>A*(smooth((i-t0)/9)-smooth((i-t0-48)/9));
+ const rows=()=>{const R=[...Array(8)].map(()=>[]);let rep=0,fb=0;
+  for(let i=0;i<N;i++){const v=z(i);R[0].push(v);R[1].push(z(i+13));R[2].push(v);rep+=(v+nz[i]*.07-rep)*.3;R[3].push(Math.max(0,rep));R[4].push(v*v*v/(v*v+.12));R[5].push(Math.max(0,(v-.45)/.55));R[6].push(.35);fb+=(z(i-9)-fb)*.075;R[7].push(fb)}return R};
+ return{draw(c,t){
+   const R=rows(),u=((t*.11)%1)*(N-1),i=u|0;c.p('');c.L(X(t0),0,X(t0),h*.95,.3,1,[2,5]);
+   R.forEach((a,k)=>{c.p(pt[k]);const b=base(k);c.L(lx,b,w-10,b,.14);
+    if(k)for(let j=0;j<=u;j+=3)if(a[j]>.02)c.L(X(j),b,X(j),b-a[j]*am,.16,.7);
+    c.P(a.map((v,j)=>[X(j),b-v*am]),k?.75:1,k?1:1.8);c.C(X(u),b-a[i]*am,3.6,1,1);c.T(nm[k],2,b-3,k?.85:1)});
+   c.p('');c.C(X(t0+28),base(0)-A*am,9,1,3)},
+  hs:()=>[{x:X(t0+28),y:base(0)-A*am,id:'z',p:''}],
+  drag(id,x,y,dx,dy){t0=cl(t0+dx/(w-lx-10)*(N-1),16,86);A=cl(A-dy/am,.04,1)},
+  part:(x,y)=>pt[cl(y/rh|0,0,7)]}},
+
+risk(w,h,r){
+ const X=v=>w*(.09+.84*v),Y=v=>h*(.84-.76*v),nm=['wait','crawl','detour','walk','shortcut','run','leap'];
+ const a=nm.map((n,i)=>{const q=.04+i*.145+(r()-.5)*.03;return{n,r:q,m:cl(.14+.74*Math.pow(q,.6)-(i%3==1?.13+r()*.06:r()*.03),.04,.95)}});
+ let l=.35+r()*.3,L=l,ps=null;const score=o=>o.m-l*o.r,best=()=>a.reduce((p,q)=>score(q)>score(p)?q:p);
+ const hp=()=>{const s=ps||best(),d=s.r>.6?-.24:.24;return[X(s.r+d),Y(s.m+L*d),d]};
+ return{draw(c,t){
+   const b=best();if(!ps)ps={r:b.r,m:b.m};ps.r+=(b.r-ps.r)*.13;ps.m+=(b.m-ps.m)*.13;L+=(l-L)*.2;
+   c.p('m');c.L(X(0),Y(0),X(0),Y(1),.45);c.T('expected return',X(0)+8,Y(1)+6,.75);c.p('r');c.L(X(0),Y(0),X(1),Y(0),.45);c.T('risk',X(1),Y(0)+22,.75,'right');
+   c.p('l');const at=q=>[X(q),Y(ps.m+L*(q-ps.r))],r0=L>.01?Math.max(0,ps.r-ps.m/L):0,r1=L>.01?Math.min(1,ps.r+(1-ps.m)/L):1;c.L(...at(r0),...at(r1),.9,1.2);
+   for(let k=1;k<5;k++){const o=k*.09,m0=ps.m-o,q0=L>.01?Math.max(0,ps.r-m0/L):0;c.L(X(q0),Y(m0+L*(q0-ps.r)),X(1),Math.max(Y(1),Y(m0+L*(1-ps.r))),.09)}
+   a.forEach(o=>{const on=o==b,x=X(o.r),y=Y(o.m),sp=o.r*h*.13+3,g=[];for(let i=-20;i<=20;i++){const q=i/20;g.push([x+13*Math.exp(-q*q*4),y+q*sp])}
+    c.p('r');c.P(g,on?.8:.3,1);const u=Math.sin(t*(1.1+o.r)+o.m*20)*Math.sin(t*.7+o.r*9);c.C(x+3,y+u*sp*.9,1.6,.7,1);
+    c.p('m');c.C(x,y,on?7:5,1,on?1:3);c.T(o.n,x-10,y-9,on?1:.7,'right')});
+   const q=hp();c.p('l');c.C(q[0],cl(q[1],10,h-30),9,1,3);c.T('λ = '+l.toFixed(2)+', chooses to '+b.n,w*.09,h-7,1)},
+  hs:()=>{const q=hp();return[{x:q[0],y:cl(q[1],10,h-30),id:'l',p:'l'},...a.map((o,i)=>({x:X(o.r),y:Y(o.m),id:'a'+i,p:'m'}))]},
+  drag(id,x,y,dx,dy){if(id=='l'){const d=hp()[2];l=cl(l-dy/(h*.76)/d*.7,0,2.6)}else{const o=a[id[1]];o.r=cl((x/w-.09)/.84);o.m=cl((.84-y/h)/.76)}},
+  part:(x,y)=>null}},
+
+self(w,h,r){
+ const M=5,ls=.095,my=h*.36,am=h*.17,X=v=>w*(.03+.94*v),k=(a,b)=>Math.exp(-(((a-b)/ls)**2)/2),sb=h*.93,sh=h*.17,Q=121;
+ let p=[...Array(M)].map((_,i)=>[cl(.12+i*.13+r()*.08+(i>2?.14:0),0,1),(r()-.5)*1.7]),tau=.55,mu=[],sd=[],lt=1;
+ const solve=()=>{const A=p.map((a,i)=>[...p.map((b,j)=>k(a[0],b[0])+(i==j?.004:0)),...p.map((_,j)=>+(i==j))]);
+  for(let i=0;i<M;i++){let m=i;for(let j=i;j<M;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;[A[i],A[m]]=[A[m],A[i]];const d=A[i][i];A[i]=A[i].map(v=>v/d);for(let j=0;j<M;j++)if(j!=i){const f=A[j][i];A[j]=A[j].map((v,q)=>v-f*A[i][q])}}
+  const I=A.map(a=>a.slice(M)),al=I.map(a=>a.reduce((s,v,j)=>s+v*p[j][1],0));mu=[];sd=[];
+  for(let i=0;i<Q;i++){const x=i/(Q-1),ks=p.map(q=>k(x,q[0]));mu.push(ks.reduce((s,v,j)=>s+v*al[j],0));sd.push(Math.sqrt(Math.max(0,1-ks.reduce((s,v,a)=>s+v*ks.reduce((z,u,b)=>z+u*I[a][b],0),0))))}};solve();
+ return{draw(c,t){
+   const x=i=>X(i/(Q-1)),top=(i,q)=>my-(mu[i]+q*sd[i]*1.15)*am;
+   c.p('s');for(let i=0;i<Q;i+=2)c.L(x(i),top(i,1),x(i),top(i,-1),sd[i]>tau?.13:.3,.8);
+   c.P(sd.map((_,i)=>[x(i),top(i,1)]),.3,.8);c.P(sd.map((_,i)=>[x(i),top(i,-1)]),.3,.8);
+   let run=[],st=sd[0]<=tau,act=0;const flush=()=>{c.p(st?'act':'ask');st?c.P(run,1,2.4):c.P(run,.75,1.2,[3,6])};
+   sd.forEach((v,i)=>{const s=v<=tau;act+=s;const q=[x(i),top(i,0)];if(s!=st){run.push(q);flush();run=[];st=s}run.push(q)});flush();
+   c.p('s');c.L(X(0),sb,X(1),sb,.3);c.P(sd.map((v,i)=>[x(i),sb-v*sh]),.9,1.2);p.forEach(q=>c.L(X(q[0]),my-q[1]*am,X(q[0]),sb,.12,.8,[1,4]));
+   c.p('t');c.L(X(0),sb-tau*sh,X(1),sb-tau*sh,.9,1.2,[7,5]);c.C(X(.985),sb-tau*sh,8,1,3);
+   c.p('');p.forEach(q=>c.C(X(q[0]),my-q[1]*am,8,1,1));
+   const u=(.5-.5*Math.cos(t*.22))*(Q-1),i=u|0,ok=sd[i]<=tau,y=top(i,0);c.p(ok?'act':'ask');c.C(x(u),y,14+Math.sin(t*3)*(ok?0:4),.9,0);c.T(ok?'acts':'asks for help',x(u),Math.max(16,y-24),1,'center');
+   c.p('s');c.T('uncertainty s(x)',X(0),sb+19,.75);c.p('act');c.T('can act on '+Math.round(act/Q*100)+'% of situations',X(1),sb+19,1,'right')},
+  hs:()=>[...p.map((q,i)=>({x:X(q[0]),y:my-q[1]*am,id:'p'+i,p:'act'})),{x:X(.985),y:sb-tau*sh,id:'t',p:'t'}],
+  drag(id,x,y){if(id=='t')tau=cl((sb-y)/sh,.08,1.05);else{const q=p[id[1]];q[0]=cl((x/w-.03)/.94);q[1]=cl((my-y)/am,-1.7,1.7);solve()}},
+  part:(x,y)=>y>sb-sh-6?'s':null}},
+
+levels(w,h,r){
+ const M=12,n=16,s2=.15,X=i=>w*(.05+.8*(i+.5)/M),b0=h*.5,bh=h*.42,cb=h*.93,ch=h*.3;
+ let b=[...[0,0,0].map(()=>.75+r()*.25),...[0,0,0].map(()=>.34+r()*.16),...Array(6).fill(0).map(()=>.06+r()*.1)].map(v=>[r(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),th=.6,U=0;
+ const err=()=>{const s=b.map(v=>v*v).sort((p,q)=>q-p);return[...Array(M+1)].map((_,p)=>(s2+s.slice(p).reduce((a,v)=>a+v,0))*(1+p/(n-p-1)))};
+ return{draw(c,t){
+   const E=err(),mx=Math.max(...E),p=b.filter(v=>v>=th).length,o=E.indexOf(Math.min(...E)),cx=q=>w*(.05+.86*q/M),cy=v=>cb-ch*v/mx;U+=(p-U)*.15;
+   c.p('miss');c.L(w*.03,b0,w*.87,b0,.35);
+   b.forEach((v,i)=>{const on=v>=th,y=b0-v*bh;c.L(X(i),b0,X(i),y,on?1:.4,on?4:1);c.C(X(i),y,on?5:4,on?1:.6,on?1:3);if(on){const q=(t*.35+i*.37)%1;c.C(mix(X(i),cx(p),smooth(q)),mix(b0,cy(E[p]),q),1.7,.6*(1-q),1)}});
+   c.p('cost');c.L(w*.03,b0-th*bh,w*.95,b0-th*bh,.95,1.2,[7,5]);c.C(w*.95,b0-th*bh,9,1,3);
+   c.L(cx(0),cb,cx(M),cb,.3);c.P(E.map((v,q)=>[cx(q),cy(v)]),.6,1);E.forEach((v,q)=>c.C(cx(q),cy(v),2.2,.6,1));
+   c.C(cx(o),cy(E[o]),10,.8,0);if(Math.abs(p-o)>1)c.T('best: '+o,cx(o),cy(E[o])-17,.8,'center');
+   const j=Math.min(M-1,U|0),yy=mix(E[j],E[j+1],U-j);c.C(cx(U),cy(yy),5,1,1);c.T('uses '+p+', error '+E[p].toFixed(2),cx(U),cy(yy)-(Math.abs(p-o)<=1?19:14),1,U>8?'right':U<3?'left':'center');
+   c.T('number of variables used',cx(M),cb+20,.7,'right')},
+  hs:()=>[{x:w*.95,y:b0-th*bh,id:'t',p:'cost'},...b.map((v,i)=>({x:X(i),y:b0-v*bh,id:'b'+i,p:'miss'}))],
+  drag(id,x,y){const v=(b0-y)/bh;if(id=='t')th=cl(v,.01,1.04);else b[+id.slice(1)]=cl(v,.02,1)},
+  part:(x,y)=>y<h*.54?'miss':'cost'}}
+};
+const fzDrag=[0]; // set while a handle is held, so a pulled thread does not spring back
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:Math.random()*20,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:8+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;fzDrag[0]=d?1:0;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const drop=()=>{this.down=null;d=null;fzDrag[0]=0};
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3)this.freeze();drop()});cv.addEventListener('pointercancel',drop);
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.freeze()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ freeze(){this.fz=!this.fz;this.say(this.fz);this.kick()}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;if(this.eq){this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p))}this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=11+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still)this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.04,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},
+   L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f>=2){x.save();x.globalAlpha=1;x.fillStyle=f==2?'#f1f1f1':'#fff';x.fill();x.restore();if(f==3)x.stroke()}else x.stroke()},
+   T(s,a,b,al,q){st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,Math.max(L0+2,w-(o-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+const ln=k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a>`;
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(ln).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};
+ B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,l.id,l.law,l.hint)});
+$('#ask').innerHTML=ASK.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+$('#srcs').innerHTML=Object.keys(S).map(ln).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['essence','Three levels','三个层次'],['read','Reading and reuse','阅读与迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: a boundary of awareness that can be pulled ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),fx=Math.random()<.5?-1:1,ph=Math.random()*9;
+ // [angle in degrees, distance from the centre] for wide screens
+ const POS={word:[212,.46],agnostic:[-32,.46],chain:[90,.44],variable:[-90,.72],selective:[31,.72],doors:[149,.72],risk:[199,.96],self:[90,.93],levels:[-19,.96]};
+ const ROW=['risk','variable','agnostic','word','chain','selective','doors','levels','self'];
+ const N=LABS.map(l=>{const b=document.createElement('button');b.className='n';b.innerHTML=l.n+`<span class="cn">${l.c}</span>`;box.append(b);return{id:l.id,l,b,f:Math.random()*9,ja:(Math.random()-.5)*7,x:0,y:0,X:0,Y:0}});
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),me={id:'me',x:0,y:0,X:0,Y:0,q:0};
+ const ED=[['me','word'],['me','agnostic'],['me','chain'],['word','variable'],['word','risk'],['agnostic','variable'],['agnostic','selective'],['agnostic','levels'],['chain','doors'],['chain','self'],['chain','selective'],['doors','risk'],['doors','self'],['selective','levels']].map(e=>({a:by[e[0]]||me,b:by[e[1]],f:Math.random()*9,c:(Math.random()-.5)*.5,g:0}));
+ let w=0,h=0,rx=1,ry=1,B=still?1.05:0,goal=1.05,held=0,t=0,last=0,raf=0,on=1,hot=null,S0=null,told=-1,over=0;
+ const LAW=['Everything is inside. Pull the ring.','一切都在里面。拉动圆环试试。'];
+ const say=()=>{const k=N.filter(n=>n.q<=B).length;$('#say').innerHTML=hot?bi(...hot.l.lead):k==N.length?bi(...LAW):bi(`${k} of ${N.length} reach the centre. The rest are no less real. They simply cannot change what it does.`,`${N.length} 个中有 ${k} 个抵达中心。其余的同样真实，只是无法改变它的行为。`)};
+ const focus=n=>{hot=n;S0=n?new Set([n,...ED.filter(e=>e.a==n||e.b==n).flatMap(e=>[e.a,e.b])]):null;N.forEach(q=>q.b.classList.toggle('dim',!!S0&&!S0.has(q)));say();kick()};
+ const place=()=>{const b=box.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);if(b.width<40)return;w=b.width;h=b.height;cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);rx=w*.455;ry=h*.455;const s=w<820;
+  N.forEach(n=>{let px,py;if(s){const i=ROW.indexOf(n.id);py=-.92+.23*i;px=i==4?.5*fx:(i%2?.36:-.36)*fx*Math.sqrt(1-py*py*.8)}else{const[a,d]=POS[n.id],r=(a+n.ja)*Math.PI/180;px=Math.cos(r)*d*fx;py=Math.sin(r)*d}n.x=px;n.y=py;n.q=hy(px,py);n.w2=n.b.offsetWidth/2;n.h2=n.b.offsetHeight/2});kick()};
+ N.forEach(n=>{n.b.onpointerenter=()=>{if(!held)focus(n)};n.b.onpointerleave=()=>focus(null);n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);n.b.onclick=()=>document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})});
+ const rho=e=>{const b=cv.getBoundingClientRect();return hy((e.clientX-b.left-w/2)/rx,(e.clientY-b.top-h/2)/ry)},near=e=>Math.abs(rho(e)-B)<(e.pointerType=='touch'?.16:.09);
+ cv.addEventListener('touchstart',e=>{if(near({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY,pointerType:'touch'}))e.preventDefault()},{passive:false});
+ cv.onpointerdown=e=>{if(near(e)){held=1;cv.setPointerCapture(e.pointerId)}};
+ cv.onpointermove=e=>{over=held||near(e);cv.style.cursor=over?'grab':'';if(held){goal=cl(rho(e),.12,1.08);kick()}};
+ cv.onpointerup=cv.onpointercancel=()=>{held=0};cv.onpointerleave=()=>{over=0};cv.ondblclick=()=>{B=0;goal=1.05;kick()};
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=now=>{raf=0;const dt=Math.min(.04,(now-(last||now))/1000);last=now;t+=dt;B=still?goal:B+(goal-B)*Math.min(1,dt*(held?14:1.5));x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';x.setLineDash([]);
+  me.X=w/2;me.Y=h/2;
+  N.forEach(n=>{const inn=n.q<=B,k=still?0:inn?4:11;n.X=cl(w/2+n.x*rx+Math.sin(t*.5+n.f)*k,n.w2,w-n.w2);n.Y=cl(h/2+n.y*ry+Math.cos(t*.6+n.f*2)*k*.7,n.h2,h-n.h2);n.b.style.transform=`translate(${n.X-n.w2}px,${n.Y-n.h2}px)`;n.b.classList.toggle('out',!inn)});
+  const k=N.filter(n=>n.q<=B).length;if(k!=told){told=k;if(!hot)say()}
+  // the ring, slightly alive
+  for(let j=0;j<4;j++){x.globalAlpha=[.95,.22,.13,.07][j]*(j&&over?2:1);x.lineWidth=j?0.7:over?2:1.1;x.beginPath();for(let i=0;i<=140;i++){const a=TAU*i/140,q=B*(1+(still?0:.006*Math.sin(a*3+t*.7+ph)+.004*Math.sin(a*5-t*.5)))+j*.02*Math.sin(a*2+t*.3+j);i?x.lineTo(w/2+Math.cos(a)*q*rx,h/2+Math.sin(a)*q*ry):x.moveTo(w/2+Math.cos(a)*q*rx,h/2+Math.sin(a)*q*ry)}x.stroke()}
+  // threads grow only while both ends are inside
+  ED.forEach(e=>{const inn=e.b.q<=B&&(e.a==me||e.a.q<=B);e.g=still?+inn:cl(e.g+(inn?dt*.9:-dt*2.2));if(!e.g)return;const f=!S0||S0.has(e.a)&&S0.has(e.b)&&(e.a==hot||e.b==hot);
+   const a=e.a,b=e.b,dx=b.X-a.X,dy=b.Y-a.Y,wv=e.c+(still?0:Math.sin(t*.5+e.f)*.06),p1=[a.X+dx*.33-dy*wv,a.Y+dy*.33+dx*wv*.5],p2=[a.X+dx*.67+dy*wv,a.Y+dy*.67-dx*wv*.5],P=s=>{const i=1-s;return[0,1].map(j=>i*i*i*[a.X,a.Y][j]+3*i*i*s*p1[j]+3*i*s*s*p2[j]+s*s*s*[b.X,b.Y][j])};
+   x.globalAlpha=(f?S0?.85:.3:.05);x.lineWidth=f&&S0?1.1:.8;x.beginPath();for(let i=0;i<=30;i++){const p=P(e.g*i/30);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(e.g>=1&&!still){const p=P(1-(t*.13+e.f)%1);x.globalAlpha=f?.75:.05;x.beginPath();x.arc(...p,1.7,0,TAU);x.fill()}});
+  x.globalAlpha=1;x.beginPath();x.arc(me.X,me.Y,7,0,TAU);x.fill();x.globalAlpha=.4;x.beginPath();x.arc(me.X,me.Y,15+(still?0:Math.sin(t*1.6)*2),0,TAU);x.stroke();
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);N.forEach(n=>ro2.observe(n.b));const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
