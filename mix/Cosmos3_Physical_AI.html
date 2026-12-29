@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cosmos 3 — Understanding, Predicting, Acting</title>
+<meta name="claude:search" content="An interactive reading guide to NVIDIA's Cosmos 3 paper on world models for Physical AI. Opens on four strands braiding into one model, then gives each idea a full-screen drawing to drag, centred on one idea: hide video or action, and the model predicts what is hidden. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,"Noto Serif SC",serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:210px}
+nav:hover,nav:focus-within,nav.on{width:250px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Cosmos 3</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese beside English">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:flex;flex-direction:column}
+.intro{max-width:920px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 34px/1 "Yanone Kaffeesatz",sans-serif}.n.r{font-style:italic}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;font-family:Lora,serif;line-height:1.2}
+#say{min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p style="font-weight:500">Omnimodal World Models for Physical AI. NVIDIA, June 2026.</p>
+    <p>Four kinds of model become one. The trick is a single game: show the model some of the world, hide the rest, and let it fill in what is missing. Follow a thread, pull a name, click to enter.</p>
+    <p class="cn">四类模型合而为一。诀窍是同一个游戏：给模型看世界的一部分，遮住其余，让它把缺的补上。移到名字上看脉络，拖动可拉扯，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:44px;height:100vh;height:100svh;min-height:740px}
+.lab.flip{grid-template-columns:minmax(340px,440px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .txt{align-self:stretch}.fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}
+ .n{font-size:14px;padding:5px 2px}.n.r{white-space:normal;width:74px}.n.g{font-size:25px}.intro{font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div,.gl>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 40px}
+.when{color:var(--mid);font-style:italic}.wide{max-width:1000px}
+@media(max-width:860px){.three,.moves,.gl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div class="wide"><h2>The essence<span class="cn">本质</span></h2>
+  <p>Cosmos 3 treats action as one more modality beside video. Once both live in the same sequence, understanding, simulating and acting stop being separate programs. They become different choices of what is given and what is hidden.</p>
+  <p class="cn">Cosmos 3 把动作当成与视频并列的又一种模态。两者进入同一个序列后，理解、模拟、行动就不再是不同的程序，而是“给什么、藏什么”的不同选择。</p></div>
+  <div class="three">
+    <div><h3>One space<span class="cn">同一个空间</span></h3><p>Text, pixels, sound and motion become tokens on a shared clock, so a gripper command and a video frame can refer to the same instant.</p><p class="cn">文字、像素、声音和运动都变成同一时钟上的标记，夹爪指令与视频画面可以指向同一时刻。</p></div>
+    <div><h3>Two ways to write<span class="cn">两种书写方式</span></h3><p>Words are chosen one after another. Continuous things are refined all at once from noise. Each gets its own tower, and the second reads the first.</p><p class="cn">词语逐个选定，连续的东西则从噪声中整体成形。各有一座塔，后者可以读前者。</p></div>
+    <div><h3>Many blanks<span class="cn">许多种空格</span></h3><p>Training on every pattern of hiding teaches one joint picture of the world. A task is then only a question asked of that picture.</p><p class="cn">用各种遮挡方式训练，学到的是关于世界的同一幅整体图景。所谓任务，只是向它提出的一个问题。</p></div>
+  </div>
+  <div class="wide"><h2>What is reused, what is new<span class="cn">哪些是沿用，哪些是新的</span></h2><p>Autoregression, diffusion, dynamics models and pretrained vision-language models all existed before. The contribution is putting them in one backbone, at scale, with action trained inside it and the weights released. This judgement is this page’s reading, not a claim quoted from the paper.</p><p class="cn">自回归、扩散、动力学模型、预训练视觉语言模型都早已存在。贡献在于把它们放进同一个骨干，做到大规模，让动作在其中一起训练，并开放权重。这一判断是本页的解读，不是论文原话。</p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, then where it works outside robotics.</p><p class="cn">先说思想动作，再说它在机器人之外何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="research">
+  <div class="wide"><h2>What is still unsolved<span class="cn">尚未解决的问题</span></h2><p>One hypothesis worth testing: a shared world model plus cues of intent reduces the robot-specific data needed to adapt. Here are four questions small enough to start.</p><p class="cn">一个值得检验的假设：共享的世界模型加上意图线索，能减少适应新机器人所需的专用数据。下面是四个小到可以动手的问题。</p></div>
+  <div class="moves">
+    <div><h3>How much future must be drawn?<span class="cn">未来需要画多少？</span></h3><p>Train one small model to predict action alone, action with coarse video, and action with full video. Compare success against compute.</p><p class="cn">同一小模型，分别只预测动作、动作加粗糙视频、动作加完整视频，比较成功率与算力。</p></div>
+    <div><h3>Which blanks teach the most?<span class="cn">哪种空格最有教学价值？</span></h3><p>Vary the share of forward, inverse and policy examples in training. Inverse needs only watching. Does it make the policy cheaper to learn?</p><p class="cn">改变训练中正向、逆向、策略样本的比例。逆向只需观看，它能让策略学得更省吗？</p></div>
+    <div><h3>Does it transfer to a new body?<span class="cn">能迁移到新身体吗？</span></h3><p>Hold out one robot body. Adapt with 1, 5 and 20 demonstrations, from human video and without it, under the same data budget.</p><p class="cn">留出一种机器人本体，用 1、5、20 条示范适应，比较有无人类第一视角视频，数据预算保持一致。</p></div>
+    <div><h3>When should it look again?<span class="cn">何时该再看一眼？</span></h3><p>Let the model sample several futures and re-observe when they disagree. Compare with looking at a fixed interval.</p><p class="cn">让模型采样多个未来，分歧变大时重新观察，并与固定间隔的观察作比较。</p></div>
+  </div>
+</section>
+
+<section class="deep" id="glossary">
+  <h2>Keep these apart<span class="cn">分清这些概念</span></h2>
+  <div class="gl" id="gl"></div>
+</section>
+
+<section class="deep" id="sources">
+  <div class="wide"><h2>Read the original<span class="cn">阅读原文</span></h2>
+  <p><a href="https://arxiv.org/abs/2606.02800" target="_blank" rel="noopener">Cosmos 3: Omnimodal World Models for Physical AI</a>, arXiv 2606.02800, and its <a href="https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf" target="_blank" rel="noopener">technical report</a>. Sections 1, 2.1.3, 2.2.2, 2.3, 2.4, 2.5, 4.2 and 6.2.5; Tables 18, 19 and 20.</p>
+  <p><a href="https://research.nvidia.com/labs/cosmos-lab/cosmos3/" target="_blank" rel="noopener">Project page</a>, <a href="https://github.com/nvidia/cosmos" target="_blank" rel="noopener">code</a>, <a href="https://huggingface.co/nvidia/Cosmos3-Nano" target="_blank" rel="noopener">Cosmos3-Nano weights</a>.</p>
+  <p><a href="https://arxiv.org/abs/2612.06653" target="_blank" rel="noopener">GazeWAM: Intent-Aware Egocentric World Action Models</a>, December 2026, and its <a href="https://github.com/facebookresearch/GazeWAM" target="_blank" rel="noopener">code</a>. Separate work built on Cosmos3-Nano.</p></div>
+  <div class="wide"><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 29 December 2026. Benchmark numbers are the authors’ own. About three fifths of the report was read for this page, so later sections may add detail. Every drawing is a small model written for this page to show one idea. None is an output of Cosmos 3 or GazeWAM, and none repeats an experiment, except the chart of training steps, which plots Table 20.</p><p class="cn">核查于 2026 年 12 月 29 日。评测数字均为作者自报。本页约读了报告的五分之三，后面的章节可能还有补充。所有图形都是为说明一个想法而写的小模型，不是 Cosmos 3 或 GazeWAM 的输出，也不复现实验；只有训练步数图画的是论文表 20 的真实数据。</p></div>
+</section>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const R='https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf',SR=['Technical report',R],SA=['Paper','https://arxiv.org/abs/2606.02800'],SG=['GazeWAM','https://arxiv.org/abs/2612.06653'];
+const LABS=[
+{id:'physical',n:'Physical AI',c:'物理智能',full:'What makes AI physical',fullc:'什么让 AI 成为“物理”的',roles:[0,2,3],
+lead:['Naming the cup is easy. Knowing what your push will do to it is physical.','说出“这是杯子”很容易；知道推它一下会怎样，才是物理智能。'],
+eq:'<span data-p="see">image → “cup”</span>, &nbsp;<span data-p="act">state + push → next state</span>, &nbsp;<span data-p="act">d = v² / 2μg</span>',
+hint:['Drag the arrow head to push harder. Drag the cup to move it.','拖动箭头，加大推力；也可拖动杯子。'],
+law:['The name of the object never changes, however you push. The outcome does, and not in proportion: twice the speed slides four times as far, then suddenly there is no table left. Physical AI has to carry that rule, not just the label.','无论怎么推，物体的名字不变，结果却在变，而且不成比例：速度加倍，滑行距离变成四倍，再大一点，桌子突然就到头了。物理智能要掌握的是这条规律，而不只是标签。'],
+f:[['Definition','定义','AI that understands or acts in the physical world, real or simulated. It must respect space, time, contact and cause.','面向物理世界（真实或仿真）去理解或行动的 AI，必须尊重空间、时间、接触与因果。'],
+['Not the same as','不等于','Multimodal AI is about kinds of information. Physical AI is about consequences. A system can be either, or both.','多模态 AI 说的是信息种类，物理 AI 说的是后果。一个系统可以只是其一，也可以兼有。'],
+['Example','示例','See a cup behind a box. Reason that a straight reach would hit it. Predict a way around. Reach, then look again.','看到盒子后面的杯子；推断直着伸手会撞上；预想一条绕行路线；伸手，然后再看一眼。'],
+['Loop','闭环','Sensors, model, actuator, feedback, and round again. A foundation model fills one place in this loop, not all of it.','传感器、模型、执行器、反馈，再循环。基础模型只占其中一环，不是全部。'],
+['Essence','本质','Perception ends in a description. Physical intelligence ends in a consequence it must live with.','感知止于描述，物理智能止于必须承受的后果。']],src:[SA]},
+{id:'models',n:'Six questions',c:'六种提问',full:'One scene, six kinds of model',fullc:'一个场景，六类模型',roles:[0,1,2,3],
+lead:['The scene does not change. The question does.','场景没有变，变的是提问。'],
+eq:'<span data-p="see">image → words</span>, &nbsp;<span data-p="film">words → video</span>, &nbsp;<span data-p="move">image + words → action</span>',
+hint:['Slide the ring along the line to change the model. Drag the box or the cup.','沿线滑动圆环切换模型，也可拖动盒子或杯子。'],
+law:['A VLM describes. A video generator shows a plausible film. A world model answers “what if I do this?”. A VLA gives the moves without the picture. A WAM gives both together. Cosmos 3 can take any of these roles, because the choice of input and output is left open.','VLM 描述；视频生成器给出看似合理的影片；世界模型回答“如果这样做会怎样”；VLA 只给动作不给画面；WAM 两者一起给。Cosmos 3 能扮演其中任何一种，因为输入与输出的选择是开放的。'],
+f:[['VLM','视觉语言','Asks what is here. Gives words.','问这里有什么，给出文字。'],['Video','视频生成','Asks what it would look like. Gives frames, with no promise about cause.','问看起来会怎样，给出画面，但不保证因果。'],
+['World model','世界模型','Asks what happens if I act. Gives the next state, as pixels or as a hidden representation.','问我行动后会怎样，给出下一状态，可以是像素，也可以是潜在表示。'],
+['VLA','视觉语言动作','Asks how to do it. Gives actions from sight and instruction.','问该怎么做，由视觉和指令给出动作。'],
+['WAM','世界动作','Asks what I will do and what I will then see. Gives both.','问我会做什么、随后会看到什么，两者都给。'],
+['Boundaries','边界','These are typical roles, not strict classes. They overlap, and not every world model draws pixels.','这些是典型角色，不是严格分类。它们会重叠，也不是每个世界模型都画像素。']],src:[SA,SR]},
+{id:'why',n:'Why unify',c:'为何统一',full:'Why put them in one model',fullc:'为什么要合成一个模型',roles:[0,2,3],
+lead:['Every handoff between models is a narrow door.','模型之间的每次交接，都是一扇窄门。'],
+eq:'what survives = <span data-p="g0">k<sub>1</sub></span> · <span data-p="g1">k<sub>2</sub></span> · <span data-p="g2">k<sub>3</sub></span>, &nbsp;against&nbsp; <span data-p="one">k</span>',
+hint:['Drag the edge of any door to widen or narrow it.','拖动任意一扇门的边缘，让它变宽或变窄。'],
+law:['Losses at doors in a row multiply. Three doors that each pass 70% leave about a third. Widening one door helps less than removing two. This drawing is an analogy: the paper calls the chained design suboptimal and wasteful of compute, but does not measure this curve.','串联的门，损失会相乘。三扇各通过 70% 的门，最后只剩约三分之一。加宽一扇门，不如去掉两扇。这是一个类比：论文说这种拼接设计不理想且浪费算力，但并未测量这条曲线。'],
+f:[['Example','示例','The paper’s own case is a home robot clearing a dining table. Today it needs one model to find dishes and plan, one to move, and one to imagine the result.','论文自己的例子是收拾餐桌的家用机器人：如今需要一个模型找餐具并规划，一个负责动作，一个想象结果。'],
+['Problem','问题','Each model learns the same table again, and passes on only a sentence or a few numbers.','每个模型都要重新认识同一张桌子，却只传出一句话或几个数字。'],
+['Answer','答案','One backbone sees and generates language, images, video, audio and action in a single sequence.','用一个骨干，在同一序列里读入并生成语言、图像、视频、音频和动作。'],
+['Essence','本质','Understanding and prediction need the same knowledge, so learn it once.','理解与预测需要同一份知识，那就只学一次。'],
+['Price','代价','A single large model is heavier to run, and the report finds that mixing some domains can dilute a target domain.','单个大模型运行更重；报告也发现，混入某些领域会稀释目标领域的学习。']],src:[SR]},
+{id:'blank',n:'Fill in the blank',c:'完形填空',full:'Hide one, predict it',fullc:'遮住谁，就预测谁',roles:[1,2,3],
+lead:['Three tasks, one model. Only the hidden part differs.','三种任务，一个模型，只是遮住的部分不同。'],
+eq:'<span data-p="v">video</span>, <span data-p="a">action</span> ~ p( <span data-p="v">video</span>, <span data-p="a">action</span> | what&nbsp;is&nbsp;clean&nbsp;)',
+hint:['Pull a ring sideways to hide or reveal that row. Then drag any clear cup or arrow.','左右拉动圆环，遮住或揭开那一行；再拖动任意清晰的杯子或箭头。'],
+law:['Hide the video and it becomes a simulator. Hide the actions and it explains what was done. Hide both and it is a policy that also imagines its result. Watch the noise return: with one row clear the answer comes back the same, with both hidden it differs each time, because many plans reach the goal.','遮住视频，它是模拟器；遮住动作，它解释发生过什么；两者都遮，它就是策略，并同时想象结果。注意噪声重来时：有一行清晰，答案每次相同；两行都遮，每次都不同，因为通向目标的办法不止一种。'],
+f:[['Forward','正向动力学','Actions clean, video noisy. “I push like this. What will I see?”','动作干净，视频加噪。“我这样推，会看到什么？”'],
+['Inverse','逆向动力学','Video clean, actions noisy. “The cup moved. What was done to it?”','视频干净，动作加噪。“杯子动了，刚才做了什么？”'],
+['Policy','策略','Both noisy, with the goal and the present given. “Get it there. What do I do, and what will it look like?”','两者都加噪，只给目标和当前画面。“把它放到那里：我该怎么做，过程会是什么样？”'],
+['Mechanism','机制','Noise marks the unknown. Clean tokens are left alone and act as the condition; noisy tokens are cleaned until they agree with them.','噪声标记未知。干净的标记保持不动，作为条件；加噪的标记被逐步清理，直到与条件一致。'],
+['Essence','本质','Learn the joint, then ask any conditional. A task is a mask.','学联合分布，再问任意条件分布。任务就是一张遮罩。'],
+['Simplified','简化','Here an action is simply the change between two frames, solved by least squares. The real model learns the link from data, and robots are less obedient.','这里动作就是两帧之差，用最小二乘求解。真实模型要从数据中学习这种关系，机器人也没这么听话。']],src:[['Report, section 2.2.2',R]]},
+{id:'dynamics',n:'Cause and effect',c:'因与果',full:'One effect, many causes',fullc:'一个结果，许多原因',roles:[2,3],
+lead:['Forward has one answer. Backward has a whole curve of them.','正着推只有一个答案，倒着推有一整条曲线。'],
+eq:'<span data-p="p">(force, time)</span> → <span data-p="d">distance</span>, &nbsp;<span data-p="d">distance</span> → <span data-p="c">every (force, time) on the curve</span>',
+hint:['Drag the dot to change the push. Drag the ring on the table to change where the cup ends.','拖动圆点改变推法，拖动桌上的圆环改变杯子停下的位置。'],
+law:['Pick a push and the cup stops in one place. Pick the place and a curve of pushes explains it: hard and brief, or gentle and long. The faint cups each use a different push from the curve and all stop together. That is why watching video alone cannot fully reveal the action.','选定推法，杯子只停在一处；选定停处，却有一整条曲线的推法都能解释：猛而短，或轻而久。浅色的杯子各用曲线上的一种推法，最后停在同一处。所以光看视频，无法完全确定动作。'],
+f:[['Forward','正向','Current state and a candidate action give a plausible next observation.','已知当前状态与候选动作，生成合理的下一观察。'],
+['Inverse','逆向','Before and after give an action that could explain the change. It may not be the one that happened.','已知前后，推出一个能解释变化的动作，但未必是真实发生的那个。'],
+['Planning','规划','Imagine several actions forward, compare the ends with the goal, take the best, look again.','对多个动作向前想象，将结局与目标比较，选最好的执行，再看一眼。'],
+['Use','用途','Inverse dynamics can put action labels on unlabelled video, a cheap source of robot data.','逆向动力学能给没有标注的视频补上动作标签，是廉价的机器人数据来源。'],
+['Caution','注意','A learned predictor is not an exact physics engine, and it does not guarantee safe control.','学到的预测器不是精确的物理引擎，也不保证控制安全。']],src:[SR]},
+{id:'towers',n:'Two towers',c:'双塔',full:'Two towers, one-way glass',fullc:'两座塔，单向玻璃',roles:[0,1],
+lead:['The one who imagines can hear the one who reasons. Not the reverse.','想象者听得见推理者，反过来不行。'],
+eq:'<span data-p="r">reason<sub>i</sub> reads reason<sub>≤ i</sub></span>, &nbsp;<span data-p="g">generate reads everything</span>',
+hint:['Pull any token in the top row up or down and see who below is moved.','把上排任意标记上下拉动，看下排谁被牵动。'],
+law:['Pull a word and the later words move, and so does every video and action token. Pull a video or action token and the words stay perfectly still. Meaning steers imagination; imagination never rewrites the instruction.','拉动一个词，后面的词和所有视频、动作标记都会动；拉动视频或动作标记，词语纹丝不动。意义引导想象，想象从不改写指令。'],
+f:[['Reasoner','推理塔','Writes text one token after another, and reads images. Each token sees only itself and what came before.','逐个标记地写文字，也能读图像。每个标记只看得到自己和之前的内容。'],
+['Generator','生成塔','Cleans video, audio and action tokens from noise. It reads both streams, in both directions of time.','从噪声中清理出视频、音频和动作标记，读取两路信息，时间上前后都看。'],
+['Example','示例','“Pick up the blue cup.” Change blue to red and the imagined motion must change. Redraw the motion and the sentence is still the same.','“拿起蓝色杯子。”把蓝改成红，想象的动作就要变；重画动作，句子还是那句。'],
+['Shared clock','共用时钟','Video, sound and action are placed on one time axis even though they are sampled at different rates.','视频、声音、动作采样率不同，却被放在同一条时间轴上。'],
+['Not MoE','不是 MoE','A mixture of experts routes each token by a learned choice. Here the tower is fixed by how the token is generated.','专家混合靠学到的选择来分派标记；这里由标记的生成方式固定决定去哪座塔。'],
+['Reuse','可复用','When two processes must cooperate but one must stay reliable, let information flow one way.','两个过程要合作、但其中一个必须保持可靠时，让信息单向流动。']],src:[['Report, section 2.3',R]]},
+{id:'noise',n:'Noise to form',c:'从噪声到成形',full:'Word by word, or all at once',fullc:'逐字写出，或整体浮现',roles:[1],
+lead:['A sentence grows from its beginning. A picture arrives everywhere at once.','句子从头生长，画面则处处同时浮现。'],
+eq:'x<sub>τ</sub> = (1 − τ) <span data-p="e">noise</span> + τ <span data-p="x">cup</span>, &nbsp;<span data-p="b">coarse waves settle first</span>',
+hint:['Drag left or right through time.','左右拖动，穿越时间。'],
+law:['The dots are the noisy data. The line is the best guess that can be made from them. Big slow curves stand out from the noise early, small sharp ones late, so the body of the cup appears before its corners. Meanwhile the sentence simply adds its next word.','圆点是带噪数据，线条是据此能作出的最佳猜测。大而缓的曲线早早从噪声中显露，小而尖的细节最后才出现，所以先有杯身，后有棱角。而句子只是一个词一个词地接上去。'],
+f:[['Autoregressive','自回归','Choose one token, commit, choose the next. Natural for language, where order carries meaning.','选定一个标记，再选下一个。适合语言，因为顺序承载意义。'],
+['Diffusion','扩散','Start from noise and refine everything together. Natural for pixels, sound and motion, which are continuous.','从噪声出发，整体一起细化。适合像素、声音和运动这类连续的东西。'],
+['Training','训练','The generator uses a flow-matching objective: learn the direction from noise to data at every moment between.','生成塔使用流匹配目标：在噪声与数据之间的每一刻，学习该往哪个方向走。'],
+['In practice','实际使用','The released robot policy recipe uses only 4 denoising steps, because a robot cannot wait.','机器人策略只用 4 步去噪，因为机器人等不起。'],
+['Essence','本质','Choose the way of generating by the nature of the data, not by habit.','生成方式取决于数据的性质，而不是习惯。']],src:[['Report, sections 2.3, 4.2.5',R]]},
+{id:'scale',n:'How big',c:'有多大',full:'Three sizes of the same idea',fullc:'同一想法的三种尺寸',roles:[],
+lead:['Each size has two equal halves, because there are two towers.','每个尺寸都有相等的两半，因为有两座塔。'],
+eq:'total = <span data-p="r">reasoner</span> + <span data-p="g">generator</span> = 2 × <span data-p="r">base</span>',
+hint:['Drag the corner of the square. One dot is one billion parameters.','拖动方框的角。一个点代表十亿参数。'],
+law:['Double the side and the count grows fourfold: 4, 16, 64. Half of every square is the tower that reasons and half is the tower that generates. That is why “16B” is built on an 8B model.','边长加倍，数量变四倍：4、16、64。每个方块一半是推理塔，一半是生成塔。所以“16B”是建立在 8B 模型之上的。'],
+f:[['Edge','Edge','4B in total on a 2B base, trained from scratch. The report says it will be released later.','共 40 亿参数，基座 20 亿，从零训练。报告称稍后发布。'],
+['Nano','Nano','16B in total on an 8B base taken from Qwen3-VL-8B. Weights are public.','共 160 亿参数，基座 80 亿，来自 Qwen3-VL-8B，权重已公开。'],
+['Super','Super','64B in total on a 32B base taken from Qwen3-VL-32B. Weights are public.','共 640 亿参数，基座 320 亿，来自 Qwen3-VL-32B，权重已公开。'],
+['Not hardware','不是硬件','Nano is a set of weights. It is not a chip, a sensor or a pair of glasses.','Nano 是一组模型权重，不是芯片、传感器或眼镜。'],
+['Caution','注意','Size alone says nothing certain about speed, quality or safety. The Nano policy is run on two workstation GPUs in the report.','仅凭大小不能断定速度、质量或安全。报告中 Nano 策略运行在两块工作站 GPU 上。']],src:[['Nano model card','https://huggingface.co/nvidia/Cosmos3-Nano'],['Report, section 2.5',R]]},
+{id:'evidence',n:'Does it help?',c:'有用吗',full:'What a shared start buys',fullc:'共同的起点换来什么',roles:[2,3],
+lead:['Learning action early does not raise the ceiling much. It gets you there sooner.','提前学动作，并没有把天花板抬高多少，而是让你更早到达。'],
+eq:'<span data-p="gap">head start</span> = <span data-p="mt">with action</span> − <span data-p="pt">without action</span>',
+hint:['Drag the ring along the training steps.','沿训练步数拖动圆环。'],
+law:['Both start as Cosmos 3 Nano. The black line had action mixed into its training before this task; the grey line had not. After 500 steps it is 24.6% against zero, after 2,000 only 97.4% against 95.2%. The benefit is fast adaptation, seen here on one simulated benchmark.','两者都是 Cosmos 3 Nano。黑线在此任务之前，训练中已混入动作；灰线没有。500 步时是 24.6% 对 0；2000 步时只剩 97.4% 对 95.2%。好处在于适应得快，不过这只是一个仿真基准上的结果。'],
+f:[['Contribution','贡献','One framework for all modalities, one backbone for understanding and generation, reused for robots and driving.','一个框架容纳各模态，一个骨干兼顾理解与生成，再复用于机器人和自动驾驶。'],
+['Recipe','训练流程','Pretrain on images, video and audio. Then mix in action as about a quarter of the data, split over the three blanks. Then adapt to a task.','先用图像、视频、音频预训练；再混入约四分之一的动作数据，分到三种“空格”；最后适配任务。'],
+['Prediction','预测','Predicting robot video from actions, action-trained Nano scores 25.52 dB against 23.24 without. Super reaches 26.04. First-person video is far harder: 16.12 and 16.19.','由动作预测机器人视频：学过动作的 Nano 为 25.52 dB，没学过为 23.24，Super 为 26.04。第一视角视频难得多：Nano 16.12，Super 16.19。'],
+['Robot policy','机器人策略','On RoboLab-120 with specific instructions, Nano completes 39.7%, against 28.1% for π0.5. Leading, and still failing more often than not.','在 RoboLab-120 的明确指令下，Nano 完成 39.7%，π0.5 为 28.1%。领先，但失败仍多于成功。'],
+['What it does not show','不能说明什么','PSNR measures closeness to one recorded future. It is not a test of physical correctness, safety or new robot bodies.','PSNR 衡量与某一段真实录像的接近程度，不检验物理正确性、安全性或对新本体的泛化。']],src:[['Report, Tables 18 to 20',R]]},
+{id:'gaze',n:'Gaze',c:'注视',full:'Gaze, a clue to the next move',fullc:'注视：下一步动作的线索',roles:[0,3],
+lead:['The scene allows three futures. The eyes quietly close two of them.','场景允许三种未来，眼睛悄悄关上了其中两种。'],
+eq:'p(<span data-p="o">target</span> | <span data-p="z">gaze</span>) ∝ exp( −<span data-p="z">distance²</span> / 2<span data-p="s">σ²</span> ) + <span data-p="o">doubt</span>',
+hint:['Drag the gaze point over the objects. Drag its rim to make it less certain.','把注视点拖过物体，再拖外圈让它变得不确定。'],
+law:['On an object, the futures shrink towards one. Between two objects, both stay open. Widen the ring and the clue fades. It never reaches exactly one, because looking at a cup is evidence of reaching for it, not proof.','落在物体上，未来收缩到接近一种；落在两者之间，两种都还开着；放大圆圈，线索就变弱。它永远不会正好等于一，因为看着杯子只是要拿它的证据，不是证明。'],
+f:[['Idea','想法','GazeWAM adds gaze to a Cosmos3-Nano backbone. It forecasts two seconds of first-person video with head and wrist motion.','GazeWAM 在 Cosmos3-Nano 骨干上加入注视，预测两秒内的第一视角视频以及头部、手腕运动。'],
+['Mechanism','机制','Gaze enters twice: crops around the gaze point go to the frozen reasoner, and gaze tokens go to the generator at the place being looked at.','注视从两处进入：注视点周围的截图交给冻结的推理塔，注视标记按所看位置交给生成塔。'],
+['Evidence','证据','With three or more closer distractors, picking the right target rises from 53.9% to 61.9%. False reaches at looked-at objects fall from 14.7% to 11.1%.','有三个以上更近的干扰物时，选对目标从 53.9% 升到 61.9%；对“看着的物体”误判为伸手，从 14.7% 降到 11.1%。'],
+['Essence','本质','When the future is ambiguous, one cheap signal of intent can be worth more than a sharper picture.','未来有歧义时，一个廉价的意图信号，可能比更清晰的画面更有价值。'],
+['Limits','局限','It needs an eye tracker, gaze is sensitive personal data, and only two seconds were tested.','需要眼动设备，注视属于敏感个人数据，且只检验了两秒。']],src:[SG,['Code','https://github.com/facebookresearch/GazeWAM']]},
+{id:'drift',n:'Limits',c:'局限',full:'A small error, repeated',fullc:'微小的误差，反复累积',roles:[1,2],
+lead:['A beautiful prediction can still be wrong, and more wrong every step.','再美的预测也可能是错的，而且一步比一步更错。'],
+eq:'<span data-p="e">error</span> grows with <span data-p="k">time since the last look</span>',
+hint:['Drag the first tick to choose how often the model looks again.','拖动第一个刻度，决定模型多久再看一眼。'],
+law:['The model’s gravity and bounce are only a few percent off. Early on you cannot tell. Then one mistimed bounce and the two balls are in different places. Looking again resets the error without improving the model at all.','模型的重力和弹性只差几个百分点。一开始看不出来，等到一次落地时机错开，两个球就到了不同的地方。再看一眼就能把误差清零，而模型本身一点都没变好。'],
+f:[['Physical consistency','物理一致','Does a hidden object still exist? Do solids pass through each other? Realistic pixels do not answer this.','被挡住的物体还在吗？固体会不会穿过彼此？画面逼真回答不了这些。'],
+['Long horizon','长时预测','Errors feed the next prediction, so a long imagined film drifts away from the world.','误差会喂给下一次预测，想象得越长，就越偏离现实。'],
+['Generalisation','泛化','Can the same backbone meet a new robot, viewpoint or room with fewer demonstrations?','同一个骨干能否用更少的示范，适应新机器人、新视角、新房间？'],
+['Human to robot','从人到机器人','Human first-person video is plentiful, but hands, sensors and action spaces differ.','人类第一视角视频很多，但手型、传感器和动作空间都不同。'],
+['Reuse','可复用','If you cannot fix the model, shorten the time it is trusted for.','如果没法把模型修得更准，就缩短你信任它的时间。']],src:[SR]}
+];
+const ROLES=[['VLM','视觉语言模型','Vision-language models answer: what is here?','视觉语言模型回答：这里有什么？'],['Video generator','视频生成器','Video generators answer: what could it look like?','视频生成器回答：看起来会怎样？'],['World simulator','世界模拟器','World simulators answer: what happens if I do this?','世界模拟器回答：这样做会发生什么？'],['World-action model','世界动作模型','World-action models answer: what should I do, and what will follow?','世界动作模型回答：该做什么，随后会怎样？']];
+const MOVES=[
+['Turn tasks into masks','把任务变成遮罩','When several tools predict parts of the same thing: forecasting, missing records, design from constraints.','适用：多个工具各自预测同一事物的不同部分，如预测、补全缺失记录、按约束设计。','Fill in the blank'],
+['Learn the joint, ask later','先学整体，再提问','When you cannot know in advance which question will be asked.','适用：事先无法知道将来会被问什么。','Fill in the blank'],
+['Treat action as data','把动作当作数据','When behaviour is recorded beside its effects: clicks and pages, edits and documents, treatment and response.','适用：行为与效果被一起记录，如点击与页面、编辑与文档、干预与反应。','Cause and effect'],
+['Let meaning flow one way','让意义单向流动','When a creative process should follow a reliable one without corrupting it.','适用：创造性的过程要跟随可靠的过程，又不能反过来污染它。','Two towers'],
+['Match the generator to the data','按数据选择生成方式','When one sequence mixes symbols and continuous signals: speech with text, music with score.','适用：同一序列里既有符号又有连续信号，如语音与文字、音乐与乐谱。','Noise to form'],
+['Look again before you trust','相信之前再看一眼','When a cheap observation can replace a costly improvement of the model.','适用：一次廉价的观察，能替代对模型的昂贵改进。','Limits']];
+const GL=[['Physical AI','物理智能','AI concerned with understanding, predicting and acting in the physical world.','面向物理世界的理解、预测与行动。'],['Embodied AI','具身智能','Intelligence that acts through a body in an environment, real or simulated.','通过身体在真实或仿真环境中行动的智能。'],['World model','世界模型','A learned model of how an environment changes, often given an action.','学习环境如何变化的模型，常以动作为条件。'],['WAM','世界动作模型','Predicts the coming world and the action together.','同时预测未来世界与动作。'],['VLA','视觉语言动作模型','Maps sight and a language goal to actions.','由视觉和语言目标给出动作。'],['Omnimodal','全模态','Language, image, video, sound and action in one framework.','语言、图像、视频、声音、动作同处一个框架。'],['MoT','Transformer 混合','Parallel transformer towers with separate weights and shared attention.','权重独立、注意力相通的并行 Transformer 塔。'],['Cosmos3-Nano','Cosmos3-Nano','The 16B member of the family. Weights, not a device.','家族中 160 亿参数的成员，是权重，不是设备。']];
+/* small drawing helpers. y is the table height under the object */
+const cup=(c,x,y,s,al,l)=>{c.P([[x-s*.5,y-s*1.1],[x-s*.38,y],[x+s*.38,y],[x+s*.5,y-s*1.1],[x-s*.5,y-s*1.1]],al,l||1.2);c.P([...Array(11)].map((_,i)=>{const a=-Math.PI/2+Math.PI*i/10;return[x+s*.44+Math.cos(a)*s*.32,y-s*.62+Math.sin(a)*s*.3]}),al,l||1.2)};
+const arrow=(c,x,y,X,Y,al,l,z=7)=>{const d=hy(X-x,Y-y);if(d<1)return;c.L(x,y,X,Y,al,l);const a=Math.atan2(Y-y,X-x);z=Math.min(z,d*.6);for(const q of[2.6,-2.6])c.L(X,Y,X+Math.cos(a+q)*z,Y+Math.sin(a+q)*z,al,l)};
+/* least squares with fixed values removed: rows are [weights by index, target] */
+const solve=(n,rows)=>{const A=[...Array(n)].map((_,i)=>{const v=new Float64Array(n+1);v[i]=1e-6;return v});for(const[co,b]of rows)for(const[i,p]of co){for(const[j,q]of co)A[i][j]+=p*q;A[i][n]+=p*b}
+ for(let i=0;i<n;i++){let m=i;for(let k=i;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[m][i]))m=k;[A[i],A[m]]=[A[m],A[i]];for(let k=0;k<n;k++)if(k!=i){const f=A[k][i]/A[i][i];for(let j=i;j<=n;j++)A[k][j]-=f*A[i][j]}}return A.map((v,i)=>v[n]/v[i])};
+const PLAY={
+physical(w,h,r){const ty=h*.46,fl=h*.95,ed=w*.84,s=Math.min(w*.1,h*.14),K=.1*w/((.12*w)**2);let x0=w*(.12+.06*r()),len=w*(.2+.05*r()),own=0;const dist=l=>K*l*l;
+ return{draw(c,t){const L=len,D=dist(L),off=x0+D>ed,cy=ty-s*2.15;
+  c.p('');c.L(w*.03,ty,ed,ty,.9,1.4);c.L(w*.07,ty,w*.07,fl,.3);c.L(ed-w*.04,ty,ed-w*.04,fl,.3);c.L(0,fl,w,fl,.15);
+  c.p('see');cup(c,x0,ty,s,1,1.6);c.T('a cup',x0,ty-s*1.32,.95,'center');
+  c.p('act');const gy=v=>ty+34+v/(w*.36)*(fl-ty-60),cv=[];for(let i=0;i<=40;i++){const v=w*.36*i/40;if(x0+dist(v)<w*.99)cv.push([x0+dist(v),gy(v)])}c.P(cv,.16,1);c.P([...Array(31)].map((_,i)=>[x0+dist(L*i/30),gy(L*i/30)]).filter(p=>p[0]<w*.99),.9,1.4);c.L(x0,ty+8,x0,fl-14,.14);
+  for(let i=1;i<=6;i++){const v=L*i/6,q=x0+dist(v);if(q<w*.99){c.L(x0,gy(v),q,gy(v),.16,1,[2,4]);if(q<ed)c.L(q,ty,q,gy(v),.16);c.C(q,gy(v),i==6?5:3,.9,1)}}c.T('faster',x0-8,gy(w*.33),.75,'right');c.T('slides further',Math.min(x0+dist(L)+14,w*.8),gy(L)+5,.75);
+  const u=(t*.33)%1.35,tt=Math.min(1,u),T=1-(1-tt)**2;const dE=ed-x0;
+  if(!off){for(let i=1;i<=5;i++)cup(c,x0+dist(L)*(1-(1-i/5)**2),ty,s,.06+.05*i,.8);cup(c,x0+D,ty,s,.85,1.2);cup(c,x0+D*T,ty,s,.5,1);c.T('stops here',Math.max(x0+D,x0+s*1.6),ty-s*1.32,.9,'center')}
+  else{const vr=Math.sqrt(Math.max(0,1-dE/D)),fallH=fl-ty,xf=vr*w*.16,p=[];for(let i=0;i<=20;i++){const q=i/20;p.push([ed+s*.3+xf*q,ty+fallH*q*q])}c.P(p,.6,1,[4,5]);cup(c,Math.min(w-s,ed+s*.3+xf),fl,s,.85,1.2);
+   if(u<.6)cup(c,x0+dE*(u/.6),ty,s,.5,1);else{const q=Math.min(1,(u-.6)/.5);cup(c,ed+s*.3+xf*q,ty+fallH*q*q,s,.5,1)}c.T('falls',Math.min(w-s,ed+s*.3+xf),fl-s*1.5,.95,'center')}
+  arrow(c,x0,cy,x0+L,cy,1,2.4,11);c.C(x0+L,cy,10,.8,0);c.T('push',x0+L*.5,cy-10,.9,'center')},
+ hs:()=>[{x:x0+len,y:ty-s*2.15,id:'v',p:'act'},{x:x0,y:ty-s*.8,id:'x',p:'see',rad:s*.6}],drag(id,x,y,dx){if(id=='v')len=cl(len+dx,w*.05,w*.36);else x0=cl(x0+dx,w*.07,w*.45)},part:(x,y)=>hy(x-x0,y-ty)<s*1.8?'see':'act'}},
+
+models(w,h,r){const N=['VLM','Video generator','World model','VLA','WAM','Cosmos 3'],SAY=['“A cup, with a box in front of it.”','“Here is how it could look.”','','“Move like this.”','“Move like this, and see this.”','“Any of these. Choose what you give me.”'],y0=h*.9,X=k=>mix(w*.09,w*.91,k/5),S=[w*.08,h*.55],s=Math.min(w*.07,h*.11),b=Math.min(w*.085,h*.12);
+ let m=r()*5|0,ms=m,B=[w*(.4+.08*r()),h*(.45+.08*r())],C=[w*.82,h*(.38+.2*r())],a=[0,0,0,0],own=0,nx=5;
+ const on=k=>[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[0,1,0,1],[1,1,0,1]][k];
+ const route=q=>{const dx=C[0]-S[0],dy=C[1]-S[1],D=hy(dx,dy),ux=dx/D,uy=dy/D,ax=(B[0]-S[0])*ux+(B[1]-S[1])*uy,pp=-(B[0]-S[0])*uy+(B[1]-S[1])*ux,sd=pp>0?-1:1,need=Math.max(0,b*2.3-Math.abs(pp)),z=q*D,g=Math.exp(-(((z-ax)/(b*2.3))**2))*need*sd;return[S[0]+ux*z-uy*g,S[1]+uy*z+ux*g]};
+ return{draw(c,t,g,fz){if(!own&&!fz&&t>nx){nx=t+4.5;m=(Math.round(m)+1)%6}ms+=(m-ms)*.12;const k=cl(Math.round(ms),0,5),o=on(k);a=a.map((v,i)=>v+(o[i]-v)*.09);
+  c.p('');c.C(...S,6,1,1);c.T('hand',S[0],S[1]+26,.8,'center');c.R(...B,b*.75,.85);cup(c,C[0],C[1]+s*.55,s,1,1.4);
+  c.p('see');if(a[0]>.02){for(const[q,z,n]of[[C,s*1.15,'cup'],[B,b*1.15,'box']]){for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.L(q[0]+i*z,q[1]+j*z,q[0]+i*z*.6,q[1]+j*z,a[0]);c.L(q[0]+i*z,q[1]+j*z,q[0]+i*z,q[1]+j*z*.6,a[0])}c.T(n,q[0],q[1]+z+20,a[0],'center')}}
+  c.p('film');if(a[1]>.02)for(let i=1;i<=5;i++){const p=route(i/6),z=b*.52,f=a[1]*(.35+.5*Math.max(0,1-Math.abs((t*1.4)%7-i)));c.P([[p[0]-z*1.25,p[1]-z],[p[0]+z*1.25,p[1]-z],[p[0]+z*1.25,p[1]+z],[p[0]-z*1.25,p[1]+z],[p[0]-z*1.25,p[1]-z]],f,1);c.C(p[0],p[1],4,f,1)}
+  c.p('move');if(a[3]>.02)for(let i=0;i<14;i++){const p=route(i/15),q=route((i+.72)/15);arrow(c,...p,...q,a[3]*(.55+.45*Math.max(0,1-Math.abs((t*4)%16-i)*.5)),1.8,6)}
+  c.p('film');let msg=SAY[k];{let hit=0,q=0;for(let i=0;i<=60;i++){const p=[mix(S[0],C[0],i/60),mix(S[1],C[1],i/60)];if(Math.abs(p[0]-B[0])<b*.85&&Math.abs(p[1]-B[1])<b*.85){hit=1;q=i/60;break}}if(k==2)msg=hit?'“If you go straight, you hit the box.”':'“If you go straight, you arrive.”';
+   if(a[2]>.02){const e=hit?q:.93,P=z=>[mix(S[0],C[0],z),mix(S[1],C[1],z)];arrow(c,...S,...P(e),a[2],2,10);c.L(...P(e),...C,a[2]*.3,1,[3,5]);const u=Math.min(1,(t*.4)%1.4);if(hit){c.R(B[0]+u*b*.7,B[1]+u*(C[1]-S[1])*.05,b*.75,a[2]*.35);c.C(...P(e),12+3*Math.sin(t*4),a[2]*.8,0)}else c.C(...P(e*u),6,a[2]*.6,0)}}
+  c.p('');c.T(msg,w*.5,h*.07,1,'center');c.L(X(0),y0,X(5),y0,.2);N.forEach((n,i)=>{c.C(X(i),y0,2.5,.6,1);if(w>620)c.T(n,X(i),y0+(28),i==k?1:.6,'center')});if(w<=620)c.T(N[k],X(k),y0+28,1,'center');c.C(X(ms),y0,11,1,0)},
+ hs:()=>[{x:X(ms),y:y0,id:'m',rad:26},{x:B[0],y:B[1],id:'B',rad:b},{x:C[0],y:C[1],id:'C',rad:s}],drag(id,x,y,dx,dy){if(id=='m'){own=1;m=cl((x-w*.09)/(w*.82)*5,0,5);ms=m}else{const q=id=='B'?B:C;const X0=cl(x,w*.22,w*.92),Y0=cl(y,h*.2,h*.74),z=id=='B'?C:B;if(Math.abs(X0-z[0])>b+s||Math.abs(Y0-z[1])>b+s*.8){q[0]=X0;q[1]=Y0}}},settle(){m=Math.round(m)},part:(x,y)=>hy(x-C[0],y-C[1])<s*2?'see':null}},
+
+why(w,h,r){const N=w<500?54:90,gx=[.3,.53,.76].map(v=>v*w),top=h*.1,H=h*.44,b0=h*.72,bH=h*.17,nm=w<500?['see','act','imagine']:['VLM','action model','world model'],sh=()=>{const a=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},lane=[[...Array(N).keys()],sh(),sh(),sh(),sh()],ln2=sh(),f=[...Array(N)].map(()=>r());let k=[.62+.2*r(),.62+.2*r(),.62+.2*r()];
+ const LY=(l,o=top,z=H)=>o+z*(l+.5)/N,ok=(l,q)=>Math.abs((l+.5)/N-.5)<q/2,S=u=>u*u*(3-2*u);
+ return{draw(c,t){let left=0,one=0;const xs=[w*.04,...gx,w*.97],q1=(k[0]+k[1]+k[2])/3;
+  for(let i=0;i<N;i++){let dead=0,pts=[];for(let j=0;j<4&&!dead;j++){const ya=LY(lane[j][i]),yb=LY(lane[j+1][i]);for(let u=0;u<=10;u++)pts.push([mix(xs[j],xs[j+1],u/10),mix(ya,yb,S(u/10))]);if(j<3&&!ok(lane[j+1][i],k[j]))dead=j+1}
+   if(!dead)left++;c.p(dead?'g'+(dead-1):'one');c.P(pts,dead?.13:.5,dead?.7:1);const u=(t*.12+f[i])%1,p=pts[Math.min(pts.length-1,u*44|0)];if(u*44<pts.length)c.C(p[0],p[1],1.5,.8,1);if(dead)c.C(...pts[pts.length-1],1.4,.5,1)}
+  gx.forEach((x,j)=>{c.p('g'+j);const a=H*(1-k[j])/2;c.L(x,top-10,x,top+a,1,2);c.L(x,top+H-a,x,top+H+10,1,2);c.C(x,top+a,8,.9,3);c.C(x,top+H-a,8,.9,3);c.T(nm[j],x,top-20,.9,'center');c.T(Math.round(k[j]*100)+'%',x,top+H+28,.9,'center')});
+  c.p('one');const mx=gx[1];for(let i=0;i<N;i++){const y=ln2[i],go=ok(y,q1),ya=LY(i,b0,bH),yb=LY(y,b0,bH),p=[];for(let u=0;u<=10;u++)p.push([mix(xs[0],mx,u/10),mix(ya,yb,S(u/10))]);if(go){one++;for(let u=1;u<=10;u++)p.push([mix(mx,xs[4],u/10),mix(yb,ya,S(u/10))])}c.P(p,go?.4:.1,.8)}
+  const a=bH*(1-q1)/2;c.L(mx,b0-6,mx,b0+a,1,2);c.L(mx,b0+bH-a,mx,b0+bH+6,1,2);
+  c.T('three in a row: '+Math.round(left/N*100)+'% arrives',w*.97,top+H+52,1,'right');c.T('one shared model: '+Math.round(one/N*100)+'% arrives',w*.97,b0+bH+26,1,'right')},
+ hs:()=>gx.flatMap((x,j)=>[{x,y:top+H*(1-k[j])/2,id:'0'+j,p:'g'+j},{x,y:top+H*(1+k[j])/2,id:'1'+j,p:'g'+j}]),drag(id,x,y){const j=+id[1];k[j]=cl(Math.abs((y-top)/H-.5)*2,.08,1)},part:(x,y)=>y>h*.66?'one':null}},
+
+blank(w,h,r,F){const n=w<500?7:9,m=Math.min(70,w*.1),X=k=>mix(m,w-m,k/(n-1)),top=h*.13,bot=h*.5,base=h*.75,amp=h*.13,s=Math.min((w-2*m)/(n-1)*.46,h*.09),vy=h*.05,ay=h*.94;
+ let x=[.35],a=[],G=.75,kv=1,ka=n-1,vx=0,ax=0,own=0,nx=9,md=0,T=[],nz=[],pr=[],tau=[],still_=0;for(let k=0,v=0;k<n-1;k++){v=v*.5+(r()-.42)*.24;a[k]=cl(x[k]+v,.05,.95)-x[k];x[k+1]=x[k]+a[k]}
+ const Y=v=>mix(bot,top,v),bx=k=>(X(k)+X(k+1))/2,un=()=>[...x.map((_,i)=>i>=kv),...a.map((_,i)=>i>=ka)];
+ const calc=()=>{const U=un(),val=[...x,...a],id=[],L=[];U.forEach((u,i)=>{if(u){id[i]=L.length;L.push(i)}});const rows=[],add=(wt,tm,b)=>{const co=[];for(const[i,q]of tm)U[i]?co.push([id[i],q*wt]):b-=q*val[i];if(co.length)rows.push([co,b*wt])};
+  for(let k=0;k<n-1;k++){add(30,[[k+1,1],[k,-1],[n+k,-1]],0);add(.12,[[n+k,1]],pr[k]||0);if(k)add(.3,[[n+k,1],[n+k-1,-1]],0)}if(kv<n&&ka<n-1)add(6,[[n-1,1]],G);
+  T=val.slice();if(L.length)solve(L.length,rows).forEach((v,j)=>T[L[j]]=v)};
+ const re=()=>{pr=a.map(()=>gauss(Math.random)*.22);nz=[...x.map(()=>.5+gauss(Math.random)*.3),...a.map(()=>gauss(Math.random)*.3)];tau=nz.map(()=>still?1:0);calc()};
+ const lock=()=>{const U=un();x=x.map((v,i)=>U[i]?T[i]:v);a=a.map((v,i)=>U[n+i]?T[n+i]:v)};
+ const go=(V,A)=>{if(V==kv&&A==ka)return;lock();kv=V;ka=A;re()};
+ const set=i=>{md=i;go(...[[1,n-1],[n,0],[1,0]][i])};re();
+ const mode=()=>kv==1&&ka==n-1?0:kv==n&&ka==0?1:kv==1&&ka==0?2:kv==n&&ka==n-1?3:4;
+ const NM=['Forward dynamics: given the actions, see the future','Inverse dynamics: given the video, find the actions','Policy: given only now and the goal, find both','Nothing hidden: nothing to predict','Partly hidden: continue from here'],NS=['Forward dynamics','Inverse dynamics','Policy','Nothing hidden','Partly hidden'];
+ return{set(i){own=1;set(i)},mode,draw(c,t,g,fz){if(!fz&&t>nx){nx=t+7;if(own)re();else set((md+1)%3)}
+  const V=[...x,...a],U=un();U.forEach((u,i)=>{if(u){if(!fz)tau[i]=Math.min(1,tau[i]+.011);const q=tau[i],e=q*q*(3-2*q);V[i]=mix(nz[i]+Math.sin(t*9+i*5)*.02*(1-e),T[i],e)}});
+  vx+=((kv==n?X(n-1)+m*.6:X(kv)-(X(1)-X(0))*.5)-vx)*.12;ax+=((ka==n-1?X(n-1)+m*.6:ka==0?X(0)-m*.0:X(ka))-ax)*.12;
+  const mo=mode();c.p('v');for(let k=0;k<n;k++){const u=U[k],e=tau[k],y=Y(V[k]);c.L(X(k),top-s,X(k),bot+s*.5,.09);if(u&&e<1)for(let j=0;j<14;j++){const q=(1-e)*s*1.6;c.C(X(k)+Math.sin(j*7.1+k*3+t*3)*q,y-s*.5+Math.cos(j*4.7+k+t*2.3)*q,1.1,.5*(1-e)+.1,1)}cup(c,X(k),y,s,u?.2+.35*e:.95,u?1:1.7)}
+  c.T('now',X(0),bot+s*.5+20,.8,'center');c.T('video',w-4,vy-14<14?14:vy-14,.0);
+  c.L(X(0)-s*.4,vy,X(n-1)+m*.6,vy,.14);c.L(vx,vy,X(n-1)+m*.6,vy,.85,1,[2,4]);c.L(vx,vy,vx,bot+s*.5,.4,1,[2,5]);c.C(vx,vy,10,1,3);c.T(kv==n?'video given':'video hidden',vx+(vx<130?16:-18),vy<20&&vx<130?vy+20:vy+(vx<130?20:5),.95,vx<130?'left':'right');
+  c.p('a');c.L(X(0),base,X(n-1),base,.15);for(let k=0;k<n-1;k++){const u=U[n+k],e=tau[n+k],y=base-V[n+k]*amp*2.6;if(u&&e<1)for(let j=0;j<8;j++)c.C(bx(k)+Math.sin(j*5+k+t*3)*(1-e)*18,y+Math.cos(j*3+k*2+t*2)*(1-e)*18,1.1,.5*(1-e)+.1,1);Math.abs(y-base)<3?c.C(bx(k),base,2,u?.5:1,1):arrow(c,bx(k),base,bx(k),y,u?.25+.35*e:1,u?1.2:2.2,8)}
+  c.L(X(0)-s*.4,ay,X(n-1)+m*.6,ay,.14);c.L(ax,ay,X(n-1)+m*.6,ay,.85,1,[2,4]);c.L(ax,ay,ax,base-amp*.8,.4,1,[2,5]);c.C(ax,ay,10,1,3);{const l=ka==0;c.T(ka==n-1?'actions given':'actions hidden',ax+(l?18:-18),ay-9,.95,l?'left':'right')}
+  c.p('');if(kv<n&&ka<n-1){c.C(X(n-1),Y(G)-s*.55,s*.95,.8,0);c.T('goal',X(n-1),Y(G)-s*1.8,.9,'center')}
+  let tx=(w<620?NS:NM)[mo];if(mo==3){let e=0;for(let k=0;k<n-1;k++)e=Math.max(e,Math.abs(x[k+1]-x[k]-a[k]));if(e>.02)tx='Nothing hidden: and the two rows disagree'}c.T(tx,w*.5,h*.6,1,'center');
+  if(F.follow&&mo<3&&mo!=F.lm){F.lm=mo;F.follow(mo)}},
+ hs:()=>[{x:vx,y:vy,id:'V',p:'v',rad:26},{x:ax,y:ay,id:'A',p:'a',rad:26},...(kv<n&&ka<n-1?[{x:X(n-1),y:Y(G)-s*.55,id:'G',rad:s}]:[]),...x.map((v,k)=>({x:X(k),y:Y(v)-s*.5,id:'x'+k,p:'v',rad:s*.8})).filter((_,k)=>k<kv),...a.map((v,k)=>({x:bx(k),y:base-v*amp*2.6,id:'a'+k,p:'a'})).filter((_,k)=>k<ka)],
+ drag(id,px,py,dx,dy){own=1;nx=1e9;const st=X(1)-X(0);if(id=='V')go(cl(Math.round((px-X(0))/st+.5),1,n),ka);else if(id=='A')go(kv,cl(Math.round((px-X(0))/st),0,n-1));else{if(id=='G')G=cl((bot-py-s*.55)/(bot-top),0,1);else{const k=+id.slice(1);if(id[0]=='x')x[k]=cl(x[k]-dy/(bot-top),0,1);else a[k]=cl((base-py)/(amp*2.6),-.4,.4)}calc()}},settle(){nx=0;this.t0=1},
+ part:(px,py)=>py>h*.62?'a':'v'}},
+
+dynamics(w,h,r){const ty=h*.27,s=Math.min(w*.07,h*.1),x0=w*.1,DM=12,U=(w*.8)/DM,pl=w*.14,pr=w*.94,pt=h*.42,pb=h*.88,F0=1.15,F1=6,TM=4;let F=2+r()*1.5,T=1;const dist=(f,t)=>.5*f*(f-1)*t*t,tof=(f,d)=>Math.sqrt(2*d/(f*(f-1)));T=tof(F,5+3*r());
+ const PX=f=>mix(pl,pr,(f-F0)/(F1-F0)),PY=t=>mix(pb,pt,t/TM);
+ const pos=(f,t1,t)=>{const a=f-1,v=a*t1;if(t<t1)return.5*a*t*t;const q=Math.min(t-t1,v);return.5*a*t1*t1+v*q-.5*q*q},end=(f,t1)=>t1+(f-1)*t1;
+ return{draw(c,t){const D=dist(F,T),sm=[1.35,1.8,2.6,4.4].map(f=>[f,tof(f,D)]).filter(q=>q[1]<=TM*1.05),lg=Math.max(end(F,T),...sm.map(q=>end(...q)))+1.2,u=(t*1.7)%lg;
+  c.p('d');c.L(w*.03,ty,w*.97,ty,.9,1.3);cup(c,x0,ty,s,.35,1);c.T('before',x0,ty+22,.75,'center');sm.forEach(q=>cup(c,x0+pos(...q,u)*U,ty,s,.22,.9));cup(c,x0+pos(F,T,u)*U,ty,s,1,1.7);
+  if(u<T)arrow(c,x0+pos(F,T,u)*U-s*.7-F*9,ty-s*.5,x0+pos(F,T,u)*U-s*.7,ty-s*.5,1,2);
+  c.C(x0+D*U,ty-s*.55,s*.95,.85,0);c.T('after',x0+D*U,ty+s*.4+20,.95,'center');
+  c.p('c');c.L(pl,pb,pr,pb,.35);c.L(pl,pb,pl,pt,.35);c.T('harder push',pr,pb+22,.8,'right');c.T('longer',pl+8,pt+4,.8);
+  for(const d of[1,3,6,10]){const p=[];for(let i=0;i<=50;i++){const f=mix(F0,F1,i/50),q=tof(f,d);if(q<=TM)p.push([PX(f),PY(q)])}c.P(p,.1,.8)}
+  const p=[];for(let i=0;i<=90;i++){const f=mix(F0,F1,(i/90)**1.6),q=tof(f,D);if(q<=TM)p.push([PX(f),PY(q)])}c.P(p,.9,1.5);sm.forEach(q=>q[1]<=TM&&c.C(PX(q[0]),PY(q[1]),3.5,.6,3));
+  const z=p[(t*9%p.length)|0];if(z)c.C(...z,2,.7,1);c.T('every push that ends there',Math.min(pr,PX(3.4)),PY(tof(3.4,D))-14-h*.03,.8,'left');
+  c.p('p');c.L(PX(F),PY(T),PX(F),pb,.2,1,[2,4]);c.L(PX(F),PY(T),pl,PY(T),.2,1,[2,4]);c.C(PX(F),PY(T),8,1,1);c.C(PX(F),PY(T),14+Math.sin(t*2),.5,0);c.T('this push',PX(F)-(PX(F)>w*.4?20:-20),PY(T)+22,1,PX(F)>w*.4?'right':'left')},
+ hs:()=>[{x:PX(F),y:PY(T),id:'P',p:'p',rad:26},{x:x0+dist(F,T)*U,y:ty-s*.55,id:'E',p:'d',rad:s}],
+ drag(id,x,y,dx,dy){if(id=='P'){F=cl(mix(F0,F1,(x-pl)/(pr-pl)),F0+.1,F1);T=cl((pb-y)/(pb-pt)*TM,.12,TM);if(dist(F,T)>DM*.95)T=tof(F,DM*.95)}else{const d=cl(dist(F,T)+dx/U,.8,DM*.95);T=tof(F,d);if(T>TM){T=TM;F=(1+Math.sqrt(1+8*d/(TM*TM)))/2}}},part:(x,y)=>y<h*.36?'d':'c'}},
+
+towers(w,h,r){const L=['Pick','up','the','blue','cup'],nW=5,n=12,gap=w<500?8:34,st=(w*.92-gap)/n,X=i=>w*.04+st*(i+.5)+(i>=nW?gap:0),y1=h*.3,y2=h*.74,mxD=h*.17;let d=Array(n).fill(0),out=Array(n).fill(0),own=0,hot=0,nx=0;
+ const Q=[...Array(n)].map((_,i)=>{const s=[...Array(n)].map((_,j)=>(i<nW?j<=i:1)?Math.exp(gauss(r)*.55+(i==j?.9:0)):0),S=s.reduce((a,b)=>a+b,0);return s.map(v=>v/S)});
+ const glyph=(c,i,x,y,al)=>{if(i<nW)c.T(L[i],x,y+5,Math.max(al,.55),'center');else if(i<9){c.R(x,y,7,al);c.C(x,y,2,al,1)}else{c.C(x,y,8,al,3);arrow(c,x-4,y,x+4,y,al,1.2,4)}};
+ return{draw(c,t,g,fz){if(!own&&!fz){if(t>nx){nx=t+3.4;hot=[3,10,1,6,4,11][Math.floor(t/3.4)%6]}const q=1-(nx-t)/3.4;d=d.map((v,i)=>i==hot?-Math.sin(q*Math.PI)*mxD*.9:v*.9)}
+  out=out.map((v,i)=>{const z=Q[i].reduce((a,q,j)=>a+q*d[j],0)*1.9;return v+(z-v)*.18});
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(Q[i][j]){c.p(i<nW?'r':'g');const f=Math.min(1,Math.abs(d[j])/mxD),ya=y1+d[j]+14,yb=y2+out[i]-14,p=[];for(let u=0;u<=14;u++){const q=u/14;p.push([mix(X(j),X(i),q*q*(3-2*q)),mix(ya,yb,q)])}c.P(p,.05+.75*f*Math.min(1,Q[i][j]*3.5),.5+f*Q[i][j]*4)}
+  for(let i=0;i<n;i++){c.p(i<nW?'r':'g');c.L(X(i)-st*.3,y1,X(i)+st*.3,y1,.12);c.L(X(i)-st*.3,y2,X(i)+st*.3,y2,.3);if(Math.abs(out[i])>1.5)c.L(X(i),y2,X(i),y2+out[i],.35);glyph(c,i,X(i),y1+d[i],.95);glyph(c,i,X(i),y2+out[i],.95)}
+  c.p('r');c.T('reasoner',X(0)-st*.4,h*.965,.9);c.p('g');c.T(w<500?'generator':'generator: video, then action',X(n-1)+st*.4,h*.965,.9,'right');c.p('');c.T('before',X(0)-st*.4,h*.05,.7);c.T('after one step of reading',X(n-1)+st*.4,h*.05,.0);
+  const mv=d.reduce((a,v,i)=>Math.abs(v)>Math.abs(d[a])?i:a,0);if(Math.abs(d[mv])>mxD*.25)c.T(mv<nW?(mv?'later words and the whole future move':'everything moves'):'the future moves, the words do not',w*.96,h*.05,1,'right')},
+ hs:()=>d.map((v,i)=>({x:X(i),y:y1+v,id:''+i,p:i<nW?'r':'g',rad:Math.max(16,st*.5)})),drag(id,x,y){if(!own){own=1;d=d.map(()=>0)}d=d.map((v,i)=>i==+id?cl(y-y1,-mxD,mxD):0)},part:(x)=>x<(X(4)+X(5))/2?'r':'g'}},
+
+noise(w,h,r){const M=160,Kx=34,P=[[-1,-1.1],[1,-1.1],[.97,-.8],[1.55,-.75],[1.6,-.05],[.86,.2],[.72,1.1],[-.76,1.1]],Z=[],seg=P.map((p,i)=>hy(p[0]-P[(i+1)%8][0],p[1]-P[(i+1)%8][1])),tot=seg.reduce((a,b)=>a+b,0);
+ for(let k=0;k<M;k++){let s=tot*k/M,i=0;while(s>seg[i]){s-=seg[i];i++}const a=P[i],b=P[(i+1)%8],f=s/seg[i];Z.push([mix(a[0],b[0],f)-.2,mix(a[1],b[1],f)])}
+ const cf=[];for(let k=-Kx;k<=Kx;k++){let a=0,b=0;Z.forEach((z,s)=>{const q=-TAU*k*s/M,C=Math.cos(q),S=Math.sin(q);a+=z[0]*C-z[1]*S;b+=z[0]*S+z[1]*C});cf.push([k,a/M,b/M])}
+ const S1=1.2,nv=S1/81,eps=cf.map(()=>[gauss(r)*Math.sqrt(nv/2),gauss(r)*Math.sqrt(nv/2)]),cx=w/2,cy=h*.33,sc=Math.min(w*.2,h*.22),lx=w*.1,rx=w*.9,WD=['Pick','up','the','blue','cup'];let tv=.3,own=0,ph=r()*6;
+ const TW=[];for(let j=0;j<=2*Kx;j++){TW[j]=[];for(let s=0;s<M;s++){const q=TAU*(j-Kx)*s/M;TW[j].push([Math.cos(q),Math.sin(q)])}}
+ return{draw(c,t,g,fz){if(!own&&!fz)tv=.5-.5*Math.cos(t*.35+ph);const a=tv,b=1-tv,G=cf.map(([k])=>{const S=S1/Math.max(1,Math.abs(k))**2.6;return a*a*S/(a*a*S+b*b*nv)}),A=[],B=[];
+  for(let s=0;s<=M;s++){let x=0,y=0,X=0,Y=0;for(let j=0;j<cf.length;j++){const f=cf[j],e=eps[j],p=a*f[1]+b*e[0]*1,q=a*f[2]+b*e[1]*1,[C,S]=TW[j][s%M],gx=a<.004?0:G[j]/a;X+=p*C-q*S;Y+=p*S+q*C;x+=(p*C-q*S)*gx;y+=(p*S+q*C)*gx}A.push([cx+x*sc,cy+y*sc]);B.push([cx+X*sc*mix(1.5,1,a),cy+Y*sc*mix(1.5,1,a)])}
+  c.p('e');B.forEach((p,i)=>i%2||c.C(p[0]+Math.sin(t*2+i)*2*b,p[1]+Math.cos(t*1.7+i)*2*b,1.7,.25+.35*b,1));c.p('x');c.P(A,.95,1.6);
+  c.p('b');const by=h*.76,bh=h*.1;c.T('coarse',lx,by+20,.75);c.T('fine',rx,by+20,.75,'right');for(let k=1;k<=26;k++){const x=mix(lx,rx,(k-.5)/26),v=G[Kx+k];c.L(x,by,x,by-bh,.09,3);c.L(x,by,x,by-bh*v,.85,3)}
+  c.p('x');const nw=Math.min(5,Math.floor(tv*5.4));WD.forEach((q,i)=>c.T(q,mix(lx,rx,(i+.5)/5),h*.88,i<nw?1:.0,'center'));if(nw<5)c.L(mix(lx,rx,(nw+.5)/5)-12,h*.888,mix(lx,rx,(nw+.5)/5)+12,h*.888,.5+.4*Math.sin(t*5));
+  c.p('');c.L(lx,h*.95,rx,h*.95,.15);c.C(mix(lx,rx,tv),h*.95,10,1,3);c.T('noise',lx-w*.07,h*.985,.0);c.T('τ = '+tv.toFixed(2),mix(lx,rx,tv)+(tv>.8?-18:18),h*.955,.9,tv>.8?'right':'left')},
+ hs:()=>[{x:mix(lx,rx,tv),y:h*.95,id:'T',rad:26}],drag(id,x,y,dx){own=1;tv=cl(tv+dx/(rx-lx))},free:'mouse',part:(x,y)=>y>h*.62&&y<h*.8?'b':'x'}},
+
+scale(w,h,r){const u=Math.min(w*.88/8,h*.8/8),ox=(w-u*8)/2,oy=h*.05,f=[...Array(64)].map(()=>r()*6);let s=4,tg=4,own=0,nx=3,q=1;
+ return{draw(c,t,g,fz){if(!own&&!fz&&t>nx){nx=t+3.2;tg=[2,4,8][q=(q+1)%3]}if(!own)s+=(tg-s)*.05;const cx=s/2;let n=0;
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const X=ox+u*(i+.5),Y=oy+u*(j+.5)+Math.sin(t+f[i*8+j])*1.5,I=i+.5<s&&j+.5<s,k=I&&i+.5<cx;if(I)n++;c.p(I?(k?'r':'g'):'');c.C(X,Y,I?u*.26:u*.07,I?.9:.3,I?(k?1:0):1)}
+  c.p('');const e=s*u;c.P([[ox,oy],[ox+e,oy],[ox+e,oy+e],[ox,oy+e],[ox,oy]],.45,1);c.L(ox+e/2,oy,ox+e/2,oy+e,.3,1,[3,5]);c.C(ox+e,oy+e,10,1,3);
+  const nm=Math.abs(s-2)<.3?'Edge':Math.abs(s-4)<.3?'Nano':Math.abs(s-8)<.3?'Super':'',k=nm?{Edge:4,Nano:16,Super:64}[nm]:Math.round(s*s);c.T((nm?nm+': ':'')+k+' billion = '+k/2+' + '+k/2,w/2,oy+u*8+h*.055,1,'center');c.p('r');c.T('filled: reasoner',w/2-14,oy+u*8+h*.1,.85,'right');c.p('g');c.T('open: generator',w/2+14,oy+u*8+h*.1,.85)},
+ hs:()=>[{x:ox+s*u,y:oy+s*u,id:'c',rad:28}],drag(id,x,y,dx,dy){own=1;s=cl(s+(dx+dy)/2/u,1,8)},settle(){for(const v of[2,4,8])if(Math.abs(s-v)<.45)s=v},part:(x)=>x<ox+s*u/2?'r':'g'}},
+
+evidence(w,h,r){const S=[500,1000,1500,2000],A=[24.6,91.4,95.8,97.4],B=[0,73.8,93.4,95.2],l=w*.11,rr=w*.93,tp=h*.07,bt=h*.64,X=i=>mix(l,rr,i/3),Y=v=>mix(bt,tp,v/100);let k=0,ks=0,own=0,nx=3.5;
+ const D=[['robot video',23.24,25.52],[w<500?'first-person':'first-person video',15.22,16.12]],dx=v=>mix(w*(w<500?.42:.34),rr-(w<500?34:20),(v-14)/12.5);
+ return{draw(c,t,g,fz){if(!own&&!fz&&t>nx){nx=t+3;k=(k+1)%4}ks+=(k-ks)*.1;const G=(V)=>V.map((v,i)=>[X(i),Y(v*g)]);c.p('');c.L(l,bt,rr,bt,.4);for(const v of[0,50,100]){c.L(l,Y(v),rr,Y(v),.08);c.T(v+'%',l-8,Y(v)+5,.7,'right')}S.forEach((s,i)=>c.T(s.toLocaleString('en'),X(i),bt+28,i==k?1:.65,'center'));c.T('training steps',rr,bt+48,.7,'right');
+  c.p('pt');c.P(G(B),.4,2);G(B).forEach(p=>c.C(...p,3.5,.5,1));c.p('mt');c.P(G(A),1,2.2);G(A).forEach(p=>c.C(...p,4,1,1));
+  const i=k,q=ks;c.p('gap');c.L(X(q),bt,X(q),tp,.14);c.C(X(q),bt,10,1,3);c.L(X(i),Y(A[i]),X(i),Y(B[i]),1,1,[2,3]);const L=i==3;c.T('ahead by '+(A[i]-B[i]).toFixed(1)+' points',X(i)+(L?-14:14),i?Y(B[i])+34:mix(Y(A[i]),Y(B[i]),.5)+5,1,L?'right':'left');
+  c.p('mt');c.T('action in training',w<500?X(1)+12:X(1)-14,w<500?Y(100)-8:Y(96),.95,w<500?'left':'right');c.p('pt');c.T('no action yet',X(.3),Y(12),.8,'left');
+  c.p('');c.T('predicting video from action, PSNR',l-w*.06,h*.8,.75);D.forEach((d,j)=>{const y=h*(.87+j*.075);c.p('');c.T(d[0],l-w*.06,y+5,.9);c.p('pt');c.C(dx(d[1]),y,5,.6,0);c.T(d[1].toFixed(2),dx(d[1])-12,y+5,.7,'right');c.p('gap');c.L(dx(d[1])+5,y,mix(dx(d[1])+5,dx(d[2]),g),y,.8,1.4);c.p('mt');c.C(dx(d[2]),y,5,1,1);c.T(d[2].toFixed(2),dx(d[2])+12,y+5,1)})},
+ hs:()=>[{x:X(ks),y:bt,id:'k',rad:28,p:'gap'}],drag(id,x){own=1;k=cl(Math.round((x-l)/(rr-l)*3),0,3)},free:'mouse',part:(x,y)=>y<h*.3?'mt':null}},
+
+gaze(w,h,r){const O=[.2,.5,.8].map(v=>[w*v,h*(.24+.1*r())]),NM=['apple','cup','bottle'],s=Math.min(w*.1,h*.13),H=[w*.5,h*.92];let z=[w*.5,h*.5],tg=z.slice(),R=Math.min(w,h)*.13,own=0,nx=0,p=[.33,.33,.33],last=[];
+ const obj=(c,i,al)=>{const[x,y]=O[i],l=1.5;if(i==1)cup(c,x,y+s*.55,s,al,l);else if(i==0){c.P([...Array(41)].map((_,k)=>{const a=TAU*k/40-Math.PI/2,q=s*.52*(1-.22*Math.exp(-((a+Math.PI/2)**2)*6)-.22*Math.exp(-((a-1.5*Math.PI)**2)*6));return[x+Math.cos(a)*q*1.05,y+Math.sin(a)*q]}),al,l);c.P([[x,y-s*.4],[x+3,y-s*.6],[x+9,y-s*.72]],al,l)}else c.P([[x-s*.12,y-s*.95],[x+s*.12,y-s*.95],[x+s*.12,y-s*.55],[x+s*.3,y-s*.25],[x+s*.3,y+s*.6],[x-s*.3,y+s*.6],[x-s*.3,y-s*.25],[x-s*.12,y-s*.55],[x-s*.12,y-s*.95]],al,l)};
+ return{draw(c,t,g,fz){if(!own&&!fz){if(t>nx){nx=t+1.3+Math.random()*2;const q=Math.random()*4|0;tg=q<3?[O[q][0]+(Math.random()-.5)*s,O[q][1]+(Math.random()-.5)*s]:[w*(.25+.5*Math.random()),h*(.3+.3*Math.random())]}z=[mix(z[0],tg[0],.22),mix(z[1],tg[1],.22)]}
+  const e=O.map(o=>Math.exp(-((o[0]-z[0])**2+(o[1]-z[1])**2)/(2*R*R))),S=e.reduce((a,b)=>a+b,0),q=e.map(v=>.9*(S>1e-9?(v+.004)/(S+.012):1/3)+.1/3);p=p.map((v,i)=>v+(q[i]-v)*.14);const nf=Math.exp(-p.reduce((a,v)=>a+v*Math.log(v),0));
+  O.forEach((o,i)=>{c.p('o');for(let j=-3;j<=3;j++){const b=[];for(let k=0;k<=24;k++){const u=k/24,m=u*u*(3-2*u);b.push([mix(H[0],o[0],m)+j*s*.17*Math.sin(u*Math.PI),mix(H[1],o[1]+s*.8,u)])}c.P(b,cl(p[i]*1.05,.05,.9),.5+p[i]*1.5);const u=((t*.3+j*.137+i*.31)%1+1)%1,k=b[u*24|0];c.C(...k,1.6,p[i],1)}obj(c,i,.3+.7*p[i]);c.T(NM[i],o[0],o[1]-s*1.2,.5+.5*p[i],'center')});
+  c.p('');c.C(...H,8,1,1);c.T('hand',H[0]+18,H[1]+5,.9);
+  if(!fz){last.push(z.slice());if(last.length>50)last.shift()}c.p('z');c.P(last,.25,.8);c.C(...z,5,1,1);c.C(...z,12,.8,0);c.p('s');c.C(...z,R,.4,0);c.C(z[0]+R*.707,z[1]+R*.707,6,.95,3);
+  c.p('');c.T(nf.toFixed(1)+(w<500?' futures':' futures still open'),w*.03,h*.96,1);if(w>=500)c.T('gaze',z[0]+16,z[1]-12,.8)},
+ hs:()=>[{x:z[0],y:z[1],id:'z',p:'z'},{x:z[0]+R*.707,y:z[1]+R*.707,id:'R',p:'s'}],drag(id,x,y){own=1;if(id=='z')z=[cl(x,6,w-6),cl(y,6,h-10)];else R=cl(hy(x-z[0],y-z[1]),Math.min(w,h)*.05,Math.min(w,h)*.5)},part:(x,y)=>Math.abs(hy(x-z[0],y-z[1])-R)<14?'s':'o'}},
+
+drift(w,h,r){const N=320,dt=1/64,lx=w*.05,rx=w*.96,gy=h*.62,hh=h*.52,eb=h*.94,eh=h*.17,X=i=>mix(lx,rx,i/N),h0=.92+.06*r();
+ const step=(s,g,e)=>{let[y,v]=s;v-=g*dt;y+=v*dt;if(y<0){y=-y*e;v=-v*e}return[y,v]},real=[[h0,0]];for(let i=0;i<N;i++)real.push(step(real[i],2.2,.93));let per=N,own=0,nx=5,q=0,sm=0;
+ const run=p=>{const o=[real[0]];for(let i=1;i<=N;i++)o.push(i%p==0&&i<N?real[i]:step(o[i-1],2.2*1.05,.9));return o};let md=run(per);const set=p=>{per=cl(Math.round(p),12,N);md=run(per)};
+ return{draw(c,t,g,fz){if(!own&&!fz&&t>nx){nx=t+5;set([N,N/2,N/5,N/10][q=(q+1)%4])}const y=v=>gy-v*hh;c.p('');c.L(lx,gy,rx,gy,.5);
+  c.p('e');const E=md.map((s,i)=>Math.abs(s[0]-real[i][0])),av=E.reduce((a,b)=>a+b,0)/N;for(let i=0;i<=N;i+=4)c.L(X(i),y(real[i][0]),X(i),y(md[i][0]),.16);
+  c.p('');c.P(real.map((s,i)=>[X(i),y(s[0])]),.4,1.2);c.p('k');for(let i=0;i<=N;i+=per){const e=Math.min(N,i+per);c.P(md.slice(i,e).map((s,j)=>[X(i+j),y(s[0])]),1,1.6)}
+  for(let i=per;i<N;i+=per){c.L(X(i),gy-hh,X(i),eb,.18,1,[2,5]);c.C(X(i),gy,3,.9,1)}c.C(X(per),gy,10,1,3);
+  const u=(t*42)%N|0;c.p('');c.C(X(u),y(real[u][0]),6,.55,0);c.p('k');c.C(X(u),y(md[u][0]),6,1,1);
+  c.p('e');c.L(lx,eb,rx,eb,.3);c.P(E.map((v,i)=>[X(i),eb-v*eh*1.15]),.9,1.3);c.T((w<500?'average miss ':'miss, on average ')+(av*100).toFixed(1)+(w<500?'%':'% of the drop'),lx,eb+22,1);
+  c.p('k');c.T(per>=N?'never looks again':'looks again '+Math.ceil(N/per-1)+(Math.ceil(N/per-1)==1?' time':' times'),rx,eb+22,1,'right');c.p('');if(w>620){c.T('grey: the world',rx,h*.05,.75,'right')}c.p('k');if(w>620)c.T('black: the imagined world',rx-130,h*.05,.95,'right')},
+ hs:()=>[{x:X(per),y:gy,id:'p',p:'k',rad:28}],drag(id,x){own=1;set((x-lx)/(rx-lx)*N)},part:(x,y)=>y>h*.7?'e':'k'}}
+};
+/* engine: one Fig per canvas */
+class Fig{
+ constructor(sec,L){Object.assign(this,{sec,id:L.id,law:L.law,hint:L.hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);this.cv.fig=this;
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free&&e.pointerType!='touch'?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz)}else if(d&&this.pl.settle)this.pl.settle();this.kick();this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs(),z=this.id=='evidence'?this.w*.28:this.id=='blank'?this.w*.1:20;if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]/10*z,q.y+k[1]*2,k[0]/10*z,k[1]);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;const S=$$('span[data-p]',this.eq);this.eq.classList.toggle('foc',!!p&&S.some(s=>s.dataset.p==p));S.forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.t=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed),this);this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.4);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  if(still)for(let i=0;i<40;i++)this.paint();else this.paint();if(this.on&&!still&&(!this.fz||this.g<1||this.down))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm==1?3:this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)},
+   T(s,a,b,al,q){if(!al)return;st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+/* build */
+const link=s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`;
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.full}<span class="cn">${l.fullc}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${l.f.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}${f[1]!=f[0]?`<span class="cn">${f[1]}</span>`:''}</button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(f[2],f[3])}</div>`).join('')}</div><p class="src">${l.src.map(link).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});const F=new Fig(s,l);if(l.id=='blank'){const g0=go;let cur=0;F.follow=i=>{if(cur<3){cur=i;g0(i)}};B.forEach((b,i)=>{const p=()=>{cur=i;g0(i);if(i<3){F.fz=0;F.say(0);F.lm=i;F.pl&&F.pl.set(i);F.kick()}};b.onpointerenter=v=>{if(v.pointerType=='mouse')p()};b.onclick=p})}});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">From <a href="#${LABS.find(l=>l.n==m[4]).id}">${m[4]}</a></p></div>`).join('');
+$('#gl').innerHTML=GL.map(m=>`<div><h3>${m[0]}${m[1]!=m[0]?`<span class="cn">${m[1]}</span>`:''}</h3>${bi(m[2],m[3])}</div>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['research','Research questions','研究问题'],['glossary','Glossary','术语'],['sources','Sources','来源']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* overview: four strands braid through one model and fan out into the ideas */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],TH=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,S=null,tw=1.5+Math.random()*2,dir=Math.random()<.5?1:-1;
+ const add=(id,l,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,say};N.push(n);return n};
+ const RO=ROLES.map(r=>add('',0,`${r[0]}<span class="cn">${r[1]}</span>`,'r',[r[2],r[3]])),hub=add('',1,'one model<span class="cn">一个模型</span>','g',['Same weights, different blanks. Hide something and it predicts what is missing.','同一组权重，不同的空格：遮住什么，就预测什么。']);
+ const LN=LABS.map(l=>add(l.id,2,`${l.n}<span class="cn">${l.c}</span>`,'l',l.lead));
+ LABS.forEach((l,j)=>(l.roles.length?l.roles:[0,1,2,3]).forEach(i=>{for(let k=0;k<(l.roles.length?3:1);k++)TH.push({a:RO[i],b:LN[j],o:0,ph:Math.random()*TAU,s:Math.random(),j:(Math.random()-.5)})}));TH.forEach((e,i)=>e.o=i/TH.length*TAU);
+ const focus=n=>{S=n;const K=new Set([n,hub]);if(n)TH.forEach(e=>{if(e.a==n||e.b==n||n==hub){K.add(e.a);K.add(e.b)}});N.forEach(q=>q.b.classList.toggle('dim',!!n&&!K.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820;N.forEach(n=>n.w2=n.b.offsetWidth/2);
+  RO.forEach((n,i)=>{n.hx=s?n.w2:w*(.1+.03*Math.sin(i*1.05));n.hy=h*(.16+.68*i/3)});hub.hx=w*(s?.47:.43);hub.hy=h*.5;LN.forEach((n,i)=>{const u=i/(LN.length-1);n.hx=s?w-n.w2-2:w*(.72+.17*Math.sin(u*Math.PI));n.hy=h*(.035+.93*u)});
+  N.forEach(n=>{if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}const id=n.id||(n==hub?'blank':'models');document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;tw=1+Math.random()*3;dir*=-1;N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3.4);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5+q.f)*4,sy=still?0:Math.cos(t*.6+q.f)*3;if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  const L=Math.min(w*.075,95),A=Math.min(h*.1,50),X0=hub.X-L,X1=hub.X+L;
+  TH.forEach(e=>{const u=g,f=!S||S==hub||S==e.a||S==e.b,ax=e.a.X+e.a.w2,ay=e.a.y+e.j*10,bx=e.b.X-e.b.w2,by=e.b.y+e.j*8,br=q=>hub.y+Math.sin(e.o+dir*q*tw*1.3+t*.35)*A*(1+.12*Math.sin(t*.5+e.ph)),
+    bz=(p0,p1,p2,p3,s)=>{const i=1-s;return i*i*i*p0+3*i*i*s*p1+3*i*s*s*p2+s*s*s*p3},P=s=>{if(s<.36){s/=.36;const k=(X0-ax)*.55;return[bz(ax,ax+k,X0-k*.7,X0,s),bz(ay,ay,br(-1)-(br(-.9)-br(-1))*2,br(-1),s)]}if(s<.6){const q=(s-.36)/.12-1;return[hub.X+q*L,br(q)]}s=(s-.6)/.4;const k=(bx-X1)*.5;return[bz(X1,X1+k*.6,bx-k,bx,s),bz(br(1),br(1)+(br(1)-br(.9))*2,by,by,s)]};
+   x.globalAlpha=S?(f?.55:.035):.2;x.lineWidth=S&&f?1:.7;x.beginPath();const m=60;for(let i=0;i<=m;i++){const p=P(u*i/m);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.07*(1+e.s*.5)+e.s)%1);x.globalAlpha=S?(f?.9:.04):.45;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);document.fonts?.ready.then(place);$('#cn').addEventListener('click',place)}
+}
+</script></body></html>
