@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JEPA Research Atlas</title>
+<meta name="claude:search" content="An interactive explainer of JEPA, the Joint Embedding Predictive Architecture. One street scene with a car and wind-blown leaves runs through seven full-screen figures you can drag: blurred pixel averages, what an encoder keeps, masking, collapse, embedding spread, robot planning and the paper lineage. White page, thin black lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:220px}
+nav:hover,nav:focus-within,nav.on{width:260px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">JEPA Research Atlas</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.intro{max-width:920px}
+#net{position:relative;flex:1;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 34px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.l{color:var(--mid)}.n.t{font-style:italic}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font:400 13px/1.2 Lora,serif}
+#say{min-height:50px;color:var(--mid);max-width:1000px}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Joint Embedding Predictive Architecture. It learns a way of describing the world in which the world becomes predictable, without describing it as nothing at all.</p>
+    <p class="cn">联合嵌入预测架构。它学的是一种描述世界的方式：让世界变得可预测，又不能把世界描述成一片空白。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:680px}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.law{display:none}.ice .fc,.ice .fp,.ice .fp+.src,.ice .mo{display:none}.ice .law{display:block;animation:in 1s}@keyframes in{from{opacity:0}}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(60vh,470px)}.cap{min-height:0}
+ .n{font-size:14px}.n.g,.n.f{display:none}#overview .intro{font-size:15px}#say{min-height:96px;font-size:15px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:start;padding-top:calc(var(--head) + 5vh);padding-bottom:60px}.deep h2{font-size:32px;margin-bottom:4px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 36px}
+.three>div,.four>div{display:grid;gap:6px;align-content:start}
+.when{color:var(--mid);font-style:italic}.big{font-size:24px;line-height:1.45;max-width:980px}.big .cn,.big+.cn{font-size:19px}
+.gl{width:100%;max-width:230px;height:64px;overflow:visible}.gl *{vector-effect:non-scaling-stroke}
+.gl text{font:italic 13px Lora,serif}.gl .mv{animation:go 3.6s ease-in-out infinite}
+@keyframes go{0%,12%{transform:translateX(0);opacity:0}30%{opacity:1}75%{opacity:1}100%{transform:translateX(var(--d));opacity:0}}
+footer{color:var(--soft);font-style:italic}
+@media(max-width:860px){.three,.four{grid-template-columns:minmax(0,1fr)}.big{font-size:20px}}
+</style>
+
+<section class="deep" id="family">
+  <div><h2>Who answers which question<span class="cn">谁在回答哪个问题</span></h2><p>These names are often mixed up. Ask what goes in and what comes out, and they separate. A circle is a state, a square is an action, a dashed mark is what the model must supply.</p><p class="cn">这些名词常被混用。只要问“输入什么、输出什么”，就能分清。圆是状态，方是动作，虚线是模型要给出的部分。</p></div>
+  <div class="three" id="concepts"></div>
+</section>
+<section class="deep" id="goals">
+  <div><h2>What each method is asked to get right<span class="cn">各种方法被要求做对什么</span></h2><p>A model becomes what its loss rewards. Reading the target tells you what it will care about.</p><p class="cn">损失函数奖励什么，模型就会成为什么。看清目标，就知道它在乎什么。</p></div>
+  <div class="four" id="objectives"></div>
+</section>
+<section class="deep" id="reuse">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is stated as a move, then where it works outside JEPA. This is the page’s own reading.</p><p class="cn">先说思想动作，再说它在 JEPA 之外何时有用。这是本页的解读。</p></div>
+  <div class="three" id="moves"></div>
+</section>
+<section class="deep" id="research">
+  <div><h2>Research directions<span class="cn">研究方向</span></h2><p>Connections worth testing, not abilities every JEPA model already has. Each ends with a first experiment small enough to run.</p><p class="cn">这些是值得检验的联系，不是所有 JEPA 模型已有的能力。每条都附一个小到能动手做的起步实验。</p></div>
+  <div class="three" id="dirs"></div>
+</section>
+<section class="deep" id="summary">
+  <div><h2>In plain words<span class="cn">大白话总结</span></h2></div>
+  <div class="big"><p>You watch a car pass a tree. You can say where the car will be in a second. You cannot say where any leaf will be, and you do not try. JEPA asks a network to do the same: predict, but in its own words. Two pressures shape those words. They must be easy to predict, so the leaves drop out. They must still tell one scene from another, so the car stays in.</p>
+  <p class="cn">你看着一辆车从树旁开过。一秒后车在哪，你说得出；每片叶子在哪，你说不出，也不会去猜。JEPA 让网络做同样的事：做预测，但用自己的语言。两股力量塑造这种语言：要容易预测，所以叶子被丢掉；要能区分不同场景，所以车被留下。</p></div>
+  <div class="big"><p>Learn from observation. Predict what matters. Plan before acting.</p><p class="cn">从观察中学习，预测重要的东西，行动之前先规划。</p></div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>The V-JEPA 2, LeJEPA and V-JEPA 2.1 abstracts were checked on 29 December 2026; results quoted are the authors’ own. The other papers and all code links were carried over from the earlier edition without a new check. Every figure is a toy model computed in this page to show one law; none runs a real JEPA. Essence, reuse and open questions are interpretation.</p>
+  <p class="cn">V-JEPA 2、LeJEPA、V-JEPA 2.1 的摘要于 2026 年 12 月 29 日核对，引用结果均为作者自报。其余论文与全部代码链接沿用旧版，未重新核对。所有图都是在本页内计算的玩具模型，只为展示一条规律，并非真实的 JEPA。本质、复用与开放问题属于解读。</p></div>
+  <footer>merry muse</footer>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['Plain words','大白话'],['Example','例子'],['Mechanism','机制'],['Essence','本质'],['Reuse','可复用'],['Open question','可创新']];
+const I='https://arxiv.org/abs/2301.08243',V='https://arxiv.org/abs/2404.08471',V2='https://arxiv.org/abs/2506.09985',LE='https://arxiv.org/abs/2511.08544',V21='https://arxiv.org/abs/2603.14482',H='https://openreview.net/pdf/315d43ba26f55357a84cec9a7ed15a6610094f79.pdf';
+const LABS=[
+{id:'why',n:'Why not pixels',c:'为什么不预测像素',meta:'The problem JEPA starts from',mc:'JEPA 的出发点',
+lead:['Asked for every leaf, the best answer is a blur.','如果每片叶子都要猜，最好的答案就是一团模糊。'],
+eq:'<span data-p="leaf">ŷ = E[ y | x ]</span>, &nbsp;<span data-p="car">ẑ = E[ Enc(y) | x ]</span>',
+hint:['Drag the ring to raise the wind. Drag the car along the road.','拖圆环让风变大，也可以沿路拖动小车。'],
+law:['The lower street is the true average of fourteen possible futures. The car stays sharp because every future agrees about it. The leaves smear because no two do. As the wind rises, nearly all the error comes from leaves, so that is where a pixel model spends its effort. The two lines at the bottom say all that is worth saying: where the car is, and how windy it is.','下面那条街，是十四种可能未来的真实平均。所有未来对车的看法一致，所以车清晰；对叶子各说各话，所以叶子糊成一片。风越大，误差几乎全来自叶子，像素模型的力气也就花在那里。最下面两条线说完了值得说的事：车在哪，风多大。'],
+f:[['The future has parts you can know and parts you cannot. Predicting pixels makes the model answer for both, and grades it mostly on the second.','未来有能知道的部分，也有不能知道的部分。预测像素，等于要模型两部分都作答，而且主要按后者打分。'],
+['A car passes a tree. In one second the car will be two metres on. Each leaf could be anywhere within a hand’s width.','一辆车从树旁开过。一秒后，车会前进两米；而每片叶子可能在一掌范围内的任何位置。'],
+['Under squared error, the best single guess is the mean of all possible outcomes. The mean of many sharp pictures is not a sharp picture. Generative models avoid this by sampling one future; JEPA avoids it by not predicting that detail.','用平方误差时，最优的单一猜测是所有可能结果的平均。许多清晰图像的平均并不清晰。生成模型的办法是采样一个未来；JEPA 的办法是不去预测这种细节。'],
+['The trouble is not that the model is weak. The question itself has no single answer.','问题不在模型弱，而在于这个问题本来就没有唯一答案。'],
+['Before adding capacity, check whether the target contains noise nobody could predict. If so, change the target.','加大模型之前，先看目标里有没有谁都预测不了的噪声。有的话，先换目标。'],
+['Sometimes one leaf matters, such as a ball rolling out from behind the tree. How should a model notice that a detail has stopped being noise?','有时某个细节突然重要，比如树后滚出一个球。模型怎样发觉，这个细节已不再是噪声？']],
+src:[['I-JEPA',I],['Position paper',H]]},
+{id:'matter',n:'Who decides what matters',c:'“重要”由谁决定',meta:'The question most introductions skip',mc:'多数介绍跳过的问题',
+lead:['Nobody tells it what matters. It keeps what can be foreseen.','没有人告诉它什么重要。它留下的，是能被预见的东西。'],
+eq:'loss(θ) = 1 − <span data-p="car">ρ<sub>car</sub> cos²θ</span> − <span data-p="leaf">ρ<sub>leaf</sub> sin²θ</span>, &nbsp;<span data-p="task">kept = cos²(θ − φ)</span>',
+hint:['Drag the black needle and let go. Then drag the dashed one, or the rings on the axes.','拖动黑色指针再松手。然后试试虚线指针，或轴上的圆环。'],
+law:['The black needle is what the encoder pays attention to. Let go and it falls toward whatever is most predictable, with nobody naming the car. Now point the dashed needle, the thing your task needs, at the leaves: the loss is low and the task gets almost nothing. Predictable is not the same as useful.','黑色指针代表编码器在关注什么。一松手，它就滑向最可预测的方向，没有人告诉它“车重要”。再把虚线指针（任务需要的信息）指向叶子：损失很低，任务却几乎什么也拿不到。可预测，不等于有用。'],
+f:[['An encoder cannot keep everything, so it must choose a point of view. The training loss does the choosing, and it favours views in which the future is easy to state.','编码器不能全留，就得选一个看世界的角度。做选择的是训练损失，它偏爱“未来容易说清楚”的角度。'],
+['Watching the street, “a car heading right” predicts the next second well. “This leaf is tilted” does not. The first survives training.','看这条街，“一辆车正向右开”能很好地预测下一秒，“这片叶子歪着”则不能。训练之后，前者留了下来。'],
+['In this toy world the car and the leaves carry equal variation, and the needle has fixed length. The loss is the share of the kept signal that context cannot explain. Gradient descent turns the needle.','在这个玩具世界里，车和叶子的变化量相同，指针长度固定。损失就是留下的信号中，上下文解释不了的比例。转动指针的是梯度下降。'],
+['“What matters” is a by-product. JEPA defines importance as predictability from context, and that is an assumption about the world, not a fact about your task.','“什么重要”是副产品。JEPA 把重要性定义为“能否由上下文预测”，这是对世界的假设，而不是关于你的任务的事实。'],
+['To steer what a model learns, change what it must predict and from what. Masks, time gaps and actions are quiet ways of stating your values.','想引导模型学什么，就改变“预测什么、凭什么预测”。遮挡方式、时间间隔和动作条件，都是在悄悄表达你在乎什么。'],
+['Can a little task signal, such as gaze or reward, turn the needle without losing generality?','少量任务信号，比如注视或奖励，能否拨动指针而不损失通用性？']],
+src:[['I-JEPA',I],['V-JEPA',V]]},
+{id:'machine',n:'How it works',c:'它如何工作',meta:'Context, target and a predictor between them',mc:'上下文、目标，以及两者之间的预测器',tabs:1,
+lead:['Hide a part. Ask not what it looks like, but what it means.','遮住一部分。不问它长什么样，只问它意味着什么。'],
+eq:'<span data-p="pr">ẑ = P( </span><span data-p="x">E<sub>x</sub>(x)</span><span data-p="pr">, c )</span>, &nbsp;<span data-p="z">z = sg[ E<sub>y</sub>(y) ]</span>, &nbsp;<span data-p="loss">L = d(ẑ, z)</span>',
+hint:['Drag the dotted mask over the car. Drag the car too. Then switch the task beside the figure.','拖动虚线遮挡块盖住小车，也可以拖车，再切换图旁的任务。'],
+law:['In the image task: while any edge of the car shows, only one position fits and the prediction lands on the target. Cover it completely and several positions fit equally well, so the prediction retreats to their middle and the gap opens. The model is learning exactly what the context can tell it.','以图像任务为例：只要车露出一点边，就只有一个位置说得通，预测正好落在目标上。完全盖住，几个位置同样合理，预测退到它们中间，差距随之出现。模型学到的，正是上下文能告诉它的东西。'],
+f:[['Two networks look at the scene. One sees a part, the other sees the whole. A third, the predictor, must turn the first one’s notes into the second one’s notes.','两个网络看同一场景：一个只看到部分，一个看到全部。第三个网络，也就是预测器，要把前者的笔记变成后者的笔记。'],
+['An encoder turns an image into a list of numbers. That list is the embedding, also called the latent representation. Here it is a single number: where the car is.','编码器把图像变成一串数字，这串数字就叫表征（embedding），也叫潜在表示。这里简化成一个数：车的位置。'],
+['The target encoder reads the whole image, then the hidden region’s embeddings are picked out as targets. Gradients stop there (sg), and in I-JEPA and V-JEPA its weights slowly follow the context encoder. The condition c says which place, time or action to predict.','目标编码器读整幅图，再取出被遮区域的表征作为目标。梯度到此为止（sg）；在 I-JEPA 与 V-JEPA 中，它的权重缓慢跟随上下文编码器。条件 c 说明要预测哪个位置、哪个时刻或哪个动作之后。'],
+['The answer key is written by the student’s own slower self. Learning means making the notes and the predictions agree.','标准答案由学生自己的“慢速版本”来写。学习，就是让笔记与预测彼此一致。'],
+['Any data with parts can be used this way: hide one part and predict its meaning. Audio, code, proteins and logs all have parts.','凡是由部分组成的数据都能这么用：遮住一部分，预测它的含义。音频、代码、蛋白质、日志都可以。'],
+['When several futures are possible, a single prediction lands between them. JEPA’s original proposal has a latent variable for this; most current models leave it out. What would bring it back?','当未来不止一种时，单一预测会落在它们中间。最初的 JEPA 设想用一个隐变量来处理，当前多数模型省略了它。怎样才能把它找回来？']],
+src:[['I-JEPA',I],['V-JEPA',V],['Code','https://github.com/facebookresearch/ijepa']]},
+{id:'collapse',n:'The central tension',c:'核心矛盾',meta:'Why the easiest answer is to say nothing',mc:'为什么最省事的答案是什么都不说',
+lead:['The surest prediction is about nothing.','什么都不说，就永远不会猜错。'],
+eq:'min<sub>k</sub> &nbsp;Σ<sub>i ≤ k</sub> ( <span data-p="u">u<sub>i</sub></span> − <span data-p="lam">λ</span> )',
+hint:['Drag the level line down to zero, then up to the top. Or drag the boundary and let go.','把水平线拖到底，再拖到顶。也可以拖动分界点再松手。'],
+law:['Each bar is a feature, and its height is how unpredictable it is. The line is how much information is worth. At zero the best choice is to keep nothing: a perfect score and an empty mind. That is collapse. At the top it keeps every bar, camera noise included: that is copying pixels. In between, the boundary stops exactly where a feature costs more than it is worth.','每根柱子是一个特征，高度表示它有多难预测；水平线表示信息值多少钱。拖到零，最优解是什么都不留：满分，但脑子空空，这就是坍塌。拖到顶，连相机噪声也全留下，这就是照抄像素。介于两者之间时，分界恰好停在“代价超过价值”的地方。'],
+f:[['Suppose you are graded only on whether your predictions come true. You could say “something will happen” every day and never be wrong.','假设只按“预测是否成真”给你打分，你每天都说“会有事情发生”，就永远不会错。'],
+['An encoder that maps every street to the same vector has zero prediction loss. It also cannot tell a car from a wall.','把每条街都映射成同一个向量的编码器，预测损失为零，但它也分不清车和墙。'],
+['Keeping a feature adds its unpredictability to the loss. Without a reward for information, every feature costs something, so all of them go. Something must push back.','每留下一个特征，损失就增加它的不可预测性。如果信息没有奖励，每个特征都是负担，于是全被丢掉。必须有一股反向的力。'],
+['JEPA is a balance between two demands: be easy to predict, and still say something. Most differences between its variants are different ways to hold the second demand.','JEPA 是两个要求之间的平衡：容易预测，又要言之有物。各种变体的差别，大多在于怎样守住第二个要求。'],
+['Whenever a system grades itself with targets it also controls, look for the empty answer that scores perfectly.','凡是系统能左右自己的评分标准，就去找那个“什么都没做却得满分”的答案。'],
+['Real systems never see such a tidy price. Could a model learn how much each kind of information is worth for the tasks ahead?','真实系统里没有这么清楚的“价格”。模型能否学会，每类信息对未来任务值多少？']],
+src:[['LeJEPA',LE],['Position paper',H]]},
+{id:'spread',n:'How collapse is prevented',c:'如何防止坍塌',meta:'From training tricks to an explicit rule',mc:'从训练技巧到明确的规则',
+lead:['Give the crowd room to stand, in every direction.','让每个点都有立足之地，各个方向都是。'],
+eq:'L = <span data-p="pred">‖ P(z<sub>x</sub>) − z<sub>y</sub> ‖²</span> + λ <span data-p="reg">Reg(z)</span>',
+hint:['Pull the circle’s ring to the centre, then out again. Turn the line to look from another side.','把圆上的小环拉到中心，再拉出来。转动直线，从别的角度看。'],
+law:['Every dot is one scene’s embedding, and its short tail is the prediction error. Close the circle and all scenes fall into one point: the error vanishes and so does every difference. Open it and the cloud is held to the same width from whichever side you look. The shadow below is that view.','每个点是一个场景的表征，短尾巴是预测误差。把圆收拢，所有场景落成一个点：误差没了，差别也没了。把圆拉开，无论从哪个方向看，点云都被撑到同样的宽度。下方的影子就是你此刻的视角。'],
+f:[['Prediction pulls all the points together. Something else has to keep them apart.','预测把所有点拉到一起，得有别的东西把它们撑开。'],
+['Early models rely on a slow copy of the encoder and a stopped gradient. They work in practice, but why they avoid collapse is harder to explain.','早期模型依靠编码器的慢速副本和停止梯度。实践中有效，但为什么能避免坍塌，并不容易讲清。'],
+[`LeJEPA states the goal outright: embeddings should follow an isotropic Gaussian. Its regulariser, SIGReg, checks this along many one-dimensional views. The authors report needing no stop-gradient and no teacher–student pair.`,'LeJEPA 直接写明目标：表征应服从各向同性高斯分布。它的正则项 SIGReg 从许多一维视角检查这一点。作者称不再需要停止梯度，也不需要师生网络。'],
+['A good code uses its space evenly. If one direction is empty, some difference in the world has nowhere to be written.','好的编码会均匀使用空间。如果某个方向是空的，世界上的某种差别就无处可写。'],
+['Test a high-dimensional shape through many random one-dimensional shadows. It is cheap, and it works far beyond this problem.','用许多随机的一维投影去检验高维形状。成本低，用处远不止这一个问题。'],
+['Is a Gaussian still right when the world is not round, for example when objects are few and discrete?','当世界本身并不“圆”，例如物体离散而稀少时，高斯还是合适的目标吗？']],
+src:[['LeJEPA',LE],['Code','https://github.com/rbalestr-lab/lejepa']]},
+{id:'plan',n:'From predicting to acting',c:'从预测到行动',meta:'A robot reaching for a cup',mc:'机器人伸手拿杯子',
+lead:['Try it in the mind first. Then move once.','先在脑中试一遍，再动一下。'],
+eq:'a* = arg min<sub>a</sub> ‖ <span data-p="r">P(z<sub>t</sub>, a<sub>1:H</sub>)</span> − <span data-p="g">z<sub>goal</sub></span> ‖, &nbsp;take <span data-p="one">a<sub>1</sub></span>',
+hint:['Drag the cup anywhere. Put the grey ball in the way.','把杯子拖到任何地方，再用灰球挡住去路。'],
+law:['No path is stored. Each round, thirty-six imagined motions are scored by where the hand ends, the best few shape the next guess, and only one step is taken. Move the cup and the arm replans without retraining. Block it well and the arm can stall, because it only imagines a few steps ahead.','没有预存任何路径。每一轮，三十六种想象的动作按手的终点打分，最好的几种塑造下一次猜测，然后只走一步。移动杯子，手臂会重新规划，无需再训练。挡得巧妙，手臂也会卡住，因为它只能想象前面几步。'],
+f:[['Perceive the cup, the hand and what lies between. Predict what each candidate motion would lead to. Plan by comparing. Act once, look again.','感知：看清杯子、手和两者之间的关系。预测：每个候选动作会带来什么。规划：相互比较。行动：走一步，再看一眼。'],
+['V-JEPA 2 was pretrained on over a million hours of video, then given under 62 hours of robot video. Its authors report picking and placing objects in two new labs with no data collected there.','V-JEPA 2 先用一百多万小时视频预训练，再加不到 62 小时机器人视频。作者报告，它在两个新实验室完成抓取与放置，且未在当地采集数据。'],
+['Add the action as the condition c. The predictor then answers “what if I do this?” Compare the predicted embedding with the embedding of a goal image, and search for the actions that bring them closest.','把动作作为条件 c，预测器就能回答“如果我这样做会怎样”。再把预测的表征与目标图像的表征相比，搜索让两者最接近的动作。'],
+['A policy stores answers; a world model stores consequences. JEPA itself is neither a policy nor a planner. It supplies the space in which planning is cheap.','策略存的是答案，世界模型存的是后果。JEPA 本身既不是策略，也不是规划器；它提供的是让规划变得便宜的空间。'],
+['Keep the model general and put the task in the goal, when goals change more often than the rules of the world.','当目标比世界规律变得更快时，让模型保持通用，把任务放进目标里。'],
+['Closeness in embedding space is not the same as steps still to go. Can a model learn a distance that is?','表征空间里的近，不等于“还差几步”。能否学出一种真正表示步数的距离？']],
+src:[['V-JEPA 2',V2],['Code','https://github.com/facebookresearch/vjepa2']]}
+];
+const PAPERS=[
+{t:2022.46,y:.5,n:'JEPA / H-JEPA',q:'the proposal',src:[['Paper',H]],h:'A Path Towards Autonomous Machine Intelligence',m:'June 2022. Position paper, Yann LeCun',a:['Left open by others: how can a machine learn a world model from watching? The paper proposes predicting in representation space, and stacking such predictors so higher levels reach further into the future.','要解决的问题：机器怎样仅靠观察学到世界模型？论文提出在表征空间做预测，并把这样的预测器层层堆叠，越高层看得越远。'],l:['What it left: no trained system yet.','留下的问题：当时还没有训练出来的系统。']},
+{t:2023.05,y:.41,n:'I-JEPA',q:'images',src:[['Paper',I],['Code','https://github.com/facebookresearch/ijepa']],h:'Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture',m:'January 2023. CVPR 2023, Assran et al.',a:['Does the idea work at all? Predict the embeddings of hidden image blocks from a visible one. Semantic features emerge without hand-crafted augmentations.','这个想法到底行不行？由可见区域预测被遮图像块的表征。不依赖手工设计的数据增强，也能学到语义特征。'],l:['What it left: a still image has no time and no consequences.','留下的问题：静态图像里没有时间，也没有后果。']},
+{t:2024.12,y:.33,n:'V-JEPA',q:'video',src:[['Paper',V],['Code','https://github.com/facebookresearch/jepa']],h:'Revisiting Feature Prediction for Learning Visual Representations from Video',m:'February 2024. Bardes et al.',a:['Can it learn motion? Predict hidden regions of video in feature space, with no pixel reconstruction, labels or negative examples. The features serve both motion and appearance tasks.','能学会运动吗？在特征空间预测视频中被遮的时空区域，不重建像素，不用标签，也不用负样本。学到的特征兼顾运动与外观任务。'],l:['What it left: it watches, but does not know what its own actions would do.','留下的问题：它会看，却不知道自己的动作会带来什么。']},
+{t:2025.45,y:.25,n:'V-JEPA 2',q:'robot actions',src:[['Paper',V2],['Code','https://github.com/facebookresearch/vjepa2']],h:'Self-Supervised Video Models Enable Understanding, Prediction and Planning',m:'June 2025. Assran et al.',a:['Can watching turn into doing? Over a million hours of video, then an action-conditioned predictor (2-AC) trained on under 62 hours of robot video from Droid. The authors report zero-shot planning on arms in two labs.','观看能变成行动吗？先看一百多万小时视频，再用 Droid 中不足 62 小时的机器人视频训练动作条件预测器（2-AC）。作者报告，在两个实验室的机械臂上实现零样本规划。'],l:['What it left: features were weak on fine spatial detail.','留下的问题：特征在精细空间细节上较弱。']},
+{t:2025.86,y:.72,n:'LeJEPA',q:'a rule against collapse',src:[['Paper',LE],['Code','https://github.com/rbalestr-lab/lejepa']],h:'Provable and Scalable Self-Supervised Learning Without the Heuristics',m:'November 2025. Balestriero and LeCun',a:['Must stability depend on tricks? It argues that an isotropic Gaussian is the best shape for embeddings and enforces it with SIGReg. One trade-off weight remains.','训练稳定一定要靠技巧吗？论文论证各向同性高斯是表征的最优分布，并用 SIGReg 来约束，只剩一个权衡系数。'],l:['What it left: whether the rule serves video and robots as well as images.','留下的问题：这条规则在视频和机器人上是否同样好用。']},
+{t:2026.2,y:.13,n:'V-JEPA 2.1',q:'dense detail',src:[['Paper',V21],['Code','https://github.com/facebookresearch/vjepa2']],h:'Unlocking Dense Features in Video Self-Supervised Learning',m:'March 2026. Mur-Labadia et al.',a:['What if the hand needs detail? Visible patches now join the loss too, and several encoder layers are supervised. The authors report a 20-point gain in real-robot grasping over V-JEPA 2-AC, plus depth, navigation and first-person anticipation.','如果手需要细节呢？可见图像块也参与损失，并对编码器多层进行监督。作者报告，真实机器人抓取成功率比 V-JEPA 2-AC 高 20 个百分点，并评测了深度、导航与第一人称动作预判。'],l:['What it left: how much detail is enough, and for which task.','留下的问题：多少细节才够，又是对哪个任务而言。']}];
+const MODES=[['Image','图像','I-JEPA. Predict a hidden region from the rest of one image.','I-JEPA：由一幅图像的其余部分预测被遮区域。'],['Video','视频','V-JEPA. Hide the same region through time and use the other places and moments. Predicting the future is a related use, not the only training task.','V-JEPA：在时间上遮住同一区域，利用其他位置和时刻。预测未来是相关用途，并非唯一的训练任务。'],['Action','动作','V-JEPA 2-AC. Nothing is hidden except the future. Drag the arrow to choose an action; the toy predictor falls slightly short, so bigger moves miss by more.','V-JEPA 2-AC：遮住的只有未来。拖动箭头选择动作；玩具预测器略有不足，动作越大偏差越大。']];
+let MODE=0;
+
+/* ---------- glyph pictures ---------- */
+const S=(x,d)=>`<circle cx="${x}" cy="32" r="11" fill="none" stroke="#111" ${d?'stroke-dasharray="3 3"':''}/>`,A=(x,d)=>`<rect x="${x-9}" y="23" width="18" height="18" fill="none" stroke="#111" ${d?'stroke-dasharray="3 3"':''}/>`,
+R=(a,b)=>`<path d="M${a} 32H${b}" stroke="#999"/><circle class="mv" style="--d:${b-a}px" cx="${a}" cy="32" r="2"/>`,Tx=(x,s)=>`<text x="${x}" y="37" text-anchor="middle">${s}</text>`,
+Px=(x,d,f)=>{let o='';for(let i=0;i<16;i++)o+=`<rect x="${x+(i%4)*9}" y="${14+(i>>2)*9}" width="8" height="8" fill="#111" fill-opacity="${f&&[5,6,9,10].includes(i)?0:[.1,.25,.45,.7][(i*7+(i>>2))%4]}" ${d&&[5,6,9,10].includes(i)?'stroke="#111" stroke-dasharray="2 2"':''}/>`;return o},
+Vec=(x,d)=>[14,26,9,20,30].map((h,i)=>`<path d="M${x+i*5} ${32-h/2}v${h}" stroke="#111" stroke-width="2" ${d?'stroke-dasharray="2 2"':''}/>`).join(''),
+G=s=>`<svg class="gl" viewBox="0 0 230 64" aria-hidden="true">${s}</svg>`;
+const card=(g,h,c,a,b,w)=>`<div>${g?G(g):''}<h3>${h}<span class="cn">${c}</span></h3>${bi(a,b)}${w?`<div class="when">${bi(...w)}</div>`:''}</div>`;
+$('#concepts').innerHTML=[
+[Px(10,1,1)+R(56,104)+Vec(114,1),'JEPA','联合嵌入预测架构','How do we learn a description in which the world is predictable? It is a way of training, not a robot controller.','怎样学到一种让世界可预测的描述？它是训练方式，不是机器人控制器。'],
+[S(20)+R(36,100)+S(116,1),'World model','世界模型','How might the world evolve? JEPA is one way to learn one; generating video is another.','世界接下来会怎样？JEPA 是学习它的一条路，生成视频是另一条。'],
+[S(20)+Tx(42,'+')+A(62)+R(78,134)+S(150,1),'Action-conditioned world model','动作条件世界模型','What follows if I do this? The same model with one more input, and the step that makes planning possible.','如果我这样做，会怎样？同样的模型多了一个输入，规划由此成为可能。'],
+[Px(6)+Tx(56,'+')+Tx(96,'“pick it up”')+R(136,184)+A(200,1),'VLA','视觉–语言–动作模型','Given what I see and what I am told, what should I do? It answers directly, without showing the consequence.','根据所见与所闻，我该做什么？它直接给出答案，不展示后果。'],
+[S(20)+R(36,90)+S(106,1)+Tx(128,'+')+A(148,1),'WAM','世界动作模型','Can one model give the action and the future it causes? Usage varies from paper to paper.','一个模型能否同时给出动作，以及它造成的未来？不同论文的定义可能不同。'],
+[S(20)+R(36,76)+S(92,1)+R(108,148)+A(164)+'<path d="M164 46C150 66 36 66 20 48" fill="none" stroke="#999" stroke-dasharray="2 3"/>','Model-based RL','基于模型的强化学习','How can a learned model of the world improve a policy or a plan? It uses a world model; it does not say how to learn one.','怎样用学到的世界模型改进策略或规划？它是世界模型的使用者，并不规定模型怎么学。']].map(a=>card(...a)).join('');
+$('#objectives').innerHTML=[
+[Px(10,1,1)+R(56,104)+Px(114),'Autoencoder, MAE','自编码器','Rebuild the input or its hidden pixels.','重建输入或被遮的像素。',['Cares about every detail.','每个细节都在乎。']],
+[S(30)+S(50)+S(150)+'<path d="M66 32H134" stroke="#999"/><path d="M72 27l-6 5 6 5M128 27l6 5-6 5" fill="none" stroke="#999"/>','SimCLR','对比学习','Two views of one image together, other images apart.','同一图像的两个视图靠近，不同图像推远。',['Negatives prevent collapse.','靠负样本防坍塌。']],
+[Vec(20)+R(50,94)+Vec(104,1),'BYOL','无负样本自监督','Match the embedding of another augmented view, with no negatives.','匹配另一增强视图的表征，无需负样本。',['The augmentations define what is ignored.','数据增强决定忽略什么。']],
+[Vec(20)+R(50,94)+'<path d="M104 46C116 46 118 16 126 16S136 46 148 46" fill="none" stroke="#111"/>','DINO','自蒸馏','A student matches a slower teacher’s output distribution.','学生网络匹配较慢的教师网络的输出分布。',['Centring and sharpening prevent collapse.','靠居中与锐化防坍塌。']],
+[Px(10,1,1)+R(56,104)+Vec(114,1),'JEPA','联合嵌入预测','Predict the embedding of what is hidden, from context.','由上下文预测被遮部分的表征。',['Cares about what context can explain.','在乎上下文能解释的东西。']],
+['<g fill="#111">'+Array.from({length:40},(_,i)=>`<circle cx="${10+(i*i*7+i*13)%41}" cy="${12+(i*i*3+i*29)%40}" r="1.1"/>`).join('')+'</g>'+R(58,104)+Px(114),'Diffusion','扩散模型','Learn to remove noise step by step, and so model a whole distribution.','学习逐步去噪，从而建模整个分布。',['Samples one sharp future, not the mean.','采样一个清晰的未来，而不是平均。']],
+[Tx(30,'the car')+Tx(84,'turned')+R(112,150)+'<path d="M160 40h34" stroke="#111" stroke-dasharray="3 3"/>','GPT-style models','自回归模型','Predict the next token.','预测下一个 token。',['Text is already abstract, so predicting it directly works well.','文字本就抽象，直接预测效果就很好。']]].map(a=>card(...a)).join('');
+$('#moves').innerHTML=[
+['Move the loss to where decisions are made','把损失移到做决策的空间','When raw data is mostly noise: video, sensor logs, financial series.','适用：原始数据多为噪声，如视频、传感器日志、金融序列。'],
+['Hide a part, ask for its meaning','遮住一部分，问它的含义','When labels are rare but data has structure: audio, code, proteins, user histories.','适用：缺标注但有结构的数据，如音频、代码、蛋白质、用户行为。'],
+['Look for the empty answer','找出那个空洞的满分答案','When a system sets its own targets: self-training, self-reward, proxy metrics.','适用：系统自己制定目标时，如自训练、自奖励、代理指标。'],
+['State the shape you want','直接写明想要的形状','When training relies on tricks nobody can explain. Replace the trick with the property it was protecting.','适用：训练依赖无人能解释的技巧时。用技巧所保护的性质，替换技巧本身。'],
+['Store consequences, not answers','存后果，不存答案','When goals change faster than the rules: tool-using agents, operations, games.','适用：目标比规律变得快，如工具型智能体、运营、游戏。'],
+['Judge an abstraction by what it dropped','用“丢掉了什么”评判抽象','When a compressed summary looks good. Test it on a task that needs the discarded part.','适用：压缩结果看起来不错时。拿一个恰好需要被丢信息的任务去测它。']].map(m=>card('',...m)).join('');
+$('#dirs').innerHTML=[
+['Egocentric vision','第一人称视觉','Learn how hands meet objects, and what comes next, from first-person video.','从第一人称视频学习手与物的交互，以及接下来会发生什么。',['Start: freeze a V-JEPA encoder and probe for the contact moment, one second ahead.','起步：冻结 V-JEPA 编码器，用探针提前一秒预测接触时刻。']],
+['Human-to-robot transfer','人到机器人的迁移','See whether knowledge from watching people survives a change of body.','检验从观察人类得到的知识，换了身体之后是否仍然有效。',['Start: measure how far apart a human grasp and a robot grasp of one cup lie in embedding space.','起步：测量同一杯子的人手抓取与机器人抓取，在表征空间中相距多远。']],
+['Model-based RL','基于模型的强化学习','Use predictive latent dynamics for exploration, planning and policy learning.','用潜在动力学预测支持探索、规划与策略学习。',['Start: in one small task, add moving distractors and compare a pixel target with a latent one.','起步：在一个小任务里加入移动干扰物，比较像素目标与表征目标。']],
+['Hierarchical planning','分层规划','Predict events, not only frames, at several time scales. H-JEPA proposed it; it is still largely open.','在多个时间尺度上预测事件，而不只是画面。H-JEPA 已提出，至今大体未解。',['Start: train predictors for one step and for sixteen, and see what each one stops encoding.','起步：分别训练预测 1 步和 16 步的模型，看各自不再编码什么。']],
+['Generalisation and fast adaptation','泛化与快速适应','Ask whether predictive structure lowers the interaction data a new place requires.','考察预测结构能否减少新环境所需的交互数据。',['Start: change the arm’s link lengths and adapt with one, five and twenty demonstrations.','起步：改变机械臂连杆长度，分别用 1、5、20 条示范做适应。']],
+['Gaze and intention','注视与意图','Use where someone looks as a condition, so the model predicts the future that matters to them.','以注视位置为条件，让模型预测对此人重要的未来。',['Start: give the predictor a gaze point as c, and check which details return.','起步：把注视点作为条件 c 给预测器，看哪些细节被找了回来。']]].map(m=>card('',...m)).join('');
+
+/* ---------- figures: each returns {draw,hs,drag,part} and computes its own small model ---------- */
+const car=(c,x,y,s,al,l)=>{c.P([[-1,-.12],[-1,-.4],[-.58,-.47],[-.32,-.8],[.36,-.8],[.62,-.47],[1,-.38],[1,-.12],[-1,-.12]].map(p=>[x+p[0]*s,y+p[1]*s]),al,l||1.3);for(const k of[-.55,.55]){c.C(x+k*s,y-.14*s,.16*s,al,3)}};
+const bez=(a,b,k=.5)=>[...Array(25)].map((_,i)=>{const s=i/24,q=1-s,y1=mix(a[1],b[1],k);return[q*q*q*a[0]+3*q*q*s*a[0]+3*q*s*s*b[0]+s*s*s*b[0],q*q*q*a[1]+3*q*q*s*y1+3*q*s*s*y1+s*s*s*b[1]]});
+const along=(p,u)=>p[Math.min(p.length-1,Math.max(0,u*(p.length-1)|0))];
+const PLAY={
+why(w,h,r){let s=.35+r()*.25,cx=.2+r()*.2;const g1=h*.36,g2=h*.77,K=14,rad=Math.min(w*.17,h*.125),tx=w*.74,ch=Math.min(w*.085,h*.09),N=w<500?34:54,L=[...Array(N)].map(()=>{const a=r()*TAU,q=Math.sqrt(r());return{x:Math.cos(a)*q*rad*1.35,y:Math.sin(a)*q*rad,a:r()*TAU,f:r()*9,l:7+r()*8,k:[...Array(K)].map(()=>[gauss(r),gauss(r),gauss(r)])}}),amp=rad*.42,wx=w*(w<500?.12:.08),wl=w*(w<500?.44:.4),wy=h*.45,X=()=>w*(.06+.88*cx);
+ const leaf=(c,g,l,dx,dy,da,al)=>{const x=tx+l.x+dx,y=g-rad*2.05+l.y+dy,a=l.a+da;c.L(x,y,x+Math.cos(a)*l.l,y+Math.sin(a)*l.l,al)};
+ return{draw(c,t){const st=g=>{c.p('');c.L(w*.02,g,w*.98,g,.35);c.L(tx,g,tx,g-rad*1.5,.6,1.6);c.L(tx,g-rad*1.2,tx+rad*.5,g-rad*1.9,.5)};
+  st(g1);c.p('leaf');for(const l of L)leaf(c,g1,l,s*amp*1.2*Math.sin(t*(1.6+l.f*.2)+l.f*7),s*amp*Math.cos(t*(1.4+l.f*.17)+l.f*3),s*Math.sin(t*2+l.f),.7);c.p('car');car(c,X(),g1,ch,.95);
+  st(g2);c.p('leaf');let e=0;for(const l of L)for(const k of l.k){e+=(k[0]**2+k[1]**2)*(s*amp)**2/K;leaf(c,g2,l,k[0]*s*amp,k[1]*s*amp,k[2]*s,.095)}c.p('car');car(c,X(),g2,ch,.95);
+  c.p('');c.T('one future, as it happens',w*.02,h*.035,.75);c.T('the best pixel guess: the mean of 14 futures',w*.02,h*.535,.75);
+  c.p('leaf');c.L(wx,wy,wx+wl,wy,.18);c.C(wx+wl*s,wy,9,.95,3);c.T('wind',wx-w*.06,wy+5,.75);const sh=e/(e+N*3);c.T(Math.floor(sh*100)+'% of the error is leaves',wx+wl,wy-14,.95,'right');
+  const a=w*.24,b=w*.94;c.p('car');c.L(a,h*.875,b,h*.875,.2);c.C(X()/w*(b-a)+a,h*.875,6,1,1);c.C(X()/w*(b-a)+a,h*.875,11,.7,0);c.T('car',w*.02,h*.88,.9);
+  c.p('leaf');c.L(a,h*.945,b,h*.945,.2);const q=a+(b-a)*s;c.C(q,h*.945,6,1,1);c.C(q,h*.945,11,.7,0);c.T('windiness',w*.02,h*.95,.9)},
+ hs:()=>[{x:wx+wl*s,y:wy,id:'s',p:'leaf'},{x:X(),y:g1-ch*.4,id:'c',rad:ch,p:'car'},{x:X(),y:g2-ch*.4,id:'c',rad:ch,p:'car'}],drag(id,x,y,dx){if(id=='s')s=cl((x-wx)/wl);else cx=cl(cx+dx/w/.88,.04,.96)},part:(x,y)=>y>h*.91?'leaf':y>h*.83?'car':x>w*.55?'leaf':'car'}},
+
+matter(w,h,r){const cx=w*.5,cy=h*.49,Rr=Math.min(w*(w<700?.4:.29),h*.4);let th=(1.15+r()*.3)*(r()<.5?1:-1),fi=-(1.05+r()*.3),a=.95,b=.12+r()*.12,idle=0;const loss=q=>1-a*Math.cos(q)**2-b*Math.sin(q)**2,at=(q,d)=>[cx+Math.cos(q)*d,cy+Math.sin(q)*d];
+ return{draw(c,t,g,fz){if(!fz&&g>.7&&idle--<0)th-=.014*(a-b)*Math.sin(2*th);
+  c.p('');c.C(cx,cy,Rr,.14,0);
+  c.p('car');c.L(cx-Rr,cy,cx+Rr,cy,.25);c.T('the car',cx-Rr-10,cy-14,.9,w<700?'left':'right');c.C(cx-Rr*a,cy,8,.85,3);
+  c.p('leaf');c.L(cx,cy-Rr,cx,cy+Rr,.25);c.T('the leaves',cx,cy+Rr+18,.9,'center');c.C(cx,cy+Rr*b,8,.85,3);
+  c.p('');const P=[...Array(121)].map((_,i)=>at(i/120*TAU,Rr*loss(i/120*TAU)));c.P(P,.55,1.2);
+  for(let i=0;i<5;i++){const q=th+Math.sin(t*.9+i)*.015*(i+1);c.L(...at(q+Math.PI,Rr*.98),...at(q,Rr*.98),.08)}
+  c.L(...at(th+Math.PI,Rr),...at(th,Rr),1,2);c.C(...at(th,Rr),7,1,1);const d=at(th,Rr*loss(th));c.C(...d,5,1,3);
+  c.p('task');c.L(...at(fi+Math.PI,Rr*1.0),...at(fi,Rr*1.0),.7,1.1,[6,6]);c.C(...at(fi,Rr),9,.95,3);const fu=Math.sin(fi)>0?fi+Math.PI:fi,z=at(fu,Rr+18);c.T('what the task needs',z[0],z[1],.85,Math.cos(fu)>.3?'left':Math.cos(fu)<-.3?'right':'center');
+  const tu=Math.cos(th)<0?th+Math.PI:th,n=at(tu,Rr+14);c.p('');c.T('what the encoder keeps',n[0],n[1]+(w<700?24:5),.95,w<700?'right':'left');
+  c.T('prediction loss '+loss(th).toFixed(2),w*.02,h*.95,1);c.T('curve: the loss in each direction',w*.02,h*.985,.65);c.p('task');c.T('task signal kept '+Math.round(Math.cos(th-fi)**2*100)+'%',w*.98,h*.95,1,'right')},
+ hs:()=>{const p=at(th,Rr),q=at(fi,Rr);return[{x:p[0],y:p[1],id:'t',p:null},{x:q[0],y:q[1],id:'f',p:'task'},{x:cx-Rr*a,y:cy,id:'a',p:'car'},{x:cx,y:cy+Rr*b,id:'b',p:'leaf'}]},
+ drag(id,x,y){const q=Math.atan2(y-cy,x-cx);if(id=='t'){th=q;idle=45}else if(id=='f')fi=q;else if(id=='a')a=cl((cx-x)/Rr,.02,.98);else b=cl((y-cy)/Rr,.02,.98)},part:(x,y)=>Math.abs(y-cy)<20?'car':Math.abs(x-cx)<20?'leaf':null}},
+
+machine(w,h,r){const C=14,W=8,cw=w*.44,sX=(cw)/C,lx=w*.01,rx=w*.55,top=h*.075,sy=h*.86,s0=w*.1,sl=w*.8;let p=2+(r()*3|0),v=1+(r()*2|0),m=2+(r()*3|0),act=2.4,dp=p,dm=m,pr=5,de=5,cand=[];
+ const occ=(q,j)=>j>=q&&j<q+4,vis=(q,z)=>{for(let j=0;j<C;j++)if((j<m||j>=m+W)&&occ(q,j)!==occ(z,j))return 0;return 1};
+ const solve=()=>{cand=[];if(MODE==0)for(let q=0;q<=10;q++){if(vis(q,p))cand.push(q)}else if(MODE==1){for(let q=0;q<=6;q++)for(let k=0;k<3;k++)if([0,1,2].every(j=>vis(q+k*j,Math.min(p,6)+v*j)))cand.push(q+2*k)}else cand=[cl(p+.88*act,0,10)];return cand.reduce((a,b)=>a+b,0)/cand.length};
+ const truth=()=>MODE==0?p:MODE==1?Math.min(p,6)+2*v:cl(p+act,0,10),S=q=>s0+sl*q/10;
+ const fr=(c,x,y,s,q,mask,al)=>{const H=s*5;c.P([[x,y],[x+C*s,y],[x+C*s,y+H],[x,y+H],[x,y]],.3*al,.8);c.L(x,y+H*.86,x+C*s,y+H*.86,.35*al);car(c,x+(q+2)*s,y+H*.86,s*2,.95*al);
+  if(mask==1){c.F(x+dm*s,y+1,W*s,H-2);for(let i=1;i<W*2;i++)c.L(x+(dm+i/2)*s,y+H*.08,x+(dm+i/2)*s,y+H*.92,.07)}if(mask)c.P([[x+dm*s,y],[x+(dm+W)*s,y],[x+(dm+W)*s,y+H],[x+dm*s,y+H],[x+dm*s,y]],.9,1,mask==1?[2,4]:[6,4])};
+ return{draw(c,t){const mean=solve(),q0=MODE==1?Math.min(p,6):p;dp+=(q0-dp)*.2;dm+=(m-dm)*.25;pr+=(mean-pr)*.1;de+=(truth()-de)*.14;const zone=h*.4,s=MODE==1?Math.min(sX*.8,(zone-20)/15.6):Math.min(sX,zone/6),H=s*5,ox=(cw-C*s)/2;
+  this.s=s;this.ox=ox;c.p('x');c.T(MODE==2?'now':'context x: what may be seen',lx,h*.035,.8);
+  let bot;if(MODE==1){for(let j=0;j<3;j++)fr(c,lx+ox,top+j*(H+8),s,dp+v*j,1,1);bot=top+3*H+16}else{fr(c,lx+ox,top,s,dp,MODE==0?1:0,1);bot=top+H}
+  if(MODE==2){const y=top+H*.18,x0=lx+ox+(dp+2)*s,x1=x0+act*s;c.p('pr');c.L(x0,y,x1,y,1,1.6);const k=act<0?-1:1;c.C(x1,y,8,1,3);c.T('action',x0,y-8,.8,'center');c.L(x1-k*3,y-4,x1+k*3,y,.9);c.L(x1-k*3,y+4,x1+k*3,y,.9)}
+  c.p('z');c.T(MODE==2?'later':'target y: the whole view',w*.99,h*.035,.8,'right');const ty=MODE==1?top+(H+8):top;fr(c,rx+ox,ty,s,de,MODE==2?0:2,1);
+  const cxl=lx+cw/2,a=bez([cxl,bot+6],[S(pr),sy-14]),b=bez([rx+cw/2,ty+H+6],[S(de),sy-14]);
+  c.p('x');c.P(a.slice(0,13),.55,1);c.p('pr');c.P(a.slice(12),1,1.4);c.p('z');c.P(b,.55,1);
+  for(let i=0;i<4;i++){const u=(t*.16+i/4)%1,A=along(a,u),B=along(b,u);c.p(u<.5?'x':'pr');c.C(...A,2.2,.9,1);c.p('z');c.C(...B,2.2,.9,1)}
+  const e1=a[7],e2=a[17],e3=b[7],e4=b[15];const lab=(q,s,al)=>c.T(s,q[0],q[1]+5,al,'center');c.p('x');lab(e1,'context encoder',1);c.p('pr');lab([e2[0],e2[1]],MODE==2?'predictor + action':'predictor',1);c.p('z');lab(e3,'target encoder',1);c.L(e4[0]-9,e4[1]-3,e4[0]+9,e4[1]-9,.9);c.L(e4[0]-9,e4[1]+4,e4[0]+9,e4[1]-2,.9);c.T('no gradient',e4[0]+16,e4[1]+4,.7);
+  c.p('');c.L(s0,sy,s0+sl,sy,.18);c.p('pr');if(cand.length>1)cand.forEach(q=>c.L(S(q),sy-7,S(q),sy+7,.4));c.p('loss');c.L(S(pr),sy,S(de),sy,1,3);c.p('z');c.C(S(de),sy,6,1,1);c.p('pr');c.C(S(pr),sy,12,1,0);
+  const L=Math.abs(pr-de);c.p('loss');c.T('ring: predicted.  dot: target.  gap: loss '+L.toFixed(1),w*.5,sy+38,.95,'center');c.p('pr');c.T(cand.length>1?cand.length+' answers fit what is visible':'one answer fits what is visible',w*.5,sy+60,.75,'center')},
+ hs(){const s=this.s||sX,ox=this.ox||0,H=s*5,o=[{x:lx+ox+(dp+2)*s,y:top+H*.55,id:'c',rad:s*2,p:'x'}];if(MODE<2){o.unshift({x:lx+ox+(dm+W/2)*s,y:top+(MODE?H*1.5+8:H*.5),id:'m',rad:s*(MODE?4:3.2),p:'x'});}else o.unshift({x:lx+ox+(dp+2+act)*s,y:top+H*.18,id:'a',p:'pr'});return o},
+ _a:0,drag(id,x,y,dx){const s=this.s||sX,q=(x-lx-(this.ox||0))/s;if(id=='c')p=cl(Math.round(q-2),0,MODE==1?6:10);else if(id=='m')m=cl(Math.round(q-W/2),0,C-W);else act=cl(q-2-dp,-Math.min(6,dp),Math.min(6,10-dp))},
+ part:(x,y)=>y>h*.8?'loss':x>w*.5?'z':y<h*.6?'x':'pr'}},
+
+collapse(w,h,r){const N=w<500?14:22,U=[...Array(N)].map((_,i)=>cl(((i+.4)/N)**1.5+(r()-.5)*.05,.012,.99)).sort((a,b)=>a-b),x0=w*.06,x1=w*.9,X=k=>mix(x0,x1,k/N),by=h*.5,bh=h*.4,cy=h*.755,ch=h*.13;let lam=.3+r()*.25,k=r()*N,idle=60;
+ const F=m=>{let s=0;for(let i=0;i<N;i++){const f=cl(m-i);s+=f*(U[i]-lam)}return s},names=['road','car','cyclist','shadow','leaves','camera noise'];
+ return{draw(c,t,g,fz){if(!fz&&g>.7&&idle--<0){const i=cl(Math.floor(k+(U[Math.min(N-1,Math.floor(k))]<lam?0:-.001)),0,N-1);const d=(lam-U[i]);if(Math.abs(d)>.004)k=cl(k+Math.sign(d)*Math.min(.09,.02+Math.abs(d)*.12),0,N);if(k<N&&Math.abs(k-Math.round(k))<.05&&U[Math.min(N-1,Math.round(k))]>=lam&&(Math.round(k)==0||U[Math.round(k)-1]<=lam))k=Math.round(k)}
+  c.p('u');for(let i=0;i<N;i++){const f=cl(k-i),a=X(i+.18),b=X(i+.82),y=by-bh*U[i]*(1+.012*Math.sin(t*1.3+i));c.P([[a,by],[a,y],[b,y],[b,by]],.25+.6*f,1);for(let q=0;q<5;q++){const z=mix(a,b,(q+.5)/5);c.L(z,by,z,y,.75*f,1)}}
+  names.forEach((n,i)=>{if(w<500&&i%2)return;const z=X((i+.5)/names.length*N);c.T(n,z,by+22,.8,'center')});
+  c.p('lam');const ly=by-bh*lam;c.L(x0,ly,x1+w*.03,ly,.9,1.1,[7,5]);c.C(x1+w*.03,ly,9,1,3);c.T('λ, worth of information',x0,ly-10,.9);
+  c.p('');c.L(X(k),by-bh*1.02,X(k),cy-ch-6,.3,.8);c.L(x0,by,x1,by,.4);c.C(X(k),by,9,1,3);
+  const V=[...Array(N*2+1)].map((_,i)=>F(i/2)),lo=Math.min(...V),hi=Math.max(...V,.0001),sc=1/Math.max(hi-lo,1.2),Y=v=>cy+ch*.9-(v-lo)*sc*ch*1.9;c.P(V.map((v,i)=>[X(i/2),Y(v)]),.6,1.2);c.C(X(k),Y(F(k))-7,7,1,1);
+  c.T('total cost',x0,cy-ch*.98,.7);
+  c.T('say nothing: collapse',x0-w*.03,h*.965,k<.6?1:.6);c.T('say everything: copy pixels',w*.98,h*.965,k>N-.6?1:.6,'right');if(w>560)c.T('keeps '+Math.round(k)+' of '+N,w*.48,h*.965,1,'center')},
+ hs:()=>[{x:x1+w*.03,y:by-bh*lam,id:'l',p:'lam'},{x:X(k),y:by,id:'k',p:'u'}],drag(id,x,y){if(id=='l'){lam=cl((by-y)/bh);idle=0}else{k=cl((x-x0)/(x1-x0)*N,0,N);idle=50}},part:(x,y)=>y>h*.56?null:Math.abs(y-(by-bh*lam))<14?'lam':'u'}},
+
+spread(w,h,r){const n=w<500?110:190,cx=w*.5,cy=h*.37,Z=Math.min(w*.17,h*.137),P=[...Array(n)].map(()=>[gauss(r),gauss(r)]),E=P.map(()=>[gauss(r)*.42,gauss(r)*.14]),q=[...Array(260)].map(()=>[r()*n|0,r()*n|0]).filter(a=>a[0]!=a[1]);let M=[1.5,.3,-.2,.25],R0=1,fi=r()*3,ph=r()*6;
+ const mul=(v)=>[M[0]*v[0]+M[1]*v[1],M[2]*v[0]+M[3]*v[1]];
+ return{draw(c,t,g,fz){if(!fz&&g>.4)for(let z=0;z<3;z++){const a=Math.random()*Math.PI,u=[Math.cos(a),Math.sin(a)],b=[u[0]*M[0]+u[1]*M[2],u[0]*M[1]+u[1]*M[3]],va=b[0]**2+b[1]**2,k=.05*(va-R0*R0),pe=R0?.006:.05;M=[M[0]*(1-pe*.35)-k*u[0]*b[0],M[1]*(1-pe*.05)-k*u[0]*b[1],M[2]*(1-pe*.35)-k*u[1]*b[0],M[3]*(1-pe*.05)-k*u[1]*b[1]]}
+  const D=P.map((p,i)=>{const z=mul(p),wv=still?0:.02*R0;return[z[0]+Math.sin(t*.7+i)*wv,z[1]+Math.cos(t*.6+i*2)*wv]});
+  c.p('reg');c.C(cx,cy,Z*2*R0,.6,0);if(R0>.05)c.C(cx,cy,Z*R0,.14,0);const hx=cx+Z*2*R0*.707,hyy=cy+Z*2*R0*.707;
+  c.p('pred');let l=0;D.forEach((p,i)=>{const e=mul(E[i]);l+=e[0]**2+e[1]**2;const a=[cx+p[0]*Z,cy+p[1]*Z];c.L(...a,a[0]+e[0]*Z,a[1]+e[1]*Z,.3,.8);c.C(...a,2.1,.85,1)});l/=n;
+  c.p('reg');const u=[Math.cos(fi),Math.sin(fi)],Q=Z*2.35;c.L(cx-u[0]*Q,cy-u[1]*Q,cx+u[0]*Q,cy+u[1]*Q,.6,1);c.C(cx+u[0]*Q,cy+u[1]*Q,8,1,3);
+  c.C(hx,hyy,9,1,3);
+  const B=33,H=Array(B).fill(0),gb=h*.9,gh=h*.13,X=v=>cx+v*Z*1.35;D.forEach(p=>{const v=p[0]*u[0]+p[1]*u[1],i=Math.round((v+3.2)/6.4*(B-1));if(i>=0&&i<B)H[i]++});const bw=6.4/(B-1),nm=n*bw*.3989;
+  H.forEach((v,i)=>{const x=X(-3.2+i*bw);if(v)c.L(x,gb,x,gb-Math.min(gh*1.35,v/nm*gh),.75,Math.max(2,Z*1.35*bw*.62))});c.L(X(-3.2),gb,X(3.2),gb,.3);
+  if(R0>.12)c.P([...Array(61)].map((_,i)=>{const v=-3.2+i*6.4/60;return[X(v),gb-Math.min(gh*1.4,gh/R0*Math.exp(-v*v/2/R0/R0))]}),.8,1.1,[4,4]);
+  c.T('shadow along the line, and the bell it should match',cx,gb+22,.75,'center');
+  const ap=q.filter(a=>hy(D[a[0]][0]-D[a[1]][0],D[a[0]][1]-D[a[1]][1])>.25).length/q.length;c.p('pred');c.T('prediction loss '+l.toFixed(2),w*.02,h*.035,1);c.p('reg');c.T('scenes told apart '+Math.round(ap*100)+'%',w*.98,h*.035,1,'right')},
+ hs:()=>[{x:cx+Z*2*R0*.707,y:cy+Z*2*R0*.707,id:'R',p:'reg'},{x:cx+Math.cos(fi)*Z*2.35,y:cy+Math.sin(fi)*Z*2.35,id:'f',p:'reg'}],drag(id,x,y){if(id=='R'){R0=cl(hy(x-cx,y-cy)/Z/2,0,1.2);if(R0<.06)R0=0;if(R0>0&&hy(...M)<.05)M=M.map(()=>(Math.random()-.5)*.1)}else fi=Math.atan2(y-cy,x-cx)},part:(x,y)=>y>h*.7?'reg':'pred'}},
+
+plan(w,h,r){const b=[w*.4,h*.8],u=Math.min(w*.27,h*.33),l1=u,l2=u*.92,Hh=8,K=36,br=Math.min(w,h)*.062;let q=[-1.9-r()*.5,.9+r()*.5],qd=q.slice(),cup=[b[0]+u*(1+.4*r()),b[1]-u*(.35+.6*r())],ob=[b[0]+u*.55,b[1]-u*1.45],mu=[...Array(Hh)].map(()=>[0,0]),B=[],fr=0,wait=0,own=0,tr=[];
+ const fk=a=>{const e=[b[0]+Math.cos(a[0])*l1,b[1]+Math.sin(a[0])*l1];return[b,e,[e[0]+Math.cos(a[0]+a[1])*l2,e[1]+Math.sin(a[0]+a[1])*l2]]};
+ const cost=a=>{const p=fk(a),e=p[2];let z=hy(e[0]-cup[0],e[1]-cup[1])/u;for(const[s,o]of[[p[1],p[2]],[p[0],p[1]]])for(let i=1;i<=4;i++){const d=hy(mix(s[0],o[0],i/4)-ob[0],mix(s[1],o[1],i/4)-ob[1]);if(d<br*1.35)z+=2*(1.35-d/br)}if(p[1][1]>b[1]||e[1]>b[1]+8)z+=1.5;return z};
+ const go=()=>{B=[...Array(K)].map((_,j)=>{let a=q.slice(),A=[],P=[fk(a)[2]],s=0,v=[gauss(r)*.09,gauss(r)*.09];for(let i=0;i<Hh;i++){v=[v[0]*.7+gauss(r)*.07,v[1]*.7+gauss(r)*.07];const d=[0,1].map(k=>cl(mu[i][k]+(j?v[k]:0),-.2,.2));A.push(d);a=[a[0]+d[0],cl(a[1]+d[1],-2.7,2.7)];P.push(fk(a)[2]);s+=cost(a)*(i==Hh-1?3:.4)}return{A,P,a,s}}).sort((x,y)=>x.s-y.s);mu=mu.map((_,i)=>[0,1].map(k=>B.slice(0,6).reduce((z,o)=>z+o.A[i][k],0)/6))};go();
+ const near=()=>{const e=fk(qd)[2];return hy(e[0]-cup[0],e[1]-cup[1])<u*.12};
+ return{draw(c,t,g,fz){if(!fz){fr++;if(fr%10==0)go();if(fr%40==0){const d=B[0].A[0];if(!near()){q=[q[0]+d[0],cl(q[1]+d[1],-2.7,2.7)];mu.push([0,0]);mu.shift();go()}else if(!own&&++wait>4){wait=0;const a=-.25-Math.random()*2.4,R=u*(.8+Math.random()*.9);cup=[b[0]+Math.cos(a)*R,b[1]+Math.sin(a)*R];tr=[]}}qd=qd.map((v,i)=>v+(q[i]-v)*.09);if(fr%4==0){tr.push(fk(qd)[2]);if(tr.length>90)tr.shift()}}
+  const ph=(fr%40)/10|0;['perceive','predict','plan','act'].forEach((s,i)=>{c.p(['g','r','r','one'][i]);c.T(s,w*(.14+.24*i),h*.04,ph==i?1:.35,'center');c.L(w*(.14+.24*i)-22,h*.04+9,w*(.14+.24*i)+22,h*.04+9,ph==i?.9:0)});
+  c.p('');c.L(w*.04,b[1]+14,w*.96,b[1]+14,.35);c.C(...ob,br,.6,2);c.C(...ob,br,.6,0);
+  c.p('r');B.slice().reverse().forEach((o,i)=>{const k=i/K;c.P(o.P,.07+.2*k,.8);c.C(...o.P[Hh],1.8,.25+.3*k,1)});for(const o of B.slice(0,3))c.P(fk(o.a),.16,1.2);if(B[0]){c.P(B[0].P,.9,1.3,[4,4])}
+  c.p('one');c.P(tr,.25,1,[1,5]);const p=fk(qd);c.P(p,1,3);c.C(...p[0],9,1,3);c.C(...p[1],7,1,3);const a=qd[0]+qd[1],e=p[2],cl2=near()?.32:.62;for(const s of[-1,1])c.P([e,[e[0]+Math.cos(a+s*cl2)*13,e[1]+Math.sin(a+s*cl2)*13],[e[0]+Math.cos(a+s*.2)*24,e[1]+Math.sin(a+s*.2)*24]],1,1.6);
+  c.p('g');const[x,y]=cup,s=15;c.P([[x-s*.8,y-s],[x-s*.6,y+s],[x+s*.6,y+s],[x+s*.8,y-s],[x-s*.8,y-s]],1,1.4);c.P([[x+s*.75,y-s*.5],[x+s*1.4,y-s*.4],[x+s*1.3,y+s*.4],[x+s*.65,y+s*.5]],1,1.2);c.C(x,y,27+Math.sin(t*1.8)*2,.35,0);
+  c.p('r');c.T('36 imagined motions, one step taken',w*.02,h*.96,.8)},
+ hs:()=>[{x:cup[0],y:cup[1],id:'c',rad:28,p:'g'},{x:ob[0],y:ob[1],id:'o',rad:br,p:null}],drag(id,x,y){if(id=='c'){own=1;cup=[cl(x,16,w-24),cl(y,h*.09,b[1]-4)]}else ob=[cl(x,br,w-br),cl(y,h*.1,b[1]-br)];mu=mu.map(m=>[m[0]*.6,m[1]*.6]);go()},part:(x,y)=>hy(x-cup[0],y-cup[1])<50?'g':'r'}},
+
+lineage(w,h,r){const a=2022.2,z=2026.45,X=t=>mix(w*.05,w*.93,(t-a)/(z-a)),Y=y=>h*(.02+.88*y),N=PAPERS,par=[-1,0,1,2,0,3],ax=h*.93;let T=still?z:2022.5,man=0,wob=N.map(()=>r()*9);const tgt=()=>[X(T),ax];
+ const P=(i,t)=>[X(N[i].t),Y(N[i].y)+Math.sin(t*.6+wob[i])*3];
+ return{set(v){T=v;man=1},draw(c,t,g,fz){if(!man&&!fz&&g>.6)T=Math.min(z-.05,T+.011);
+  c.p('');c.L(X(a),ax,X(z),ax,.25);for(let y=2023;y<=2026;y++){c.L(X(y),ax-4,X(y),ax+4,.5);c.T(''+y,X(y),ax+24,.7,'center')}c.L(X(T),h*.03,X(T),ax,.18);
+  const cv=(A,B,u,al,l,d)=>{const p=[];for(let i=0;i<=30;i++){const s=i/30*u,q=1-s,k=(B[0]-A[0])*.45;p.push([q*q*q*A[0]+3*q*q*s*(A[0]+k)+3*q*s*s*(B[0]-k)+s*s*s*B[0],q*q*q*A[1]+3*q*q*s*A[1]+3*q*s*s*B[1]+s*s*s*B[1]])}c.P(p,al,l,d);return p};
+  N.forEach((n,i)=>{const j=par[i];if(j>=0){const u=cl((T-N[j].t)/(n.t-N[j].t));if(u>0){const p=cv(P(j,t),P(i,t),u,.6,1.2);if(u==1)c.C(...along(p,(t*.12+i*.3)%1),2,.8,1)}}});
+  const u=cl((T-N[0].t)/(z-N[0].t));if(u>0)cv(P(0,t),[X(z),Y(.93)],u,.4,1,[3,6]);if(u>.55)c.T('hierarchy: still open',X(2024.6),Y(.93)+2,.75,'center');
+  let cur=0;N.forEach((n,i)=>{if(T>=n.t-.01&&n.t>=N[cur].t)cur=i});
+  N.forEach((n,i)=>{const on=T>=n.t-.01,p=P(i,t);c.C(...p,on?(i==cur?10:5):4,on?1:.3,i==cur&&on?3:on?1:0);if(i==cur&&on)c.C(...p,4,1,1);if(!on)return;const sm=w<500,e=i>2,al=i==cur?1:.75,tx=p[0]+(e?-16:i==0?-4:0),ty=p[1]+(i==0||sm&&i==2?32:-28);c.T(n.n,e?tx:p[0]-(i==0?0:0),e?p[1]-8:ty,al,e?'right':'center');if(!sm||i==cur)c.T(n.q,e?tx:p[0],e?p[1]+12:ty+17,al*.75,e?'right':'center')});
+  c.C(...tgt(),10,1,3)},
+ hs:()=>[{x:X(T),y:ax,id:'T',rad:26,p:null}],drag(id,x){man=1;T=cl(a+(x-w*.05)/(w*.88)*(z-a),2022.4,z-.02);let k=0;N.forEach((n,i)=>{if(T>=n.t-.01&&n.t>=N[k].t)k=i});pick(k)},part:()=>null}}
+};
+let pick=()=>{};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:9+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pk=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const R=Math.max(q.rad||0,touch?28:20),v=hy(q.x-x,q.y-y);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pk(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pk(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pk(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){const T=$('.txt',this.sec);T.classList.toggle('ice',!!v);$('.law',T).innerHTML=bi(...this.law);this.cap.innerHTML=bi(...(v?['Paused. Click again to go on, double-click to start afresh.','已暂停。再次单击继续，双击重新开始。']:[this.hint[0]+' Click for the law.',this.hint[1]+'单击查看规律。']))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;if(this.eq){this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p))}this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=12+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm==1?3:this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f>=2){x.save();x.globalAlpha=1;x.fillStyle=f==2?'#f1f1f1':'#fff';x.fill();x.restore();if(f==3)x.stroke()}else x.stroke()},
+   F(a,b,W2,H2){if(e<.98)return;x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a,b,W2,H2);x.restore()},
+   T(s,a,b,al,q){st(al);x.font=`italic ${w<500?12.5:14}px Lora,Georgia,serif`;x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=5;x.globalAlpha=Math.min(1,e*K*.95);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+const stage=h=>`<div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${h} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>`,flip=()=>Math.random()<.5?' flip':'',links=s=>`<p class="src">${s.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`,FIGS={};
+const lh=['Drag the ring along the years.','沿年份拖动圆环。'],ll=['Read as a chain, each paper answers what the last one left open. The upper thread widens what is predicted: images, video, robot actions, fine detail. The lower one asks a different question: why does this training not collapse, and can we say so plainly? The dashed thread, planning over several time scales, is still waiting.','连起来看，每篇论文都在回答上一篇留下的问题。上面那条线不断扩大预测的对象：图像、视频、机器人动作、精细细节。下面那条问的是另一件事：训练为什么不坍塌，能不能直接说清楚？虚线所指的多时间尺度规划，仍在等待答案。'];
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${flip()}" id="${l.id}">${stage(l.hint[0])}
+<div class="txt"><div><h2>${l.n}<span class="cn">${l.c}</span></h2><p class="meta">${l.meta}<span class="cn">${l.mc}</span></p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+${l.tabs?`<div class="mo"><div class="facets" id="modes" role="tablist">${MODES.map((m,i)=>`<button role="tab" aria-selected="${!i}">${m[0]}<span class="cn">${m[1]}</span></button>`).join('')}</div><div class="panes when">${MODES.map((m,i)=>`<div class="${i?'':'on'}">${bi(m[2],m[3])}</div>`).join('')}</div></div>`:''}
+<div class="law" aria-live="polite"></div><div class="facets fc" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes fp">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>${links(l.src)}</div></section>`).join('')
++`<section class="lab${flip()}" id="lineage">${stage(lh[0])}<div class="txt"><div><h2>From images to the physical world<span class="cn">从图像到物理世界</span></h2><p class="meta">Each step answers what the last one left open<span class="cn">每一步都在回答上一步留下的问题</span></p></div>
+<div class="law" aria-live="polite"></div><div class="facets fc" role="tablist">${PAPERS.map((p,i)=>`<button role="tab" aria-selected="${!i}">${p.n}</button>`).join('')}</div>
+<div class="panes fp">${PAPERS.map((p,i)=>`<div class="${i?'':'on'}"><p class="lead">${p.h}</p><p class="meta" style="margin:4px 0 12px">${p.m}</p>${bi(...p.a)}<div class="when" style="margin:10px 0">${bi(...p.l)}</div>${links(p.src)}</div>`).join('')}</div></div></section>`;
+const tabs=(B,D,cb,hov)=>{const go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{if(hov)b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=()=>{go(i);cb&&cb(i)};if(hov)b.onfocus=()=>go(i)});return go};
+LABS.forEach(l=>{const s=document.getElementById(l.id);tabs($$('.fc button',s),$$('.fp>div',s),null,1);FIGS[l.id]=new Fig(s,l.id,l.law,l.hint)});
+tabs($$('#modes button'),$$('#modes+.panes>div'),i=>{MODE=i;FIGS.machine.kick()});
+{const s=$('#lineage');FIGS.lineage=new Fig(s,'lineage',ll,lh);pick=tabs($$('.fc button',s),$$('.fp>div',s),i=>{FIGS.lineage.pl.set(PAPERS[i].t+.02);FIGS.lineage.kick()})}
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['lineage','Lineage','研究脉络'],['family','Connections','概念关系'],['goals','Learning objectives','学习目标'],['reuse','Ideas that travel','可迁移思想'],['research','Research directions','研究方向'],['summary','In plain words','总结']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview network ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[],S=null;
+ const add=(id,l,html,cls,say,to)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);N.push({id,l,b,to,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say})};
+ const zh=(a,b)=>a+`<span class="cn">${b}</span>`;
+ add('jepa',0,'JEPA','g',['From an embedding of the context, predict an embedding of the target. What is worth encoding is decided by what can be predicted.','由上下文的表征预测目标的表征。什么值得编码，取决于什么能被预测。'],'why');
+ [['learn','Learning','学习','Learn from the structure of the data itself, without labels for pretraining.','从数据自身的结构中学习，预训练不需要人工标注。','matter'],['vision','Perception','感知','Encode space and time from images and video, for recognising and for anticipating.','编码图像与视频中的时空信息，用于识别，也用于预判。','machine'],['world','World models','世界模型','Represent states and predict how they change, including what a proposed action would cause.','表征状态并预测其变化，包括候选动作会造成什么。','plan'],['adapt','Adaptation','适应','Does a predictive representation carry over to new tasks? A research goal, not a guarantee.','预测表征能否带到新任务？这是研究目标，不是保证。','research']].forEach(a=>{add(a[0],1,zh(a[1],a[2]),'f',[a[3],a[4]],a[5]);E.push(['jepa',a[0]])});
+ [['ssl','learn','Self-supervised learning','自监督学习','Build the question from the input: hide a region and ask about it.','从输入本身出题：遮住一块，再提问。',['machine']],['rep','learn','Representation learning','表征学习','Useful features come from predicting embeddings, provided something prevents collapse.','预测表征能得到有用特征，前提是有机制防止坍塌。',['matter','collapse','spread']],['cv','vision','Computer vision','计算机视觉','Images, video, depth and action anticipation are the main downstream uses.','图像、视频、深度估计与动作预判是主要的下游应用。',['why','lineage']],['ego','vision','Embodied AI','具身智能','First-person video is a natural record of how people act on the world.','第一人称视频，是人如何作用于世界的天然记录。',['research']],['robot','world','Robot learning','机器人学习','Learn from watching first, then add a little robot data with actions.','先靠观看学习，再加入少量带动作的机器人数据。',['plan','lineage']],['rl','world','Planning and RL','规划与强化学习','Compare imagined action sequences, or train a policy inside the model.','比较想象中的动作序列，或在模型内训练策略。',['plan']],['trans','adapt','Transfer learning','迁移学习','Reuse an encoder or dynamics model in a new task or body, and measure whether it holds.','在新任务或新本体上复用编码器或动力学模型，并测量是否有效。',['reuse']],['gen','adapt','Generalisation','泛化','Do abstract features survive unfamiliar objects and scenes?','抽象特征面对陌生物体和场景时，是否依然成立？',['research']]].forEach(a=>{add(a[0],2,zh(a[2],a[3]),'l',[a[4],a[5]],a[6][0]);E.push([a[1],a[0]]);a[6].forEach(k=>E.push([a[0],'s-'+k]))});
+ [...LABS.map(l=>[l.id,l.n,l.c,l.lead]),['lineage','Lineage','研究脉络',['Six papers, each answering what the last left open.','六篇论文，每一篇回答上一篇留下的问题。']],['reuse','Ideas that travel','可迁移思想',['Six moves that work outside JEPA.','六个在 JEPA 之外也有用的思想。']],['research','Research directions','研究方向',['Six directions, each with a first experiment.','六个方向，各附一个起步实验。']]].forEach(a=>add('s-'+a[0],3,zh(a[1],a[2]),'t',a[3],a[0]));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.3}));
+ const near=n=>{const go=(q,d,s)=>{ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d,s)}});return s};return new Set([...go(n,1,new Set([n])),...go(n,-1,new Set([n]))])};
+ const say=n=>{$('#say').innerHTML=bi(...(n?n.say:['Touch a name to follow its threads. Pull it. Click to enter.','移到名字上看它的脉络，可以拖动，单击进入。']))};say();
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));say(n);kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<820,X=s?[0,0,0,1]:[.07,.29,.57,.87];for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l);A.forEach((n,i)=>{const j=A.length>1?(i+.5)/A.length:.5;n.hx=w*(X[l]+(s?0:(Math.random()-.5)*(l==0?0:.06)));n.hy=h*(.02+.95*j)+(Math.random()-.5)*(l>=2?h*.015:h*.07);if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.to).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;place();N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<70)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*5,sy=still?0:Math.cos(t*.6*q.k+q.f)*3;if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b;if(!a.b.offsetWidth)return;const x0=a.X+a.w2,x1=b.X-b.w2,y0=a.y,y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*9,k=(x1-x0)*e.c+(w<820?5:20),P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.26;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.09*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.4;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.22*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
