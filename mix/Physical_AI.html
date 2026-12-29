@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Physical AI</title>
+<meta name="claude:search" content="An interactive explainer of what the word physical adds to AI. It opens with the original question that prompted it and a map drawn as a closed loop passing through the physical world, then gives seven full-screen figures to drag: senses versus action, a Go stone, wind and feedback, a falling glass, undo, grip and hidden friction, and one glass seen by four systems. White page, thin black lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,"Songti SC","Noto Serif SC","Noto Serif CJK SC",serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow","PingFang SC","Noto Sans CJK SC",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 36px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 36px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 82%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* one knowledge point per screen */
+.pt{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.pt.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.pt.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.stage{flex:1;min-height:0;position:relative}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:15px;padding-bottom:20px}
+.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.6}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+
+/* home: the map is the subject; the question and answer are a small side note */
+#home{grid-template-columns:186px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 30px}
+#home .intro{grid-column:1/-1;max-width:1000px;padding-top:10px}
+.note{align-self:start;padding-top:34px;display:grid;gap:16px;font-size:11px;line-height:1.55;color:var(--soft)}
+.note h2{font-size:14px;color:var(--mid);margin-bottom:3px}.note blockquote{margin:0}.note .cn{font-size:11px;line-height:1.6;color:var(--soft);margin-top:6px}.note h2 .cn{font-size:11.5px}
+#home .cap{height:76px;min-height:0;align-self:center;text-align:center;max-width:920px}.zh #home .cap{height:112px;font-size:15px}.zh #home .cap .cn{font-size:14px}
+.n{position:absolute;left:0;top:0;white-space:nowrap;padding:7px 8px;line-height:1.15;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .6s}
+.n.s{font:400 24px/1.05 "Yanone Kaffeesatz","Noto Sans CJK SC",sans-serif;background:radial-gradient(closest-side,#fff 75%,#fff0)}.n.k{font-style:italic;color:#333}.n.dim{opacity:.14}
+.zh .two{gap:12px 60px}.zh #concepts{gap:18px;padding-bottom:16px}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}
+
+/* reading screens */
+.deep{display:grid;gap:30px;align-content:center;padding-bottom:50px}.deep>div>p{max-width:820px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 48px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 60px}
+.three>div,.two>div{display:grid;gap:5px;align-content:start}.when{color:var(--mid);font-style:italic}
+.row{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,1.5fr);gap:4px 36px;padding:12px 0;border-top:.5px solid #ccc}.row:first-child{border:0}.row h3 .cn{font-size:16px}
+.srcs{display:flex;flex-wrap:wrap;gap:4px 22px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .pt,.pt.flip,#home{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.pt.flip .fig{order:0}
+ .fig{height:auto}.stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}.txt{align-self:stretch}
+ .n{font-size:14px;padding:5px}.n.s{font-size:19px}.three,.two,.row{grid-template-columns:minmax(0,1fr)}.deep{padding-bottom:70px}
+}
+@media(max-width:860px){#home .stage{height:560px}#home .cap,.zh #home .cap{height:auto;min-height:76px}.note{padding-top:0;gap:12px}}
+</style>
+</head>
+<body>
+<header><h1><a href="#home">Physical AI</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese beside English">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<section class="pt" id="home">
+  <div class="intro">
+    <p>Physical AI is not simply AI with more modalities. It is AI that can understand, predict and act within the physical world, and adapt to the consequences of its actions.</p>
+    <p class="cn">Physical AI 不仅是增加了更多模态的 AI，而是能够理解、预测并作用于物理世界，再根据行动结果调整自身的 AI。</p>
+  </div>
+  <aside class="note">
+    <div><h2>Original question<span class="cn">原始问题</span></h2>
+      <blockquote>How should I understand the word “physical”? AI mainly means vision and language models, namely multimodal ones. Does “physical” simply add interaction with the outside world, and an understanding of it?</blockquote>
+      <blockquote class="cn" lang="zh">Physical AI，如何理解这个 physical<br>AI 主要是指包括 Vison,Language model ，namely Mutilmodel<br>physical 就是加上了 与外界交互，以及理解物理世界对吗？</blockquote></div>
+    <div><h2>Short answer<span class="cn">简短回答</span></h2>
+      <p>Mostly yes, but “add” is the wrong verb. It is intelligence whose loop runs through matter, so it must live with what its actions really cause.</p>
+      <p class="cn">大体对，但“加上”这个词要改：是让智能的闭环穿过真实物质，因此必须承受自己行动的真实后果。</p></div>
+    <p>29 December 2026</p>
+  </aside>
+  <div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="Map of physical AI as a closed loop. Drag the horizontal line to move the surface of the physical world."></canvas></div><div class="cap" aria-live="polite"></div></div>
+</section>
+
+<div id="pts"></div>
+
+<section class="deep" id="essence">
+  <div><h2>What “physical” really adds<span class="cn">“physical” 到底加了什么</span></h2>
+  <p>Perceiving, predicting and adapting are not special to robots: a coding agent does all three. What changes is what the world does to each of them.</p><p class="cn">感知、预测、适应并非机器人独有，写代码的智能体也都会。真正改变的，是现实世界对每一项提出的要求。</p></div>
+  <div id="rows"></div>
+  <p class="when">These abilities can be separate modules or learned together. A physical AI system need not contain an explicit world model or a symbolic reasoner.<span class="cn">这些能力可以是独立模块，也可以联合学习；不必有单独的世界模型或符号推理模块。</span></p>
+</section>
+
+<section class="deep" id="concepts">
+  <div><h2>Eight neighbours on the loop<span class="cn">闭环上的八个相关概念</span></h2><p>AI is the umbrella; physical AI is a direction under it. It draws on all of these and requires none of them in particular.</p><p class="cn">AI 是总概念，Physical AI 是其中一个方向。它汲取下面所有领域的能力，但不限定某一种架构。</p></div>
+  <div class="two" id="cons"></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move learned from the physical world, then a place outside robotics where it works.</p><p class="cn">每条都是从物理世界学到的做法，以及它在机器人之外的用武之地。</p></div>
+  <div class="two" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Questions small enough to test<span class="cn">小到可以动手验证的问题</span></h2></div>
+  <div class="three" id="qs"></div>
+  <div><h2>In plain words<span class="cn">总结</span></h2><p>Digital AI is judged by whether its answer is right. Physical AI is judged by whether the glass is still whole. Seeing more does not make an AI physical; having to live with what it did does.</p><p class="cn">大白话：Digital AI 看的是答案对不对，Physical AI 看的是杯子还在不在。看得更多不会让 AI 变得 physical，必须承担自己做过的事才会。</p></div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 29 December 2026. “Physical AI” has no single agreed definition; the “loop through matter” reading, the positions in the senses figure, the ideas and the questions are this page’s interpretation. Every figure is a small model that computes one law, not a robot simulator.</p><p class="cn">核查于 2026 年 12 月 29 日。Physical AI 没有统一定义；“闭环穿过物质”的说法、第一张图中的位置、可迁移思想与研究问题，都是本页的解读。每张图只计算一条规律，不是机器人仿真器。</p></div>
+  <div class="srcs" id="srcs"></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const erf=x=>{const t=1/(1+.3275911*x);return 1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)};
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const S={
+ aja:['Aja Huang placed the stones','https://en.wikipedia.org/wiki/Aja_Huang'],
+ game:['AlphaGo v. Lee Sedol','https://en.wikipedia.org/wiki/AlphaGo_versus_Lee_Sedol'],
+ mor:['Moravec’s paradox','https://en.wikipedia.org/wiki/Moravec%27s_paradox'],
+ slip:['Johansson and Westling, 1984','https://link.springer.com/article/10.1007/BF00237997'],
+ slip2:['Slip reflex timing, 1987','https://link.springer.com/doi/10.1007/BF00236210'],
+ dac:['Learning dexterity (Dactyl)','https://openai.com/index/learning-dexterity'],
+ rt2:['RT-2 paper','https://arxiv.org/abs/2307.15818'],
+ vj:['V-JEPA 2 paper','https://arxiv.org/abs/2506.09985'],
+ wm:['World Models paper','https://arxiv.org/abs/1803.10122'],
+ wam:['GR00T 2, a world-action model','https://research.nvidia.com/labs/gear/gr00t-2']};
+const F={ex:['Example','示例'],me:['Mechanism','机制'],es:['Essence','本质'],ai:['AI link','与 AI 的联系'],re:['Reuse','可复用'],op:['Open question','可创新']};
+const PTS=[
+{id:'senses',n:'Senses are not hands',c:'能看，不等于能动',
+lead:['More senses move you sideways. Only acting on matter moves you up.','感官再多，只是向右走；对物质行动，才会向上走。'],
+eq:'<span data-p="x">how many senses</span> &nbsp;and&nbsp; <span data-p="y">how much it moves matter</span> &nbsp;are two axes',
+hint:['Drag the dot. Give it senses, then give it hands.','拖动圆点：先给它感官，再给它双手。'],
+law:['Slide right and the agent gathers more inputs, yet the block beside it never moves. Lift it and the block starts to travel, even with a single sense. Digital, multimodal and physical are not three stages: the first pair describes inputs, the last describes consequences.','向右滑，输入越来越多，旁边的方块却纹丝不动。向上抬，方块就开始移动，哪怕只有一种感官。数字、多模态、物理不是三个阶段：前者讲输入，后者讲后果。'],
+f:[['ex','A chatbot that reads photos is multimodal but not physical. A walking robot that feels only its own joints, with a learned controller, is physical without any vision-language model.','能看照片的聊天机器人是多模态，但不是 Physical AI。只靠关节本体感知和学习式控制器行走的机器人，没有视觉语言模型，却是 Physical AI。'],
+['me','Digital AI turns text into text. Multimodal AI fuses sight, words and sound into understanding. Physical AI closes the path: perceive, decide, act, feel the result.','数字 AI：文本进、文本出。多模态 AI：融合视觉、语言、声音来理解。Physical AI 把路径闭合：感知、决策、行动、感受结果。'],
+['es','Modality is an ability. Physicality is a relationship with consequences.','多模态是一种能力，物理性是一种与后果的关系。'],
+['ai','A vision-language model often serves as the eyes and the instruction reader inside a robot. RT-2 went further and trained one model to output actions too.','视觉语言模型常在机器人里当“眼睛”和“听指令的人”。RT-2 更进一步，让同一个模型直接输出动作。'],
+['re','When two labels are confused, ask whether they lie on the same axis.','两个概念分不清时，先问它们是否在同一条轴上。'],
+['op','Which senses can be removed before a given skill fails? Few papers report it.','去掉哪些感官，某项技能才会失败？很少有论文报告这一点。']],src:['rt2']},
+{id:'go',n:'The stone and the move',c:'决定与落子',
+lead:['AlphaGo chose the moves. A human hand put them on the board.','AlphaGo 决定下在哪里，把棋子放上棋盘的是人手。'],
+eq:'<span data-p="l">where it lands</span> = <span data-p="t">where you chose</span> + <span data-p="e">ε</span>, &nbsp;ε grows with <span data-p="h">height</span>',
+hint:['Lift the stone. Then drag the ring to choose another point.','把棋子抬高，再拖动圆环换一个落点。'],
+law:['The decision never changes, only the body does. Release from low down and every stone lands on its point. Lift the hand and the scatter widens; past half a cell, a stone sits on a different point, which is a different move. A perfect decision can lose to an imperfect hand.','决定从未改变，变的只是身体。低处放手，每颗都落准；手抬高，散布变大；偏过半格，就成了另一手棋。完美的决定，也会输给不完美的手。'],
+f:[['ex','In Seoul in March 2016 AlphaGo beat Lee Sedol 4 to 1. Aja Huang, of DeepMind, sat opposite Lee and placed its stones.','2016 年 3 月在首尔，AlphaGo 以 4 比 1 战胜李世石。坐在李世石对面替它落子的，是 DeepMind 的黄士杰。'],
+['me','On a server a move is a symbol: exact, instant, free. On a table it is a grasp, a path, a contact and a release, each with error.','在服务器里，一手棋是符号：精确、瞬时、无代价。在桌面上，它是抓取、路径、接触、松手，每一步都有误差。'],
+['es','Digital AI ends at the decision. Physical AI begins there.','Digital AI 止于决定，Physical AI 从那里开始。'],
+['ai','This gap is known as Moravec’s paradox: what feels hard to us, such as Go, can be easier for machines than what feels effortless, such as picking things up.','这就是莫拉维克悖论：人觉得难的（下围棋），对机器可能更容易；人觉得毫不费力的（拿东西），反而更难。'],
+['re','Score the outcome in the world, not the output of the model.','评价现实中的结果，而不是模型的输出。'],
+['op','Can a policy know its own hand’s error and choose only moves that survive it?','策略能否了解自己这只手的误差，只选择经得起误差的动作？']],src:['aja','game','mor']},
+{id:'loop',n:'Look again',c:'再看一眼',
+lead:['A plan is a guess. Feedback is what keeps it true.','计划只是猜测，反馈才让它成真。'],
+eq:'<span data-p="e">error</span> ≈ <span data-p="w">drift</span> × <span data-p="k">time between looks</span>',
+hint:['Drag the arrow to change the wind. Drag the first tick to look less often.','拖箭头改变风，拖第一个刻度让它少看几眼。'],
+law:['Both walkers follow the same plan in the same wind. The blind one drifts further with every step. The other looks, sees its error and steers back, so its error never outgrows one interval. Look half as often and it doubles.','两个行走者计划相同，风也相同。闭着眼的每走一步就偏得更远；另一个会看、会纠正，误差不会超过一个间隔的漂移。看的次数减半，误差就翻倍。'],
+f:[['ex','Close your eyes and walk down a corridor. Your steps are the same as before; only the correction is missing.','闭上眼走过一条走廊。步子和平时一样，缺的只是修正。'],
+['me','Act, and the world changes. Observe the changed world. Let that observation shape the next act. Repeat faster than errors can grow.','行动，世界随之改变；观察改变后的世界；让观察塑造下一次行动。循环要快过误差的增长。'],
+['es','Intelligence as an ongoing conversation with the world, not one good answer.','智能是与世界的持续对话，而不是一次好的回答。'],
+['ai','A closed loop alone is not what makes AI physical: game players and coding agents have one too. The next three figures show what matter does to that loop.','仅有闭环还不算 physical：下棋程序和写代码的智能体也有闭环。后面三张图展示的，是真实物质如何改变这个闭环。'],
+['re','If you cannot model a disturbance, shorten the time until you next look.','无法建模的干扰，就用更频繁的观察来应对。'],
+['op','Looking costs time and compute. When should a robot decide that it is safe not to look?','观察要花时间和算力。机器人何时可以判断“这会儿不看也安全”？']],src:[]},
+{id:'time',n:'The world does not wait',c:'世界不等你',
+lead:['A late right answer is a broken glass.','正确但迟到的答案，就是一只碎掉的杯子。'],
+eq:'<span data-p="t">time to fall</span> = √( 2 <span data-p="h">height</span> / g ), &nbsp;catch only if <span data-p="k">thinking</span> is shorter',
+hint:['Drag the upright line to think longer. Drag the table higher or lower.','拖竖线延长思考时间，拖桌面改变高度。'],
+law:['From an ordinary table there is about 0.4 s before the floor. Raise the table four times and you gain only twice the time. No model, however clever, can buy more; it can only think sooner or decide in advance.','从普通桌面掉到地上，大约只有 0.4 秒。桌子高四倍，时间也只多一倍。再聪明的模型也买不到更多时间，只能更早想，或提前想好。'],
+f:[['ex','Ask a chatbot to pause for ten seconds and nothing is lost. Ask a falling glass.','让聊天机器人停十秒，什么都不会损失。你去让掉落的杯子等等看。'],
+['me','Physics runs on its own clock. Sensing, computing and moving all spend from the same small budget.','物理按自己的时钟运行，感知、计算、运动都要花同一份微小的时间预算。'],
+['es','In the physical world, time is part of correctness.','在物理世界里，时间本身就是正确性的一部分。'],
+['ai','Large models are strong but slow. Many robots pair a slow planner with a fast controller, or output a short chunk of actions so motion continues while the next is computed.','大模型强但慢。许多机器人把慢规划器与快控制器配对，或一次输出一小段动作，让身体边动边算下一段。'],
+['re','Separate what must be fast from what may be slow, and let each run at its own speed.','把必须快的与可以慢的分开，让它们各按各的速度运行。'],
+['op','Can a model learn how long it may think, given what is about to happen?','模型能否根据即将发生的事，学会自己还能想多久？']],src:['slip2']},
+{id:'undo',n:'No undo',c:'不能撤销',
+lead:['Some steps can be taken back. Learn where they end.','有些步子可以收回，要学会看清它们止于何处。'],
+eq:'undo( do(x) ) = x &nbsp;holds <span data-p="d">in a file</span>, not <span data-p="g">past the edge</span>',
+hint:['Drag either glass past the edge, then bring it back.','把任意一只杯子拖过桌边，再拖回来。'],
+law:['On the table, every push can be undone. Once the centre crosses the edge, the two worlds part: the copy in the file returns, the glass does not. The edge is a one-way door, and it looks like any other point until you pass it.','在桌面上，每一次推动都能还原。重心一过桌边，两个世界就分开了：文件里的副本能回来，杯子不能。那条边是一扇单向门，跨过之前，它看上去和别处没有两样。'],
+f:[['ex','AlphaGo could practise by playing itself again and again from an empty board. A robot that learns by dropping glasses needs more glasses.','AlphaGo 可以一次次从空棋盘重新自我对弈。靠摔杯子学习的机器人，得先准备更多杯子。'],
+['me','Breaking spreads energy into countless pieces. Nothing in the later state tells you how to run it backwards.','破碎把能量散入无数碎片，之后的状态里没有任何信息能让它倒着重来。'],
+['es','Consequences that stay are what make caution rational.','正因为后果会留下，谨慎才是理性的。'],
+['ai','So robots rehearse where mistakes are free. OpenAI’s Dactyl trained its control policy only in simulation, with physics randomised, then ran it on a real hand.','所以机器人先在犯错免费的地方排练。OpenAI 的 Dactyl 只在随机化物理参数的仿真中训练控制策略，再用到真实的机械手上。'],
+['re','Sort actions by whether they can be undone. Be quick with the first kind and slow with the second.','按能否撤销给动作分类：能撤销的大胆做，不能撤销的慢慢来。'],
+['op','Can a robot learn to recognise one-way doors without going through them?','机器人能否不跨过去，就学会认出单向门？']],src:['dac']},
+{id:'touch',n:'What sight cannot tell',c:'看不见的，要靠碰',
+lead:['Friction has no colour. You learn it by almost dropping the glass.','摩擦没有颜色，差点手滑时才知道它有多大。'],
+eq:'it holds while &nbsp;<span data-p="w">weight</span> ≤ 2 <span data-p="m">μ</span> <span data-p="f">grip</span>',
+hint:['Drag the water level up. Drag the right arrow to loosen the grip.','把水位往上拖，或拖右侧箭头放松握力。'],
+law:['Add water and the needed grip rises with the weight. When the glass slips, the fingers feel it and tighten. Each slip and each hold also narrows the grey band: what the hand now knows about friction. While frozen, the tick shows the true value, which the robot never sees. Double-click for a new glass.','加水，所需握力随重量上升。杯子一滑，手指感觉到就收紧。每次打滑或握稳，都让灰色区间变窄：那是手对摩擦的了解。冻结时的刻度是真实值，机器人永远看不到。双击换一只新杯子。'],
+f:[['ex','This is the step a picture of a safely moved glass leaves out: slip, feel, tighten. It is where feedback and adaptation actually happen.','只画“杯子被安全移开”，恰好漏掉了这一步：打滑、察觉、握紧。反馈与适应真正发生在这里。'],
+['me','People keep grip just above the slipping point, more for slippery things. After a slip, grip begins to rise in about 74 ms, before a deliberate reaction could.','人的握力总是略高于打滑点，越滑握得越紧。打滑后约 74 毫秒握力就开始上升，比有意识的反应更快。'],
+['es','Acting is also a way of knowing. Some facts exist for you only after contact.','行动也是一种认识。有些事实，只有接触之后才属于你。'],
+['ai','This is partial observability. The robot must act on a belief, and choose acts that improve it.','这就是部分可观测：机器人只能依据信念行动，并选择能改进信念的动作。'],
+['re','When a quantity cannot be seen, design a small safe action that reveals it.','看不见的量，就设计一个小而安全的动作把它试出来。'],
+['op','Can a policy infer friction from the first few milliseconds of touch, before any visible slip?','策略能否在肉眼可见的打滑之前，凭最初几毫秒的触觉推断摩擦？']],src:['slip','slip2']},
+{id:'glass',n:'One glass, four systems',c:'一只杯子，四种系统',
+lead:['Naming it, foreseeing it, reaching for it, and answering for it.','认出它，预见它，伸手拿它，并为它负责。'],
+eq:'<span data-p="a">slide</span> = <span data-p="v">push</span>² / 2μg',
+hint:['Choose a system in the text, then drag the glass.','在文字里选一种系统，再拖动杯子。'],
+law:['The same glass, four different outputs: a sentence, a set of futures, a path, a changed world. Double the push and the slide grows four times, which is why the world model’s futures suddenly spill over the edge. Only the last system finds out whether it was right.','同一只杯子，四种输出：一句话、一组未来、一条路径、一个被改变的世界。推力翻倍，滑行距离变四倍，所以世界模型想象的未来会突然涌过桌边。只有最后一种系统，能知道自己对不对。'],
+tabs:[['VLM','视觉语言模型'],['World model','世界模型'],['VLA','视觉语言动作模型'],['Physical AI system','物理智能系统']],
+f:[[0,'Understands. It recognises a glass and reads its place near the edge. Its output is words, and the glass stays where it is. Drag the glass and the description follows.','理解：认出玻璃杯，并读出它在桌边的位置。它输出的是文字，杯子原地不动。拖动杯子，描述随之改变。'],
+[1,'Predicts. Given a push, it imagines many futures, because friction is uncertain. Drag the arrow’s tail to push harder and watch how many futures fall. Nothing has happened yet.','预测：给定一次推动，因为摩擦不确定，它想象出许多种未来。拖动箭头尾部加大推力，看有多少未来会掉下去。此时什么都还没发生。'],
+[2,'Generates action. From an image and an instruction it outputs a short run of hand positions. Many VLAs then look again and output the next run, so a VLA can sit inside a closed loop.','生成动作：根据图像和指令，输出一小段手的位置。许多 VLA 会再看一眼、再输出下一段，所以 VLA 也可以处在闭环之中。'],
+[3,'Acts and answers for it. It reaches, lifts, feels a slip, tightens, and sets the glass down somewhere safe. Drag the glass while the hand is reaching and it follows.','行动并负责：伸手、抬起、感到打滑、握紧，再放到安全处。在它伸手时拖动杯子，手会跟上。']],src:['rt2','wm']}
+];
+const ROWS=[['Perception','感知','What is the world like right now?','世界现在是什么样？','Much of it is hidden. Weight, friction and what is behind the box appear only through action.','很多东西看不见。重量、摩擦、箱子背后的东西，要行动才会显露。'],
+['Physical understanding','物理理解','What properties and constraints matter?','哪些性质与约束起作用？','The rules cannot be negotiated. Gravity accepts no prompt.','规则没有商量余地，重力不听提示词。'],
+['Prediction','预测','What happens next, especially if I act?','接下来会怎样？尤其是我行动之后？','Contact is abrupt. One millimetre decides between resting and falling.','接触是突变的，一毫米就决定了是停住还是掉落。'],
+['Action','行动','What should I do to reach my goal?','为了目标，我该做什么？','Every act has error, takes time, and some cannot be undone.','每个动作都有误差、要花时间，有些还无法撤销。'],
+['Feedback and adaptation','反馈与适应','What really happened, and what now?','实际发生了什么，接下来怎么调整？','The correction must arrive before the error grows, on the world’s clock.','修正必须赶在误差变大之前，按世界的时钟到来。']];
+const CON=[['vlm','VLM','视觉语言模型',['per','und'],'Connects what is seen with what is said. The eyes and the instruction reader.','连接所见与所言，是“眼睛”和“听指令的人”。'],
+['jepa','JEPA','联合嵌入预测架构',['und','pre'],'Predicts in an abstract space and ignores unpredictable detail. V-JEPA 2 learned from over a million hours of video, then under 62 hours of robot video, and could plan robot actions.','在抽象空间里预测，忽略不可预测的细节。V-JEPA 2 先看一百多万小时视频，再用不到 62 小时机器人视频，就能规划机器人动作。','vj'],
+['wm','World model','世界模型',['pre'],'Models how the world evolves, often conditioned on an action, so mistakes can be made in imagination first.','建模世界如何演化，常以动作为条件，让错误先在想象中发生。','wm'],
+['wam','World-action model','世界动作模型',['pre','act'],'Generates the future and the action that causes it together.','同时生成未来，以及造成这个未来的动作。','wam'],
+['vla','VLA','视觉语言动作模型',['per','act'],'Turns images and an instruction directly into actions.','把图像和指令直接变成动作。','rt2'],
+['rl','Reinforcement learning','强化学习',['act','fee'],'Learns decisions from consequences rather than from examples.','从后果而非示范中学习决策。'],
+['rob','Robot learning','机器人学习',['wor','fee'],'Acquires skills and adaptation on real bodies, from demonstration, trial and simulation.','通过示范、试错与仿真，在真实身体上获得技能与适应力。','dac'],
+['emb','Embodied AI','具身智能',['wor','act'],'Studies intelligence that arises through having a body in an environment. It overlaps heavily with physical AI, but the body may also be simulated.','研究“拥有身体并处于环境中”所产生的智能。与 Physical AI 高度重叠，但身体也可以是仿真的。']];
+const ST=[['per','Perceive','感知',-70,'touch',['Observe the state through sight, sound, touch or the body’s own joints. Click to see what sight cannot tell.','通过视觉、听觉、触觉或本体感知观测状态。单击看看视觉说不出的东西。']],
+['und','Understand','理解',-16,'senses',['Work out which properties and constraints matter. Click to separate senses from hands.','弄清哪些性质与约束起作用。单击区分“感官”与“双手”。']],
+['pre','Predict','预测',40,'glass',['Imagine what follows, especially from your own action. Click for one glass and four systems.','想象接下来会怎样，尤其是自己行动之后。单击看一只杯子与四种系统。']],
+['act','Act','行动',94,'go',['Turn a decision into motion, with error. Click to place the stone.','把决定变成带误差的运动。单击去落子。']],
+['wor','The world changes','世界改变',180,'undo',['Here the loop passes through matter: on its own clock, without undo. Click to see what cannot be taken back.','闭环在这里穿过物质：按它自己的时钟，且不能撤销。单击看看什么无法收回。']],
+['fee','Feel the result','感受结果',-124,'loop',['What really happened becomes the next observation. Click to look again.','实际发生的事，成为下一次观测。单击去“再看一眼”。']]];
+const MOVES=[['Sort actions by whether they can be undone','按能否撤销给动作分类','Software agents: let them edit drafts freely, and stop them before payments, deletions and sent messages.','软件智能体：草稿随便改，付款、删除、发送之前先停下。'],
+['Shorten the gap between looks','缩短两次观察的间隔','Long language-agent tasks: check after each small step instead of trusting one long plan.','长任务的语言智能体：每一小步都检查，而不是信任一份长计划。'],
+['Act to find out','用行动换取信息','Diagnosis, debugging and tutoring: choose the small test that most reduces doubt.','诊断、调试、教学：选那个最能减少不确定的小试验。'],
+['Treat lateness as error','把迟到算作错误','Live speech, trading, control rooms: report quality at a fixed time budget.','实时语音、交易、调度：在固定时间预算下评价质量。'],
+['Rehearse where mistakes are free','在犯错免费的地方排练','Any costly field: vary the rehearsal in the ways reality might differ.','任何代价高昂的领域：让排练覆盖现实可能的差异。'],
+['Score the outcome, not the output','评价结果，而非输出','Any deployed model: measure what changed for people, not only the answer.','任何落地的模型：衡量它给人带来了什么改变，而不只看答案。']];
+const QS=[['Which error comes first?','哪种误差先出现？','In a simulated pick-and-place, add delay, friction error and camera noise one at a time. Which breaks a VLA policy first?','在仿真抓取放置中，逐一加入延迟、摩擦误差、相机噪声，看哪一个先让 VLA 策略失败。'],
+['Can it sense a one-way door?','它能察觉单向门吗？','Train a world model on safe data only. Does its uncertainty rise as the glass nears the edge?','只用安全数据训练世界模型。当杯子接近桌边时，它的不确定性会上升吗？'],
+['How much is one touch worth?','一次触碰值多少？','Give a policy one probing squeeze before lifting. How many failed lifts does it save across unseen frictions?','让策略在抬起前先试捏一次。面对未见过的摩擦，能少失败多少次？']];
+const ZH={'more senses':'感官更多','moves more matter':'更能改变物质','acts on matter':'作用于物质','digital only':'只在数字世界','text chatbot':'文本聊天','photo chatbot':'看图聊天','voice and video assistant':'音视频助手','thermostat':'恒温器','walking robot, joints only':'仅本体感知的行走机器人','self-driving car':'自动驾驶','robot arm with a VLA':'VLA 机械臂','hand with touch':'有触觉的手','the plan':'计划','the wind':'风','in a file':'文件里','on a table':'桌面上','undone':'已还原','no way back':'回不去了','the physical world':'物理世界','a purely digital loop':'纯数字闭环','safe place':'安全处','“pick up the glass”':'“拿起杯子”','caught':'接住了','too late':'太晚了','finger reflex, 0.07 s':'手指反射','a slip: tighten':'打滑：握紧','reach':'伸手','lift and carry':'抬起搬运','set down':'放下','look again':'再看','dropped':'掉了','holding':'握稳','slipping':'打滑'};
+/* ---------- figures: each returns {draw, hs, drag, part}. Every one computes its own small law. ---------- */
+const glass=(c,x,y,s,a=.9,l=1,tilt=0,lv=.5)=>{ // y is the base; s is the height
+ const u=Math.cos(tilt),v=Math.sin(tilt),q=(px,py)=>[x+(px*u-py*v)*s,y+(px*v+py*u)*s];
+ c.P([q(-.27,-1),q(-.2,0),q(.2,0),q(.27,-1)],a,l);const e=[];for(let i=0;i<=20;i++)e.push(q(Math.cos(i/20*TAU)*.27,-1+Math.sin(i/20*TAU)*.05));c.P(e,a,l);
+ if(lv){const k=.2+.07*lv;c.P([q(-k,-lv),q(k,-lv)],a*.6,l)}};
+const PLAY={
+/* the loop, and the surface of matter it passes through */
+home(w,h,r,fig){const cx=w/2,cy=h*.47,rx=Math.min(w*.27,h*.46),ry=h*.27,sm=w<520;let sf=cy+ry*(fig.sf??.3);
+ const N={};ST.forEach(s=>N[s[0]]={a:s[3]/360*TAU,R:1});const ang={vlm:-76,jepa:-24,wm:22,wam:w<520?76:60,vla:w<520?88:97,rl:w<520?144:131,rob:w<520?-146:-134,emb:180};
+ CON.forEach(k=>{const a=(ang[k[0]]+(r()-.5)*6)/360*TAU;N[k[0]]={a,R:1.62,ox:0,oy:0,f:r()*9,to:k[3]}});
+ const at=(a,R=1)=>[cx+Math.sin(a)*rx*R,cy-Math.cos(a)*ry*R];
+ const pos=(id,t)=>{const n=N[id],p=at(n.a,n.R);if(n.to){const b=fig.dom[id];if(sm)p[0]=cx+(p[0]-cx)*1.0;p[0]+=Math.sin(t*.5+n.f)*4+n.ox;p[1]+=Math.cos(t*.43+n.f)*4+n.oy;const m=b.offsetWidth/2;p[0]=cl(p[0],m,w-m);p[1]=cl(p[1],14,h-14)}return p};
+ return{N,draw(c,t,g,fz,dt){const hot=fig.hot,inn=(a,b)=>!hot||hot==a||hot==b;
+  for(const id in N)if(N[id].to&&!N[id].held){N[id].ox*=.94;N[id].oy*=.94}
+  const all=sf>cy+ry*1.04;
+  c.p('');const wave=[];for(let i=0;i<=80;i++){const x=w*i/80;wave.push([x,sf+Math.sin(i*.35+t*.6)*2.5+Math.sin(i*.13-t*.4)*3])}c.P(wave,.75,1);
+  for(let k=1;k<11;k++){const y=sf+k*k*3.1+6;if(y<h)c.P(wave.map(p=>[p[0],p[1]-sf+y]),.17-.013*k,.8)}
+  c.T(all?'a purely digital loop':'the physical world',w-6,Math.min(h-6,sf+(all?-12:22)),.85,'right');
+  const ring=[];for(let i=0;i<=160;i++){const a=i/160*TAU,p=at(a),u=p[1]>sf?1:0;ring.push([p[0]+u*Math.sin(i*2.1+t*3)*1.8,p[1]+u*Math.cos(i*1.7+t*2.6)*1.8])}
+  c.P(ring,hot?.35:.9,1.3);
+  CON.forEach(k=>{const p=pos(k[0],t);k[3].forEach(s=>{const q=pos(s,t),on=inn(k[0],s),m=.35,pts=[];const mx=cx+(q[0]-cx)*1.32,my=cy+(q[1]-cy)*1.32;for(let i=0;i<=24;i++){const u=i/24,v=1-u,b=v*v,d=2*u*v,e=u*u;pts.push([b*p[0]+d*mx+e*q[0],b*p[1]+d*my+e*q[1]])}c.P(pts,on?(hot?.85:.28):.05,on&&hot?1.1:.7)})});
+  for(let k=0;k<26;k++){const a=((t*.55-k*.022)%TAU+TAU)%TAU,p=at(a),u=p[1]>sf,z=u?4:0;c.C(p[0]+Math.sin(a*60+t*9)*z,p[1]+Math.cos(a*47+t*8)*z,4.2*(1-k/26),.9*(1-k/26),1)}
+  c.C(cx,sf,5,.9,3);
+  for(const id in N){const p=pos(id,t),b=fig.dom[id];b.style.transform=`translate(${p[0]-b.offsetWidth/2}px,${p[1]-b.offsetHeight/2}px)`;b.style.opacity=g<.35?0:'';b.classList.toggle('dim',!!hot&&hot!=id&&!(N[id].to||[]).includes(hot)&&!((N[hot]||{}).to||[]).includes(id))}},
+ hs:()=>[{x:cx,y:sf,id:'s'}],drag(id,x,y){sf=cl(y,cy-ry*.75,h-24);fig.sf=(sf-cy)/ry},part:()=>null}},
+
+/* inputs and consequences are two axes */
+senses(w,h,r){const L=w*.09,R=w*.86,T=h*.07,B=h*.9,X=v=>mix(L,R,(v-.5)/5),Y=v=>mix(B,T,v);let p=[1+r()*.8,.27+r()*.06],bx=0;
+ const sys=[['text chatbot',1,.05],['photo chatbot',2.15,.13],['voice and video assistant',3.9,.21],['thermostat',1.05,.5],['walking robot, joints only',1.35,.72],['robot arm with a VLA',3,.79],['self-driving car',4.2,.62],['hand with touch',4.75,.9]];const ic=['words','sight','sound','joints','touch'];
+ return{draw(c,t,g,fz,dt){const x=X(p[0]),y=Y(p[1]),n=cl(Math.round(p[0]),1,5),act=cl((p[1]-.38)/.62);bx+=act*dt*46;const span=Math.min(w*.16,110);
+  c.p('x');c.L(L,B,R,B,.7);for(let i=1;i<=5;i++)c.L(X(i),B-4,X(i),B+4,.7);c.T('more senses',R,B+24,.8,'right');
+  c.p('y');c.L(L,B,L,T,.7);c.T('moves more matter',L+10,T+4,.8);c.L(L,Y(.38),R,Y(.38),.35,.8,[2,6]);c.T('acts on matter',R,Y(.38)-8,.6,'right');c.T('digital only',R,Y(.38)+18,.6,'right');
+  c.p('');sys.forEach(s=>{const d=hy(X(s[1])-x,Y(s[2])-y)/w,k=cl(1.15-d*2.4,.35,1);c.C(X(s[1]),Y(s[2]),2.6,k,1);const rt=X(s[1])>w*.58;if(d>.13)c.T(s[0],X(s[1])+(rt?-9:9),Y(s[2])+5,Math.max(.5,k),rt?'right':'left')});
+  c.p('x');for(let i=0;i<n;i++){const a=Math.PI*(.62+.76*(n==1?.5:i/(n-1))),l=46,ox=x+Math.cos(a)*l,oy=y-Math.sin(a)*l;c.L(ox,oy,x+Math.cos(a)*13,y-Math.sin(a)*13,.8);const q=(t*.8+i*.23)%1;c.C(mix(ox,x,q),mix(oy,y,q),2,.9,1);if(w>520)c.T(ic[i],ox-5,oy+4,.7,'right')}
+  c.p('');c.C(x,y,11,1,1);
+  c.p('y');const q=x+34+(act>0?(bx%span):0);c.L(x+14,y,x+14+act*20,y,.9,1.4);c.R(q,y,8,.9);if(act>0)for(let k=1;k<4;k++)c.L(q-12-k*7,y-7+k*3,q-16-k*7,y-7+k*3,.35)},
+ hs:()=>[{x:X(p[0]),y:Y(p[1]),id:'p'}],drag(id,x,y){p=[cl(.5+(x-L)/(R-L)*5,.9,5.2),cl((B-y)/(B-T),.05,.97)]},part:(x,y)=>y>B-30?'x':x<L+30?'y':null}},
+
+/* same decision, noisier hand */
+go(w,h,r){const n=9,s=Math.min(w*.092,h*.105),cx=w/2,by=h*.45,P=(i,j)=>[cx+(i-4)*s*(1+(j-4)*.055),by+j*s*.5];let tg=[2+(r()*5|0),2+(r()*5|0)],H=1.4+r()*.9,st=[],fall=[],nx=0;const HM=(by+2*s*.5-26)/s;
+ const sig=()=>.05+.115*H,bad=()=>1-erf(.5/(sig()*Math.SQRT2))**2,oldS=[...Array(9)].map(()=>[r()*9|0,r()*9|0,r()<.5]);
+ return{draw(c,t,g,fz,dt){nx-=dt;if(nx<0&&!fz&&g>.8){nx=.42;fall.push({z:H,v:0,x:tg[0]+gauss(r)*sig(),y:tg[1]+gauss(r)*sig(),fx:tg[0],fy:tg[1],H})}
+  c.p('');for(let i=0;i<n;i++){c.L(...P(i,0),...P(i,8),.32);c.L(...P(0,i),...P(8,i),.32)}
+  oldS.forEach(o=>{if(o[0]==tg[0]&&o[1]==tg[1])return;const p=P(o[0],o[1]);c.E(...p,s*.34,s*.17,.35,o[2]?2:3)});
+  const [tx,ty]=P(...tg);
+  c.p('e');const sg=sig()*2*s;c.E(tx,ty,sg,sg*.5,.4,0,[2,4]);
+  c.p('l');st.forEach((q,i)=>{const p=P(q.x,q.y),a=(i+1)/st.length;c.E(...p,s*.3,s*.15,.15+.6*a*a,q.ok?1:3);});
+  c.p('t');c.E(tx,ty,s*.46,s*.23,1,0);
+  fall.forEach(f=>{f.v+=22*dt;f.z-=f.v*dt;const u=1-Math.max(0,f.z)/f.H,p=P(mix(f.fx,f.x,u),mix(f.fy,f.y,u));c.p('l');if(f.z>0)c.E(p[0],p[1]-f.z*s,s*.32,s*.17,.95,1);else{f.dead=1;st.push({x:f.x,y:f.y,ok:Math.abs(f.x-tg[0])<.5&&Math.abs(f.y-tg[1])<.5});if(st.length>34)st.shift()}});fall=fall.filter(f=>!f.dead);
+  const hyy=ty-H*s;c.p('h');c.L(tx,ty,tx,hyy,.35,.8,[1,4]);c.E(tx,hyy,s*.34,s*.18,1,1);c.P([[tx-s*.75,hyy-s*.95],[tx-s*.34,hyy-s*.12]],.9,1.3);c.P([[tx+s*.75,hyy-s*.95],[tx+s*.34,hyy-s*.12]],.9,1.3);
+  c.p('t');c.T('the decision: '+'ABCDEFGHJ'[tg[0]]+(9-tg[1])+', every time',w*.03,h-30,.9);c.p('l');c.T('lands on another point: '+(bad()*100).toFixed(bad()<.1?1:0)+'%',w*.03,h-8,.9)},
+ hs:()=>{const p=P(...tg);return[{x:p[0],y:p[1]-H*s,id:'h',p:'h'},{x:p[0],y:p[1],id:'t',p:'t'}]},
+ drag(id,x,y){if(id=='h'){const p=P(...tg);H=cl((p[1]-y)/s,.35,Math.min(6,HM))}else{const j=cl(Math.round((y-by)/(s*.5)),1,7),i=cl(Math.round((x-cx)/s/(1+(j-4)*.055)+4),1,7);if(i!=tg[0]||j!=tg[1]){tg=[i,j];st=[]}}},part:(x,y)=>y>by?'e':'h'}},
+
+/* drift accumulates blind; looking bounds it by one interval */
+loop(w,h,r){const N=240,x0=w*.07,x1=w*.95,ph=r()*6,A=h*.09,ref=i=>[mix(x0,x1,i/N),h*.42+Math.sin(i/N*5+ph)*A-Math.sin(ph)*A];let wy=(r()<.5?-1:1)*(.45+r()*.35),k=14+r()*10|0;const W0=[w*.12,h*.84];
+ const sim=t=>{const o=[],c=[],K=[];let a=0,b=0,fix=0,ea=0,eb=0;for(let i=0;i<=N;i++){const wd=wy*h/330*(1+.35*Math.sin(i*.09+t*.8));if(i%k==0&&i){fix=-b/k;K.push([i,b])}a+=wd;b+=wd+fix;const p=ref(i);o.push([p[0],p[1]+a]);c.push([p[0],p[1]+b]);ea=Math.max(ea,Math.abs(a));eb=Math.max(eb,Math.abs(b))}return{o,c,K,ea,eb}};
+ return{draw(c,t){const q=sim(t),u=(t*.1%1)*N|0;
+  c.p('w');for(let i=0;i<26;i++){const x=w*((i*.618)%1),y=h*.74*(((i*.37+t*.13*wy)%1+1)%1);c.L(x,y,x,y+wy*26,.16)}
+  c.p('');c.P([...Array(N+1)].map((_,i)=>ref(i)),.6,1,[2,5]);c.T('the plan',ref(70)[0],ref(70)[1]+(wy>0?-14:24),.75,'center');
+  c.p('e');c.P(q.o,.42,1.2);c.P(q.c,1,1.5);for(let i=0;i<N;i+=8)c.L(...ref(i),...q.c[i],.18);
+  c.C(...q.o[u],6,.8,3);c.C(...q.c[u],6,1,1);
+  c.p('k');q.K.forEach(([i],j)=>{const p=q.c[i];c.C(...p,j?2.2:3,.9,3);c.L(ref(i)[0],h*.7,ref(i)[0],h*.7+(j?6:14),j?.45:.95,j?1:1.6)});c.L(x0,h*.7,x1,h*.7,.18);const f=ref(k)[0];c.C(f,h*.7+18,5,1,1);c.T('looks every '+(k/N*12).toFixed(1)+' s',f+12,h*.7+24,.9);
+  c.p('w');c.L(...W0,W0[0],W0[1]+wy*56,.9,1.6);const s=Math.sign(wy)||1,ty=W0[1]+wy*56;c.P([[W0[0]-6,ty-7*s],[W0[0],ty],[W0[0]+6,ty-7*s]],.9,1.6);c.C(W0[0],ty,9,.35,0);c.T('the wind',W0[0]+16,W0[1]+5,.8);
+  c.p('e');const m=v=>(v/h*10).toFixed(1);c.T('eyes shut, worst miss '+m(q.ea),x1,h*.9,.65,'right');c.T('looking, worst miss '+m(q.eb),x1,h*.9+22,1,'right')},
+ hs:()=>[{x:W0[0],y:W0[1]+wy*56,id:'w',p:'w'},{x:ref(k)[0],y:h*.7+18,id:'k',p:'k'}],drag(id,x,y){if(id=='w')wy=cl((y-W0[1])/56,-.95,.95);else k=cl(Math.round((x-x0)/(x1-x0)*N),5,90)},part:(x,y)=>y>h*.66&&y<h*.78?'k':y<h*.6?'e':null}},
+
+/* free fall sets the budget for thought */
+time(w,h,r){const G=9.81,fl=h*.88,mp=h*.5,ex=w*.36,tx=T=>ex+T/.75*(w*.94-ex);let H=.75,T=.16+r()*.14;const HM=1.3;
+ return{draw(c,t){const top=fl-H*mp,tf=Math.sqrt(2*H/G),ok=T<tf,cyc=(t*.32)%1,sc=mp*.13,yy=q=>top+.5*G*q*q*mp;
+  c.p('');c.L(w*.02,fl,w*.98,fl,.7);
+  c.p('h');c.L(w*.04,top,ex,top,.95,1.6);c.L(w*.08,top,w*.08,fl,.6);c.L(ex-w*.05,top,ex-w*.05,fl,.6);const mx=w*.19;c.L(mx,top+6,mx,fl-6,.3,.8,[2,4]);c.T(H.toFixed(2)+' m',mx+8,(top+fl)/2,.85);c.C(w*.04+16,top,4,1,1);
+  c.p('t');const cur=[];for(let i=0;i<=50;i++){const q=tf*i/50;cur.push([tx(q),yy(q)])}c.P(cur,.28,.8);
+  for(let q=0;q<=tf+.001;q+=.05)glass(c,tx(q),yy(q),sc,.4,.9,q*3.2);
+  const end=Math.min(T,tf),q=Math.min(cyc*1.5*tf,end);glass(c,tx(q),yy(q),sc,1,1.6,q*3.2);
+  if(!ok&&cyc*1.5>1){const k=(cyc*1.5-1)*2;for(let i=0;i<9;i++){const a=Math.PI*(1+i/8);c.L(tx(tf)+Math.cos(a)*18*k,fl+Math.sin(a)*14*k,tx(tf)+Math.cos(a)*(18*k+8),fl+Math.sin(a)*(14*k+5),.8)}}
+  c.T(tf.toFixed(2)+' s to the floor',tx(tf),fl+24,.9,'center');c.L(tx(tf),fl,tx(tf),fl+8,.8);
+  c.p('k');const X=tx(T),yt=h*.07;c.L(X,yt+8,X,fl,.9,1.2);c.C(X,yt,7,1,1);c.T('thinking '+T.toFixed(2)+' s',X+(X>w*.75?-14:14),yt+5,1,X>w*.75?'right':'left');const Y=ok?yy(T):fl-14;if(ok)c.P([[X-sc*.55,Y-sc*.2],[X-sc*.4,Y+7],[X+sc*.4,Y+7],[X+sc*.55,Y-sc*.2]],1,2);c.T(ok?'caught':'too late',X+(X>w*.8?-sc*.8:sc*.8),ok?Y-sc*1.1:Y,1,X>w*.8?'right':'left');
+  c.L(tx(.074),fl,tx(.074),fl+8,.8);c.T('finger reflex, 0.07 s',tx(.074)+6,fl+24,.65,'right')},
+ hs:()=>[{x:tx(T),y:h*.07,id:'T',p:'k'},{x:w*.04+16,y:fl-H*mp,id:'H',p:'h'}],drag(id,x,y){if(id=='T')T=cl((x-ex)/(w*.94-ex)*.75,.02,.73);else H=cl((fl-y)/mp,.2,HM)},part:(x,y)=>x<ex?'h':y>h*.2?'t':'k'}},
+
+/* reversible on the table, irreversible past its edge */
+undo(w,h,r){const y1=h*.27,y2=h*.62,fl=h*.92,ed=w*.62,L=w*.06,sc=h*.15;let x=w*(.3+r()*.15),px=x,st=0,y=0,v=0,sh=[],n=0,wasOut=0,tr=[],auto=r()*2,used=0;
+ return{draw(c,t,g,fz,dt){if(!used)x=w*.34+Math.sin(t*.5+auto)*w*.12;
+  const out=x>ed;if(wasOut&&!out)n++;wasOut=out;
+  if(st==0){px=x;if(px>ed){st=1;y=0;v=0}}
+  if(st==1){v+=h*2.6*dt;y+=v*dt;px+=w*.05*dt;if(y2+y>=fl){st=2;for(let i=0;i<26;i++){const a=r()*TAU;sh.push({x:px+(r()-.5)*sc*.4,y:fl-r()*sc*.4,vx:gauss(r)*w*.13,vy:-r()*h*.45,a,va:gauss(r)*9,l:sc*(.06+r()*.17),k:r()*2+1})}}}
+  if(st==2)sh.forEach(s=>{if(s.y<fl||s.vy<0){s.vy+=h*2*dt;s.y+=s.vy*dt;s.x+=s.vx*dt;s.a+=s.va*dt;if(s.y>=fl){s.y=fl;if(s.vy>h*.2)s.vy*=-.3;else{s.vy=0;s.vx=0}}}});
+  c.p('d');c.L(L,y1,ed,y1,.5,.8,[4,4]);const dy=out?h*.1:0;tr.push([x,y1+dy]);if(tr.length>50)tr.shift();c.P(tr.map(p=>[p[0],p[1]-sc*.5]),.18,.8);glass(c,x,y1+dy,sc,.55,1,out?.5:0);if(out)glass(c,Math.min(ed-sc*.4,ed),y1,sc,.14,1);c.T('in a file',L,y1+24,.8);if(n)c.T('undone'+(n>1?' ×'+n:''),ed+w*.05,y1-sc*.4,.8);
+  c.p('g');c.L(L,y2,ed,y2,.95,1.6);c.L(L+w*.05,y2,L+w*.05,fl,.5);c.L(ed-w*.05,y2,ed-w*.05,fl,.5);c.L(w*.02,fl,w*.98,fl,.5);c.L(ed,y1-sc*1.4,ed,fl,.22,.8,[1,6]);c.T('on a table',L,y2-sc*1.35,.8);
+  if(st==0){const near=cl(1-(ed-px)/(w*.1));glass(c,px,y2,sc,1,1.5,Math.sin(t*9)*.02*near)}if(st==1)glass(c,px,y2+y,sc,1,1.5,y/h*4);
+  if(st==2){sh.forEach(s=>{const a=s.a;c.P([[s.x,s.y-1],[s.x+Math.cos(a)*s.l,s.y-1-Math.abs(Math.sin(a))*s.l*.6],[s.x+Math.cos(a+s.k)*s.l*.7,s.y-1],[s.x,s.y-1]],.8,1)});c.T('no way back',Math.min(px,w*.85),y2+(fl-y2)*.45,1,'center');if(!out)glass(c,x,y2,sc,.2,1)}},
+ hs:()=>[{x,y:y1-sc*.5+(x>ed?h*.1:0),id:'a',rad:34,p:'d'},...(st==0?[{x:px,y:y2-sc*.5,id:'b',rad:34,p:'g'}]:[])],drag(id,X){used=1;x=cl(X,L+20,w*.93)},part:(X,Y)=>Y<h*.38?'d':'g'}},
+
+/* Coulomb friction, unseen; slip and hold narrow the belief */
+touch(w,h,r){const cx=w/2,gy=h*.62,GH=h*.4,gw=GH*.27,mu=.24+r()*.55;let lv=.12,F=5,s=0,vs=0,wait=0,lo=.08,hi=1,used=0,fell=0,msg='holding',hold=0,held=0;
+ const We=()=>9.81*(.12+.42*lv),fs=Math.min(12,(w*.5-gw-40)/15);
+ return{draw(c,t,g,fz,dt){if(!used&&!fz&&dt)lv=.5-.42*Math.cos(t*.35);
+  const Wt=We(),need=Wt/(2*mu);
+  if(dt&&!fell){if(F<need){vs=Math.min(h*.5,vs+h*1.1*(need-F)/need*dt+h*.02);s+=vs*dt;wait+=dt;hi=Math.min(hi,Math.max(lo+.02,Wt/(2*F)));if(wait>.074&&!held)F=Math.min(15,F+dt*34);msg='slipping';hold=.7}
+   else{vs=0;if(wait){wait=0;F=Math.min(15,F*1.08)}lo=Math.max(lo,Math.min(hi-.01,Wt/(2*F)));s=Math.max(0,s-dt*h*.05);hold-=dt;if(hold<0)msg='holding';const safe=Wt/(2*lo)*1.06;if(!held&&hold<0&&F>safe)F=Math.max(safe,F-dt*1.2)}
+   if(s>GH*.75){fell=1.6;msg='dropped'}}
+  if(fell&&dt){fell-=dt;s+=h*1.2*dt;if(fell<=0){fell=0;s=0;F=need*1.4;vs=0;wait=0}}
+  const y=gy+s,pad=gy-GH*.52,edge=gw*.86;
+  c.p('');glass(c,cx,y,GH,.9,1.3,0,0);
+  c.p('w');const ly=y-GH*(.04+.86*lv),k=.2+.07*(.04+.86*lv),wv=[];for(let i=0;i<=20;i++)wv.push([cx+GH*k*(i/10-1),ly+Math.sin(i*.8+t*2.4)*1.6]);c.P(wv,.95,1.2);for(let q=ly+9;q<y-3;q+=9){const kk=GH*(.2+.07*(y-q)/GH);c.L(cx-kk+3,q,cx+kk-3,q,.13)}c.C(cx,ly,5,1,1);
+  c.L(cx,y+6,cx,y+6+Wt*fs*.9,.9,1.6);c.P([[cx-5,y+Wt*fs*.9],[cx,y+7+Wt*fs*.9],[cx+5,y+Wt*fs*.9]],.9,1.6);c.T('weight '+Wt.toFixed(1)+' N',cx+12,y+12+Wt*fs*.5,.85);
+  const sl=msg=='slipping'?Math.sin(t*70)*1.5:0;
+  for(const d of[-1,1]){const X=cx+d*edge+sl;c.p('f');c.P([[X+d*3,pad-24],[X+d*3,pad+24],[X+d*16,pad+24],[X+d*16,pad-24],[X+d*3,pad-24]],.9,1.3);const tail=X+d*(22+F*fs);c.L(tail,pad,X+d*20,pad,1,2);c.P([[X+d*27,pad-5],[X+d*20,pad],[X+d*27,pad+5]],1,1.6);
+   c.p('m');const l=gw*1.5;for(const[m,a]of[[lo,.75],[hi,.28]])for(const q of[-1,1])c.L(X,pad,X-d*l*Math.cos(Math.atan(m)),pad+q*l*Math.sin(Math.atan(m)),a,.9,a<.5?[3,4]:[]);
+   const an=Math.atan(Wt/2/F);c.p('f');c.L(X,pad,X-d*l*.8*Math.cos(an),pad-l*.8*Math.sin(an),1,2)}
+  c.p('f');c.C(cx+edge+22+F*fs,pad,6,1,1);c.T('grip '+F.toFixed(1)+' N',cx+edge+22+F*fs,pad-16,.95,'center');c.T(msg,cx,h*.06,1,'center');
+  c.p('m');const bx=w*.12,bw=w*.76,by=h*.95;c.L(bx,by,bx+bw,by,.35);c.B(bx+bw*lo,by-5,bw*Math.max(.008,hi-lo),10,.28);c.T('friction μ is somewhere here',bx+bw*cl((lo+hi)/2,.25,.75),by-14,.85,'center');if(fz)c.L(bx+bw*mu,by-9,bx+bw*mu,by+9,1,2)},
+ hs:()=>[{x:cx,y:gy+s-GH*(.04+.86*lv),id:'w',p:'w',rad:26},{x:cx+gw*.86+22+F*fs,y:gy-GH*.52,id:'f',p:'f'}],
+ drag(id,x,y){used=1;if(id=='w')lv=cl(((gy+s-y)/GH-.04)/.86);else{held=1;F=cl((x-cx-gw*.86-22)/fs,.6,15)}},drop(){held=0},part:(x,y)=>y>h*.88?'m':Math.abs(x-cx)<gw?'w':'f'}},
+
+/* one scene, four kinds of output */
+glass(w,h,r,fig){const ty=h*.7,ed=w*.68,L=w*.05,sc=h*.17,fl=h*.95,mus=[...Array(44)].map(()=>cl(.36+gauss(r)*.09,.14,.7)),safe=w*.2;let x=w*(.52+r()*.08),push=w*.09,H=[w*.3,h*.16],ph=0,tm=0,gl=[x,ty],slip=0,done=0;
+ const ppm=w*.9,vel=()=>push/w*9.5; // screen width is about 1.1 m
+ const hand=(c,X,Y,o,a=1)=>{c.P([[X-o,Y+10],[X-o,Y-8],[X-9,Y-22],[X+9,Y-22],[X+o,Y-8],[X+o,Y+10]],a,1.6);c.L(X,Y-22,X,Y-40,a,1.6)};
+ const go=(X,Y,sp,dt)=>{const d=hy(X-H[0],Y-H[1]),k=Math.min(1,sp*dt/(d||1));H[0]+=(X-H[0])*k;H[1]+=(Y-H[1])*k;return d<3};
+ return{draw(c,t,g,fz,dt){const m=fig.mode4||0;c.p('');c.L(L,ty,ed,ty,.95,1.6);c.L(L+w*.05,ty,L+w*.05,fl,.45);c.L(ed-w*.05,ty,ed-w*.05,fl,.45);c.L(w*.02,fl,w*.98,fl,.3);
+  if(m!=3){ph=0;tm=0;gl=[x,ty];H=[w*.3,h*.16]}
+  if(m!=3)glass(c,x,ty,sc,1,1.6);
+  if(m==0){const b=sc*.42,y0=ty-sc*1.12;for(const[a,q]of[[-1,y0],[1,y0],[-1,ty+4],[1,ty+4]]){const Y=q==y0?1:-1;c.P([[x+a*b,q+Y*12],[x+a*b,q],[x+a*(b-12),q]],.9,1.2)}
+   const e=[w*.16,h*.14];c.C(...e,13,.9,0);c.C(...e,4,1,1);c.L(e[0]+13,e[1]+4,x-b,y0,.2);c.L(e[0]+9,e[1]+11,x-b,ty,.2);
+   const cm=(ed-x)/ppm*100;c.L(x,ty+16,ed,ty+16,.7);c.L(ed,ty+10,ed,ty+22,.7);c.T(cm.toFixed(0)+' cm',(x+ed)/2,ty+36,.9,'center');
+   c.T('“A glass, '+(cm<8?'dangerously close to':cm<25?'near':'well away from')+' the edge.”',w*.5,h*.34,1,'center')}
+  if(m==1){const v=vel();let out=0;const u=(t*.35)%1;mus.forEach(q=>{const d=v*v/(2*q*9.81)*ppm,e=x+d;if(e>ed){out++;const lx=ed+(e-ed)*.35+sc*.2,p=[];for(let i=0;i<=12;i++){const z=i/12;p.push([mix(ed,lx,z),ty+z*z*(fl-ty)])}c.p('a');c.P(p,.3,.8);const z=cl(u*2-1);if(u>.5)c.C(mix(ed,lx,z),ty+z*z*(fl-ty)-3,2.4,.8,1);c.L(lx-5,fl-3,lx+5,fl-3,.7)}
+    else{c.p('a');glass(c,e,ty,sc,.13,.8,0,0);const z=1-(1-u)**2;c.C(mix(x,e,z),ty-4,2,.6,1)}});
+   c.p('v');const Y=ty-sc*.5,b=x-sc*.32;c.L(b-push,Y,b,Y,1,2);c.P([[b-8,Y-6],[b,Y],[b-8,Y+6]],1,2);c.C(b-push,Y,6,1,1);c.T('push '+v.toFixed(1)+' m/s',b-push,Y-16,.9,'center');c.p('a');c.T('it falls in '+Math.round(out/mus.length*100)+'% of imagined futures',w*.5,h*.3,1,'center')}
+  if(m==2){const a=[w*.22,h*.22],b=[x,ty-sc*.62],p=[];for(let i=0;i<=40;i++){const z=i/40,q=1-z;p.push([q*q*a[0]+2*q*z*b[0]+z*z*b[0],q*q*a[1]+2*q*z*(a[1]*.9)+z*z*b[1]])}c.P(p,.3,.8);const k=(t*.3)%1.25;for(let i=0;i<=8;i++){const q=p[i*5];c.C(...q,3.4,k*8>=i?1:.25,k*8>=i?1:0)}const q=p[Math.min(40,k*40|0)];hand(c,q[0],q[1],sc*.44,.9);c.T('“pick up the glass”',w*.3,h*.08,.95)}
+  if(m==3){c.L(safe-sc*.5,ty+8,safe+sc*.5,ty+8,.8,1.4);c.T('safe place',safe,ty+28,.8,'center');const sp=w*.34;tm+=dt;let lab='look again',op=sc*.46;
+   if(ph==0){lab='reach';op=sc*.5;gl=[x,ty];if(go(x,H[1]<ty-sc*1.6||Math.abs(H[0]-x)<6?(Math.abs(H[0]-x)<6?ty-sc*.62:H[1]):ty-sc*1.7,sp,dt)&&Math.abs(H[1]-(ty-sc*.62))<4){ph=1;tm=0;slip=0}}
+   else if(ph==1){lab='lift and carry';op=sc*.3;const up=ty-sc*1.7;if(Math.abs(H[0]-safe)>4){if(H[1]>up+4)go(H[0],up,sp*.7,dt);else go(safe,up,sp*.8,dt)}else ph=3;const f=(H[0]-safe)/(x-safe);if(!done&&f<.6&&H[1]<up+6){ph=2;tm=0;done=1}}
+   else if(ph==2){lab='a slip: tighten';op=sc*.3-(tm>.25?2:0)+Math.sin(tm*60)*(tm<.35?1.6:0);slip=tm<.35?tm/.35*sc*.3:sc*.3;if(tm>1.3)ph=1}
+   else if(ph==3){lab='set down';op=sc*.3;if(go(safe,ty-sc*.62-slip,sp*.5,dt)){ph=4;tm=0}}
+   else{lab='look again';op=sc*.5;go(safe,ty-sc*2.1,sp*.6,dt);gl=[safe,ty];if(tm>2.4){ph=0;tm=0;done=0;slip=0;x=w*(.45+r()*.19);gl=[x,ty];H=[H[0],ty-sc*2.1]}}
+   if(ph>0&&ph<4)gl=[H[0],H[1]+sc*.62+slip];glass(c,gl[0],gl[1],sc,1,1.6);hand(c,H[0],H[1],op,ph==2?1:.9);c.T(lab,w*.5,h*.08,1,'center')}},
+ hs:()=>{const m=fig.mode4||0;return[...(m==1?[{x:x-sc*.32-push,y:ty-sc*.5,id:'v',p:'v'}]:[]),...(m==3&&ph?[]:[{x,y:ty-sc*.5,id:'x',rad:32}])]},
+ drag(id,X){if(id=='v')push=cl(x-sc*.32-X,w*.02,Math.min(w*.3,x-sc*.32-L));else x=cl(X,w*.33,ed-3)},part:()=>null}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:Math.random()*4,fz:false,foc:null,on:0,m:null,mode:Math.random()*4|0,dom:{}});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const cv=this.cv,ro=new ResizeObserver(()=>this.size());ro.observe(cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(cv);
+  const xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0],off=[0,0],sel=0;
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?30:22);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const b=cv.getBoundingClientRect(),q=e.touches[0];if(this.pl&&pick(q.clientX-b.left,q.clientY-b.top,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q&&q.id;off=q?[q.x-l[0],q.y-l[1]]:[0,0];cv.setPointerCapture(e.pointerId);this.down=l.slice();clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.dragged=1;if(this.fz){this.fz=false;this.say(0)}this.pl.drag(d,x+off[0],y+off[1])}}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.pl&&!this.down&&!this.dragged&&this.focus(q?q.p:this.pl.part(x,y)),q?350:700);if(!q)this.dragged=0;if(this.foc&&!q)this.focus(null)}this.kick()});
+  const end=()=>{this.down=null;d=null;this.pl?.drop?.()};
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3)this.freeze();end()});cv.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());
+  cv.addEventListener('keydown',e=>{if(!this.pl)return;const k={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key],H=this.pl.hs();if(k&&H.length){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*(id=='go'?3:1),q.y+k[1]*(id=='go'?2:1));this.pl.drop?.();this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.freeze()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ freeze(){this.fz=!this.fz;this.say(this.fz);this.kick()}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;if(this.eq){this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p))}this.kick()}
+ reset(){this.sf=undefined;this.seed=seed();this.fz=false;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed),this);this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;this.g=still?1:Math.min(1,this.g+dt/2.2);const live=!this.fz&&!still;if(live)this.t+=dt;this.paint(live?dt:0);if(this.on&&(live||this.g<1))this.kick()}
+ paint(dt){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const grow=(X,Y,k)=>me.mode==0?[mix(X,w/2,k),mix(Y,h/2,k*.6)]:me.mode==1?[X+Math.sin(X*12.9+Y*7.3)*k*120,Y+Math.cos(X*5.1-Y*9.7)*k*120]:me.mode==2?[X,mix(Y,h*.6,k)]:[X+Math.sin(Y*.018+k*5)*k*90,Y+k*60*Math.cos(X*.012)];
+  const W=(X,Y)=>{if(e<1)[X,Y]=grow(X,Y,1-e);if(m&&!me.down&&!still){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const fin=f=>{if(f==1)x.fill();else{if(f>=2){x.save();x.globalAlpha=1;x.fillStyle=f==2?'#e4e4e4':'#fff';x.fill();x.restore()}x.stroke()}};
+  const c={p(t){K=!me.foc||t===me.foc?1:.25},
+   L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);fin(f)},
+   E(a,b,r,s,al,f,d){st(al,1,d);[a,b]=W(a,b);x.beginPath();x.ellipse(a,b,Math.max(.1,r),Math.max(.1,s),0,0,TAU);fin(f)},
+   R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)},
+   B(a,b,u,v,al){st(al);x.fillRect(a,b,u,v)},
+   T(s,a,b,al,q){if(ZH[s]&&document.body.classList.contains('zh'))s+=' '+ZH[s];st(al);x.font=`italic ${w<520?13:15}px Lora,Georgia,"Songti SC","Noto Serif CJK SC",serif`;x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,Math.max(L0+2,w-(o-L0)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz,dt)}
+}
+
+/* ---------- build ---------- */
+const link=k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a>`;
+$('#pts').innerHTML=PTS.map(p=>`<section class="pt${Math.random()<.5?' flip':''}" id="${p.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${p.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${p.n}<span class="cn">${p.c}</span></h2><div class="lead">${bi(...p.lead)}</div><p class="eq">${p.eq}</p>
+<div class="facets" role="tablist">${p.f.map((f,i)=>{const n=p.tabs?p.tabs[i]:F[f[0]];return`<button role="tab" aria-selected="${!i}">${n[0]}<span class="cn">${n[1]}</span></button>`}).join('')}</div>
+<div class="panes">${p.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(f[1],f[2])}</div>`).join('')}</div>${p.src.length?`<p class="src">${p.src.map(link).join('')}</p>`:''}</div></section>`).join('');
+const FIG={};
+PTS.forEach(p=>{const s=document.getElementById(p.id),B=$$('.facets button',s),D=$$('.panes>div',s),f=FIG[p.id]=new Fig(s,p.id,p.law,p.hint);
+ const go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j));if(p.tabs){f.mode4=i;f.kick()}};
+ B.forEach((b,i)=>{if(!p.tabs)b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)})});
+const line=(a,b,c,d,e)=>`<div><h3>${a}<span class="cn">${b}</span></h3>${bi(c,d)}${e||''}</div>`;
+$('#rows').innerHTML=ROWS.map(r=>`<div class="row"><h3>${r[0]}<span class="cn">${r[1]}</span></h3><div>${bi(r[2],r[3])}</div><div>${bi(r[4],r[5])}</div></div>`).join('');
+$('#cons').innerHTML=CON.map(k=>line(k[1],k[2],k[4],k[5],k[6]?`<p>${link(k[6])}</p>`:'')).join('');
+$('#moves').innerHTML=MOVES.map(m=>line(...m)).join('');$('#qs').innerHTML=QS.map(m=>line(...m)).join('');$('#srcs').innerHTML=Object.keys(S).map(link).join('');
+
+/* home map: stations and concepts are buttons laid over the loop */
+{const f=FIG.home=new Fig($('#home'),'home',['The loop is the same wherever the line sits. Lower the line below it and you have a game player or a coding agent: still closed, still adaptive, but nothing breaks. Raise it and the pulse has to travel through matter, where it is shaken, delayed and cannot go back. That stretch is what “physical” means.','线在哪里，闭环都是同一个。把线降到环以下，就是下棋程序或写代码的智能体：仍然闭合、仍会适应，但什么都不会碎。把线抬高，脉冲就得穿过物质：被扰动、被延迟、无法回头。这一段，就是 “physical” 的含义。'],['Drag the open circle to move the surface of the physical world. Touch a word to follow its threads; click to enter.','拖动空心圆，移动物理世界的“水面”。移到词上看脉络，单击进入。']);
+ const box=$('#home .stage'),go=id=>document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'});
+ const add=(id,cls,a,b,say,to)=>{const n=document.createElement('button');n.className='n '+cls;n.innerHTML=`${a}<span class="cn">${b}</span>`;box.append(n);f.dom[id]=n;let d=null,mv=0;
+  const on=()=>{f.hot=id;f.cap.classList.add('law');f.cap.innerHTML=bi(...say);f.kick()},off=()=>{if(d)return;f.hot=null;f.say(f.fz);f.kick()};
+  n.onpointerenter=on;n.onpointerleave=off;n.onfocus=on;n.onblur=()=>{d=null;off()};
+  n.onpointerdown=e=>{d=[e.clientX,e.clientY];mv=0;n.setPointerCapture(e.pointerId)};
+  n.onpointermove=e=>{if(!d)return;const q=f.pl.N[id],X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);if(q.to){q.held=1;q.ox+=X;q.oy+=Y}d=[e.clientX,e.clientY];f.kick()};
+  n.onpointerup=n.onpointercancel=()=>{d=null;f.pl.N[id].held=0};n.onclick=()=>{if(mv>5){mv=0;return}go(to)}};
+ ST.forEach(s=>add(s[0],'s',s[1],s[2],s[5],s[4]));CON.forEach(k=>add(k[0],'k',k[1],k[2],[k[4],k[5]],'concepts'))}
+
+const NAV=[['home','The question','起点'],...PTS.map(p=>[p.id,p.n,p.c]),['essence','What physical adds','本质'],['concepts','Eight neighbours','相关概念'],['transfer','Ideas that travel','迁移'],['next','Questions and summary','问题与总结']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z);Object.values(FIG).forEach(f=>f.kick())};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+document.fonts?.ready.then(()=>Object.values(FIG).forEach(f=>f.kick()));
+}
+</script>
+</body>
+</html>
