@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Hundred Robot Papers</title>
+<meta name="claude:search" content="An interactive reading library of one hundred robot AI papers. Opens on a slowly turning spiral of papers tied by thin curves to their venues and eight topics; a pentagon lets the reader change what counts and watch the ranking move; each topic has one drawing to drag and its list of papers with notes, links and a read mark. White page, black and grey hairlines, English with optional Chinese.">
+<meta name="category" content="Knowledge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff;scroll-snap-type:y proximity}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:1px solid #111;outline-offset:3px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+header{display:flex;align-items:baseline;gap:16px}header time{font-size:14px;font-style:italic;color:#949494;white-space:nowrap}
+@media(max-width:860px){header{gap:10px}header time{font-size:12px}}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;text-align:center;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 80%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:10px;bottom:8px;font-size:18px;color:var(--mid);background:#fff;padding:10px}}
+@media(max-width:860px){html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:clamp(28px,8.4vw,36px)}#weights .stage{height:680px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">A Hundred Robot Papers</a></h1><time datetime="2026-12">2612</time></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 28px}
+.note{align-self:end;padding-bottom:26px;font-size:11px;line-height:1.55;color:#949494;display:grid;gap:5px}.note h2{font-size:14px}.note .cn{font-size:11px;color:#949494}
+.map{display:flex;flex-direction:column}
+#net{position:relative;flex:1;min-height:0}#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(0,-50%);white-space:nowrap;padding:4px 0;transition:opacity .5s;line-height:1.2}
+.n.v{transform:translate(-100%,-50%);font-style:italic;text-align:right}.n.t{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n:hover{color:var(--hot)}
+.n.dim{opacity:.14}.zh .n .cn{display:block;margin:0;font:400 13px/1.2 Lora,serif}
+#say{min-height:76px;color:var(--mid)}#say b{color:#111;font-weight:500}
+@media(max-width:860px){#overview{display:flex;flex-direction:column;height:auto;gap:12px}#net{flex:none;height:min(92vw,440px)}.n.v{display:none}
+ #net .n.t{display:none}.note{order:3;padding-bottom:50px}#tl{display:flex!important;flex-wrap:wrap;gap:2px 18px}}
+#tl{display:none}#tl a{color:#111;font:400 22px/1.9 "Yanone Kaffeesatz",sans-serif}
+</style>
+<section id="overview">
+  <div class="note">
+    <h2>The question<span class="cn">最初的问题</span></h2>
+    <p>If I want to download the hundred newest and most important robot AI papers worth reading, how should I rank and choose them?</p>
+    <p class="cn">如果我想要下载 robot AI 相关的最新的，然后又最重要的，值得看的 100 篇，要怎么排序和选择呢。</p>
+    <h2>Short answer<span class="cn">简短回答</span></h2>
+    <p>Give each source its own share first, then score inside each share, then check that no topic is missing.</p>
+    <p class="cn">先给每个来源分配名额，再在每一类里打分，最后检查主题有没有缺口。</p>
+  </div>
+  <div class="map">
+    <p>Eighty-five new papers wind outward from the strongest. Fifteen older ones ring them, because the new work stands on them. Touch a point to follow its thread. Click to read.</p>
+    <p class="cn">85 篇新论文从最强的一篇向外旋开，15 篇奠基论文围在外圈，因为新工作都站在它们上面。移到点上看它的脉络，单击进入。</p>
+    <div id="net"><canvas tabindex="0" aria-label="Map of one hundred papers. Use the index of all papers for a text list."></canvas></div>
+    <div id="tl"></div>
+    <div id="say" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(360px,460px);gap:44px;height:100vh;height:100svh;min-height:660px}
+.lab.flip{grid-template-columns:minmax(360px,460px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:74px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}.zh .cap{min-height:128px}
+.txt{display:flex;flex-direction:column;gap:9px;height:100%;padding:4px 0 6px}
+.lead{font-weight:500}.eq{font-style:italic;font-size:18px;line-height:1.6}.eq span{transition:opacity .4s}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}.eq sub,.eq sup{font-size:.68em;line-height:0}
+.list{flex:1;min-height:120px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ddd #fff;margin-top:2px}
+.list button{display:grid;grid-template-columns:34px minmax(0,1fr);width:100%;padding:2.5px 0;line-height:1.35;color:var(--mid);transition:color .3s}
+.list button i{font-size:13px;color:#949494;font-style:normal;padding-top:2px}.list b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .t0 b{color:#111;font-weight:500}.list button:hover,.list button:hover b{color:var(--hot)}.list .sel{color:#111}.list .sel b{color:#111;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.list .done b{color:#a8a8a8}
+.one{min-height:186px;display:grid;gap:3px;align-content:start}.zh .one{min-height:236px}.one h3{font:500 16px/1.4 Lora,serif}.one .m{font-style:italic;color:var(--mid)}
+.act{display:flex;flex-wrap:wrap;gap:0 18px}.act button{color:var(--link)}.act button:hover{color:var(--hot)}
+@media(max-width:860px){.lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:12px;padding-bottom:56px}.lab.flip .fig{order:0}.fig{height:auto}.stage{flex:none;height:min(56vh,420px)}.txt{height:auto}.list{overflow:visible}.list button{padding:8px 0}.cap{min-height:0}}
+</style>
+<section class="lab wide" id="weights" style="grid-template-columns:minmax(0,1fr)">
+  <div class="fig">
+    <h2>What counts<span class="cn">什么算重要</span></h2>
+    <p>A ranking is a set of values made visible. Drag the point inside the five corners and watch the eighty-five new papers change places.</p>
+    <p class="cn">排名，就是把你看重什么变成看得见的顺序。拖动五角形里的点，看 85 篇新论文怎样换位。</p>
+    <div class="stage"><canvas tabindex="0"></canvas></div><div class="cap" aria-live="polite"></div>
+  </div>
+</section>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:start;padding-top:calc(var(--head) + 7vh);padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div{display:grid;gap:6px;align-content:start}
+.when{color:var(--mid);font-style:italic}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 30px}.path>div{display:grid;gap:8px;align-content:start}.path button{line-height:1.4}.path button:hover{color:var(--hot)}.path b{font-weight:500}
+#all{display:block}#q{font:400 16px Lora,serif;border:0;border-bottom:1px solid #ccc;padding:9px 0;width:min(100%,420px);background:#fff;color:#111;border-radius:0;outline:0}#q:focus{border-color:#111}
+#rows{columns:2;column-gap:44px;margin-top:14px}#rows button{display:grid;grid-template-columns:34px minmax(0,1fr) 96px;gap:0 6px;width:100%;break-inside:avoid;padding:2px 0;line-height:1.4;font-size:15px}
+#rows i{color:#949494;font-style:normal;font-size:13px;padding-top:2px}#rows b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rows em{color:var(--soft);font-size:13px;text-align:right;white-space:nowrap}#rows button:hover b{color:var(--hot)}#rows .t0 b{font-weight:500}#rows .done b{color:#a8a8a8}
+@media(max-width:860px){.three,.path{grid-template-columns:minmax(0,1fr)}#rows{columns:1}#rows button{padding:8px 0}}
+</style>
+<section class="deep" id="order">
+  <div><h2>An order for the first ten<span class="cn">前十篇的阅读顺序</span></h2><p>The ten close reads tell one story when read in this order.</p><p class="cn">十篇精读按这个顺序读，就是一个完整的故事。</p></div>
+  <div class="path" id="path"></div>
+</section>
+<section class="deep" id="essence">
+  <div><h2>What the hundred share<span class="cn">一百篇的共同之处</span></h2><p>Real robot data is scarce, so nearly every paper borrows structure from somewhere cheaper and then pays for the gap. These three moves return again and again.</p><p class="cn">真实机器人数据稀缺，所以几乎每篇都在从更便宜的地方借结构，再为差距付出代价。下面三个思想动作反复出现。</p></div>
+  <div class="three">
+    <div><h3>Borrow, then align<span class="cn">先借，再对齐</span></h3><p>Human video, simulation and web knowledge are plentiful but come from another world. A small amount of matched data, or a shared space, makes the large amount usable.</p><p class="cn">人类视频、仿真和网络知识很多，却来自另一个世界。少量对齐的数据，或一个共享空间，才能让大量数据变得可用。</p><p class="when">Reuse when labels are rare but relatives of your data are common.<span class="cn">适合：标注稀少，但相近数据很多</span></p></div>
+    <div><h3>Imagine, then check<span class="cn">先想象，再核对</span></h3><p>A model that predicts consequences lets a robot practise and plan for free. Its errors grow with every step, so the design question is how often to look at reality again.</p><p class="cn">能预测后果的模型，让机器人免费练习和规划。但误差每一步都在长，所以关键的设计问题是：多久该回头看一次现实。</p><p class="when">Reuse when trials are costly and feedback can be sampled.<span class="cn">适合：试错昂贵，但可以抽查反馈</span></p></div>
+    <div><h3>Change little, keep much<span class="cn">少改动，多保留</span></h3><p>A compact token, a residual, one correction in latent space: the strongest adaptations touch a small interface and leave the pretrained knowledge alone.</p><p class="cn">一个紧凑的 token、一段残差、潜空间里的一次纠正：好的适应只碰一个小接口，不动预训练学到的东西。</p><p class="when">Reuse when a large model is nearly right.<span class="cn">适合：大模型已经差不多对了</span></p></div>
+  </div>
+  <div><h2>Gaps small enough to test<span class="cn">小到可以检验的空位</span></h2></div>
+  <div class="three">
+    <div><h3>When should it look again?<span class="cn">什么时候该再看一眼？</span></h3><p>Let a world model estimate its own error and shorten its horizon only when unsure. Compare with a fixed horizon at equal compute.</p><p class="cn">让世界模型估计自己的误差，只在没把握时缩短想象长度，并在相同算力下与固定长度对比。</p></div>
+    <div><h3>What should be left untouched?<span class="cn">哪些不该动？</span></h3><p>Before adapting a policy, predict whether adapting is needed at all. Measure both the gain on the new task and the loss on old ones.</p><p class="cn">适应之前，先判断是否需要适应。同时度量新任务的提升和旧任务的损失。</p></div>
+    <div><h3>How little aligned data is enough?<span class="cn">对齐数据最少要多少？</span></h3><p>Fix a large pool of human video and vary only the matched robot data. Look for the point where the large pool suddenly starts to help.</p><p class="cn">固定大量人类视频，只改变对齐的机器人数据量，寻找大数据突然开始起作用的那个点。</p></div>
+  </div>
+</section>
+<section id="all">
+  <h2>All one hundred<span class="cn">全部一百篇</span></h2>
+  <input id="q" type="search" placeholder="Search a title, topic or venue" aria-label="Search papers" autocomplete="off">
+  <span id="count" class="when"></span>
+  <div id="rows"></div>
+</section>
+<section class="deep" id="limits" style="min-height:70vh">
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2>
+  <p>Compiled on 30 December 2026. Recognition follows a fixed rule: 15 for a top award or a foundation paper, 13 for an oral, award finalist or special award, 10 for a spotlight, 7 for an accepted paper, 3 for a preprint. The other four scores are Claude’s judgement, made from abstracts, notes and prior knowledge; no paper was read in full. Eleven rest mainly on the title and award, and each says so. The reading order, shared moves and gaps are interpretation, not established findings. Every drawing is a small model written for this page to show one idea; none runs a paper’s code.</p>
+  <p class="cn">整理于 2026 年 12 月 30 日。“认可”按固定规则给分：最高奖项或奠基论文 15，Oral、奖项入围或专项奖 13，Spotlight 10，普通录用 7，预印本 3。其余四项是 Claude 依据摘要、笔记和已有了解作出的判断，没有一篇读过全文；其中 11 篇主要凭题目和奖项打分，条目里都有注明。阅读顺序、共同动作和研究空位是解读，不是定论。所有图形都是为说明一个想法而写的小模型，并非论文代码。</p></div>
+  <p><a href="https://github.com/jaywu109/corl-2026-papers">CoRL 2026 list</a> &nbsp; <a href="https://www.roboticsproceedings.org/rss22/index.html">RSS 2026 proceedings</a> &nbsp; <a href="https://roboticsconference.org/program/awards/">RSS awards</a> &nbsp; <a href="https://2026.ieee-icra.org/awards/">ICRA finalists</a> &nbsp; <a href="https://2026.ieee-iros.org/program/awards/">IROS awards</a> &nbsp; <a href="https://parvkpr.github.io/robotics-at-icml/">Robotics at ICML</a> &nbsp; <a href="https://github.com/XinyuLiuCs/iclr2026-oral-papers">ICLR orals</a> &nbsp; <a href="https://awesomepapers.io/conferences/neurips-2026">NeurIPS selection</a></p>
+</section>
+<script>
+{
+const P=[
+[1,1,"World Action Models are Zero-shot Policies","CoRL 2026","Oral",0,[29,25,18,13,6],"Predicts video and action together; more than doubles the generalisation of earlier VLAs to new tasks, and still runs at 7 Hz with 14B parameters.","DreamZero：联合预测视频和动作，新任务新环境的泛化超过此前 VLA 两倍，14B 模型仍能 7Hz 闭环","https://arxiv.org/abs/2602.15922","https://arxiv.org/pdf/2602.15922","a","World-Action-Models-are-Zero"],
+[2,7,"RoboTTT: Context Scaling for Robot Policies","CoRL 2026","Oral",0,[28,24,17,13,4],"Stretches a policy’s context to 8,000 steps without adding latency, and proposes context length as a new scaling axis.","把策略的上下文扩到 8K 时间步而延迟不增；提出“上下文长度”是新的扩展维度","https://arxiv.org/abs/2607.15275","https://arxiv.org/pdf/2607.15275","a","RoboTTT-Context-Scaling-for"],
+[3,4,"SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model","CoRL 2026","Oral",0,[28,23,18,13,4],"One differentiable world model learns every humanoid motion; three hours on one GPU beats a baseline trained for seven days on 128.","用一个可微世界模型学全部人形动作；单卡 3 小时超过基线 128 卡训练 7 天","https://arxiv.org/abs/2610.28480","https://arxiv.org/pdf/2610.28480","a","SuperMimic-Scaling-Humanoid"],
+[4,2,"RL Token: Bootstrapping Online RL with Vision-Language-Action Models","CoRL 2026","Oral",0,[27,24,18,13,4],"Has the VLA expose one compact RL token, so a small network improves on the real robot within minutes to a few hours.","让 VLA 输出一个紧凑的 RL token，小网络在真机上练几分钟到几小时就明显提升","https://arxiv.org/abs/2604.23073","https://arxiv.org/pdf/2604.23073","a","RL-Token-Bootstrapping-Onlin"],
+[5,1,"Causal World Modeling for Robot Control","RSS 2026","",0,[26,25,18,7,10],"Puts video and action in one causal sequence and corrects the imagined future with real observations as it acts. Code and models are open.","视频和动作放进同一条因果序列，边执行边用真实观测更新想象；代码和模型公开","https://www.roboticsproceedings.org/rss22/p016.html","https://www.roboticsproceedings.org/rss22/p016.pdf","n","Causal-World-Modeling-for-Ro"],
+[6,6,"What Are We Actually Benchmarking in Robot Manipulation?","CoRL 2026","Oral",0,[25,23,18,13,6],"Audits five popular benchmarks and finds most reported gains are not provably significant. Read it before reading anyone’s results table.","审查五个主流基准，发现多数“提升”统计上不显著；读别人结果之前应先读它","https://arxiv.org/abs/2606.04233","https://arxiv.org/pdf/2606.04233","a","What-Are-We-Actually-Benchma"],
+[7,0,"From Pixels to Tokens: A Systematic Study of Latent Action Supervision for Vision-Language-Action Models","ICML 2026","Oral",0,[21,24,19,13,8],"Compares four ways to supervise latent actions on one shared baseline, and says which suits which task.","在同一基线上比较四种潜动作监督，告诉你哪种任务该用哪种","https://openreview.net/forum?id=VMsumctGvg","https://openreview.net/pdf?id=VMsumctGvg","n","From-Pixels-to-Tokens-A-Syst"],
+[8,2,"Flow Policy Gradients for Robot Control","CoRL 2026","Oral",1,[27,23,17,13,4],"Makes policy gradients work for flow-matching policies without computing likelihoods, from scratch or fine-tuning, up to real humanoids.","让流匹配策略不算似然也能做策略梯度，从零训练和微调都可用，并上了人形真机","https://arxiv.org/abs/2602.02481","https://arxiv.org/pdf/2602.02481","a","Flow-Policy-Gradients-for-Ro"],
+[9,0,"OAT: Ordered Action Tokenization","RSS 2026","Outstanding Paper finalist",1,[26,24,17,13,4],"Orders action tokens from coarse to fine, so any prefix decodes to a valid action and speed can be traded for precision.","动作 token 由粗到细排序，解码任意前缀都是合法动作，可在速度和精度间取舍","https://www.roboticsproceedings.org/rss22/p075.html","https://www.roboticsproceedings.org/rss22/p075.pdf","n","OAT-Ordered-Action-Tokenizat"],
+[10,5,"EgoScale: Scaling Dexterous Manipulation with Diverse Egocentric Human Data","CoRL 2026","Oral",1,[25,24,18,13,4],"Pretrains on over 20,000 hours of egocentric human video; average success with a 22-DoF hand rises by 54%.","用 2 万多小时第一视角人类视频预训练，22 自由度灵巧手成功率平均提高 54%","https://arxiv.org/abs/2602.16710","https://arxiv.org/pdf/2602.16710","a","EgoScale-Scaling-Dexterous-M"],
+[11,2,"FlashSAC: Fast and Stable Off-Policy Reinforcement Learning for High-Dimensional Robot Control","RSS 2026","Outstanding Paper",1,[24,23,18,15,4],"Makes off-policy reinforcement learning fast and stable for high-dimensional robots, over 50 tasks in 10 simulators.","让离策略强化学习在高维机器人上又快又稳，横跨 10 个仿真器、50 多项任务","https://www.roboticsproceedings.org/rss22/p099.html","https://www.roboticsproceedings.org/rss22/p099.pdf","t","FlashSAC-Fast-and-Stable-Off"],
+[12,0,"π0.7: a Steerable Generalist Robotic Foundation Model with Emergent Capabilities","CoRL 2026","Oral",1,[26,24,16,13,4],"Conditions on how a task should be done, not only what, so failures and non-robot data become useful for training.","把“用什么策略做”也写进条件，因此失败数据和非机器人数据都能用来训练","https://arxiv.org/abs/2604.15483","https://arxiv.org/pdf/2604.15483","a","pi07-a-Steerable-Generalist"],
+[13,1,"DreamDojo: A Generalist Robot World Model from Large-Scale Human Videos","ICML 2026","Spotlight",1,[25,25,17,10,6],"Pretrains a world model on 44,000 hours of human video, with continuous latent actions standing in for missing action labels.","用 4.4 万小时人类视频预训练世界模型，用连续潜动作弥补没有动作标签的问题","https://openreview.net/forum?id=FuvU7PTyED","https://openreview.net/pdf?id=FuvU7PTyED","n","DreamDojo-A-Generalist-Robot"],
+[14,7,"SymSkill: Symbol and Skill Co-Invention for Data-Efficient and Reactive Long-Horizon Manipulation","ICRA 2026","Best Conference Paper",1,[24,20,16,15,8],"Invents symbols and skills together from unsegmented demonstrations, then replans when something fails.","从未分段的示范中同时学出符号和技能，失败后可以重新规划","https://arxiv.org/abs/2510.01661","https://arxiv.org/pdf/2510.01661","a","SymSkill-Symbol-and-Skill-Co"],
+[15,2,"MolmoB0T: Large-Scale Simulation Enables Zero-Shot Manipulation","CoRL 2026","Oral",1,[22,22,18,13,8],"Trains only on large-scale simulation and transfers zero-shot: 79.2% in the real world against 39.2% for π0.5.","只用大规模仿真数据就零样本上真机：79.2%，对比 π0.5 的 39.2%","https://arxiv.org/abs/2603.16861","https://arxiv.org/pdf/2603.16861","a","MolmoB0T-Large-Scale-Simulat"],
+[16,4,"OmniRetarget: Interaction-Preserving Data Generation for Humanoid Whole-Body Loco-Manipulation and Scene Interaction","ICRA 2026","Best Paper finalist",1,[23,20,17,13,8],"Keeps the contacts between person, object and ground while retargeting motion, which makes the later reinforcement learning far simpler.","动作重定向时保留人与物、地面的接触关系，后续强化学习因此简单很多","https://arxiv.org/abs/2509.26633","https://arxiv.org/pdf/2509.26633","k","OmniRetarget-Interaction-Pre"],
+[17,7,"Muninn: Your Trajectory Diffusion Model But Faster","RSS 2026","Outstanding Student Paper",1,[22,20,14,15,10],"Cuts the denoising work in diffusion planners so trajectories come faster. Code is open.","减少扩散规划器的去噪计算，让轨迹生成更快；代码已开源","https://www.roboticsproceedings.org/rss22/p160.html","https://www.roboticsproceedings.org/rss22/p160.pdf","t","Muninn-Your-Trajectory-Diffu"],
+[18,0,"MolmoAct2: Action Reasoning Models for Real-World Deployment","CoRL 2026","Spotlight",1,[20,22,19,10,10],"A VLA with open weights, code and data. A good base for your own experiments.","权重、代码、数据全开放的 VLA，适合拿来做自己实验的基座","https://arxiv.org/abs/2605.02881","https://arxiv.org/pdf/2605.02881","a","MolmoAct2-Action-Reasoning-M"],
+[19,2,"π*₀.₆: a VLA That Learns From Experience","RSS 2026","",1,[26,25,18,7,4],"Lets a VLA keep learning from its own successes, failures and human corrections instead of only imitating.","让 VLA 从自己的成功、失败和人工纠正中继续学习，而不只是模仿","https://www.roboticsproceedings.org/rss22/p087.html","https://www.roboticsproceedings.org/rss22/p087.pdf","k","pi06star-a-VLA-That-Learns-F"],
+[20,1,"WoW!: World Models in a Closed-Loop World","ICLR 2026","Oral",1,[23,23,17,13,4],"Tests world models inside closed-loop tasks: a beautiful picture is not the same as a useful one.","把世界模型放进闭环任务里评测：画面好看，不等于对决策有用","https://openreview.net/forum?id=yDmb7xAfeb","https://openreview.net/pdf?id=yDmb7xAfeb","k","WoW-World-Models-in-a-Closed"],
+[21,1,"mimic-video: Video-Action Models for Generalizable Robot Control Beyond VLAs","RSS 2026","",1,[26,25,17,7,4],"Uses a video model as the backbone in place of an image-text model, so robot data only has to teach control. Ten times more sample-efficient.","用视频模型代替静态图文模型做底座，机器人数据只需教控制；样本效率提高 10 倍","https://www.roboticsproceedings.org/rss22/p077.html","https://www.roboticsproceedings.org/rss22/p077.pdf","n","mimic-video-Video-Action-Mod"],
+[22,4,"GRAIL: Generating Humanoid Loco-Manipulation from World Models","CoRL 2026","Oral",1,[25,19,16,13,6],"Starts from a fully known 3D scene and lets a video model generate humanoid interactions; 84% real-world pick-up success.","从已知的 3D 场景出发，用视频模型生成人形交互数据；真机抓取成功率 84%","https://arxiv.org/abs/2606.05160","https://arxiv.org/pdf/2606.05160","a","GRAIL-Generating-Humanoid-Lo"],
+[23,0,"TEMPO: Learning Temporal Context for Dynamic Robot Manipulation","CoRL 2026","Oral",1,[24,22,16,13,4],"Names two reasons policies fail in dynamic scenes, unseen motion and confused phases, and fixes each with its own temporal signal.","指出动态场景失败的两个原因：看不出运动、分不清阶段；分别用时间信号解决","https://arxiv.org/abs/2609.16864","https://arxiv.org/pdf/2609.16864","a","TEMPO-Learning-Temporal-Cont"],
+[24,5,"Being-H0.5: Scaling Human-Centric Robot Learning for Cross-Embodiment Generalization","CoRL 2026","Oral",1,[23,22,17,13,4],"Treats human hand motion as a mother tongue and aligns 30 robot bodies in one action space.","把人手动作当作“通用母语”，用统一动作空间对齐 30 种机器人","https://arxiv.org/abs/2601.12993","https://arxiv.org/pdf/2601.12993","a","Being-H0-5-Scaling-Human-Cen"],
+[25,7,"MEM: Multi-Scale Embodied Memory for Vision Language Action Models","CoRL 2026","Spotlight",1,[24,23,17,10,4],"Keeps recent memory as video and old memory as text, so a policy can finish tasks up to fifteen minutes long.","短期用视频记忆、长期用文字记忆，让策略完成长达 15 分钟的任务","https://arxiv.org/abs/2603.03596","https://arxiv.org/pdf/2603.03596","a","MEM-Multi-Scale-Embodied-Mem"],
+[26,7,"Long-Horizon Multi-Object Rearrangement via Distilled Tree Search over Continuous Actions","CoRL 2026","Oral",1,[24,21,16,13,4],"Distils the foresight of tree search into a continuous-action policy; no simulator search is needed at deployment.","把树搜索的长程推理蒸馏进连续动作策略，部署时不再需要仿真器搜索","https://arxiv.org/abs/2610.25785","https://arxiv.org/pdf/2610.25785","a","Long-Horizon-Multi-Object-Re"],
+[27,2,"Play2Perfect: What Matters in Dexterous Play Pretraining for Precise Assembly?","CoRL 2026","Oral",1,[24,20,17,13,4],"Learns to play before learning to assemble: 33 times more sample-efficient than starting from scratch, with 0.5 mm clearance.","先学会“玩”再学装配，样本效率是从零训练的 33 倍，0.5 mm 间隙零样本上真机","https://arxiv.org/abs/2606.26428","https://arxiv.org/pdf/2606.26428","a","Play2Perfect-What-Matters-in"],
+[28,6,"ZETA: A Controlled Study of Zero-Shot Cross-Embodiment VLA Transfer for Tabletop Manipulation","CoRL 2026","Spotlight",1,[20,20,18,10,10],"Separates strict zero-shot transfer from transfer that has already seen the robot in pretraining, so generalisation is not overstated.","分清“严格零样本”和“预训练见过”两种跨本体迁移，避免高估泛化能力","https://arxiv.org/abs/2609.02546","https://arxiv.org/pdf/2609.02546","a","ZETA-A-Controlled-Study-of-Z"],
+[29,3,"Dexora: Open-Source VLA for High-DoF Bimanual Dexterity","ICRA 2026","Best Paper finalist",1,[19,20,16,13,10],"The first open VLA aimed at two arms and two dexterous hands, with a discriminator that weights data by quality.","首个面向双臂双手高自由度的开源 VLA，并用判别器给数据质量加权","https://arxiv.org/abs/2605.18722","https://arxiv.org/pdf/2605.18722","a","Dexora-Open-Source-VLA-for-H"],
+[30,3,"Emerging Extrinsic Dexterity in Cluttered Scenes via Dynamics-aware Policy Learning","RSS 2026","Outstanding Paper finalist",1,[24,20,16,13,4],"Learns how objects move when touched, then learns the policy; about twice the best baseline’s success in dense clutter.","先学物体受碰后的动力学，再学策略；杂乱场景的成功率约为最好基线的两倍","https://www.roboticsproceedings.org/rss22/p149.html","https://www.roboticsproceedings.org/rss22/p149.pdf","n","Emerging-Extrinsic-Dexterity"],
+[31,7,"LT-Mem: Volatility-Aware Spatio-Temporal Memory for Lifelong Scene Understanding","IROS 2026","Best Paper",1,[24,19,15,15,4],"Decides whether to overwrite, keep or hold several beliefs about an object by how changeable that object is.","按物体“多容易变”决定记忆是覆盖、保留还是并存多种假设","https://arxiv.org/abs/2608.19059","https://arxiv.org/pdf/2608.19059","a","LT-Mem-Volatility-Aware-Spat"],
+[32,0,"LaST₀: Latent Spatio-Temporal Chain-of-Thought for Robotic Vision-Language-Action Model","ICML 2026","Spotlight",2,[24,23,15,10,4],"Reasons in a latent space of future images and 3D structure instead of words, with slow thinking split from fast action.","不用文字思考，而在潜空间里推演未来画面和 3D 结构；慢思考与快动作分开","https://openreview.net/forum?id=lwOoBzJykL","https://openreview.net/pdf?id=lwOoBzJykL","n","LaST0-Latent-Spatio-Temporal"],
+[33,3,"FACTR 2: Learning External Force Sensing for Commodity Robot Arms Improves Policy Learning","CoRL 2026","Oral",2,[24,17,16,13,6],"Learns to estimate external force from ten minutes of free motion, with no force sensor, then trains harder on the moments before contact.","不加力传感器，用 10 分钟自由运动数据学会估计外力；再对接触前片段加权训练","https://arxiv.org/abs/2606.12406","https://arxiv.org/pdf/2606.12406","a","FACTR-2-Learning-External-Fo"],
+[34,0,"When Vision Overrides Language: Evaluating and Mitigating Counterfactual Failures in VLAs","CoRL 2026","Spotlight",2,[23,22,17,10,4],"Shows that VLAs can ignore the instruction and follow visual habit, and offers a fix that needs no retraining.","指出 VLA 会忽视语言、只按视觉惯性行动；提出不用重新训练的修正办法","https://arxiv.org/abs/2602.17659","https://arxiv.org/pdf/2602.17659","a","When-Vision-Overrides-Langua"],
+[35,3,"Demystifying When and Why VLAs Fail in Contact-Rich Tasks and How to Fix Them","CoRL 2026","Spotlight",2,[23,20,19,10,4],"Isolates two root causes of VLA failure in contact tasks and tests the fixes over almost 2,500 real rollouts.","拆出 VLA 在接触任务中失败的两种根因，用近 2,500 次真机实验验证","https://arxiv.org/abs/2608.01402","https://arxiv.org/pdf/2608.01402","a","Demystifying-When-and-Why-VL"],
+[36,7,"RoboMME: Benchmarking and Understanding Memory for Robotic Generalist Policies","ICML 2026","Spotlight",2,[20,22,18,10,6],"Splits robot memory into four kinds and compares 14 memory designs under one protocol.","把机器人记忆分成四类，统一比较 14 种记忆设计","https://openreview.net/forum?id=8m30ogkPk2","https://openreview.net/pdf?id=8m30ogkPk2","n","RoboMME-Benchmarking-and-Und"],
+[37,0,"FP3: A 3D Foundation Policy for Robotic Manipulation","ICRA 2026","Best Paper finalist",2,[20,21,16,13,6],"Pretrains a large 3D policy on point clouds; a few demonstrations are enough to adapt it to a new task.","用点云预训练大规模 3D 策略，少量示范即可适应新任务","https://arxiv.org/abs/2503.08950","https://arxiv.org/pdf/2503.08950","k","FP3-A-3D-Foundation-Policy-f"],
+[38,0,"Rodrigues Network for Learning Robot Actions","ICLR 2026","Oral",2,[25,22,13,13,2],"Builds the kinematics of joint rotation into the network itself. Worth studying for how a prior enters an architecture.","把关节旋转的运动学公式放进网络结构；想做架构创新，值得看它怎么加入先验","https://openreview.net/forum?id=IZHk6BXBST","https://openreview.net/pdf?id=IZHk6BXBST","t","Rodrigues-Network-for-Learni"],
+[39,2,"Mean Flow Policy with Instantaneous Velocity Constraint for One-step Action Generation","ICLR 2026","Oral",2,[24,23,13,13,2],"Generates an action in one step, removing the repeated steps of flow matching.","一步生成动作，省去流匹配的多步迭代","https://openreview.net/forum?id=mIeKe74W43","https://openreview.net/pdf?id=mIeKe74W43","t","Mean-Flow-Policy-with-Instan"],
+[40,3,"PACE: Temporal-Role Tactile Conditioning for Chunk-Based Insertion Policies","CoRL 2026","Oral",2,[24,17,17,13,4],"Splits touch into three roles in time: lasting state, sudden event and future consequence. Averages 90.7% over five insertion tasks.","把触觉按时间作用拆成三路：持续状态、突发事件、未来后果；五项插接平均 90.7%","https://arxiv.org/abs/2610.16308","https://arxiv.org/pdf/2610.16308","a","PACE-Temporal-Role-Tactile-C"],
+[41,0,"Pretrained Vision-Language-Action Models are Surprisingly Resistant to Forgetting in Continual Learning","ICML 2026","Oral",2,[21,22,17,13,2],"Finds that large pretrained VLAs barely forget; simple experience replay is often enough.","发现大规模预训练的 VLA 几乎不遗忘，简单的经验回放就够用","https://openreview.net/forum?id=VzdSHEab4G","https://openreview.net/pdf?id=VzdSHEab4G","n","Pretrained-Vision-Language-A"],
+[42,1,"WAM Beats VLA on Most Tasks in a Controlled Comparison","arXiv 2026-12","preprint",2,[20,24,18,3,10],"Fixes the action head and data and swaps only the backbone: the world-action model wins 62 of 114 tasks and ties 20.","固定动作头和数据，只换底座来比较：世界动作模型在 114 项中胜 62 项，平 20 项","https://arxiv.org/abs/2612.41454","https://arxiv.org/pdf/2612.41454","a","WAM-Beats-VLA-on-Most-Tasks"],
+[43,1,"Memory-augmented Action-conditioned World Model for Robot Manipulation","CoRL 2026","Oral",2,[23,22,14,13,2],"Gives a world model a 4D memory, so it does not forget the scene when the arm blocks the view.","给世界模型加 4D 记忆，解决手臂遮挡后“忘记”场景的问题","https://arxiv.org/abs/2606.18960","https://arxiv.org/pdf/2606.18960","a","Memory-augmented-Action-cond"],
+[44,2,"FlowDAgger: Human-in-the-Loop Adaptation of Generative Robot Policies in Latent Space","CoRL 2026","Spotlight",2,[23,21,16,10,4],"Maps one human correction back into the policy’s latent space, adapting from a few interventions without losing old skills.","把人的一次干预反推回生成模型的潜空间，少量纠正就能适应，且不忘旧技能","https://arxiv.org/abs/2607.08877","https://arxiv.org/pdf/2607.08877","a","FlowDAgger-Human-in-the-Loop"],
+[45,6,"PolaRiS: Scalable Real-to-Sim Evaluations for Generalist Robot Policies","RSS 2026","",2,[21,21,19,7,6],"Turns a short video scan into an evaluation scene, checked with 600 real rollouts against more than 93,000 simulated ones.","扫一段视频就能重建仿真评测环境；600 次真机对照 9.3 万次仿真","https://www.roboticsproceedings.org/rss22/p062.html","https://www.roboticsproceedings.org/rss22/p062.pdf","n","PolaRiS-Scalable-Real-to-Sim"],
+[46,2,"Scaling Reinforcement Learning in World Models for Generalist Embodied Agents","arXiv 2026-12","preprint",2,[25,25,18,3,2],"Runs large-scale reinforcement learning inside a world model; success on 228 unseen real tasks rises from 41.6% to 70.7%.","在世界模型里做大规模强化学习，228 项真机新任务成功率从 41.6% 升到 70.7%","https://arxiv.org/abs/2612.35592","https://arxiv.org/pdf/2612.35592","a","Scaling-Reinforcement-Learni"],
+[47,6,"Diversity You Can Actually Measure: A Fast, Model-Free Diversity Metric for Robotics Datasets","CoRL 2026","Oral",2,[23,19,14,13,4],"Measures demonstration diversity by the entropy of a trajectory kernel, so data can be chosen without training a model.","用轨迹签名核的熵来衡量示范数据的多样性，不需要训练模型就能挑数据","https://arxiv.org/abs/2603.11634","https://arxiv.org/pdf/2603.11634","a","Diversity-You-Can-Actually-M"],
+[48,4,"OpenHLM: An Empirical Recipe for Whole-Body Humanoid Loco-Manipulation","CoRL 2026","Spotlight",2,[20,19,18,10,6],"Changes one variable at a time to find a training recipe for whole-body humanoid VLAs.","每次只改一个变量，系统找出人形全身 VLA 的训练配方","https://arxiv.org/abs/2606.22174","https://arxiv.org/pdf/2606.22174","a","OpenHLM-An-Empirical-Recipe"],
+[49,5,"Emergence of Human to Robot Transfer in Vision-Language-Action Models","RSS 2026","",2,[24,23,16,7,2],"Studies how transfer from human video to robots appears on its own once pretraining is diverse enough.","研究预训练足够多样后，人类视频到机器人的迁移如何“自己出现”","https://www.roboticsproceedings.org/rss22/p072.html","https://www.roboticsproceedings.org/rss22/p072.pdf","k","Emergence-of-Human-to-Robot"],
+[50,2,"Posterior Behavioral Cloning: Pretraining BC Policies for Efficient RL Finetuning","ICML 2026","Spotlight",2,[24,23,13,10,2],"Prepares for reinforcement learning during pretraining, rather than repairing the policy afterwards.","从预训练阶段就为后续强化学习微调做准备，而不是练完再补救","https://openreview.net/forum?id=HJ5F3R9Tmd","https://openreview.net/pdf?id=HJ5F3R9Tmd","t","Posterior-Behavioral-Cloning"],
+[51,2,"NeuralActuator: Neural Actuation Modeling for Robot Dynamics and External Force Perception","RSS 2026","Outstanding Systems Paper",2,[22,17,14,15,4],"Models actuators with a neural network, covering both dynamics and external force. It speaks directly to the sim-to-real gap.","用神经网络建模执行器，兼顾动力学和外力感知，直接关系到 sim-to-real 差距","https://www.roboticsproceedings.org/rss22/p159.html","https://www.roboticsproceedings.org/rss22/p159.pdf","t","NeuralActuator-Neural-Actuat"],
+[52,5,"GazeWAM: Intent-Aware Egocentric World Action Models","arXiv 2026-12","preprint",2,[23,21,16,3,8],"Reads intent from natural gaze, which helps most when the hand has not yet given the target away.","从自然注视中读取意图；手还没暴露目标、候选又多时，注视最有用","https://arxiv.org/abs/2612.06653","https://arxiv.org/pdf/2612.06653","a","GazeWAM-Intent-Aware-Egocent"],
+[53,3,"SimToolReal: An Object-Centric Policy for Zero-Shot Dexterous Tool Manipulation","RSS 2026","",2,[23,20,17,7,4],"Trains one thing, moving random objects to random poses, and can then use real tools zero-shot.","只训练“把随机物体移到随机姿态”，就能零样本使用真实工具","https://www.roboticsproceedings.org/rss22/p151.html","https://www.roboticsproceedings.org/rss22/p151.pdf","n","SimToolReal-An-Object-Centri"],
+[54,0,"PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps","arXiv 2026-12","accepted at ICLR 2027",2,[21,22,17,7,4],"Gives a VLA metric 3D geometry through robot-centred pointmaps, pretrained at scale.","用以机器人为中心的点图给 VLA 补上 3D 几何，并首次做到大规模预训练","https://arxiv.org/abs/2612.43639","https://arxiv.org/pdf/2612.43639","a","PointmapVLA-Scaling-Robot-Le"],
+[55,7,"Language-Conditioned World Modeling for Visual Navigation","NeurIPS 2026","Oral",2,[21,20,15,13,2],"Lets a navigation agent drive a world model with language, comparing two designs over about 39,000 trajectories.","让导航智能体用语言驱动世界模型，在约 3.9 万条轨迹上比较两种做法","https://arxiv.org/abs/2603.26741","https://arxiv.org/pdf/2603.26741","r","Language-Conditioned-World-M"],
+[56,5,"EgoVerse: An Egocentric Human Dataset for Robot Learning from Around the World","RSS 2026","",2,[19,21,18,7,6],"A multi-lab egocentric dataset. Its key finding: a little aligned data must come first before scale helps.","多个实验室协作的第一视角数据；关键发现是要先有少量对齐数据，规模才有用","https://www.roboticsproceedings.org/rss22/p092.html","https://www.roboticsproceedings.org/rss22/p092.pdf","n","EgoVerse-An-Egocentric-Human"],
+[57,0,"Do You Know Where Your Camera Is? View-Invariant Policy Learning with Camera Conditioning","ICRA 2026","Best Paper finalist",2,[19,20,15,13,4],"Tells the policy where its camera is, which makes it steadier under new viewpoints. Simple and effective.","把相机位姿直接告诉策略，换视角后更稳；想法简单但有效","https://arxiv.org/abs/2510.02268","https://arxiv.org/pdf/2510.02268","k","Do-You-Know-Where-Your-Camer"],
+[58,5,"Ego2Robot: Scalable Robot Data Synthesis from Egocentric Human Data","CoRL 2026","Spotlight",2,[20,20,16,10,4],"Turns egocentric video into 18,561 hours of training data across 15 robot bodies.","把第一视角视频转成 15 种机器人、共 18,561 小时的训练数据","https://arxiv.org/abs/2608.02580","https://arxiv.org/pdf/2608.02580","a","Ego2Robot-Scalable-Robot-Dat"],
+[59,6,"HABIT: Human-Aware Behavior and Interaction Training Dataset for Robot Manipulation","NeurIPS 2026","Oral",2,[20,18,15,13,4],"Robot data recorded with people in the room, over 10,000 episodes and 60 tasks, teaching policies to give way and cooperate.","有人在场时采集的机器人数据：1 万多条、60 项任务，教策略礼让和配合","https://arxiv.org/abs/2606.31682","https://arxiv.org/pdf/2606.31682","r","HABIT-Human-Aware-Behavior-a"],
+[60,7,"Playful Agentic Robot Learning","CoRL 2026","Spotlight",2,[22,19,14,10,4],"Lets a coding agent play before any task arrives and stores what worked as a library of skills.","让编程智能体在任务到来前先自己“玩”，把成功经验存成技能库","https://arxiv.org/abs/2606.19419","https://arxiv.org/pdf/2606.19419","a","Playful-Agentic-Robot-Learni"],
+[61,7,"Humanoid Navigation in Cluttered Environments with a Whole-Body Vision-Language-Action Model","CoRL 2026","Spotlight",2,[21,18,16,10,4],"The first whole-body vision-language navigation framework: the humanoid turns sideways to get through, trained only in simulation.","第一个全身视觉语言导航框架，人形能侧身绕障；只用仿真训练","https://arxiv.org/abs/2609.09158","https://arxiv.org/pdf/2609.09158","a","Humanoid-Navigation-in-Clutt"],
+[62,4,"Learning Athletic Humanoid Tennis Skills from Imperfect Human Motion Data","IROS 2026","Best Entertainment Paper",2,[20,16,16,13,4],"Learns tennis from imperfect fragments of human motion; a G1 returned about 91% of forehands.","从不完整的人类动作片段学出网球技能；G1 正手回球率约 91%","https://arxiv.org/abs/2603.12686","https://arxiv.org/pdf/2603.12686","r","Learning-Athletic-Humanoid-T"],
+[63,4,"RoboNaldo: Accurate, Stable and Powerful Humanoid Soccer Shooting via Motion-Guided Curriculum Reinforcement Learning","CoRL 2026","Oral",2,[20,15,17,13,4],"Starts from one human kick and shifts gradually to the task reward; the real ball leaves at 13.1 m/s.","人形射门：先模仿一次人类踢球，再逐步过渡到任务奖励；真机球速 13.1 m/s","https://arxiv.org/abs/2606.11092","https://arxiv.org/pdf/2606.11092","a","RoboNaldo-Accurate-Stable-an"],
+[64,1,"Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence","arXiv 2026-12","preprint",2,[24,23,14,3,4],"A 45-billion-parameter model that only predicts the next frame, yet simulates and shows zero-shot control.","450 亿参数、只做“预测下一帧”，既能当仿真器，又出现零样本控制能力","https://arxiv.org/abs/2612.44398","https://arxiv.org/pdf/2612.44398","a","Mochi-2-Scaling-Next-Frame-P"],
+[65,6,"Correlation Is Not Agreement: Rethinking World Models as Robot Policy Evaluators","arXiv 2026-12","preprint",2,[23,23,17,3,2],"A world model can rank policies perfectly and still get 46% of its individual verdicts wrong.","世界模型给策略排名可以全对，却有 46% 的单次判断是错的","https://arxiv.org/abs/2612.26425","https://arxiv.org/pdf/2612.26425","a","Correlation-Is-Not-Agreement"],
+[66,0,"OASIS: Observation-Action Space Alignment via SE(3) Trajectory Prediction for Robotic Manipulation","NeurIPS 2026","Spotlight",2,[22,21,13,10,2],"Predicts SE(3) trajectories to put what is seen and what must be done in the same space.","用 SE(3) 轨迹预测把“看到的”和“要做的”对齐到同一空间","https://arxiv.org/abs/2605.25829","https://arxiv.org/pdf/2605.25829","t","OASIS-Observation-Action-Spa"],
+[67,5,"EgoTactile: Learning Grasp Pressure for Everyday Objects from Egocentric Video","ICML 2026","Spotlight",2,[22,18,14,10,4],"Estimates the pressure of a whole hand from egocentric video alone, supplying the force that video lacks.","只看第一视角视频就估计整只手的抓握压力，补上视频缺少的“力”","https://openreview.net/forum?id=xBkLTpOu2V","https://openreview.net/pdf?id=xBkLTpOu2V","n","EgoTactile-Learning-Grasp-Pr"],
+[68,4,"Perceptive Humanoid Parkour: Chaining Dynamic Human Skills via Motion Matching","RSS 2026","",2,[22,17,18,7,4],"Joins a few human clips into long motion by motion matching; a G1 climbs a 1.25 m wall.","用动作匹配把少量人类技能片段拼成长动作；G1 能攀上 1.25 m 高墙","https://www.roboticsproceedings.org/rss22/p020.html","https://www.roboticsproceedings.org/rss22/p020.pdf","n","Perceptive-Humanoid-Parkour"],
+[69,3,"OPENDEXGRASP: Open-vocabulary Task-Oriented Dexterous Grasping","CoRL 2026","Oral",2,[20,17,14,13,4],"Generates dexterous grasps from language: not only a grasp that holds, but one in the right place for the task.","按语言任务生成功能性的灵巧抓取：不只抓得住，还要抓对地方","https://arxiv.org/abs/2609.18117","https://arxiv.org/pdf/2609.18117","a","OPENDEXGRASP-Open-vocabulary"],
+[70,4,"HITTER: A HumanoId Table TEnnis Robot via Hierarchical Planning and Learning","ICRA 2026","Best Paper finalist",2,[19,15,17,13,4],"A planner predicts where to hit and a learned controller moves the whole body. A clean example of hierarchy.","上层用模型预测击球点，下层用强化学习控制全身，是分层设计的典型例子","https://arxiv.org/abs/2508.21043","https://arxiv.org/pdf/2508.21043","k","HITTER-A-HumanoId-Table-TEnn"],
+[71,6,"ATOM-Bench: A Real-World Benchmark for Atomic Skills and Compositional Generalization in Manipulation Policies","CoRL 2026","Spotlight",2,[18,19,17,10,4],"Breaks manipulation into atoms and finds that strong single skills do not guarantee strong combinations.","把操作拆成原子技能，发现单项强不等于组合能力强","https://arxiv.org/abs/2606.16826","https://arxiv.org/pdf/2606.16826","a","ATOM-Bench-A-Real-World-Benc"],
+[72,5,"DexImit: Learning Bimanual Dexterous Manipulation from Monocular Human Videos","RSS 2026","",2,[21,19,16,7,4],"Turns ordinary human video into two-handed dexterous training data, with no depth camera.","不用深度相机，把普通人类视频转成双手灵巧操作的训练数据","https://www.roboticsproceedings.org/rss22/p003.html","https://www.roboticsproceedings.org/rss22/p003.pdf","n","DexImit-Learning-Bimanual-De"],
+[73,3,"FingerEye: Learning Dexterous Manipulation with Continuous Vision-Tactile Sensing","CoRL 2026","Spotlight",2,[21,16,16,10,4],"Fingertip cameras both see and feel, so perception does not break at contact; success improves by over 30 points.","指尖相机兼做视觉和触觉，接触前后感知不断档；成功率提高 30 多个百分点","https://arxiv.org/abs/2604.20689","https://arxiv.org/pdf/2604.20689","a","FingerEye-Learning-Dexterous"],
+[74,3,"WM-Craftnet: World Synesthesia Model for Robust and Generalizable Dexterous In-Hand Manipulation","CoRL 2026","Spotlight",2,[21,17,14,10,4],"Uses a world model not to imagine but to give a dexterous policy a cleaner state of touch and shape.","世界模型不用来想象，而是给灵巧手策略提供去噪后的触觉与几何状态","https://arxiv.org/abs/2609.07002","https://arxiv.org/pdf/2609.07002","a","WM-Craftnet-World-Synesthesi"],
+[75,4,"Ψ₀: An Open Foundation Model Towards Universal Humanoid Loco-Manipulation","RSS 2026","",2,[20,20,13,7,6],"An open foundation model for humanoid loco-manipulation that later work often uses as a baseline.","开放的人形移动操作基础模型，后续工作常拿它当基线","https://www.roboticsproceedings.org/rss22/p021.html","https://www.roboticsproceedings.org/rss22/p021.pdf","t","Psi0-An-Open-Foundation-Mode"],
+[76,7,"MomaGraph: State-Aware Unified Scene Graphs with Vision-Language Models for Embodied Task Planning","ICLR 2026","Oral",2,[20,18,13,13,2],"Records space, function and object state in one scene graph, for task planning.","场景图同时记录空间、功能和物体状态，用于任务规划","https://openreview.net/forum?id=3eTr9dGwJv","https://openreview.net/pdf?id=3eTr9dGwJv","t","MomaGraph-State-Aware-Unifie"],
+[77,6,"SceneSmith: Agentic Generation of Simulation-Ready Indoor Scenes","ICML 2026","Spotlight",2,[20,18,13,10,4],"Agents generate indoor scenes that are ready to simulate, easing the shortage of simulation scenes.","用智能体自动生成可直接仿真的室内场景，解决仿真场景太少的问题","https://openreview.net/forum?id=WwS8CTpUA6","https://openreview.net/pdf?id=WwS8CTpUA6","t","SceneSmith-Agentic-Generatio"],
+[78,3,"Bi-Adapt: Few-Shot Bimanual Adaptation for Novel Categories of 3D Objects via Semantic Correspondence","ICRA 2026","Best Paper finalist",2,[19,17,14,13,2],"Uses semantic correspondence to carry two-handed skills to new kinds of object from few examples.","借助语义对应，把双手技能用少量样本迁移到新类别物体","https://arxiv.org/abs/2602.08425","https://arxiv.org/pdf/2602.08425","r","Bi-Adapt-Few-Shot-Bimanual-A"],
+[79,7,"Articulated 3D Scene Graphs for Open-World Mobile Manipulation","CoRL 2026","Spotlight",2,[19,16,16,10,4],"Adds how things open and move to the scene graph, for mobile manipulation.","场景图里加入“物体怎么开、怎么动”的运动学信息，用于移动操作","https://arxiv.org/abs/2602.16356","https://arxiv.org/pdf/2602.16356","a","Articulated-3D-Scene-Graphs"],
+[80,1,"Targeting World Models to Compromise Robot Learning Pipelines","CoRL 2026","Spotlight",2,[22,17,13,10,2],"Attacks a world model and thereby poisons the policies trained on it. World models are a safety surface too.","攻击世界模型，就能污染下游策略；提醒你世界模型也是安全入口","https://arxiv.org/abs/2606.09499","https://arxiv.org/pdf/2606.09499","a","Targeting-World-Models-to-Co"],
+[81,5,"EMBODY: From Egocentric Human Demonstrations to Whole-Body Humanoid Loco-Manipulation","arXiv 2026-12","preprint",2,[23,20,15,3,2],"Learns dexterous whole-body skills from egocentric video alone; agents infer the forces and simulation checks them.","只靠第一视角视频学人形全身灵巧操作；看不见的力由智能体推测、仿真检验","https://arxiv.org/abs/2612.10702","https://arxiv.org/pdf/2612.10702","a","EMBODY-From-Egocentric-Human"],
+[82,4,"SteadyTray: Learning Object Balancing Tasks in Humanoid Tray Transport via Residual Reinforcement Learning","IROS 2026","special award",2,[18,15,13,13,4],"Adds residual reinforcement learning on top of a walking policy so a humanoid can carry a steady tray.","在已有行走策略上叠加残差强化学习，让人形端稳托盘","https://arxiv.org/abs/2603.10306","https://arxiv.org/pdf/2603.10306","t","SteadyTray-Learning-Object-B"],
+[83,3,"OpenViTac: Learning and Benchmarking Visuo-Tactile Policies in a Unified Sim-and-Real Framework","arXiv 2026-10","preprint",2,[18,18,15,3,4],"Paired simulated and real touch benchmarks, for comparing how touch should enter a policy.","仿真与真机成对的触觉基准，统一比较触觉该怎样接进策略","https://arxiv.org/abs/2610.10384","https://arxiv.org/pdf/2610.10384","a","OpenViTac-Learning-and-Bench"],
+[84,5,"λ₀: Scaling Open-World Egocentric Human Data for Humanoid Loco-Manipulation","arXiv 2026-10","preprint",2,[20,20,12,3,2],"Scales open-world egocentric data for humanoid loco-manipulation.","把开放世界的第一视角数据规模化，用于人形移动操作","https://arxiv.org/abs/2610.18950","https://arxiv.org/pdf/2610.18950","t","lambda0-Scaling-Open-World-E"],
+[85,0,"Bringing π₀.₅ to 60 Hz: Real-Time Inference for Dynamic Dexterous Manipulation","arXiv 2026-12","preprint",2,[16,20,15,3,2],"Brings π0.5 inference to about 10 ms, so it replans at every control step on one consumer GPU.","把 π0.5 的推理压到约 10 毫秒，在单张消费级显卡上每个控制周期都重新规划","https://arxiv.org/abs/2612.42549","https://arxiv.org/pdf/2612.42549","a","Bringing-pi05-to-60-Hz-Real"],
+[86,0,"Diffusion Policy: Visuomotor Policy Learning via Action Diffusion","Foundation","2023",0,[28,25,19,15,10],"Treats action generation as denoising, which solves the problem of many right answers to one scene.","把动作生成看成去噪，解决一个场景有多种正确做法的问题","https://arxiv.org/abs/2303.04137","https://arxiv.org/pdf/2303.04137","k","Diffusion-Policy-Visuomotor"],
+[87,0,"π₀: A Vision-Language-Action Flow Model for General Robot Control","Foundation","2024",0,[27,25,18,15,10],"Joins a vision-language model to a flow-matching action expert, the structure most VLAs now follow.","VLM 加流匹配动作专家，奠定了当前主流 VLA 的结构","https://arxiv.org/abs/2410.24164","https://arxiv.org/pdf/2410.24164","k","pi0-A-Vision-Language-Action"],
+[88,1,"Mastering Diverse Domains through World Models","Foundation","2023",0,[27,24,19,15,10],"DreamerV3: learns a policy inside the imagination of a world model, with one set of settings for many domains.","DreamerV3：在世界模型的想象中学策略，一套超参数通吃多个领域","https://arxiv.org/abs/2301.04104","https://arxiv.org/pdf/2301.04104","k","Mastering-Diverse-Domains-th"],
+[89,1,"V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning","Foundation","2025",1,[26,24,17,15,10],"Predicts in representation space, not pixels, and plans with only a little robot data.","不生成像素，只在表示空间预测；用少量机器人数据就能规划","https://arxiv.org/abs/2506.09985","https://arxiv.org/pdf/2506.09985","k","V-JEPA-2-Self-Supervised-Vid"],
+[90,0,"Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware","Foundation","2023",1,[25,23,18,15,10],"ACT and ALOHA: predict a stretch of actions at once. Action chunking spread from here.","ACT 与 ALOHA：一次预测一段动作，action chunking 从此普及","https://arxiv.org/abs/2304.13705","https://arxiv.org/pdf/2304.13705","k","Learning-Fine-Grained-Bimanu"],
+[91,5,"Universal Manipulation Interface: In-The-Wild Robot Teaching Without In-The-Wild Robots","Foundation","2024",1,[25,22,18,15,10],"A handheld gripper collects data anywhere, with no robot present.","拿着手持夹爪就能采数据，不需要机器人在场","https://arxiv.org/abs/2402.10329","https://arxiv.org/pdf/2402.10329","k","Universal-Manipulation-Inter"],
+[92,0,"OpenVLA: An Open-Source Vision-Language-Action Model","Foundation","2024",1,[20,24,18,15,10],"The most used open VLA baseline, and the starting point of many later papers.","最常用的开源 VLA 基线，很多后续工作都从它出发","https://arxiv.org/abs/2406.09246","https://arxiv.org/pdf/2406.09246","k","OpenVLA-An-Open-Source-Visio"],
+[93,0,"RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control","Foundation","2023",1,[28,23,17,15,2],"Where the VLA line begins: actions become text tokens, so knowledge from the web reaches control.","VLA 这条路线的起点：把动作当作文字 token，让网络知识进入控制","https://arxiv.org/abs/2307.15818","https://arxiv.org/pdf/2307.15818","k","RT-2-Vision-Language-Action"],
+[94,6,"Open X-Embodiment: Robotic Learning Datasets and RT-X Models","Foundation","2023",1,[21,21,18,15,10],"Pools robot data from many institutions and shows that training across bodies works.","汇集多家机构的机器人数据，证明跨本体训练有效","https://arxiv.org/abs/2310.08864","https://arxiv.org/pdf/2310.08864","k","Open-X-Embodiment-Robotic-Le"],
+[95,4,"DeepMimic: Example-Guided Deep Reinforcement Learning of Physics-Based Character Skills","Foundation","2018",2,[25,19,17,15,8],"Imitates reference motion with reinforcement learning. The source of today’s humanoid motion tracking.","用强化学习模仿参考动作，今天人形动作跟踪的源头","https://arxiv.org/abs/1804.02717","https://arxiv.org/pdf/1804.02717","k","DeepMimic-Example-Guided-Dee"],
+[96,2,"RMA: Rapid Motor Adaptation for Legged Robots","Foundation","2021",2,[26,20,18,15,4],"Infers the environment from recent actions and adapts while walking. A classic of teacher-student distillation.","从最近的动作历史推断环境参数，边走边适应；师生蒸馏的经典做法","https://arxiv.org/abs/2107.04034","https://arxiv.org/pdf/2107.04034","k","RMA-Rapid-Motor-Adaptation-f"],
+[97,7,"Do As I Can, Not As I Say: Grounding Language in Robotic Affordances","Foundation","2022",2,[25,20,17,15,6],"SayCan: the language model says what is useful, the value function says what is possible, and the two are multiplied.","SayCan：语言模型说“该做什么”，价值函数说“能做什么”，两者相乘","https://arxiv.org/abs/2204.01691","https://arxiv.org/pdf/2204.01691","k","Do-As-I-Can-Not-As-I-Say-Gro"],
+[98,3,"Learning Dexterous In-Hand Manipulation","Foundation","2018",2,[24,19,18,15,2],"Reinforcement learning in pure simulation turns an object in a real hand. A milestone in dexterity.","OpenAI 用纯仿真强化学习让真手转动物体，灵巧操作的里程碑","https://arxiv.org/abs/1808.00177","https://arxiv.org/pdf/1808.00177","k","Learning-Dexterous-In-Hand-M"],
+[99,6,"LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning","Foundation","2023",2,[17,20,16,15,10],"The benchmark almost every VLA reports. Read it beside the audit at number 6.","几乎所有 VLA 都会报告的基准；和上面审查基准的那篇对照着读","https://arxiv.org/abs/2306.03310","https://arxiv.org/pdf/2306.03310","k","LIBERO-Benchmarking-Knowledg"],
+[100,2,"Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World","Foundation","2017",2,[25,19,15,15,2],"The basic idea of sim-to-real: if simulation varies enough, reality is just one more variation.","sim-to-real 的基本思想：仿真足够多变，现实就只是其中一种","https://arxiv.org/abs/1703.06907","https://arxiv.org/pdf/1703.06907","k","Domain-Randomization-for-Tra"]];
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const ease=x=>1-(1-cl(x))**3;
+/* Pen: every mark belongs to a part; a focused part stays, the rest fades. */
+class Pen{
+  constructor(g){this.g=g;this.foc=null;this.k=1}
+  p(part,a=1){this.k=a*(this.foc&&part&&part!==this.foc?.2:1);return this}
+  s(c,w){const g=this.g;g.globalAlpha=this.k;g.strokeStyle=c;g.lineWidth=w}
+  L(x,y,X,Y,c='#111',w=.8,d){const g=this.g;this.s(c,w);g.setLineDash(d||[]);g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.setLineDash([])}
+  P(pts,c='#111',w=.8,d,close){if(pts.length<2)return;const g=this.g;this.s(c,w);g.setLineDash(d||[]);g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));if(close)g.closePath();g.stroke();g.setLineDash([])}
+  B(x,y,X,Y,c,w){const g=this.g,m=(x+X)/2;this.s(c,w);g.beginPath();g.moveTo(x,y);g.bezierCurveTo(m,y,m,Y,X,Y);g.stroke()}
+  C(x,y,r,fill,line,w=.8){const g=this.g;g.globalAlpha=this.k;g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU);if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}}
+  T(s,x,y,o={}){const g=this.g;g.globalAlpha=this.k;g.fillStyle=o.c||'#5c5c5c';g.font=`${o.i?'italic ':''}${o.w||400} ${o.s||14}px ${o.y?'"Yanone Kaffeesatz"':'Lora'},Georgia,serif`;g.textAlign=o.a||'left';g.textBaseline='middle';let t=s;if(o.m){while(t.length>4&&g.measureText(t).width>o.m)t=t.slice(0,-2);if(t!==s)t=t.trimEnd()+'…'}g.fillText(t,x,y)}
+}
+const FIGS=[];
+class Fig{
+  constructor(cv,make,opt={}){
+    Object.assign(this,{cv,make,opt,g:cv.getContext('2d'),t:0,grow:0,seen:false,frozen:false,seed:Math.random()*2**31|0,speed:.55+Math.random()*.5,hov:null,drag:null});
+    this.pen=new Pen(this.g);
+    new ResizeObserver(()=>this.size()).observe(cv.parentElement);
+    new IntersectionObserver(e=>{this.seen=e[0].isIntersecting},{threshold:.15}).observe(cv);
+    cv.addEventListener('pointerdown',e=>this.down(e));cv.addEventListener('pointermove',e=>this.move(e));
+    cv.addEventListener('pointerup',e=>this.up(e));cv.addEventListener('pointercancel',()=>{this.drag=null});
+    cv.addEventListener('pointerleave',()=>{if(!this.drag){this.hov=null;this.focus(null)}});
+    cv.addEventListener('dblclick',()=>this.reset());
+    cv.addEventListener('touchstart',e=>{const q=e.touches[0],b=cv.getBoundingClientRect();if(this.near(q.clientX-b.left,q.clientY-b.top,30))e.preventDefault()},{passive:false});
+    cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];
+      if(d&&this.f?.hs){const h=this.f.hs()[0];if(h){e.preventDefault();this.f.drag(h.id,h.x+d[0],h.y+d[1])}}else if(e.key==='Enter')this.freeze();else if(e.key==='Escape')this.reset()});
+    FIGS.push(this);this.size();
+  }
+  size(){const b=this.cv.parentElement.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(b.width<20||b.height<20)return;const ch=!this.w||Math.abs(this.w-b.width)>2||Math.abs(this.h-b.height)>40;this.w=b.width;this.h=b.height;this.cv.width=this.w*d;this.cv.height=this.h*d;this.d=d;if(ch)this.f=this.make(this.w,this.h,rng(this.seed))}
+  reset(){this.seed=Math.random()*2**31|0;this.grow=0;this.frozen=false;this.f=this.make(this.w,this.h,rng(this.seed));this.opt.law?.(false)}
+  freeze(){this.frozen=!this.frozen;this.opt.law?.(this.frozen)}
+  focus(p,fromEq){if(this.pen.foc===p)return;this.pen.foc=p;this.opt.foc?.(p,fromEq)}
+  xy(e){const b=this.cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
+  near(x,y,r=24){let m=null,D=r;for(const h of this.f?.hs?.()||[]){const q=hy(h.x-x,h.y-y);if(q<D){D=q;m=h}}return m}
+  down(e){const[x,y]=this.xy(e),h=this.near(x,y,e.pointerType==='touch'?32:24);this.p0=[x,y];this.moved=false;if(h){this.focus(null);this.drag=h.id;this.off=[h.x-x,h.y-y];try{this.cv.setPointerCapture(e.pointerId)}catch{}}}
+  move(e){const[x,y]=this.xy(e);if(this.p0&&hy(x-this.p0[0],y-this.p0[1])>4)this.moved=true;
+    if(this.drag!=null){this.f.drag(this.drag,x+this.off[0],y+this.off[1]);return}
+    const h=this.near(x,y);this.hov=h?.id??null;this.cv.style.cursor=h?'grab':'';if(e.pointerType!=='touch')this.focus(h?null:this.f?.part?.(x,y)||null)}
+  up(){const d=this.drag;this.drag=null;if(!this.moved&&this.p0&&d==null)this.freeze();else if(!this.moved&&d!=null)this.freeze();this.p0=null}
+  tick(dt){if(!this.seen||!this.f)return;this.grow=still?1:Math.min(1,this.grow+dt*this.speed);if(!this.frozen&&!still)this.t+=dt;
+    const g=this.g;g.setTransform(this.d,0,0,this.d,0,0);g.clearRect(0,0,this.w,this.h);this.f.draw(this.pen,this.t,this.grow,this.frozen);
+    for(const h of this.f.hs?.()||[])if(!h.quiet){const on=this.hov===h.id||this.drag===h.id;this.pen.p(null,ease(this.grow*1.6-.6));this.pen.C(h.x,h.y,(on?8:5.5)+(on||still?0:Math.sin(this.t*1.7+h.x)*.7),h.open?'#fff':'#111','#111');if(on)this.pen.C(h.x,h.y,14,null,'#bbb')}}
+}
+let last=performance.now();
+const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;for(const f of FIGS)f.tick(dt);requestAnimationFrame(loop)};
+const F={
+/* Policies: many right answers. The average of two good paths hits the obstacle; denoising settles on one. */
+policy(w,h,r){
+  const mid=h*.52,R=Math.min(w*.1,h*.15,74),O={x:w*(.46+.08*r()),y:mid+(r()-.5)*R*.6},u=[...Array(16)].map(()=>[r(),Math.abs(gauss(r))]);
+  let z=mid,sg=1,old=[],hold=0;const S0=h*.55;
+  const demos=()=>{const p=1/(1+Math.exp(-(O.y-mid)/(R*.55)));return u.map(([a,b])=>a<p?O.y-R-12-b*16:O.y+R+12+b*16)};
+  const path=(y,g=1)=>{const q=[];for(let i=0;i<=60*g;i++){const x=mix(w*.06,w*.94,i/60);q.push([x,mid+(y-mid)*Math.exp(-(((x-O.x)/(w*.2))**2))])}return q};
+  const E=(x,s,D)=>{let a=0,b=0,m=Math.min(...D.map(d=>(x-d)**2));for(const d of D){const k=Math.exp(-((x-d)**2-m)/(2*s*s+1e-6));a+=k*d;b+=k}return a/b};
+  return{hs:()=>[{x:O.x,y:O.y,id:'o',p:'o',quiet:false}],
+    drag(i,x,y){O.x=cl(x,w*.3,w*.7);O.y=cl(y,mid-R*2.1,mid+R*2.1)},
+    part(x,y){if(hy(x-O.x,y-O.y)<R)return'o';const D=demos(),m=D.reduce((a,b)=>a+b)/D.length,Y=v=>mid+(v-mid)*Math.exp(-(((x-O.x)/(w*.2))**2));return Math.abs(Y(m)-y)<12?'m':Math.abs(Y(z)-y)<12?'z':null},
+    draw(c,t,g,fr){const D=demos(),m=D.reduce((a,b)=>a+b)/D.length,hit=Math.abs(m-O.y)<R;
+      if(!fr){if(sg>.03){const e=E(z,sg*S0,D),n=sg*.965;z=e+(z-e)*n/sg;sg=n}else if((hold+=1)>70){old.push(z);if(old.length>7)old.shift();sg=1;hold=0;z=mid+gauss(Math.random)*S0}}
+      D.forEach((d,i)=>c.p('d',.9).P(path(d,ease(g*1.7-i*.04)),'#cfcfcf',.8));
+      c.p('o').C(O.x,O.y,R*ease(g*1.5),'#fff','#111');
+      if(g>.5){old.forEach((d,i)=>c.p('z',.25+.05*i).P(path(d),'#111',.6));
+        c.p('m').P(path(m,ease(g*2-1)),hit?'#111':'#8a8a8a',1,[3,5]);if(hit){const s=6,X=O.x-Math.sqrt(R*R-(m-O.y)**2);for(const k of[-1,1])c.L(X-s,m-s*k,X+s,m+s*k,'#111',1.4)}
+        c.p('z').P(path(z,ease(g*2-1)),'#111',1.5);
+        c.p('m').T(hit?'the average hits it':'the average is safe',w*.94,mid+(m>mid?-26:30),{a:'right',i:1});c.p('z').T('one sample',O.x,z+(z<O.y?-18:18),{a:'center',i:1,c:'#111'})}
+      c.p(null).C(w*.06,mid,4,'#111');c.C(w*.94,mid,8,'#fff','#111')}}},
+/* World models: imagined rollouts drift; a fresh look resets the error. */
+world(w,h,r){
+  const N=280,dt=.05,x0=w*.07,x1=w*.95,yc=h*.36,A=h*.24,yb=h*.9;let th=1.5+r()*.8,K=N*(.62+.25*r()),tr,im,er;
+  const st=(a,v,G,d)=>{v+=(-G*Math.sin(a)-d*v)*dt;return[a+v*dt,v]};
+  const run=()=>{let a=th,v=0,b=th,q=0;tr=[];im=[];er=[];let nx=K;for(let i=0;i<N;i++){if(i>=nx){b=a;q=v;nx+=K}tr.push(a);im.push(b);er.push(Math.abs(a-b));[a,v]=st(a,v,4,.03);[b,q]=st(b,q,4.45,.03)}};run();
+  const X=i=>mix(x0,x1,i/N),Y=a=>yc-a/2.6*A;
+  return{hs:()=>[{x:X(Math.min(N,K)),y:yb,id:'k',p:'k'},{x:x0,y:Y(th),id:'s',p:'t',open:1}],
+    drag(i,x,y){if(i==='k')K=cl((x-x0)/(x1-x0),.05,1)*N;else th=cl((yc-y)/A*2.6,.4,2.5);run()},
+    part:(x,y)=>y>h*.66?(y>yb-14?'k':'e'):null,
+    draw(c,t,g){const n=Math.floor(N*ease(g)),mx=2.6,eh=h*.17;
+      for(let i=0;i<n;i+=3)c.p('e').L(X(i),yb-16,X(i),yb-16-Math.min(1,er[i]/mx)*eh,'#9a9a9a',.7);
+      for(let i=K;i<N;i+=K){c.p('k').L(X(i),h*.08,X(i),yb,'#d4d4d4',.7)}
+      c.p('k').L(x0,yb,mix(x0,x1,ease(g)),yb,'#111',.7);
+      c.p('t').P(tr.slice(0,n).map((a,i)=>[X(i),Y(a)]),'#111',1.3);
+      let seg=[];im.slice(0,n).forEach((a,i)=>{if(i&&er[i]<1e-6&&er[i-1]>1e-6){c.p('i').P(seg,'#777',1,[3,4]);seg=[]}seg.push([X(i),Y(a)])});c.p('i').P(seg,'#777',1,[3,4]);
+      const j=Math.floor(t*22%N);if(j<n){c.p('t').C(X(j),Y(tr[j]),4,'#111');c.p('i').C(X(j),Y(im[j]),4,'#fff','#777')}
+      if(g>.8){c.p('k').T('look again',cl(X(K),x0+34,x1-34),yb+20,{a:'center',i:1});c.p('e').T('average error '+(er.reduce((a,b)=>a+b)/N).toFixed(2),x1,h*.68,{a:'right',c:'#111'});c.p('t').T('reality',x0,h*.04,{c:'#111',i:1});c.p('i').T('imagined',x0+62,h*.04,{i:1})}}}},
+/* Sim-to-real: nine practice worlds. Cover reality, but do not spread too thin. */
+sim(w,h,r){
+  const n=9,ax0=w*.08,ax1=w*.92,ay=h*.84,gy=h*.64,bx=w*.1,tx=w*.76,D=tx-bx,Wm=4,ph=55*Math.PI/180,G=9.8;
+  let a=.1+.06*r(),b=.34+.08*r(),q=.66+.12*r();
+  const den=W=>2*Math.sin(ph)*Math.cos(ph)/G-2*W*Math.sin(ph)**2/G/G,v2=W=>10/den(W),S=()=>[...Array(n)].map((_,i)=>mix(a,b,i/(n-1)));
+  const near=u=>S().reduce((m,s)=>Math.abs(s-u)<Math.abs(m-u)?s:m),land=u=>10*den(u*Wm)/den(near(u)*Wm),ok=u=>Math.abs(land(u)-10)<.55;
+  const arc=(v,W,g=1)=>{const V=Math.sqrt(v),T=2*V*Math.sin(ph)/G,p=[];for(let i=0;i<=40*g;i++){const s=T*i/40;p.push([bx+(V*Math.cos(ph)*s-.5*W*s*s)*D/10,gy-(V*Math.sin(ph)*s-.5*G*s*s)*Math.min(D/10,h*.56/8.2)])}return p};
+  const X=u=>mix(ax0,ax1,u);
+  return{hs:()=>[{x:X(q),y:ay,id:'q',p:'q',open:1},{x:X(a),y:ay,id:'a',p:'s'},{x:X(b),y:ay,id:'b',p:'s'}],
+    drag(i,x){const u=cl((x-ax0)/(ax1-ax0));if(i==='q')q=u;else if(i==='a')a=Math.min(u,b-.03);else b=Math.max(u,a+.03)},
+    part:(x,y)=>y>ay+12?'c':y>ay-16?'s':null,
+    draw(c,t,g){const e=ease(g),s=S();
+      c.p(null).L(w*.04,gy,w*.97,gy,'#111',.6);
+      s.forEach((u,i)=>c.p('s').P(arc(v2(u*Wm),u*Wm,ease(g*1.8-i*.08)),'#cdcdcd',.7));
+      const L=land(q),lx=bx+L*D/10,hit=ok(q);
+      c.p('t').L(tx-D*.055,gy+5,tx+D*.055,gy+5,'#111',2);
+      if(g>.5){c.p('q').P(arc(v2(near(q)*Wm),q*Wm,ease(g*2-1)),'#111',1.5);const p=arc(v2(near(q)*Wm),q*Wm),k=Math.floor(t*26%60);const z=p[Math.min(40,k)];c.C(z[0],z[1],4.5,'#111');
+        c.T(hit?'lands':L<10?'falls short':'flies past',cl(lx,w*.1,w*.93),gy+24,{a:'center',i:1,c:'#111'})}
+      c.p(null).L(ax0,ay,mix(ax0,ax1,e),ay,'#ccc',.7);c.p('s').L(X(a),ay,X(b),ay,'#111',1);s.forEach(u=>c.L(X(u),ay-6*e,X(u),ay+6*e,'#111',.8));
+      let good=0;for(let i=0;i<200*e;i++){const u=i/199;if(ok(u)){good++;c.p('c').L(X(u),ay+20,X(u)+(ax1-ax0)/199,ay+20,'#111',3)}else c.p('c').L(X(u),ay+20,X(u)+(ax1-ax0)/199,ay+20,'#ddd',1)}
+      if(g>.8){c.p('q').T('reality',X(q),ay-20,{a:'center',i:1,c:'#111'});c.p('c').T(`works in ${Math.round(good/2)}% of possible worlds`,ax1,ay+40,{a:'right',c:'#111'});c.p(null).T('headwind',ax0,ay+40,{i:1})}}}},
+/* Contact: a grasp holds when the line between two fingers lies inside both friction cones. */
+grasp(w,h,r){
+  const cx=w*.5,cy=h*.48,a=Math.min(w*.26,h*.4),b=a*(.5+.14*r()),ro=(r()-.5)*.9,mu=.42,ca=Math.atan(mu);let A=Math.PI*(1.05+.2*r()),B=.5+.5*r();
+  const at=u=>{const x=a*Math.cos(u),y=b*Math.sin(u),n=[Math.cos(u)/a,Math.sin(u)/b],l=hy(...n),R=(p,q)=>[p*Math.cos(ro)-q*Math.sin(ro),p*Math.sin(ro)+q*Math.cos(ro)],P=R(x,y),Q=R(n[0]/l,n[1]/l);return{x:cx+P[0],y:cy+P[1],nx:-Q[0],ny:-Q[1]}};
+  const ang=(p,q)=>{const X=q.x-p.x,Y=q.y-p.y,l=hy(X,Y)||1;return Math.acos(cl((X*p.nx+Y*p.ny)/l,-1,1))},holds=(p,q)=>ang(p,q)<ca&&ang(q,p)<ca;
+  const back=(x,y)=>{const X=x-cx,Y=y-cy,u=X*Math.cos(ro)+Y*Math.sin(ro),v=-X*Math.sin(ro)+Y*Math.cos(ro);return Math.atan2(v/b,u/a)};
+  return{hs:()=>{const p=at(A),q=at(B);return[{x:p.x,y:p.y,id:'a',p:'f'},{x:q.x,y:q.y,id:'b',p:'f'}]},
+    drag(i,x,y){if(i==='a')A=back(x,y);else B=back(x,y)},
+    part(x,y){const d=Math.abs(hy(...(()=>{const X=x-cx,Y=y-cy;return[(X*Math.cos(ro)+Y*Math.sin(ro))/a,(-X*Math.sin(ro)+Y*Math.cos(ro))/b]})())-1);return d<.12?'r':null},
+    draw(c,t,g){const e=ease(g),p=at(A),q=at(B),ok=holds(p,q),pts=[];for(let i=0;i<=120*e;i++){const z=at(i/120*TAU);pts.push([z.x,z.y])}c.p('o').P(pts,'#8a8a8a',.8);
+      if(g>.4){let run=[];for(let i=0;i<=240;i++){const z=at(i/240*TAU);if(holds(p,z))run.push([z.x,z.y]);else{c.p('r').P(run,'#111',3);run=[]}}c.p('r').P(run,'#111',3)}
+      for(const z of[p,q]){const th=Math.atan2(z.ny,z.nx),l=a*.62*e;for(let k=-4;k<=4;k++){const f=th+ca*k/4;c.p('c').L(z.x,z.y,z.x+Math.cos(f)*l,z.y+Math.sin(f)*l,Math.abs(k)===4?'#777':'#dcdcdc',.7)}
+        const o=16+(still?0:Math.sin(t*2)*2);c.p('f').L(z.x-z.nx*o,z.y-z.ny*o,z.x-z.nx*(o+34),z.y-z.ny*(o+34),'#111',1.4)}
+      c.p('l').L(p.x,p.y,mix(p.x,q.x,e),mix(p.y,q.y,e),'#111',ok?1.6:.9,ok?null:[3,5]);
+      if(g>.7){c.p('l').T(ok?'holds':'slips',cx,h*.93,{a:'center',y:1,s:24,c:'#111'})}}}},
+/* Whole body: the hand goes forward, the hips go back; past the limit the feet must step. */
+body(w,h,r){
+  const gy=h*.86,s=h*.0046*Math.min(1,w/520),Lh=66*s,To=44*s,Ar=46*s,ft=13*s;let fx=w*(.36+.08*r()),H={x:fx+30*s,y:gy-86*s},hx=0,le=0,step=0;
+  const calc=(X,L,f)=>{const hip=[f+X,gy-Lh],sh=[hip[0]+Math.sin(L)*To,hip[1]-Math.cos(L)*To],hd=[sh[0]+Math.sin(L)*14*s,sh[1]-Math.cos(L)*14*s],com=.3*(f+X*.5)+.42*(hip[0]+sh[0])/2+.08*hd[0]+.06*(sh[0]+H.x)/2+.14*H.x;return{hip,sh,hd,com}};
+  const solve=f=>{let m=1e9,o=[0,0];for(let i=0;i<=24;i++)for(let j=0;j<=24;j++){const X=(i/12-1)*34*s,L=mix(-.35,1.25,j/24)*(H.x<f?-1:1),k=calc(X,L,f),d=Math.max(0,hy(k.sh[0]-H.x,k.sh[1]-H.y)-Ar),c=(k.com-f)**2*1.4+d*d*60+(L*L*60+X*X*.12/s)*s*s;if(c<m){m=c;o=[X,L,d,k.com-f]}}return o};
+  return{hs:()=>[{x:H.x,y:H.y,id:'h',p:'h'}],drag(i,x,y){H.x=cl(x,w*.06,w*.94);H.y=cl(y,gy-150*s,gy-8*s)},
+    draw(c,t,g){const e=ease(g);let o=solve(fx);if(o[2]>2*s||Math.abs(o[3])>ft*.95){fx+=(H.x-fx)*.05;step=1}else step*=.96;hx+=(o[0]-hx)*.16;le+=(o[1]-le)*.16;
+      const k=calc(hx+(still?0:Math.sin(t*1.3)*.6*s),le,fx),sg=H.x<fx?-1:1,joint=(A,B,l1,l2,dir)=>{const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.min(l1+l2-.01,hy(dx,dy)||1),a=Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),b=Math.atan2(dy,dx)+dir*a;return[A[0]+Math.cos(b)*l1,A[1]+Math.sin(b)*l1]};
+      const kn=joint(k.hip,[fx,gy],Lh*.53,Lh*.53,-sg),el=joint(k.sh,[H.x,H.y],Ar*.52,Ar*.52,sg);
+      c.p(null).L(w*.04,gy,mix(w*.04,w*.96,e),gy,'#bbb',.7);
+      c.p('b').P([[fx,gy],kn,k.hip,k.sh].slice(0,1+Math.ceil(3*e)),'#111',1.6);c.P([k.sh,el,[H.x,H.y]],'#111',1.3);c.C(k.hd[0],k.hd[1],8.5*s*e,'#fff','#111',1.3);c.C(...k.hip,3,'#111');
+      c.p('h').P([[H.x-9*s,H.y-9*s],[H.x+9*s,H.y-9*s],[H.x+9*s,H.y+9*s],[H.x-9*s,H.y+9*s]],'#777',.9,null,1);
+      c.p('f').L(fx-ft,gy+4,fx+ft,gy+4,'#111',3);
+      if(g>.6){c.p('m').L(k.com,k.hip[1]-To*.3,k.com,gy,'#777',.8,[2,4]);c.C(k.com,k.hip[1]-To*.3,5,'#fff','#111');c.C(k.com,gy,2.5,'#111');c.T('centre of mass',k.com-sg*14,k.hip[1]-To*.3,{i:1,a:sg>0?'right':'left'});c.p('f').T(step>.3?'the feet must step':'balanced over the feet',fx,gy+26,{a:'center',i:1,c:'#111'})}}}},
+/* Human data: copied joint angles miss, the copied goal does not. */
+human(w,h,r){
+  const U=Math.min(w*.2,h*.33),y0=h*.8,A={x:w*.16,y:y0},B={x:w*.6,y:y0};let G=[U*(.9+.3*r()),-U*(.75+.3*r())],l1=U*(.55+.15*r());const h1=U*.95,h2=U*.8,sum=U*1.75;
+  const ik=(x,y,a,b)=>{const d=cl(hy(x,y),Math.abs(a-b)+1,a+b-1),k=Math.acos(cl((a*a+d*d-b*b)/(2*a*d),-1,1)),q=Math.atan2(y,x)-k;const ex=a*Math.cos(q),ey=a*Math.sin(q),n=Math.atan2(y,x);return{q,p:Math.atan2(d*Math.sin(n)-ey,d*Math.cos(n)-ex),e:[ex,ey],t:[d*Math.cos(n),d*Math.sin(n)]}};
+  const rob=()=>ik(G[0],G[1],l1,sum-l1);
+  return{hs:()=>{const k=rob();return[{x:A.x+G[0],y:A.y+G[1],id:'h',p:'h'},{x:B.x+k.e[0],y:B.y+k.e[1],id:'e',p:'g',open:1}]},
+    drag(i,x,y){if(i==='h'){let X=x-A.x,Y=Math.min(y-A.y,-4),d=hy(X,Y),m=U*1.7,n=U*.35;if(d>m){X*=m/d;Y*=m/d}else if(d<n){X*=n/d;Y*=n/d}G=[X,Y]}else l1=cl(hy(x-B.x,y-B.y),U*.4,U*1.3)},
+    draw(c,t,g){const e=ease(g),m=ik(G[0],G[1],h1,h2),k=rob(),l2=sum-l1,cp=[l1*Math.cos(m.q),l1*Math.sin(m.q)],ct=[cp[0]+l2*Math.cos(m.p),cp[1]+l2*Math.sin(m.p)],P=(o,a,b,cl_,W,d)=>{c.P([[o.x,o.y],[o.x+a[0]*e,o.y+a[1]*e],[o.x+a[0]*e+(b[0]-a[0])*e,o.y+a[1]*e+(b[1]-a[1])*e]],cl_,W,d)};
+      c.p(null).L(w*.04,y0,w*.96,y0,'#ccc',.7);c.p('h');P(A,m.e,G,'#111',1.6);c.C(A.x+m.e[0]*e,A.y+m.e[1]*e,3,'#111');c.C(A.x,A.y,4,'#111');
+      const T=[B.x+G[0],B.y+G[1]];c.p('t').C(...T,15+(still?0:Math.sin(t*1.6)*1.5),null,'#111',.8);
+      if(g>.4){c.p('a');P(B,cp,ct,'#a5a5a5',1.1,[4,4]);c.C(B.x+ct[0],B.y+ct[1],4,'#fff','#8a8a8a');c.L(B.x+ct[0],B.y+ct[1],...T,'#bbb',.7,[1,4])}
+      c.p('g');P(B,k.e,k.t,'#111',1.6);c.C(B.x+k.t[0],B.y+k.t[1],4,'#111');c.C(B.x,B.y,4,'#111');
+      if(g>.8){c.p('h').T('person',A.x,y0+22,{a:'center',i:1,c:'#111'});c.p(null).T('robot',B.x,y0+22,{a:'center',i:1,c:'#111'});const z=hy(ct[0]-G[0],ct[1]-G[1])/U;c.p('a').T(`copied angles miss by ${Math.round(z*100)}% of an arm`,w*.96,h*.95,{a:'right'});const y=hy(k.t[0]-G[0],k.t[1]-G[1]);c.p('g').T(y<2?'copied goal arrives':'out of reach',w*.96,h*.07,{a:'right',c:'#111'})}}}},
+/* Benchmarks: success rates are distributions, not numbers. */
+bench(w,h,r){
+  const x0=w*.06,x1=w*.95,by=h*.82,ht=h*.62;let p=[.56+.06*r(),.66+.06*r()],n=20+Math.floor(20*r());const X=u=>mix(x0,x1,u),lo=Math.log(8),hi=Math.log(2000);
+  const pk=()=>mix(.3,1,(Math.log(n)-lo)/(hi-lo))*ht,dens=q=>{const a=q*n,b=(1-q)*n,o=[];let m=-1e9;for(let i=1;i<400;i++){const u=i/400,v=a*Math.log(u)+b*Math.log(1-u);o.push(v);m=Math.max(m,v)}return o.map(v=>Math.exp(v-m))};
+  const win=(A,B)=>{let s=0,ca=0,ta=A.reduce((a,b)=>a+b),tb=B.reduce((a,b)=>a+b);for(let i=0;i<A.length;i++){s+=B[i]/tb*(ca+A[i]/2)/ta;ca+=A[i]}return s};
+  return{hs:()=>p.map((q,i)=>({x:X(q),y:by-pk(),id:i,p:i?'b':'a',open:!i})),drag(i,x,y){p[i]=cl((x-x0)/(x1-x0),.05,.95);n=Math.round(Math.exp(mix(lo,hi,cl(((by-y)/ht-.3)/.7))))},
+        draw(c,t,g){const e=ease(g),A=dens(p[0]),B=dens(p[1]),k=pk()*e,q=win(A,B);
+      for(let i=0;i<A.length;i+=2){const m=Math.min(A[i],B[i])*k;if(m>1)c.p('o').L(X((i+1)/400),by,X((i+1)/400),by-m,'#cfcfcf',.8)}
+      c.p('a').P(A.map((v,i)=>[X((i+1)/400),by-v*k]),'#8a8a8a',1.1);c.p('b').P(B.map((v,i)=>[X((i+1)/400),by-v*k]),'#111',1.4);
+      c.p(null).L(x0,by,mix(x0,x1,e),by,'#111',.7);for(let i=0;i<=4;i++){c.L(X(i/4),by,X(i/4),by+5,'#111',.7);c.T(i*25+'%',X(i/4),by+18,{a:'center',s:13})}
+      if(!still){const R=rng(Math.floor(t*2)),s=i=>{let k_=0;for(let j=0;j<Math.min(n,400);j++)k_+=R()<p[i];return k_/Math.min(n,400)};c.p('a').C(X(s(0)),by-8,3,'#fff','#777');c.p('b').C(X(s(1)),by-8,3,'#111')}
+      if(g>.8){c.p(null).T(`${n} trials each`,x0,h*.06,{c:'#111'});c.p('o').T(`${q>.995?'over 99':q<.005?'under 1':Math.round(q*100)}% sure the dark policy is better`,x0,h*.06+24,{c:'#111'})}}}},
+/* Planning: the greedy walker enters the pocket; the planner reads distance around it. */
+plan(w,h,r){
+  const nx=w<500?15:23,cs=Math.min(w*.94/nx,h*.9/13),ny=Math.max(11,Math.floor(h*.9/cs)),ox=(w-cs*nx)/2,oy=(h-cs*ny)/2,mid=ny>>1;let S=[1,mid],G=[nx-2,mid+(r()<.5?-1:1)],W=[Math.floor(nx*.55),mid],flip=1;
+  const wall=()=>{const o=new Set,k=Math.min(3,(ny>>1)-2);for(let y=-k;y<=k;y++)o.add((W[0])+','+(W[1]+y));for(let x=1;x<=4;x++){o.add((W[0]-x)+','+(W[1]-k));o.add((W[0]-x)+','+(W[1]+k))}return o};
+  const nb=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],inb=(x,y)=>x>=0&&y>=0&&x<nx&&y<ny;
+  let D,O,gr,pl;const go=()=>{O=wall();O.delete(S+'');O.delete(G+'');D={};D[G+'']=0;const Q=[[0,...G]];while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[d,x,y]=Q.splice(m,1)[0];if(d>D[x+','+y])continue;for(const[a,b]of nb){const X=x+a,Y=y+b,k=X+','+Y;if(!inb(X,Y)||O.has(k)||(a&&b&&(O.has(X+','+y)||O.has(x+','+Y))))continue;const e=d+hy(a,b);if(!(k in D)||e<D[k]-1e-9){D[k]=e;Q.push([e,X,Y])}}}
+    const walk=f=>{let q=[...S],p=[q];for(let i=0;i<120;i++){let m=f(...q),z=null;for(const[a,b]of nb){const X=q[0]+a,Y=q[1]+b;if(!inb(X,Y)||O.has(X+','+Y)||(a&&b&&(O.has(X+','+q[1])||O.has(q[0]+','+Y))))continue;const v=f(X,Y);if(v<m-1e-9){m=v;z=[X,Y]}}if(!z)break;q=z;p.push(q)}return p};
+    gr=walk((x,y)=>hy(x-G[0],y-G[1]));pl=walk((x,y)=>D[x+','+y]??1e9)};go();
+  const P=q=>[ox+(q[0]+.5)*cs,oy+(q[1]+.5)*cs],C=(x,y)=>[cl(Math.floor((x-ox)/cs),0,nx-1),cl(Math.floor((y-oy)/cs),0,ny-1)];
+  return{hs:()=>{const a=P(G),b=P(S),c=P(W);return[{x:c[0],y:c[1],id:'w',p:'w'},{x:a[0],y:a[1],id:'g',p:'g',open:1},{x:b[0],y:b[1],id:'s',p:'s'}]},
+    drag(i,x,y){const q=C(x,y);if(i==='w')W=[cl(q[0],5,nx-2),cl(q[1],3,ny-4)];else if(i==='g')G=q;else S=q;go()},
+    draw(c,t,g){const e=ease(g),mx=Math.max(...Object.values(D));for(const k in D){const[x,y]=k.split(',').map(Number),d=D[k]/mx,wv=still?0:Math.max(0,1-Math.abs(d-(t*.16%1.25))*9),q=P([x,y]);if(d<e*1.05)c.p('d').C(q[0],q[1],mix(cs*.17,.8,d)+wv*1.4,'#c9c9c9')}
+      for(const k of O){const q=P(k.split(',').map(Number)),z=cs*.5*e;c.p('w').L(q[0]-z,q[1]+z,q[0]+z,q[1]-z,'#111',.8);c.P([[q[0]-z,q[1]-z],[q[0]+z,q[1]-z],[q[0]+z,q[1]+z],[q[0]-z,q[1]+z]],'#111',.5,null,1)}
+      if(g>.4){const f=ease(g*1.7-.7),a=gr.map(P),b=pl.map(P);c.p('r').P(a.slice(0,Math.ceil(a.length*f)),'#8a8a8a',1.2,[4,4]);c.p('p').P(b.slice(0,Math.ceil(b.length*f)),'#111',1.7);
+        const stuck=gr.at(-1)+''!==G+'',z=a.at(-1);if(stuck&&g>.9)c.p('r').T('stuck',z[0]-10,z[1]-cs*.7,{i:1,a:'right',c:'#111'});if(pl.at(-1)+''!==G+''&&g>.9)c.p('p').T('no way through',w/2,h*.03+8,{a:'center',i:1})}}}},
+/* Ranking under chosen values. */
+rank(w,h,r){
+  const M=[30,25,20,15,10],N=['Novelty','Relevance','Evidence','Recognition','Openness'],NC=['新意','相关','证据','认可','复现'],Z=P.slice(0,85),nar=w<720,R=nar?Math.min(w*.26,h*.17):Math.min(w*.125,h*.29),cx=nar?w*.5:w*.2,cy=nar?h*.24:h*.5;
+  const V=N.map((_,i)=>[cx+R*Math.sin(i/5*TAU),cy-R*Math.cos(i/5*TAU)]),wt=(x,y)=>{const a=V.map(v=>1/((v[0]-x)**2+(v[1]-y)**2+(R*.12)**2)),s=a.reduce((p,q)=>p+q);return a.map(v=>v/s*100)};
+  let Q=[cx,cy],W=[...M];{let m=1e9;for(let i=0;i<900;i++){const a=r()*TAU,d=R*.8*Math.sqrt(r()),q=[cx+d*Math.cos(a),cy+d*Math.sin(a)],z=wt(...q).reduce((s,v,j)=>s+(v-M[j])**2,0);if(z<m){m=z;Q=q}}}
+  const y0=nar?h*.5:h*.04,H=nar?h*.48:h*.92,lg=nar?H*.055:Math.min(27,H*.056),Y=k=>k<10?y0+k*lg:y0+10*lg+8+(k-10)*(H-10*lg-8)/75,xa=nar?w*.04:w*.43,xb=nar?w*.26:w*.6;let pos=Z.map((_,i)=>i),ord;
+  const sort=()=>{const s=Z.map((p,i)=>[p[6].reduce((a,v,j)=>a+v/M[j]*W[j],0),i]);s.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);ord=[];s.forEach(([,i],k)=>ord[i]=k)};sort();
+  return{hs:()=>[{x:Q[0],y:Q[1],id:'q',p:'w'}],
+    drag(i,x,y){let X=x-cx,Yy=y-cy,d=hy(X,Yy),m=R*.95;if(d>m){X*=m/d;Yy*=m/d}Q=[cx+X,cy+Yy];W=wt(...Q);sort()},
+    draw(c,t,g){const e=ease(g);c.p('w').P(V.map(v=>[mix(cx,v[0],e),mix(cy,v[1],e)]),'#111',.8,null,1);
+      V.forEach((v,i)=>{c.p('w').L(Q[0],Q[1],mix(Q[0],v[0],e),mix(Q[1],v[1],e),'#111',.25+W[i]/22);const s=Math.sin(i/5*TAU),co=Math.cos(i/5*TAU),lx=v[0]+s*14,ly=v[1]-co*(nar?14:20);c.T(document.documentElement.classList.contains('zh')?N[i]+' '+NC[i]:N[i],lx,ly-(nar?0:4),{y:1,s:nar?17:20,c:'#111',a:Math.abs(s)<.1?'center':s>0?'left':'right'});if(!nar)c.T(Math.round(W[i])+'%',lx,ly+15,{s:13,a:Math.abs(s)<.1?'center':s>0?'left':'right'})});
+      pos=pos.map((v,i)=>v+(ord[i]-v)*(still?1:.09));
+      Z.forEach((p,i)=>{const top=ord[i]<10,was=i<10,f=ease(g*2.2-i*.012);if(f<=0)return;c.p(top?'n':'r');c.B(xa,Y(i),mix(xa,xb,f),mix(Y(i),(()=>{const a=Math.floor(pos[i]),b=pos[i]-a;return mix(Y(a),Y(Math.min(84,a+1)),b)})(),f),top?'#111':was?'#777':'#d6d6d6',top?1.3:was?.9:.6)});
+      if(g>.6)Z.forEach((p,i)=>{if(ord[i]<10&&Math.abs(pos[i]-ord[i])<.45)c.p('n').T(p[2],xb+12,Y(ord[i]),{s:nar?12:15,c:i<10?'#111':'#5c5c5c',m:w-xb-16,w:i<10?500:400})});
+      const kp=ord.slice(0,10).filter(k=>k<10).length;if(!nar&&g>.8)c.p('n').T(`${kp} of the first ten stay in the ten`,cx,h*.97,{a:'center',i:1,c:'#111'})}}}
+};
+const TOP=[
+{id:'policy',n:'Policies and VLAs',c:'策略与 VLA',lead:['One scene, many right answers. A policy must choose one, not blend them all.','同一个场景有许多正确答案。策略要选一个，而不是把它们平均。'],
+ eq:'<span data-p="z">a ~ p(a | o)</span> &nbsp;is not&nbsp; <span data-p="m">E[a | o]</span>',hint:['Drag the obstacle. Grey lines are sixteen demonstrations.','拖动障碍物。灰线是十六条示范。'],
+ law:['When demonstrations split around an obstacle, their average runs straight into it. Denoising starts from noise and slides into one group, so each sample is a path someone could have taken. Push the obstacle far aside and one group remains; then the average is safe too.','示范从两侧绕开时，平均路径正好撞上障碍。去噪从噪声出发，滑向其中一群，所以每个样本都是真有人会走的路。把障碍推远，只剩一群，平均也就安全了。']},
+{id:'world',n:'World models',c:'世界模型',lead:['Imagination drifts. Looking again is what keeps it honest.','想象会漂移，再看一眼才能让它诚实。'],
+ eq:'error<sub>t</sub> grows with <span data-p="k">time since the last look</span>',hint:['Drag the dark point to change how often the model looks again. Drag the ring to change the start.','拖黑点改变多久重看一次，拖圆环改变起点。'],
+ law:['The model’s gravity is wrong by a tenth, almost invisible in one step. Left alone, the small error builds until the imagined swing is out of time with the real one. Each fresh look returns it to zero. A slightly wrong model is still useful when its horizon is short.','模型的重力只差约一成，单步几乎看不出来。放任不管，小误差会积累到想象与现实完全错拍。每看一次就归零。只要想象得短，不太准的模型依然有用。']},
+{id:'sim',n:'RL and sim-to-real',c:'强化学习与仿真迁移',lead:['Practise in worlds that surround reality, but do not spread the practice too thin.','练习的世界要包住现实，但不能摊得太薄。'],
+ eq:'works if &nbsp;|<span data-p="q">real</span> − nearest <span data-p="s">practised world</span>| &lt; tolerance',hint:['Drag either end of the practice range. The ring is reality, and it moves too.','拖动练习范围的两端。圆环是现实，也能拖。'],
+ law:['Nine practice worlds, always nine. A narrow range is reliable inside and helpless outside. Widen it and reality is covered, until gaps open between the worlds. Variation buys coverage; the practice budget pays for it.','练习世界始终只有九个。范围窄，里面可靠，外面无能为力。放宽就能包住现实，但太宽时世界之间会出现空隙。多样性换来覆盖，付账的是练习预算。']},
+{id:'contact',n:'Dexterity and contact',c:'灵巧与接触',lead:['A grasp is a line of force that both fingers can carry.','抓稳，就是有一条两根手指都承受得住的力线。'],
+ eq:'<span data-p="l">line p<sub>1</sub>p<sub>2</sub></span> inside both <span data-p="c">friction cones</span>',hint:['Drag a finger around the object. The heavy edge marks where the other finger would hold.','让手指绕物体移动。粗边是另一根手指能抓稳的位置。'],
+ law:['Move one finger and the holding edge for the other shifts, shrinks or vanishes. Vision can see the outline, but whether contact holds depends on friction and force that a camera cannot see. That is why so many papers here add touch.','移动一根手指，另一根的可抓区域会随之移动、缩小甚至消失。视觉看得到轮廓，但能否抓稳取决于相机看不见的摩擦和力。所以这里很多论文都在加入触觉。']},
+{id:'body',n:'Humanoids and whole body',c:'人形与全身控制',lead:['A hand cannot move alone. The whole body pays for the reach.','手不能单独动，每次伸手都由全身来付账。'],
+ eq:'<span data-p="m">x<sub>com</sub></span> = Σ m<sub>i</sub>x<sub>i</sub> / Σ m<sub>i</sub> &nbsp;within&nbsp; <span data-p="f">feet</span>',hint:['Drag the box. Try far forward, then near the floor.','拖动箱子。先往前拉远，再放到接近地面。'],
+ law:['As the box goes forward the hips go back, so the centre of mass stays above the feet. Past a limit no posture works and the feet must step. This is why loco-manipulation is learned as one problem, not as walking plus reaching.','箱子向前，髋部就向后，重心才能留在脚上方。超过极限，任何姿势都不行，必须迈步。所以边走边操作要当成一个问题来学，而不是走路加伸手。']},
+{id:'human',n:'Egocentric human data',c:'第一视角与人类数据',lead:['Copy the purpose, not the pose.','要模仿目的，不要模仿姿势。'],
+ eq:'<span data-p="a">θ<sub>robot</sub> = θ<sub>human</sub></span> &nbsp;misses,&nbsp; <span data-p="g">x<sub>robot</sub> = x<sub>human</sub></span> &nbsp;arrives',hint:['Drag the person’s hand. Drag the robot’s elbow to change its arm.','拖动人的手。拖动机器人的肘部，改变它的手臂比例。'],
+ law:['Give the robot the person’s joint angles and it misses whenever its arm is built differently. Give it the hand’s goal and it finds its own angles. Human video scales because goals survive a change of body, though force is still missing from the picture.','把人的关节角直接给机器人，只要手臂比例不同就会偏。给它手的目标，它会自己找到角度。人类视频能规模化，是因为目标不随身体改变；不过画面里仍然缺少力。']},
+{id:'bench',n:'Data and evaluation',c:'数据、仿真与评测',lead:['A success rate is a cloud, not a point.','成功率是一片云，不是一个点。'],
+ eq:'width ∝ 1 / √<span data-p="b">n</span>',hint:['Drag a peak sideways to change the true rate, upward to run more trials.','左右拖峰顶改变真实成功率，向上拖增加试验次数。'],
+ law:['With twenty trials, 60% and 70% overlap so much that the better one is far from certain. To halve the width you need four times the trials. Read the number of rollouts before you read the percentage.','只试二十次，60% 与 70% 大片重叠，谁更好远不能确定。想让宽度减半，试验次数要变成四倍。先看试了多少次，再看百分比。']},
+{id:'plan',n:'Memory, planning, navigation',c:'记忆、规划与导航',lead:['Sometimes the way to the goal begins by moving away from it.','有时，通往目标的路要先远离目标。'],
+ eq:'<span data-p="p">V(s) = min<sub>a</sub> [ c + V(s′) ]</span> &nbsp;against&nbsp; <span data-p="r">‖s − g‖</span>',hint:['Drag the wall, the goal or the start.','拖动墙、目标或起点。'],
+ law:['The greedy walker always reduces the straight distance and gets trapped in the pocket. The planner follows distance measured around the wall, so it is willing to go back first. Foresight is the ability to accept a step that looks worse.','贪心的走法总在缩短直线距离，于是困在口袋里。规划者依据绕墙的真实距离，所以愿意先后退。远见，就是能接受看起来更差的一步。']}];
+const FK=['policy','world','sim','grasp','body','human','bench','plan'],TIER=[['close read','精读'],['careful read','细读'],['quick read','速读']];
+const BAS={a:['Score based on the abstract.','依据摘要打分。'],n:['Score based on a detailed summary.','依据摘要笔记打分。'],k:['Score based on prior knowledge.','依据已有了解打分。'],r:['Score based on press or lab reports.','依据报道打分。'],t:['Score rests mainly on the title and award, so it is the least certain kind.','主要凭题目和奖项打分，最不确定。']};
+const root=document.documentElement,by=r=>P[r-1],esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let done=new Set;try{done=new Set(JSON.parse(localStorage.getItem('rp100')||'[]'))}catch{}
+const ven=p=>p[3]==='Foundation'?'Foundation, '+p[4]:p[3]+(p[4]?', '+p[4]:'');
+/* ---------- topic screens ---------- */
+$('#labs').innerHTML=TOP.map((T,i)=>{const L=P.filter(p=>p[1]===i);return`<section class="lab${Math.random()<.5?' flip':''}" id="${T.id}"><div class="fig"><div class="stage"><canvas tabindex="0" aria-label="${T.n}: ${esc(T.hint[0])}"></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${T.n}<span class="cn">${T.c}</span></h2><div><p class="lead">${T.lead[0]}</p><p class="cn">${T.lead[1]}</p></div><p class="eq">${T.eq}</p>
+<div class="list">${L.map(p=>`<button data-r="${p[0]}" class="t${p[5]}"><i>${p[0]}</i><b>${esc(p[2])}</b></button>`).join('')}</div><div class="one" aria-live="polite"></div></div></section>`}).join('');
+const show=(r,scroll)=>{const p=by(r),s=$('#'+TOP[p[1]].id),d=done.has(r);$$('.sel',s).forEach(e=>e.classList.remove('sel'));const b=$(`.list [data-r="${r}"]`,s);b.classList.add('sel');if(scroll){const l=b.parentElement;l.scrollTop=b.offsetTop-l.offsetTop-l.clientHeight/2}
+  $('.one',s).innerHTML=`<h3>${esc(p[2])}</h3><p class="m">${ven(p)}. Score ${p[6].reduce((a,c)=>a+c)}, ${TIER[p[5]][0]}<span class="cn">${TIER[p[5]][1]}</span></p><p>${esc(p[7])}</p><p class="cn">${esc(p[8])}</p>${p[11]==='t'?`<p class="when">${BAS.t[0]}<span class="cn">${BAS.t[1]}</span></p>`:''}<p class="act"><a href="${p[10]}">PDF</a><a href="${p[9]}">Paper page</a><a href="https://drive.google.com/drive/search?q=${encodeURIComponent(String(r).padStart(3,'0')+'-'+p[12])}">My Drive</a><button data-done="${r}">${d?'Read. Undo':'Mark as read'}</button></p>`};
+const go=r=>{show(r,1);$('#'+TOP[by(r)[1]].id).scrollIntoView({behavior:still?'auto':'smooth'})};
+const mark=()=>{$$('[data-r]').forEach(b=>b.classList.toggle('done',done.has(+b.dataset.r)));$('#count').textContent=done.size?` ${done.size} read`:''};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-done]'),b=e.target.closest('[data-r]');
+  if(d){const r=+d.dataset.done;done.has(r)?done.delete(r):done.add(r);try{localStorage.setItem('rp100',JSON.stringify([...done]))}catch{}show(r);mark();$(`[data-done="${r}"]`).focus()}
+  else if(b)b.closest('.list')?show(+b.dataset.r):go(+b.dataset.r)});
+/* ---------- figures ---------- */
+const cap=(sec,T)=>{const c=$('.cap',sec),set=l=>{c.classList.toggle('law',l);const s=l?T.law:T.hint;c.innerHTML=`<p>${s[0]}${l?'':' Click to stop and read the law. Double-click to start again.'}</p><p class="cn">${s[1]}${l?'':'单击暂停并看规律，双击重来。'}</p>`};set(false);return set};
+const link=(sec,T,make)=>{const eq=$('.eq',sec);const f=new Fig($('canvas',sec),make,{law:cap(sec,T),foc:p=>{if(!eq)return;const m=$$('span[data-p]',eq),h=p&&m.some(s=>s.dataset.p===p);eq.classList.toggle('foc',!!h);m.forEach(s=>s.classList.toggle('on',s.dataset.p===p))}});
+  if(eq)$$('span[data-p]',eq).forEach(s=>{s.onpointerenter=()=>f.focus(s.dataset.p);s.onpointerleave=()=>f.focus(null)});return f};
+const FG={};TOP.forEach((T,i)=>{FG[T.id]=link($('#'+T.id),T,F[FK[i]]);show(P.find(p=>p[1]===i)[0])});
+FG.weights=link($('#weights'),{hint:['Drag the point toward what you care about. Thick lines are the current top ten.','把点拖向你看重的方向。粗线是当前前十名。'],law:['Move toward one corner and the order bends to that single value. Papers that stay near the top from every side are strong however you judge them, so read those first. The rest were chosen by the weights, not by the papers.','靠近某个角，顺序就只服从那一种价值。无论从哪边看都靠前的论文，怎么评都强，先读它们。其余的名次，是权重选出来的，不是论文本身。']},F.rank);
+/* ---------- home map ---------- */
+const net=$('#net'),VEN=['CoRL 2026','RSS 2026','ICML 2026','ICRA 2026','ICLR 2026','NeurIPS 2026','IROS 2026','arXiv','Foundation'],vi=p=>VEN.findIndex(v=>p[3].startsWith(v));
+const lab=(cls,html,fn)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;b.onclick=fn;net.append(b);return b};
+let mf=null;const vb=VEN.map((v,i)=>{const b=lab('v',v==='Foundation'?'Foundations<span class="cn">奠基论文</span>':v,()=>$('#all').scrollIntoView({behavior:'smooth'}));b.onpointerenter=()=>mf={v:i};b.onpointerleave=()=>mf=null;return b}),tb=TOP.map((T,i)=>{const b=lab('t',`${T.n}<span class="cn">${T.c}</span>`,()=>$('#'+T.id).scrollIntoView({behavior:still?'auto':'smooth'}));b.onpointerenter=()=>mf={t:i};b.onpointerleave=()=>mf=null;return b});
+$('#tl').innerHTML=TOP.map(T=>`<a href="#${T.id}">${T.n}</a>`).join('');
+const say=p=>{$('#say').innerHTML=p?`<p><b>${esc(p[2])}</b> &nbsp;${ven(p)}</p><p>${esc(p[7])}</p><p class="cn">${esc(p[8])}</p>`:''};
+let said=-1;
+const mapFig=new Fig($('canvas',net),(w,h,r)=>{
+  const nar=w<640,cx=nar?w/2:w*.43,cy=h*.5,R=Math.min(h*.485,w*(nar?.46:.245)),dir=r()<.5?-1:1,a0=r()*TAU,Lx=130,Rx=w-(nar?0:Math.min(300,w*.29)),vo=VEN.map((_,i)=>i),jit=P.map(()=>[r(),r()]);let hot=-1,spin=0,lt=0,pull=[0,0],pi=-1;
+  for(let i=vo.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[vo[i],vo[j]]=[vo[j],vo[i]]}
+  const ly=(k,n)=>h*(.05+.9*k/(n-1)),vy=VEN.map((_,i)=>ly(vo.indexOf(i),VEN.length)),to=TOP.map((_,i)=>i);for(let i=7;i>0;i--){const j=Math.floor(r()*(i+1));[to[i],to[j]]=[to[j],to[i]]}const ty=TOP.map((_,i)=>ly(to.indexOf(i),8));
+  vb.forEach((b,i)=>{b.style.left=Lx+'px';b.style.top=vy[i]+'px'});tb.forEach((b,i)=>{b.style.left=Rx+'px';b.style.top=ty[i]+'px'});
+  const pos=(i,g)=>{const f=i>=85,k=f?i-85:i,a=f?a0-spin*.6+k/15*TAU:a0+dir*(k*2.39996)+spin,d=f?R*.985:R*.86*Math.sqrt((k+.7)/85),e=ease(g*1.9-i*.008);const q=[cx+Math.cos(a)*d*e,cy+Math.sin(a)*d*e];if(i===pi){q[0]+=pull[0];q[1]+=pull[1]}return q};
+  return{near(x,y){let m=-1,D=24;P.forEach((_,i)=>{const q=pos(i,1),d=hy(q[0]-x,q[1]-y);if(d<D){D=d;m=i}});return m},set(i){hot=i},
+    draw(c,t,g){const dt=Math.min(.05,Math.max(0,t-lt));lt=t;if(hot<0)spin+=dt*.018*dir;
+      const on=(p,i)=>hot>=0?i===hot:mf?(mf.v!=null?vi(p)===mf.v:p[1]===mf.t):null,A=hot>=0||mf;
+      P.forEach((p,i)=>{const q=pos(i,g),o=on(p,i),e=ease(g*2-.7-i*.006);if(e<=0)return;if(!nar){c.p(null,A?(o?1:.25):1);const col=o?'#111':'#e6e6e6',W=o?1:.55;c.B(Lx+10,vy[vi(p)],mix(Lx+10,q[0],e),mix(vy[vi(p)],q[1],e),col,W);c.B(q[0],q[1],mix(q[0],Rx-10,e),mix(q[1],ty[p[1]],e),col,W)}});
+      P.forEach((p,i)=>{const q=pos(i,g),o=on(p,i),rr=[7,4.2,2.6][p[5]]*(o&&hot>=0?1.5:1)*(1+(still?0:.07*Math.sin(t*1.4+jit[i][0]*TAU)))*ease(g*3-i*.012);c.p(null,A&&!o?.3:1);i>=85?c.C(q[0],q[1],rr,'#fff','#111',1):c.C(q[0],q[1],rr,p[5]===0?'#111':p[5]===1?'#6a6a6a':'#b4b4b4');if(done.has(p[0]))c.C(q[0],q[1],rr+4,null,'#999',.7)});
+      const p=hot>=0?P[hot]:null;vb.forEach((b,i)=>b.classList.toggle('dim',!!(p?vi(p)!==i:mf&&(mf.v!=null&&mf.v!==i))));tb.forEach((b,i)=>b.classList.toggle('dim',!!(p?p[1]!==i:mf&&mf.t!=null&&mf.t!==i)))}}});
+{const cv=mapFig.cv;const at=e=>{const[x,y]=mapFig.xy(e),i=mapFig.f.near(x,y);mapFig.f.set(i);cv.style.cursor=i>=0?'pointer':'';if(i!==said){said=i;say(i>=0?P[i]:null)}return i};let tap=-1;
+ cv.addEventListener('pointermove',at);cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){mapFig.f.set(-1)}});cv.addEventListener('pointerup',e=>{const i=at(e);mapFig.frozen=false;if(i>=0){if(e.pointerType==='touch'&&tap!==i){tap=i;return}go(P[i][0])}})}
+/* ---------- reading order ---------- */
+$('#path').innerHTML=[['Generate','生成',[86,87],'Learn why an action is sampled, then how language joins it.','先懂动作为什么要采样，再看语言怎样接进来。'],['Imagine','想象',[88,1],'Learn inside a dream, then let the dream act.','先在想象里学，再让想象直接行动。'],['Close the loop','闭环',[5,2],'Correct imagination with reality, and remember longer.','用现实纠正想象，并记得更久。'],['Improve','提升',[4,3],'Practise on the real robot, or inside a model you can differentiate.','在真机上练，或在可微的模型里练。'],['Doubt','怀疑',[7,6],'Compare fairly, then ask whether the scores mean anything.','公平比较，再问这些分数究竟有没有意义。']].map(([a,b,r,c,d])=>`<div><h3>${a}<span class="cn">${b}</span></h3><p>${c}</p><p class="cn">${d}</p>${r.map(k=>`<button data-r="${k}"><b>${esc(by(k)[2])}</b></button>`).join('')}</div>`).join('');
+/* ---------- index ---------- */
+$('#rows').innerHTML=P.map(p=>`<button data-r="${p[0]}" class="t${p[5]}"><i>${p[0]}</i><b title="${esc(p[2])}">${esc(p[2])}</b><em>${p[3]}</em></button>`).join('');
+const q=$('#q'),flt=()=>{const s=q.value.trim().toLowerCase();$$('#rows button').forEach((b,i)=>{const p=P[i];b.hidden=!!s&&!(p[2]+p[3]+p[4]+p[7]+p[8]+TOP[p[1]].n+TOP[p[1]].c).toLowerCase().includes(s);b.style.display=b.hidden?'none':''})};q.addEventListener('input',flt);
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({q:q.value,zh:root.classList.contains('zh')}));
+/* ---------- chrome ---------- */
+const cnb=$('#cn'),zh=v=>{root.classList.toggle('zh',v);cnb.setAttribute('aria-pressed',v);cnb.textContent=v?'EN':'CN';root.lang='en'};cnb.onclick=()=>zh(!root.classList.contains('zh'));
+const boot=d=>{if(d?.q){q.value=d.q;flt()}if(d?.zh)zh(true)};hot?.ready?hot.ready(boot):boot(hot?.data);
+const NAV=[['overview','Map','地图'],['weights','What counts','什么算重要'],...TOP.map(T=>[T.id,T.n,T.c]),['order','First ten','前十篇'],['essence','Shared moves and gaps','共性与空位'],['all','All one hundred','全部一百篇'],['limits','Evidence and limits','证据与局限']],nav=$('#nav');
+nav.innerHTML=NAV.map(([i,a,b])=>`<a href="#${i}">${a}<span class="cn">${b}</span></a>`).join('');
+const idx=$('#idx'),tog=v=>{nav.classList.toggle('on',v);idx.setAttribute('aria-expanded',v)};idx.onclick=()=>tog(!nav.classList.contains('on'));nav.onclick=()=>tog(false);
+const here=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('a',nav).forEach(a=>a.classList.toggle('here',a.hash==='#'+e.target.id))}),{rootMargin:'-45% 0px -45% 0px'});$$('section').forEach(s=>here.observe(s));
+mark();requestAnimationFrame(loop);
+}
+</script></body></html>
