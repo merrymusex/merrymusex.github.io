@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forward &amp; Inverse Dynamics</title>
+<meta name="claude:search" content="An interactive explainer of forward and inverse dynamics models in robotics and AI. Opens on a Bezier network from what is given to what is asked, then gives six full-screen drawings to drag: a billiard shot, all shots that reach a target, a curve read both ways, a robot arm’s torques, a planner throwing over a wall, and labels recovered from video. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 36px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:210px}
+nav:hover,nav:focus-within,nav.on{width:250px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Forward &amp; Inverse Dynamics</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:grid;grid-template:auto minmax(0,1fr) auto/190px minmax(0,1fr);gap:0 26px}
+.intro{grid-column:1/-1}
+.note{grid-row:2/4;grid-column:1;align-self:center;font-size:11px;line-height:1.55;color:#767676;display:grid;gap:9px}
+.note h3{font-size:14px;color:#767676;margin-top:6px}.note .cn{font-size:11px;color:#767676}
+#net{position:relative;grid-column:2;margin-top:6px}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 5px #fff}
+.n.m{font:400 26px/1.1 "Yanone Kaffeesatz",sans-serif}.n.q{font-style:italic}.n.u{color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font:400 13px/1.2 Lora,Georgia,serif}
+#say{grid-column:2;min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <aside class="note">
+    <h3>Where this began, 29 December 2026<span class="cn">最初的问题</span></h3>
+    <p>What does a Forward Dynamics Model mean?</p>
+    <p class="cn">Forward Dynamics Model 指的是什么。</p>
+    <p>So isn’t forward dynamics about predicting what will happen if you take an action, like running a simulation? Is inverse dynamics like making a decision after simulating various possibilities?</p>
+    <p class="cn">那 forward 不就相当于在预测做一个动作会发生什么，相当于沙盘推演，inverse Dynamics 相当于各种可能的沙盘推演以后做一个决策吗</p>
+    <h3>Short answer<span class="cn">简答</span></h3>
+    <p>Forward: yes, it is the rehearsal. But choosing after many rehearsals is planning. Inverse dynamics asks which action explains a change.</p>
+    <p class="cn">正向：对，就是沙盘推演。但推演多次再选择，叫“规划”。逆向动力学问的是：哪个动作能解释这个变化。</p>
+  </aside>
+  <div class="intro">
+    <p>Predicting consequences. Inferring actions. The two models differ only in what is given and what is asked. Touch a name to follow its threads, pull one, or click to enter.</p>
+    <p class="cn">推演动作的后果，反推所需的动作。两种模型的区别，只在于已知什么、要求什么。移到名字上看脉络，可拖动，单击进入。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);grid-template-rows:minmax(0,1fr);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;overflow:hidden;cursor:crosshair}
+.cap{min-height:100px;color:var(--mid);font-style:italic;max-width:680px;padding-top:8px}.cap.law{color:var(--ink);font-style:normal}
+.zh .cap{min-height:150px}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq i{position:relative}.eq i::before{content:attr(data-d);position:absolute;left:0;right:0;top:-.22em;text-align:center;font-size:.9em;letter-spacing:-.02em;line-height:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:22px 20px 0}h1{font-size:34px}#cn{width:64px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap,.zh .cap{min-height:0}
+ #overview{display:flex;flex-direction:column;height:auto;gap:12px}.note{order:3;align-self:auto;padding-bottom:50px}#net{height:440px;flex:none}#say{min-height:72px}
+ .n{font-size:13px;padding:8px 2px}.n.m{font-size:19px}.zh .n .cn{font-size:11px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:30px;align-content:center;padding-bottom:50px}
+.three,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 34px}
+.three>div,.four>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+.vs{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:12px 40px}.vs>*{transition:opacity .5s}.vs>p:nth-child(4n+1){color:var(--mid);font-style:italic}
+.vs.foc>[data-c]{opacity:.2}.vs.foc>[data-c].on{opacity:1}
+.closing{font-weight:500}
+@media(max-width:860px){.three,.four,.moves{grid-template-columns:minmax(0,1fr)}.vs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;font-size:14px}.vs>p:nth-child(4n+1){grid-column:1/-1;margin-top:8px}.vs h3{font-size:20px}}
+</style>
+<section class="deep" id="compare">
+  <div><h2>Three words that are often mixed up<span class="cn">三个常被混淆的概念</span></h2>
+  <p>The question that started this page joined two of them. Hover a column to read it alone.</p><p class="cn">最初的提问把其中两个合在了一起。移到某一列可单独阅读。</p></div>
+  <div class="vs" id="vs"></div>
+  <p>Inverse dynamics is an answer. Planning is a procedure. Inverse dynamics needs no comparison of alternatives: a trained network or a numerical solver may return an action in one step. Planning may use a forward model, an inverse model, or both.</p>
+  <p class="cn">逆向动力学是一个“答案”，规划是一个“过程”。逆向动力学不必比较各种方案：训练好的网络或数值求解器可以一步给出动作。规划则可以使用正向模型、逆向模型，或两者并用。</p>
+</section>
+
+<section class="deep" id="world">
+  <div><h2>Inside world models and robot AI<span class="cn">在世界模型与机器人 AI 中</span></h2>
+  <p>Where the two models sit, and four systems that show what each is for.</p><p class="cn">两种模型所处的位置，以及四个能说明其用途的系统。</p></div>
+  <div class="three">
+    <div><h3>World model<span class="cn">世界模型</span></h3><p>An internal representation of the world and how it evolves. A forward dynamics model can be one of its central parts.</p><p class="cn">对世界及其演化规律的内部表示，正向动力学可以是其中的核心组成。</p></div>
+    <div><h3>Action-conditioned JEPA<span class="cn">动作条件 JEPA</span></h3><p>A forward model in an abstract space. It predicts the representation of the next state given an action, not necessarily its pixels.</p><p class="cn">抽象空间中的正向模型：根据动作预测下一状态的表征，而不一定预测像素。</p></div>
+    <div><h3>Policy<span class="cn">策略</span></h3><p>Selects an action from the present observation, perhaps with a goal. It need not predict anything. Give an inverse model a wanted future and it acts like a goal-conditioned policy.</p><p class="cn">根据当前观测（也可结合目标）选择动作，不必预测未来。若把“想要的未来”交给逆向模型，它就像一个以目标为条件的策略。</p></div>
+  </div>
+  <div class="four" id="uses"></div>
+  <div><p class="closing">Forward dynamics predicts what an action will cause. Inverse dynamics infers which action can cause it.</p><p class="cn">正向动力学：由动作推演结果。逆向动力学：由结果反推动作。</p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is stated as a move, then where it works outside robotics.</p><p class="cn">先说思想动作，再说它在机器人之外何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Questions small enough to test<span class="cn">小到可以检验的研究问题</span></h2><p>These are this page’s suggestions. Whether each is still open in the literature was not checked.</p><p class="cn">以下为本页的建议，未逐一核查文献中是否已有人做过。</p></div>
+  <div class="three">
+    <div><h3>When does the average break?<span class="cn">平均何时失效？</span></h3><p>Train one inverse model with squared error and one that samples, on the billiard table. Add cushions one by one and find where the first starts to fail.</p><p class="cn">在台球桌上训练两个逆向模型，一个用均方误差，一个做采样。逐条增加可反弹的边，找出前者从何时开始失败。</p></div>
+    <div><h3>How far apart can frames be?<span class="cn">两帧能隔多远？</span></h3><p>Label actions from frames one, four and sixteen steps apart. More actions fit a longer gap. Measure how fast label accuracy falls.</p><p class="cn">用相隔 1、4、16 步的画面标注动作。间隔越长，能解释它的动作越多。测量标注准确率下降得多快。</p></div>
+    <div><h3>Can each check the other?<span class="cn">能否互相校验？</span></h3><p>Infer an action, run it forward, compare with the observed future. Does that gap flag wrong labels better than the inverse model’s own confidence?</p><p class="cn">先反推动作，再正向推演，与真实的未来比较。这个差距，是否比逆向模型自身的置信度更能发现错误标注？</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Checked 30 December 2026. Every drawing is a small model written for this page and computed live; none is a trained network or runs a paper’s code. The billiard ball ignores spin and loses no speed at cushions, and the round posts are fixed. “Essence”, “Reuse” and the transfer ideas are this page’s reading.</p><p class="cn">核查于 2026 年 12 月 30 日。所有图形都是为本页编写并实时计算的小模型，不是训练好的网络，也没有运行论文代码。台球忽略旋转，碰边不损失速度，圆柱固定不动。“本质”“可复用”与迁移思想是本页的解读。</p></div>
+  <div><p>Imagine the consequences before acting in the physical world.</p><p class="cn">在现实行动之前，先在内部世界中推演其后果。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const link=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Limits','边界']];
+const VPT=['VPT, 2022','https://arxiv.org/abs/2206.11795'],ICM=['Curiosity, 2017','https://arxiv.org/abs/1705.05363'],UNI=['UniPi, 2023','https://arxiv.org/abs/2302.00111'],VJ=['V-JEPA 2, 2025','https://arxiv.org/abs/2506.09985'],JR=['Jordan and Rumelhart, 1992','https://doi.org/10.1207/s15516709cog1603_1'],MR=['Modern Robotics, ch. 8','https://modernrobotics.northwestern.edu/chapters/chapter8'];
+const LABS=[
+{id:'forward',n:'Forward dynamics',c:'正向动力学',
+lead:['If I take this action, what will happen?','如果我这样做，会发生什么？'],
+eq:'<span data-p="n">ŝ<sub>t+1</sub></span> = f<sub>θ</sub>( <span data-p="s">s<sub>t</sub></span>, <span data-p="a">a<sub>t</sub></span> )',
+hint:['Drag the arrow tip to aim and set the strength. Drag the ball or any post.','拖动箭头顶端来瞄准并控制力度，也可拖动球或圆柱。'],
+law:['One action, one future: the black path never forks. The grey paths are the same shot aimed up to two degrees wrong. On open table they stay together. Let them meet a round post and they scatter. A forward model has one answer, but its small errors grow with every contact.','一个动作，一个未来：黑色路径从不分叉。灰色路径是同一击球、瞄准偏差不超过两度。空旷处它们靠得很近，一碰到圆柱就散开。正向模型只有一个答案，但小误差会在每次接触后放大。'],
+f:[['Given the current state and an action, predict the next state. The rule may be known physics or learned from data.','已知当前状态和动作，预测下一状态。规律可以来自已知物理，也可以从数据中学到。'],
+['The state is where the ball rests. The action is the direction and strength of the strike. The prediction is its route, speed and resting place.','状态是球静止的位置，动作是击球的方向与力度，预测的是它的路线、速度和最终停点。'],
+['Friction removes speed at a steady rate, so strength fixes how far the ball rolls. Cushions mirror its direction. Repeating the one-step rule gives a whole imagined trajectory.','摩擦以恒定速率消耗速度，所以力度决定滚动距离；碰边则使方向镜像反射。不断重复单步规则，就得到整条想象中的轨迹。'],
+['It follows the arrow of cause. State and action settle the result, or the odds of each result. That is why it is a well-posed question.','它顺着因果的方向走。状态与动作确定了，结果（或各种结果的概率）就确定了，所以这是一个适定的问题。'],
+['This is the engine of a world model. Test an action in imagination, at no cost, before trying it in the world.','它是世界模型的引擎：先在想象中试一个动作，没有代价，再到现实中去做。'],
+['Whenever acting is expensive and predicting is cheap, build the predictor first.','当行动昂贵而预测便宜时，先造预测器。'],
+['Long rollouts feed predictions back as inputs, so errors accumulate. When the world is random, one predicted future is not enough and the model should give a distribution.','长程推演会把预测再当作输入，误差随之累积。当世界带有随机性时，只给一个未来不够，模型应给出分布。']],src:[VJ]},
+{id:'inverse',n:'Inverse dynamics',c:'逆向动力学',
+lead:['If I want this outcome, what action is needed?','如果我想要这个结果，需要做什么？'],
+eq:'<span data-p="a">â<sub>t</sub></span> = g<sub>φ</sub>( <span data-p="s">s<sub>t</sub></span>, <span data-p="n">s*<sub>t+1</sub></span> )',
+hint:['Drag the ring to move the target. Drag a post into a path. Drag the small dot on the wide circle to change the strongest shot.','拖圆环移动目标，把圆柱拖进路线，或拖动大圆上的小点改变最大力度。'],
+law:['Same table, same physics, asked backwards. Every black path is a correct answer: straight, or off one or two cushions. The dashed path is their average, a shot nobody proposed, and it usually misses. Block the routes and answers vanish. Move the target outside the wide circle and none is left.','同一张桌子，同样的物理，反过来问。每条黑线都是正确答案：直打，或经一两次反弹。虚线是它们的平均，没有任何人提出过这一杆，它通常打不中。挡住路线，答案就消失；把目标移到大圆之外，就一个也不剩。'],
+f:[['Given the current state and a wanted next state, or a transition already seen, infer an action that can produce the change.','已知当前状态和想要的下一状态（或已经发生的状态变化），推断能产生这一变化的动作。'],
+['We know where the ball rests and where it should stop. Which direction, and how hard?','已知球在哪里、应停在哪里。该往哪个方向打，用多大力？'],
+['Here the answers are found by mirroring the target across the cushions and aiming at each image. A trained network or a numerical solver may instead return one action directly, with no search over all of them.','这里的做法是把目标沿桌边镜像，再瞄准每个镜像。训练好的网络或数值求解器则可以直接给出一个动作，无需搜索全部可能。'],
+['It is not forward run backwards. Going against the arrow of cause, one result can have many causes, or none.','它不是把正向简单倒过来。逆着因果走，一个结果可能有许多原因，也可能一个都没有。'],
+['Feed it a future imagined by a video model and it becomes the hand that carries out the picture. UniPi works this way.','把视频模型想象出的未来交给它，它就成了执行这幅画面的手。UniPi 就是这样做的。'],
+['Separate “what should the world look like” from “which command gets me there”.','把“世界应该变成什么样”与“哪条指令能到那里”分开。'],
+['A model trained with squared error is pulled toward the average answer. Sample one answer, or add information until only one remains.','用均方误差训练的模型会被拉向平均答案。应当采样其中一个，或增加信息直到只剩一个。']],src:[UNI,JR]},
+{id:'why',n:'Why it is not symmetric',c:'为什么两者不对称',
+lead:['Read a curve upward and it answers once. Read it sideways and it may answer three times.','竖着读一条曲线，只有一个答案；横着读，可能有三个。'],
+eq:'<span data-p="post">p(a | s, s′)</span> ∝ <span data-p="f">p(s′ | s, a)</span> · <span data-p="pi">π(a | s)</span>',
+hint:['Drag the dot on the left axis to ask for an outcome. Drag any ring to bend the world. Drag the bell to change habit.','拖左轴上的点来指定结果，拖圆环弯曲“世界”，拖下方的钟形改变“习惯”。'],
+law:['From any action, one line meets the curve once. From an outcome, the line may meet it several times, or never. Straighten the curve until it only climbs and the inverse becomes unique: folding is the whole difficulty. When several answers fit, the bell decides between them, so an inverse model also carries the habits of whoever made its data.','从任一动作出发，直线只与曲线相交一次；从某个结果出发，可能相交多次，也可能不相交。把曲线拉直到只升不降，逆问题就有了唯一解：难点全在“折叠”。当多个答案都成立时，由钟形来取舍，所以逆向模型还带着数据采集者的习惯。'],
+f:[['Forward is a function: each action has one outcome. Its inverse is a function only if no two actions share an outcome.','正向是一个函数：每个动作对应一个结果。只有当任意两个动作的结果都不同时，它的逆才也是函数。'],
+['Two actions reach the same height on the curve, as a straight shot and a bank shot reach the same spot on the table.','两个动作落在曲线的同一高度，正如直打与借边都能让球停在同一处。'],
+['Bayes’ rule. The forward model says which actions could explain the change. The behaviour π says which of them people actually tend to use.','贝叶斯公式。正向模型说明哪些动作能解释这个变化，行为策略 π 说明人们实际更常用哪一个。'],
+['Prediction needs only the world. Inversion needs the world and a habit. This is the deepest difference between the two.','预测只需要“世界”，反推则需要“世界”加“习惯”。这是两者最根本的区别。'],
+['The same difficulty appears in image deblurring, 3D from one photo, and medical imaging. All are inverse problems.','图像去模糊、单图重建三维、医学成像都有同样的困难，它们都是逆问题。'],
+['Before training a model to go from result to cause, ask how many causes fit. If more than one, predict a distribution.','训练模型从结果推原因之前，先问有几个原因说得通。若不止一个，就预测分布。'],
+['The curve is hand-made and has one action dimension. Dot size combines the bell with the steepness of the curve, assuming small sensing noise.','曲线是人工画的，动作只有一维。点的大小由钟形和曲线陡度共同决定，并假设观测噪声很小。']],src:[JR]},
+{id:'torque',n:'The classical meaning',c:'经典机器人学中的含义',
+lead:['Name the motion you want. Physics names the torque.','说出想要的运动，物理会给出力矩。'],
+eq:'<span data-p="tau">τ</span> = <span data-p="m">M(q) <i data-d="··">q</i></span> + C(q, <i data-d="·">q</i>) <i data-d="·">q</i> + <span data-p="g">g(q)</span>',
+hint:['Drag the hand to change the pose. Drag the arrow tip to change the acceleration you want.','拖动手端改变姿势，拖箭头顶端改变想要的加速度。'],
+law:['Reach out sideways and the shoulder arc grows, even with no motion at all: gravity has a longer lever. The field of dots shows that holding cost for every pose. Now lengthen the arrow and torque rises in proportion. Here the inverse has exactly one answer, because the full motion is given and each joint has its own motor.','手臂向侧面伸出，即使不动，肩部的弧也会变大：重力的力臂更长。背景的点表示每个姿势的保持代价。再拉长箭头，力矩按比例变化。这里的逆问题恰好只有一个答案，因为完整的运动已经给定，且每个关节都有自己的电机。'],
+f:[['In robot mechanics, inverse dynamics computes joint forces or torques from position, velocity and desired acceleration. In robot learning, it usually means inferring an action from a state change.','在机器人力学中，逆动力学由位置、速度和期望加速度计算关节力或力矩。在机器人学习中，它通常指由状态变化推断动作。'],
+['An arm holding a cup. Before it moves at all, the motors already pay for gravity.','手臂端着一只杯子。还没开始动，电机就已在为重力付出力矩。'],
+['Three costs add up: accelerating the mass, the coupling between moving joints, and gravity. The drawing starts from rest, so the middle term is zero.','三项代价相加：让质量加速、运动关节间的耦合，以及重力。图中从静止开始，所以中间一项为零。'],
+['Same name, different question. Here motion is fully specified, so the equation is solved, not guessed.','名字相同，问题不同。这里运动被完整指定，所以是求解方程，而不是猜测。'],
+['Many robots learn high-level motion and leave this equation, or a simpler controller, to produce torque.','许多机器人只学习高层运动，把力矩的生成留给这个方程或更简单的控制器。'],
+['When part of a system obeys a known equation, compute it and let learning handle the rest.','当系统的一部分服从已知方程时，直接计算它，让学习去处理剩下的。'],
+['Add muscles that pull against each other, or contacts with the ground, and many forces give the same motion again. Finding joint angles for a hand position is another problem: inverse kinematics.','加入相互拮抗的肌肉，或与地面的接触，就又会有多种力产生同一运动。由手的位置求关节角是另一个问题：逆运动学。']],src:[MR]},
+{id:'plan',n:'Planning',c:'基于模型的规划',
+lead:['Propose, predict, evaluate, choose.','提出，预测，评估，选择。'],
+eq:'<span data-p="a">a*</span> = arg min<sub>a</sub> &nbsp;<span data-p="c">cost</span>( <span data-p="f">f(s, a)</span>, goal )',
+hint:['Drag the basket or the top of the wall. Then drag the wind, which the model does not know about.','拖动篮子或墙顶，再拖动风：模型并不知道它的存在。'],
+law:['Nothing here was inverted. The planner only runs forward throws, keeps the best few and tries again near them. In the small map each square is an action, darker when its imagined throw lands closer. Add wind and the imagined arc still scores while the real one misses. A plan is only as good as its forward model.','这里没有做任何反推。规划器只会正向试投，留下最好的几次，在它们附近再试。小图中每个方格是一个动作，想象的落点越近颜色越深。加上风，想象中的投掷依然命中，真实的却偏了。计划的好坏，取决于正向模型的好坏。'],
+f:[['Generate candidate actions, use a forward model to imagine each result, score them against a goal, then act on the best.','生成候选动作，用正向模型想象各自的结果，按目标打分，再执行最好的一个。'],
+['Throwing a ball over a wall into a basket. This is what your original question described: many rehearsals, then a decision.','把球投过墙、落进篮子。这正是最初提问所描述的：多次沙盘推演，然后作决定。'],
+['Forty throws per round. The best eight set the centre and spread of the next round. This is the cross-entropy method.','每轮四十次投掷，最好的八次决定下一轮的中心与范围。这就是交叉熵方法。'],
+['It replaces a hard inverse with many easy forwards. Search does the inverting.','它用许多次简单的正向，代替一次困难的逆向。反推由搜索完成。'],
+['V-JEPA 2-AC plans robot motions like this, scoring imagined futures by their distance to a goal image in representation space.','V-JEPA 2-AC 就这样规划机器人动作：按想象的未来与目标图像在表征空间中的距离打分。'],
+['If you can check an answer more easily than produce one, generate many and check.','如果检验答案比直接给出答案更容易，就多生成一些，再逐个检验。'],
+['It costs time at every decision, and search is good at finding the places where the model is wrong. Acting one step and planning again limits the damage.','每次决策都要花时间，而且搜索很擅长钻模型出错的空子。只执行一步就重新规划，可以减轻损害。']],src:[VJ]},
+{id:'label',n:'Reading actions from video',c:'从视频中读出动作',
+lead:['The future is a clue. Use it when the question is what was done.','未来是一条线索。当问题是“刚才做了什么”时，就用上它。'],
+eq:'<span data-p="i">â<sub>t</sub> = g(o<sub>t</sub>, o<sub>t+1</sub>)</span> &nbsp;or&nbsp; <span data-p="p">â<sub>t</sub> = π(o<sub>≤t</sub>)</span>',
+hint:['Drag any ghost to change one frame of the film.','拖动任意一个残影，改变影片中的一帧。'],
+law:['Solid arrows read the action from the frame before and the frame after. Dashed arrows guess it from the past alone, assuming the motion goes on. Pull one frame aside: the guesses go wrong around it and their bars jump, while the inverse error stays at the level of sensor noise. Looking back at a turn is easier than foreseeing it.','实线箭头由前后两帧读出动作；虚线箭头只凭过去来猜，假设运动会继续。把一帧拉开：它附近的猜测都错了，柱子猛增，而逆向的误差始终停在观测噪声的水平。回看一个转弯，比预见它容易。'],
+f:[['An inverse model does not only serve goals. Shown two frames of a film, it can tell which action happened between them.','逆向模型不只为目标服务。给它影片中的两帧，它能说出中间发生了什么动作。'],
+['OpenAI’s VPT trained an inverse model on about 2,000 labelled hours of Minecraft play, used it to label about 70,000 hours of online video, then trained a policy on those labels.','OpenAI 的 VPT 用约 2000 小时带标注的 Minecraft 录像训练逆向模型，再用它给约 7 万小时的网络视频标注动作，最后用这些标注训练策略。'],
+['Label a little, train the inverse model, label a lot, train the policy. The inverse model is a bridge and is not needed at play time.','少量标注，训练逆向模型，大量自动标注，训练策略。逆向模型只是桥梁，真正运行时并不需要它。'],
+['Explaining needs less than deciding. The explainer sees the result; the decider must also know the intention.','解释比决策需要的更少。解释者看得到结果，决策者还必须知道意图。'],
+['Robot actions are scarce and videos are plentiful. This is one way to turn watching into data for doing.','机器人动作数据稀缺，视频却很多。这是把“观看”变成“行动数据”的一条途径。'],
+['Train a small expert that may see the answer’s aftermath, and let it teach a model that may not.','训练一个能看到事后结果的小专家，让它去教一个看不到的模型。'],
+['It works when actions leave visible traces. Force, touch and intention may not show in the frames.','前提是动作在画面中留下痕迹。力、触觉和意图可能并不可见。']],src:[VPT]}
+];
+const VS=[['','',''],
+['Given','已知',['State and action','状态 + 动作'],['State and wanted or observed next state','状态 + 想要的（或观察到的）下一状态'],['State, goal, and a way to imagine','状态、目标，以及想象的能力']],
+['Asked','求解',['The future state','未来状态'],['The action that fits','与之相符的动作'],['A good action or sequence','一个好的动作或动作序列']],
+['Question','问题',['What if I do this?','如果我这样做呢？'],['How do I make this happen? Or, what was done?','怎样让它发生？或者，刚才做了什么？'],['Which of my options is best?','哪个选择最好？']],
+['Thinking','思维方式',['Rehearse one action','推演一个动作'],['Go from effect to cause','从结果到原因'],['Rehearse many, then choose','推演许多，再选择']],
+['Answers','答案个数',['One, or one distribution','一个，或一个分布'],['Many, one or none','多个、一个或没有'],['As many as you can afford to try','取决于你试得起多少个']]];
+const USES=[
+['Forward, for planning','正向，用于规划','V-JEPA 2-AC adds actions to a video model with 62 hours of robot data, then plans by imagining.','V-JEPA 2-AC 用 62 小时机器人数据为视频模型加入动作，再靠想象来规划。',VJ],
+['Inverse, for labelling','逆向，用于标注','VPT labels online game videos with the actions that must have been pressed.','VPT 为网络游戏视频标注当时按下的动作。',VPT],
+['Inverse, for execution','逆向，用于执行','UniPi generates a video of the task being done, then reads the robot’s controls from it.','UniPi 先生成“任务被完成”的视频，再从中读出机器人的控制量。',UNI],
+['Both, for curiosity','两者并用，用于好奇心','Inverse learns features tied to the agent’s own actions. Forward’s prediction error in those features becomes a reward for exploring.','逆向学出与自身动作相关的特征；正向在这些特征上的预测误差，成为探索的奖励。',ICM]];
+const MOVES=[
+['Ask which way the arrow of cause points','先问因果箭头指向哪边','Predicting along it has one answer. Going against it may have many. Useful in diagnosis, debugging and history.','顺着因果预测只有一个答案，逆着走可能有很多。适用于诊断、调试和历史研究。'],
+['Turn a hard inverse into many easy forwards','把困难的逆向变成许多简单的正向','When answers are easy to check: program synthesis, molecule design, mathematical proof.','适用：答案容易检验，如程序合成、分子设计、数学证明。'],
+['Sample one answer, never average them','采样一个答案，不要取平均','When several solutions are right: design, dialogue, route finding.','适用：多个方案都对，如设计、对话、路线选择。'],
+['Let hindsight teach foresight','让事后之明教会先见之明','Label the past with a model that saw the outcome, then train one that did not. Useful for logs, games and sales records.','用看过结果的模型标注过去，再训练看不到结果的模型。适用于日志、棋局、销售记录。'],
+['Split the picture from the command','把“画面”与“指令”分开','One model says what success looks like; another finds how. The first can cross bodies, the second need not.','一个模型说明成功是什么样，另一个去找办法。前者可以跨身体共用，后者不必。'],
+['Close the loop to catch mistakes','闭合回路来发现错误','Infer, run forward, compare. The gap is a free error signal, as in back-translation between languages.','反推，再正向推演，然后比较。差距就是免费的误差信号，类似语言间的回译。']];
+
+/* ---------- table physics ---------- */
+// The ball rolls a total distance len (set by strength); cushions and posts reflect it.
+const roll=(p,ang,len,B,posts)=>{let x=p[0],y=p[1],u=Math.cos(ang),v=Math.sin(ang),left=len,hit=0;const pts=[[x,y]];
+ for(let k=0;k<60&&left>.01;k++){let d=left,n=null,post=0;
+  if(u>1e-9){const q=(B[2]-x)/u;if(q<d){d=q;n=[-1,0]}}else if(u<-1e-9){const q=(B[0]-x)/u;if(q<d){d=q;n=[1,0]}}
+  if(v>1e-9){const q=(B[3]-y)/v;if(q<d){d=q;n=[0,-1]}}else if(v<-1e-9){const q=(B[1]-y)/v;if(q<d){d=q;n=[0,1]}}
+  for(const o of posts){const a=x-o.x,b=y-o.y,m=a*u+b*v,c=a*a+b*b-o.r*o.r,D=m*m-c;if(D<=0||m>=0)continue;const q=Math.max(0,-m-Math.sqrt(D));if(q<d){d=q;n=[(a+u*q)/o.r,(b+v*q)/o.r];post=1}}
+  d=Math.max(0,d);x+=u*d;y+=v*d;left-=d;pts.push([x,y]);if(n){const m=u*n[0]+v*n[1];if(m<0){u-=2*m*n[0];v-=2*m*n[1]}hit+=post}}
+ return{pts,hit,end:[x,y]}};
+const along=(pts,s)=>{for(let i=1;i<pts.length;i++){const d=hy(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(s<=d)return d?[mix(pts[i-1][0],pts[i][0],s/d),mix(pts[i-1][1],pts[i][1],s/d)]:pts[i];s-=d}return pts[pts.length-1]};
+const clear=(p,posts,B)=>{for(let k=0;k<4;k++){for(const o of posts){const d=hy(p[0]-o.x,p[1]-o.y)||.1;if(d<o.r+2){const g=(o.r+2)/d;p[0]=o.x+(p[0]-o.x)*g;p[1]=o.y+(p[1]-o.y)*g}}p[0]=cl(p[0],B[0],B[2]);p[1]=cl(p[1],B[1],B[3])}};
+const table=(c,w,h,m)=>{c.p('');c.P([[m,m],[w-m,m],[w-m,h-m],[m,h-m],[m,m]],.45,1);for(let i=1;i<8;i++)for(const y of[m-6,h-m+6])if(i!=4)c.C(mix(m,w-m,i/8),y,1.2,.4,1)};
+
+/* ---------- figures ---------- */
+const PLAY={
+forward(w,h,r){const m=14,rb=9,S=Math.min(w,h),B=[m+rb,m+rb,w-m-rb,h-m-rb],R=S*.055+rb;
+ const posts=[[.5,.32],[.68,.66],[.84,.3]].map(q=>({x:w*(q[0]+(r()-.5)*.08),y:h*(q[1]+(r()-.5)*.16),r:R}));
+ let b=[w*(.14+r()*.08),h*(.3+r()*.4)],a=Math.atan2(posts[0].y-b[1],posts[0].x-b[0])+(r()<.5?-1:1)*(.05+r()*.05),L=w*(1.2+r()*.3);const K=.2;
+ const tip=()=>[b[0]+Math.cos(a)*L*K,b[1]+Math.sin(a)*L*K];
+ return{draw(c,t){table(c,w,h,m);const main=roll(b,a,L,B,posts),ends=[];
+  c.p('n');for(let i=-9;i<=9;i++)if(i){const q=roll(b,a+i/9*.035,L,B,posts);c.P(q.pts,.13,.8);c.C(...q.end,3,.35,1);ends.push(q.end)}
+  c.P(main.pts,.85,1.3);
+  c.p('');posts.forEach(o=>{c.C(o.x,o.y,o.r-rb,.8,3);c.C(o.x,o.y,2,.5,1)});
+  c.p('n');c.C(...main.end,rb+4,.9,0);const u=(t*.2)%1.3,q=cl(u/1.05),z=along(main.pts,L*(1-(1-q)**2));c.C(...z,rb,.75,1);
+  c.p('a');const T=tip(),p=still?0:Math.max(0,.12-u)*120,X=Math.cos(a),Y=Math.sin(a);c.L(b[0]-X*(rb+5+p),b[1]-Y*(rb+5+p),b[0]-X*(rb+S*.2+p),b[1]-Y*(rb+S*.2+p),.8,3);c.A(b[0]+X*rb,b[1]+Y*rb,...T,1,2);
+  c.p('s');c.C(...b,rb,1,3);
+  c.p('n');const e=ends.reduce((s,o)=>s+hy(o[0]-main.end[0],o[1]-main.end[1]),0)/ends.length/rb/2;c.T('aim off by up to 2°, stop off by '+e.toFixed(1)+' balls',m+12,h-m-12,.9);
+  c.p('a');c.T('action',T[0],T[1]-16,.85,'center');c.p('s');c.T('state',b[0],b[1]+28,.85,'center')},
+ hs:()=>{const T=tip();return[{x:T[0],y:T[1],id:'a',p:'a'},{x:b[0],y:b[1],id:'b',p:'s'},...posts.map((o,i)=>({x:o.x,y:o.y,id:'p'+i,rad:o.r,p:'n'}))]},
+ drag(id,x,y,dx,dy){if(id=='a'){a=Math.atan2(y-b[1],x-b[0]);L=cl(hy(x-b[0],y-b[1])/K,S*.2,w*2.6)}else if(id=='b')b=[b[0]+dx,b[1]+dy];else{const o=posts[id[1]];o.x=cl(o.x+dx,m+R,w-m-R);o.y=cl(o.y+dy,m+R,h-m-R)}clear(b,posts,B)},
+ part:(x,y)=>hy(x-b[0],y-b[1])<40?'s':'n'}},
+
+inverse(w,h,r){const m=14,rb=9,S=Math.min(w,h),B=[m+rb,m+rb,w-m-rb,h-m-rb],W=B[2]-B[0],H=B[3]-B[1],R=S*.06+rb;
+ let b=[w*(.16+r()*.08),h*(.6+r()*.15)],T=[w*(.7+r()*.1),h*(.4+r()*.2)],L=w*1.05;
+ const posts=[{x:w*.48,y:h*(.2+r()*.12),r:R},{x:w*(.44+r()*.1),y:h*.84,r:R}];
+ const im=(k,v,a,D)=>a+k*D+(k&1?D-(v-a):v-a),rad=()=>L;
+ const knob=()=>{let best=[w-24,h/2],bd=1e9;for(let i=0;i<72;i++){const a=i/72*TAU,x=b[0]+Math.cos(a)*L,y=b[1]+Math.sin(a)*L;if(x>m+14&&x<w-m-14&&y>m+14&&y<h-m-14){const d=Math.abs(y-h*.2);if(d<bd){bd=d;best=[x,y]}}}return best};
+ return{draw(c,t){table(c,w,h,m);const ok=[],no=[];
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(Math.abs(i)+Math.abs(j)>2)continue;const x=im(i,T[0],B[0],W)-b[0],y=im(j,T[1],B[1],H)-b[1],d=hy(x,y);if(d>L||d<1)continue;const a=Math.atan2(y,x),q=roll(b,a,d,B,posts);(q.hit?no:ok).push(q.hit?{a,d,pts:roll(b,a,d,B,[]).pts}:{a,d,pts:q.pts})}
+  c.p('');const ring=[];for(let i=0;i<=90;i++)ring.push([b[0]+Math.cos(i/90*TAU)*L,b[1]+Math.sin(i/90*TAU)*L]);c.P(ring,.22,1);const k=knob();c.C(...k,5,.9,3);c.T('strongest shot',k[0]-12,k[1]+5,.75,'right');
+  c.p('a');no.forEach(q=>c.P(q.pts,.16,.8,[2,6]));ok.sort((p,q)=>p.d-q.d).forEach((q,i)=>c.P(q.pts,.9-.07*i,1.3));
+  const u=cl(((t*.17)%1.25)/1.05),s=1-(1-u)**2;ok.forEach(q=>c.C(...along(q.pts,q.d*s),5,.9,1));
+  c.p('');posts.forEach(o=>{c.C(o.x,o.y,o.r-rb,.8,3);c.C(o.x,o.y,2,.5,1)});
+  let miss=null;if(ok.length>1){c.p('m');const mx=ok.reduce((z,q)=>z+Math.cos(q.a),0),my=ok.reduce((z,q)=>z+Math.sin(q.a),0),md=ok.reduce((z,q)=>z+q.d,0)/ok.length,q=roll(b,Math.atan2(my,mx),md,B,posts),e=q.end;c.P(q.pts,.95,1.6,[8,6]);c.L(e[0]-6,e[1]-6,e[0]+6,e[1]+6,1,1.8);c.L(e[0]-6,e[1]+6,e[0]+6,e[1]-6,1,1.8);miss=hy(e[0]-T[0],e[1]-T[1])/rb/2}
+  c.p('s');c.C(...b,rb,1,3);c.p('n');c.C(...T,15+Math.sin(t*2),1,0);c.C(...T,3,1,1);c.T('target',T[0],T[1]-24,.85,'center');
+  c.p('a');c.T(ok.length?ok.length+(ok.length>1?' different shots reach it':' shot reaches it'):'no shot reaches it',m+12,h-m-30,1);if(miss!==null){c.p('m');c.T('their average misses by '+miss.toFixed(1)+' balls',m+12,h-m-11,.85)}},
+ hs:()=>{const k=knob();return[{x:T[0],y:T[1],id:'T',p:'n'},{x:b[0],y:b[1],id:'b',p:'s'},{x:k[0],y:k[1],id:'L',p:'a'},...posts.map((o,i)=>({x:o.x,y:o.y,id:'p'+i,rad:o.r,p:'a'}))]},
+ drag(id,x,y,dx,dy){if(id=='T')T=[T[0]+dx,T[1]+dy];else if(id=='b')b=[b[0]+dx,b[1]+dy];else if(id=='L')L=cl(hy(x-b[0],y-b[1]),S*.25,w*1.15);else{const o=posts[id[1]];o.x=cl(o.x+dx,m+R,w-m-R);o.y=cl(o.y+dy,m+R,h-m-R)}clear(b,posts,B);clear(T,posts,B)},
+ part:(x,y)=>hy(x-b[0],y-b[1])<40?'s':hy(x-T[0],y-T[1])<40?'n':'a'}},
+
+why(w,h,r){const x0=w*.12,x1=w*.95,y0=h*.68,y1=h*.05,ax=h*.72,bl=h*.93,n=6,X=a=>mix(x0,x1,a),Y=s=>mix(y0,y1,s);
+ const k=[.12,.72+r()*.14,.5,.2+r()*.1,.55,.9].map(v=>cl(v+(r()-.5)*.06,.04,.96));if(r()<.5)k.reverse();
+ let a=null,s=.44+r()*.08,mu=.2+r()*.6,av=.5,ph=r()*6;const sg=.16;
+ const f=z=>{const q=cl(z)*(n-1),i=Math.min(n-2,q|0),u=q-i,A=k[Math.max(0,i-1)],P=k[i],Q=k[i+1],D=k[Math.min(n-1,i+2)];return cl(.5*(2*P+(Q-A)*u+(2*A-5*P+4*Q-D)*u*u+(3*P-A-3*Q+D)*u*u*u))},pi=z=>Math.exp(-((z-mu)**2)/(2*sg*sg));
+ return{draw(c,t){av=a??(.5+.44*Math.sin(t*.25+ph));
+  c.p('');c.L(x0,y1,x0,ax,.3);c.L(x0,ax,x1,ax,.3);c.T('outcome',x0+8,y1+10,.75);c.T('action',x1,ax+18,.75,'right');
+  c.p('f');const P=[];for(let i=0;i<=120;i++)P.push([X(i/120),Y(f(i/120))]);c.P(P,.9,1.6);k.forEach((v,i)=>c.C(X(i/(n-1)),Y(f(i/(n-1))),6,.7,3));
+  c.L(X(av),ax,X(av),Y(f(av)),.3,1);c.L(X(av),Y(f(av)),x0,Y(f(av)),.3,1);c.C(X(av),Y(f(av)),4,.5,1);c.C(X(av),ax,6,.7,3);
+  const R=[];let g=f(0)-s;for(let i=1;i<=400;i++){const q=f(i/400)-s;if((g<=0)!=(q<=0)){const z=(i-1+g/(g-q))/400;R.push({z,w:pi(z)/Math.max(.25,Math.abs(q-g)*400)})}g=q}
+  const S=R.reduce((q,o)=>q+o.w,0)||1;
+  c.p('post');c.L(x0,Y(s),x1,Y(s),.5,1,R.length?null:[3,6]);R.forEach(o=>{const v=o.w/S;c.L(X(o.z),Y(s),X(o.z),ax,.25+.75*v,.8+1.6*v);c.C(X(o.z),Y(s),4+9*Math.sqrt(v),.95,1);c.T(Math.round(v*100)+'%',X(o.z)+14,Y(s)-10,.9)});c.C(x0,Y(s),8,1,1);
+  c.T(R.length?R.length+(R.length>1?' actions explain it':' action explains it'):'no action explains it',x1,y1+10,1,'right');
+  if(R.length>1){const M=R.reduce((q,o)=>q+o.z*o.w,0)/S;c.L(X(M),ax,X(M),Y(f(M)),.9,1.2,[6,5]);c.C(X(M),Y(f(M)),6,1,0);c.T('average action',X(M)+10,ax-8,.8)}
+  c.p('pi');const G=[];for(let i=0;i<=80;i++)G.push([X(i/80),bl-h*.13*pi(i/80)]);c.P(G,.75,1);c.L(x0,bl,x1,bl,.15);c.C(X(mu),bl-h*.13,6,.95,3);c.T('habit: actions people usually take',x0,h-4,.75)},
+ hs:()=>[{x:x0,y:Y(s),id:'s',p:'post'},{x:X(av),y:ax,id:'a',p:'f'},{x:X(mu),y:bl-h*.13,id:'u',p:'pi'},...k.map((v,i)=>({x:X(i/(n-1)),y:Y(f(i/(n-1))),id:'k'+i,p:'f'}))],
+ drag(id,x,y){const q=cl((x-x0)/(x1-x0)),v=cl((y-y0)/(y1-y0),0,1);if(id=='s')s=v;else if(id=='a')a=q;else if(id=='u')mu=q;else k[id[1]]=v},
+ part:(x,y)=>y>ax+6?'pi':'f'}},
+
+torque(w,h,r){const u=Math.min(w*.23,h*.225),b=[w*.45,h*.5],l=.5,m1=2,m2=1.5,G=9.8,I=q=>q*l*l/12,side=1;let H=null,A=[u*(.35+r()*.3),-u*(.35+r()*.3)],ph=r()*6,q1=0,q2=0,hand=[0,0];
+ const solve=p=>{let x=(p[0]-b[0])/u,y=-(p[1]-b[1])/u,d=hy(x,y)||.01;const D=cl(d,.35,1.985);x*=D/d;y*=D/d;const c2=(D*D-2)/2,k=Math.acos(cl(c2,-1,1))*side;return[Math.atan2(y,x)-Math.atan2(Math.sin(k),1+Math.cos(k)),k]};
+ const grav=(a,k)=>[(m1*l/2+m2*l)*G*Math.cos(a)+m2*l/2*G*Math.cos(a+k),m2*l/2*G*Math.cos(a+k)];
+ const dots=[];for(let i=0;i<9;i++)for(let j=0,n=8+i*5;j<n;j++){const z=j/n*TAU,R=.45+i*.19,p=[b[0]+Math.cos(z)*R*u,b[1]+Math.sin(z)*R*u];dots.push([...p,Math.abs(grav(...solve(p))[0])])}
+ return{draw(c,t){const P=H||[b[0]+u*(1.15*Math.cos(t*.3+ph)+.25),b[1]-u*(.75+.75*Math.sin(t*.43+ph))];[q1,q2]=solve(P);
+  const e=[b[0]+Math.cos(q1)*u,b[1]-Math.sin(q1)*u];hand=[e[0]+Math.cos(q1+q2)*u,e[1]-Math.sin(q1+q2)*u];
+  const ac=[A[0]/u*12,-A[1]/u*12],s1=Math.sin(q1),c1=Math.cos(q1),s12=Math.sin(q1+q2),c12=Math.cos(q1+q2),J=[-l*(s1+s12),-l*s12,l*(c1+c12),l*c12],det=J[0]*J[3]-J[1]*J[2],dd=[(J[3]*ac[0]-J[1]*ac[1])/det,(-J[2]*ac[0]+J[0]*ac[1])/det];
+  const k=l/2,M11=I(m1)+I(m2)+m1*k*k+m2*(l*l+k*k+2*l*k*Math.cos(q2)),M12=I(m2)+m2*(k*k+l*k*Math.cos(q2)),M22=I(m2)+m2*k*k,mo=[M11*dd[0]+M12*dd[1],M12*dd[0]+M22*dd[1]],g=grav(q1,q2);
+  c.p('g');dots.forEach(d=>c.C(d[0],d[1],.6+d[2]*.24,.22,1));
+  const arc=(o,v,R,al,lw)=>{const T=cl(v/22,-1,1)*Math.PI*1.7,p=[];for(let i=0;i<=40;i++){const z=T*i/40;p.push([o[0]+Math.cos(z)*R,o[1]-Math.sin(z)*R])}c.P(p,al,lw);const z=p[40],y=p[38],an=Math.atan2(z[1]-y[1],z[0]-y[0]);if(Math.abs(T)>.4)for(const s of[2.6,-2.6])c.L(z[0],z[1],z[0]+Math.cos(an+s)*7,z[1]+Math.sin(an+s)*7,al,lw)};
+  c.p('');c.L(b[0],b[1],b[0],h*.97,.25,1);c.P([b,e,hand],.2,13);c.P([b,e,hand],1,1.5);
+  [[b,0,30],[e,1,24]].forEach(([o,i,R])=>{c.p('');c.C(...o,7,1,3);c.p('g');arc(o,g[i],R,.55,1);c.p('m');arc(o,mo[i],R+8,.45,1);c.p('tau');arc(o,g[i]+mo[i],R+17,1,2.4)});
+  c.p('m');const tp=[hand[0]+A[0],hand[1]+A[1]];c.A(...hand,...tp,1,1.8);c.T('wanted acceleration '+hy(...ac).toFixed(1)+' m/s²',tp[0],Math.min(tp[1]-12,h-54),.85,'center');c.p('');c.C(...hand,8,1,1);
+  c.p('g');c.T('dots: shoulder torque needed just to hold still',8,18,.75);
+  c.p('tau');[['shoulder',0],['elbow',1]].forEach(([n,i])=>c.T(n+' '+(g[i]+mo[i]).toFixed(1)+' N·m  =  gravity '+g[i].toFixed(1)+'  +  motion '+mo[i].toFixed(1),8,h-28+20*i,1))},
+ hs:()=>[{x:hand[0]+A[0],y:hand[1]+A[1],id:'A',p:'m'},{x:hand[0],y:hand[1],id:'H',p:'g'}],
+ drag(id,x,y,dx,dy){if(id=='H')H=[x,y];else{H=H||hand.slice();A=[x-hand[0],y-hand[1]];const d=hy(...A),k=cl(d,1,u*1.3)/(d||1);A=[A[0]*k,A[1]*k]}},
+ part:(x,y)=>hy(x-b[0],y-b[1])<60?'tau':'g'}},
+
+plan(w,h,r){const gy=h*.9,o=[w*.07,gy-8],vm=Math.sqrt(w*1.5);let bk=[w*(.72+r()*.18),gy-h*(.05+.15*r())],wl=[w*(.38+r()*.12),gy-h*(.3+.12*r())],wind=0,mean,sd,it,S=[],fr=0,tot=0;
+ const mw=Math.min(w*.27,190),mh=mw*.6,mx=w-mw-6,my=24;
+ const fly=(a,v,wd,n=46)=>{const vx=Math.cos(a)*v,vy=Math.sin(a)*v,p=[],yb=o[1]-bk[1],D=vy*vy-2*yb,T=D>0?vy+Math.sqrt(D):2*vy;for(let i=0;i<=n;i++){const t=T*i/n,x=o[0]+vx*t+wd*t*t/2,y=o[1]-vy*t+t*t/2;p.push([x,y]);if(i&&wl){const q=p[i-1];if((q[0]-wl[0])*(x-wl[0])<=0&&x!=q[0]){const f=(wl[0]-q[0])/(x-q[0]),yy=mix(q[1],y,f);if(yy>wl[1]){p[i]=[wl[0],yy];return{p,wall:1}}}}}return{p,wall:0}};
+ const cost=(a,v)=>{const vx=Math.cos(a)*v,vy=Math.sin(a)*v,yb=o[1]-bk[1],D=vy*vy-2*yb;let c=D<0?w*.5-D:Math.abs(o[0]+vx*(vy+Math.sqrt(D))-bk[0]);const t=(wl[0]-o[0])/vx,y=o[1]-vy*t+t*t/2;if(y>wl[1]&&bk[0]>wl[0])c+=w*.25+Math.min(w,y-wl[1]);return c};
+ const go=()=>{mean=[.85,vm*.62];sd=[.4,vm*.24];it=0;tot=0;fr=0;step()};
+ const step=()=>{S=[...Array(40)].map(()=>{const a=cl(mean[0]+gauss(r)*sd[0],.12,1.5),v=cl(mean[1]+gauss(r)*sd[1],vm*.15,vm);return{a,v,c:cost(a,v),p:fly(a,v,0,30).p}}).sort((p,q)=>p.c-q.c);tot+=40;it++;const E=S.slice(0,8);['a','v'].forEach((k,i)=>{mean[i]=E.reduce((z,q)=>z+q[k],0)/8;sd[i]=Math.sqrt(E.reduce((z,q)=>z+(q[k]-mean[i])**2,0)/8)+(i?vm*.004:.004)})};go();
+ return{draw(c,t,g,fz){if(!fz&&g>.4){fr++;if(it<9&&fr%26==0)step();if(it>=9&&fr>26*9+420)go()}
+  const best=S[0],real=fly(best.a,best.v,wind,60),im=fly(best.a,best.v,0,60),done=it>=6;
+  c.p('');c.L(0,gy,w,gy,.4);c.L(...wl,wl[0],gy,.9,3);c.C(...wl,6,.9,3);
+  c.p('f');S.slice().reverse().forEach((q,i)=>c.P(q.p,i>31?.42:.13,.8));c.P(im.p,.95,1.8);
+  c.p('c');c.P([[bk[0]-15,bk[1]],[bk[0]-9,bk[1]+17],[bk[0]+9,bk[1]+17],[bk[0]+15,bk[1]]],1,1.6);c.C(...bk,3,.8,1);
+  if(done){c.p('a');if(Math.abs(wind)>.004)c.P(real.p,.9,1.4,[7,6]);const n=real.p.length,q=cl(((t*.4)%1.3))*(n-1)|0;c.C(...real.p[q],7,1,1)}
+  c.p('a');c.C(...o,7,1,3);
+  const e=real.p[real.p.length-1],ms=real.wall?'the real throw hits the wall':Math.abs(e[0]-bk[0])<15?'the real throw goes in':'the real throw misses';
+  c.T('imagined throws: '+tot,8,18,.95);if(done)c.T(best.c>15?'no throw found':ms,8,38,1);
+  c.p('');const wx=w*.13,wy=72;c.L(wx-w*.1,wy,wx+w*.1,wy,.15);if(Math.abs(wind)>.004)c.A(wx,wy,wx+wind*w*.5,wy,.9,1.4);c.C(wx+wind*w*.5,wy,6,.9,3);c.T(Math.abs(wind)>.004?'wind, unknown to the model':'drag to add wind',Math.max(8,wx-w*.1),wy+24,.7);
+  c.p('c');c.B(mx-4,my-20,mw+10,mh+44);const nx=22,ny=13;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=mix(.12,1.5,(i+.5)/nx),v=mix(vm*.15,vm,(j+.5)/ny),k=Math.exp(-cost(a,v)/(w*.09));c.R(mx+(i+.5)*mw/nx,my+mh-(j+.5)*mh/ny,mw/nx*(.12+.36*k),.12+.6*k,1)}
+  c.p('a');S.forEach((q,i)=>c.C(mx+(q.a-.12)/1.38*mw,my+mh-(q.v-vm*.15)/(vm*.85)*mh,i<8?3.4:2.2,i<8?1:.5,i<8?1:0));c.T(w<500?'all actions':'every action: angle across, speed up',mx+mw,my+mh+18,.75,'right')},
+ hs:()=>[{x:bk[0],y:bk[1]+8,id:'b',p:'c'},{x:wl[0],y:wl[1],id:'w',p:'f'},{x:w*.13+wind*w*.5,y:72,id:'v',p:'a'}],
+ drag(id,x,y,dx,dy){if(id=='v')wind=cl((x-w*.13)/(w*.5),-.2,.2);else{if(id=='b')bk=[cl(bk[0]+dx,wl[0]+30,w-20),cl(bk[1]+dy,my+mh+60,gy-18)];else wl=[cl(wl[0]+dx,w*.2,bk[0]-30),cl(wl[1]+dy,h*.16,gy-10)];go()}},
+ part:(x,y)=>x>mx&&y<my+mh+20?'c':'f'}},
+
+label(w,h,r){const n=w<500?8:11,top=24,bot=h*.62,base=h*(w<500?.87:.92),p=[],bw=(w-70)/(n-2);let y=mix(top,bot,.3+r()*.4),v=(r()-.5)*h*.08;const tn=3+(r()*(n-6)|0);
+ for(let i=0;i<n;i++){if(i==tn)v=(y>h*.33?-1:1)*h*.13;y+=v;v=v*.72+(r()-.5)*h*.05;if(y<top+8||y>bot-8){y=cl(y,top+8,bot-8);v*=-.6}p.push([mix(30,w-30,i/(n-1))+(r()-.5)*w*.02,y])}
+ const ns=p.map(()=>[gauss(r)*1.6,gauss(r)*1.6]),X=k=>35+bw*(k-.5),D=(a,b)=>hy(a[0]-b[0],a[1]-b[1]);
+ return{draw(c,t){const u=(t*.55)%(n+.6),O=p.map((q,i)=>[q[0]+ns[i][0],q[1]+ns[i][1]]);
+  c.p('p');for(let k=1;k<n-1;k++){const g=[2*O[k][0]-O[k-1][0],2*O[k][1]-O[k-1][1]];c.A(...O[k],...g,.5,1,[4,4]);c.L(...g,...p[k+1],.22,.8,[1,4])}
+  c.p('i');for(let k=0;k<n-1;k++){const a=O[k],b=O[k+1],d=D(a,b)||1,s=Math.min(.45,13/d);c.A(mix(a[0],b[0],s),mix(a[1],b[1],s),mix(b[0],a[0],s),mix(b[1],a[1],s),1,(u|0)==k?2.6:1.4)}
+  p.forEach((q,i)=>{c.p('');c.C(...q,11,.25+.65*i/(n-1),3);c.C(...q,4,.15+.6*i/(n-1),1)});
+  const k=Math.min(n-2,u|0),f=cl(u-k);c.C(mix(p[k][0],p[k+1][0],f),mix(p[k][1],p[k+1][1],f),7,.9,1);
+  c.p('');c.L(35,base,w-35,base,.3);const sc=h*.2/(h*.32);
+  for(let k=1;k<n-1;k++){const tr=[p[k+1][0]-p[k][0],p[k+1][1]-p[k][1]],e1=hy(O[k][0]-O[k-1][0]-tr[0],O[k][1]-O[k-1][1]-tr[1]),e2=hy(O[k+1][0]-O[k][0]-tr[0],O[k+1][1]-O[k][1]-tr[1]),q=Math.min(h*.23,e1*sc);c.p('p');c.L(X(k),base,X(k),base-q,.45,7);c.p('i');c.L(X(k)+8,base,X(k)+8,base-Math.max(1.5,e2*sc),1,4)}
+  c.p('p');c.T('grey: error guessing from the past',35,w<500?h-26:h-6,.8);c.p('i');c.T(w<500?'black: error reading both frames':'black: error reading both frames',w<500?35:w-35,h-6,1,w<500?'left':'right')},
+ hs:()=>p.map((q,i)=>({x:q[0],y:q[1],id:'k'+i,p:'i'})),drag(id,x,y){p[+id.slice(1)]=[cl(x,14,w-14),cl(y,14,h*.64)]},part:(x,y)=>y>h*.68?'p':'i'}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:8+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3)this.toggle();this.down=null;d=null});cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.toggle()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ toggle(){this.fz=!this.fz;this.say(this.fz);this.kick()}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:[this.hint[0]+' Click for the law.',this.hint[1]+'单击看规律。']))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p&&$$('span[data-p]',this.eq).some(s=>s.dataset.p==p));$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&Math.abs(h-this.h)<2&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=10+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0&&!this.down)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm==1?2:this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   A(a,b,q,r,al,l,d){c.L(a,b,q,r,al,l,d);const n=Math.atan2(r-b,q-a);if(hy(q-a,r-b)>5)for(const s of[2.65,-2.65])c.L(q,r,q+Math.cos(n+s)*8,r+Math.sin(n+s)*8,al,l)},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.fillRect(a-r,b-r,r*2,r*2)},
+   B(a,b,u,v){x.save();x.globalAlpha=e;x.fillStyle='#fff';x.fillRect(a,b,u,v);x.restore()},
+   T(s,a,b,al,q){st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,Math.max(L0+2,w-(o-L0)-2));b=cl(b,14,h-4);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>link(...s)).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});new Fig(s,l.id,l.law,l.hint)});
+$('#vs').innerHTML='<p></p>'+[['Forward dynamics','正向动力学'],['Inverse dynamics','逆向动力学'],['Planning','规划']].map((q,i)=>`<h3 data-c="${i}">${q[0]}<span class="cn">${q[1]}</span></h3>`).join('')+VS.slice(1).map(q=>`<p>${q[0]}<span class="cn">${q[1]}</span></p>`+q.slice(2).map((v,i)=>`<div data-c="${i}">${bi(...v)}</div>`).join('')).join('');
+$$('#vs [data-c]').forEach(e=>{e.onpointerenter=()=>{$('#vs').classList.add('foc');$$('#vs [data-c]').forEach(q=>q.classList.toggle('on',q.dataset.c==e.dataset.c))}});$('#vs').onpointerleave=()=>$('#vs').classList.remove('foc');
+$('#uses').innerHTML=USES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p>${link(...m[4])}</p></div>`).join('');
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,'']),['compare','Compare','对比'],['world','World models','世界模型'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}${n[2]?`<span class="cn">${n[2]}</span>`:''}</a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').setAttribute('aria-pressed',z);$('#cn').setAttribute('aria-label',z?'Hide Chinese':'Show Chinese')};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview network: given, model, asked, used ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[],sh=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[],S=null;
+ const add=(id,l,en,zh,cls,to,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=en+`<span class="cn">${zh}</span>`;box.append(b);N.push({id,l,b,to,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say})};
+ sh([['a','Action','动作','forward',['What you do to the world.','你对世界做的事。']],['s','State now','当前状态','forward',['Where things are. Every model here starts from it.','事物此刻的样子，所有模型都从它出发。']],['s2','State wanted or seen','想要或看到的状态','inverse',['The far side of a change. Only the inverse model takes it as an input.','变化的另一端。只有逆向模型把它当作输入。']],['go','Goal','目标','plan',['Often far away in time, unlike the next state.','与“下一状态”不同，目标往往在很远的将来。']]]).forEach(n=>add(n[0],0,n[1],n[2],'g',n[3],n[4]));
+ sh([['F','Forward dynamics','正向动力学','forward',['State and action in, future state out. It predicts what an action will cause.','输入状态与动作，输出未来状态：预测动作会造成什么。']],['I','Inverse dynamics','逆向动力学','inverse',['State and next state in, action out. It infers which action can cause the change.','输入当前与下一状态，输出动作：推断哪个动作能造成这个变化。']],['P','Policy','策略','world',['State, and perhaps a goal, in. Action out. It need not predict.','输入状态（或加目标），输出动作，不必预测未来。']]]).forEach(n=>add(n[0],1,n[1],n[2],'m',n[3],n[4]));
+ sh([['q1','What will happen?','会发生什么？','forward',['Along the arrow of cause: one answer, or one distribution.','顺着因果：一个答案，或一个分布。']],['q2','Which action gets there?','哪个动作能到？','why',['Against the arrow of cause: many answers, one, or none.','逆着因果：多个答案、一个，或没有。']],['q3','What was done?','刚才做了什么？','label',['The same inverse question, asked after the fact.','同一个逆向问题，只是在事后提出。']]]).forEach(n=>add(n[0],2,n[1],n[2],'q',n[3],n[4]));
+ sh([['u1','Planning','规划','plan',['Many forward rehearsals, then a choice. This is what the original question described.','多次正向推演，再作选择。最初的提问描述的正是它。']],['u2','Curiosity','好奇心','world',['Both models at once: prediction error becomes a reward to explore.','两种模型并用：预测误差成为探索的奖励。']],['u3','Labelling video','标注视频','label',['Turn films without actions into training data.','把没有动作标注的影片变成训练数据。']],['u4','Video into action','由画面到动作','world',['Imagine the finished picture, then read out the controls.','先想象完成后的画面，再读出控制量。']],['u5','Joint torque','关节力矩','torque',['The older, mechanical meaning of inverse dynamics.','逆动力学更早的、力学上的含义。']]]).forEach(n=>add(n[0],3,n[1],n[2],'u',n[3],n[4]));
+ 'a-F s-F s-I s2-I s-P go-P F-q1 I-q2 I-q3 P-q2 q1-u1 q1-u2 q3-u2 q3-u3 q2-u4 q2-u5 go-u1'.split(' ').forEach(e=>E.push(e.split('-')));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],inv:e.includes('I')||e.includes('q2')||e.includes('q3'),f:Math.random()*9,d:Math.random()*.5,c:.35+Math.random()*.25}));
+ const near=n=>{const go=(s,q,d)=>ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(s,b,d)}}),A=new Set([n]),B=new Set([n]);go(A,n,1);go(B,n,-1);return new Set([...A,...B])};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<700,X=s?[.12,.36,.63,.9]:[.08,.34,.62,.9];for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l),sp=s?[.06,.88]:[[.08,.84],[.14,.72],[.16,.68],[.05,.9]][l];A.forEach((n,i)=>{const j=(i+.5)/A.length;if(s){n.hx=w*j;n.hy=h*([.09,.36,.63,.92][l]+(i%2?1:-1)*(l==1?.028:.045))}else{n.hx=w*(X[l]+(Math.random()-.5)*.05);n.hy=h*(sp[0]+sp[1]*j)+(Math.random()-.5)*h*.06}if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2})}kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.to).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;place();N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<70)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*5,sy=still?0:Math.cos(t*.6*q.k+q.f)*4;if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;if(still){q.x=q.hx;q.y=q.hy}else{q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u)return;const a=e.a,b=e.b,x0=a.X+a.w2,x1=b.X-b.w2,y0=a.y,y1=b.y,wv=still?0:Math.sin(t*.7+e.f)*9,k=Math.max(12,(x1-x0)*e.c+(w<700?6:20)),P=s=>{const i=1-s;if(w<700){const A=a.y+14,B=b.y-14,K=(B-A)*.5;return[i*i*i*a.X+3*i*i*s*(a.X+wv)+3*i*s*s*(b.X-wv)+s*s*s*b.X,i*i*i*A+3*i*i*s*(A+K)+3*i*s*s*(B-K)+s*s*s*B]}return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.8:.05):.26;x.lineWidth=S&&f?1.1:.7;x.setLineDash(e.inv?[7,5]:[]);x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();x.setLineDash([]);
+   if(u>=1&&!still){let s=(t*.1*(1+e.c)+e.f)%1;const p=P(s);x.globalAlpha=S?(f?.95:.04):.55;x.beginPath();x.arc(...p,e.inv?2.8:2,0,TAU);if(e.inv){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.22*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ const mo=new MutationObserver(()=>N.forEach(n=>n.w2=n.b.offsetWidth/2));mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
