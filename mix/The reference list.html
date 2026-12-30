@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The reference list</title>
+<meta name="claude:search" content="An interactive explainer on references and citations in research papers: how many a good AI paper lists, why one paper lists 98, and what makes a list good. Opens on a map of 98 real references flowing into one paper, then nine full-screen drawings to drag. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:230px}
+nav:hover,nav:focus-within,nav.on{width:270px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">The reference list</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:grid;grid-template:auto minmax(0,1fr) auto/170px minmax(0,1fr);column-gap:26px}
+.intro{grid-column:1/-1;max-width:940px}
+#note{align-self:center;font-size:11px;line-height:1.55;color:#8a8a8a;display:grid;gap:5px}
+#note h2{font-size:14px;margin-top:10px}#note .cn{font-size:11px;color:#8a8a8a}
+#net{position:relative}#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.q{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.dim{opacity:.13}
+.zh .n .cn{display:block;margin:0;font-size:13px;line-height:1.2}
+#say{grid-column:1/-1;min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>A reference list is the past that a paper stands on. On the left, all 98 works cited by GazeWAM, newest nearest. On the right, what they can teach. Touch a dot, pull a name, click to enter.</p>
+    <p class="cn">参考文献是一篇论文脚下的过去。左边是 GazeWAM 引用的全部 98 篇，越新越靠近中心；右边是从中能学到的东西。移到点上看文献，拖动名字，单击进入。</p>
+  </div>
+  <aside id="note">
+    <h2>The question</h2>
+    <p>GazeWAM cites 98 papers. Is that a lot? What do the references of a good paper usually look like?</p>
+    <p class="cn">这篇论文 GazeWAM 有 100 个引用，这么多吗？好的论文一般引用是怎样的？</p>
+    <h2>Short answer</h2>
+    <p>On the high side, yet normal for a hot topic that crosses fields. A good list is complete, purposeful and accurate. Its length says little about quality.</p>
+    <p class="cn">偏多，但在跨方向的热门领域很正常。好的列表看是否引全、有用、准确，长短说明不了质量。</p>
+  </aside>
+  <div id="net"><canvas role="img" aria-label="98 references flowing into one paper, and nine ideas flowing out of it"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:660px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:14px;padding-bottom:20px}
+.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ #overview{display:flex;flex-direction:column;height:auto;gap:12px}#net{height:460px;flex:none}#note{order:3;align-self:auto}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}.n{font-size:14px}.n.q{display:none}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:start;padding-top:calc(var(--head) + 5vh);padding-bottom:50px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div{display:grid;gap:6px;align-content:start}
+.when{color:var(--mid);font-style:italic}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="write">
+  <div><h2>Build your own list<span class="cn">写自己的参考文献</span></h2>
+  <p>For a full conference paper, 50 to 80 entries is a comfortable range. Reach it by answering questions, never by filling space.</p>
+  <p class="cn">顶会长文 50–80 条比较稳妥。这个数应该是把问题答完之后自然得到的，不是凑出来的。</p></div>
+  <div class="three">
+    <div><h3>Start from claims<span class="cn">从论断出发</span></h3><p>List every sentence a reviewer could doubt. Find the source for each. This gives the entries the paper cannot live without.</p><p class="cn">列出审稿人可能质疑的每句话，逐句找来源。这些是论文离不开的文献。</p></div>
+    <div><h3>Find the nearest five to ten<span class="cn">找最近的 5–10 篇</span></h3><p>For each, write one sentence: they do this, we differ here. If you cannot finish the sentence, the contribution is not clear yet.</p><p class="cn">每篇写一句：他们做了什么，我们差在哪。写不出来，说明贡献还没想清楚。</p></div>
+    <div><h3>Cover the map<span class="cn">覆盖整张地图</span></h3><p>One or two strong works for each neighbouring region: foundations, rival approaches, data, metrics, and the last twelve months.</p><p class="cn">每个相邻区域选一两篇有力的工作：奠基、竞争路线、数据、指标，以及最近一年的新作。</p></div>
+    <div><h3>Attack your own “first”<span class="cn">攻击自己的“首个”</span></h3><p>Search for the paper that would prove you wrong, using the words another field would use. Keep “to our knowledge”.</p><p class="cn">用别的领域的说法，去搜那篇能推翻你的论文。保留“据我们所知”。</p></div>
+    <div><h3>Apply the removal test<span class="cn">做删除测试</span></h3><p>Delete an entry in your mind. If no sentence gets weaker, delete it for real.</p><p class="cn">在心里删掉一条，如果没有哪句话变弱，就真的删掉。</p></div>
+    <div><h3>Open every source<span class="cn">逐条打开原文</span></h3><p>Check that it exists, that title, authors, year and venue are right, and that it says what your sentence says.</p><p class="cn">确认文献存在，题目、作者、年份、会议正确，而且原文确实支持你那句话。</p></div>
+  </div>
+</section>
+<section class="deep" id="essence">
+  <div><h2>What it comes down to<span class="cn">本质</span></h2><p>A reference list is a compressed map of a field, drawn from where one paper stands. Good lists do three things at once: they locate the paper, support its claims, and let a stranger check both.</p><p class="cn">参考文献是一张压缩过的领域地图，从这篇论文站的位置画出。好的列表同时做三件事：给论文定位，支撑论断，让陌生人能够核查。</p></div>
+  <div class="three">
+    <div><h3>Ideas that travel<span class="cn">可迁移的思想</span></h3><p>Coverage before volume: also how to pick training data, test cases or examples for a prompt. Removal as a test of value: the same logic as an ablation study. Novelty as an empty intersection: a way to search for research topics.</p><p class="cn">先覆盖、后数量：也适用于选训练数据、测试用例、提示示例。用删除检验价值：与消融实验同理。新意是空的交集：可以用来找选题。</p></div>
+    <div><h3>Questions small enough to test<span class="cn">小到能检验的问题</span></h3><p>Can a model predict which entries survive the removal test? Can it find the prior work that breaks a “first” claim? Does claim strength drift measurably from source to third-hand citation?</p><p class="cn">模型能否预测哪些引用经得起删除测试？能否找到推翻“首个”的前作？从原文到第三手引用，论断强度是否有可测的漂移？</p></div>
+    <div><h3>Evidence and limits<span class="cn">证据与局限</span></h3><p>Checked 30 December 2026. The 98 entries were read automatically from the arXiv PDF, so a year may be off; sorting them into five jobs is this page’s judgement. Typical ranges and the citations-by-age guide are rules of thumb, not statistics. Conference citation figures come from one person’s Google Scholar analysis and mix old and new papers. Every drawing except the map and the year chart is a toy model.</p><p class="cn">核查于 2026 年 12 月 30 日。98 条由程序从 arXiv PDF 读出，年份可能有误；分成五类是本页的判断。常见范围和按年限的被引参考是经验估计，不是统计。会议被引数据来自个人的 Google Scholar 分析，新老论文混在一起。除首页图和年份图外，其余图形都是玩具模型。</p></div>
+  </div>
+  <p id="srcs" class="src"></p>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- the 98 references: group, year, short title ---------- */
+const GR={g:['gaze and eye movement','注视与眼动'],w:['world and video models','世界模型与视频'],r:['learning from people, baselines','向人学习与基线'],d:['datasets','数据集'],t:['tools and metrics','工具与指标']};
+const REFS=`w24InterDyn|t25Qwen3-VL technical report|w25Whole-body conditioned egocentric video prediction|d25HOT3D|w25Navigation World Models|g24Gaze-based intention estimation in HRI|w26Motus|w25WorldVLA|g26GazeInterpreter|g25Hand-eye autonomous delivery|g25Look, Focus, Act|d26NymeriaPlus|d23Project Aria|g22MIDAS|w25Motion Prompting|t07Strictly proper scoring rules|d22Ego4D|d24Ego-Exo4D|w26E3C|g25Prime and Reach|g25Gaze-guided 3D hand motion prediction|t17Two time-scale update rule (FID)|g24GazeMotion|g24HOIMotion|g16Anticipatory robot control|g15Gaze patterns to predict task intent|g91Eye movements in human-computer interaction|g26Predictive visuomotor coordination|w26AR-WAM|g01Eye-hand coordination in object manipulation|r24EgoMimic|w26Cosmos Policy|g24GazeGPT|d21MoGaze|g25FAM-HRI|g99Vision and eye movements in daily activities|g01Eye movements in everyday activities|g25Egocentric traffic accident synthesis|w26EgoWAM|g26GazeVLA|g25EgoM2P|w25Unified Video Action Model|w25Video Generators are Robot Policies|w25Genie Envisioner|t22Flow Matching|w26GIVE|r25EgoZero|t22Rectified Flow|g24Multimodal sense-informed forecasting|g26Gaze2HOI|d24Nymeria|g26Gaze and Set-of-Mark in VLLMs|t15Video prediction beyond mean square error|r24AFF-ttention (STAformer)|w25World simulation with video foundation models|w26Cosmos 3|w25EgoControl|d23Aria Digital Twin|g26Gaze-regularized VLA|w26Transferable world-action models|r25UniEgoMotion|g25In the Eye of MLLM|d25HD-EPIC|r25π0.5|r25Humanoid Policy ~ Human Policy|g25EgoCogNav|g25GazeLLM|g19Context-aware robotic reaching|w26Ego-Forge|t21RoFormer|w24Controlling the World by Sleight of Hand|w24RT-Sketch|g25Intent at a Glance|g26Gaze-guided hand-object synthesis|w25PlayerOne|t18FVD|t25Wan|w24This&amp;That|t24Qwen2-VL|g26GazeDiT|w26Perceive, Predict, and Plan|w26Generated Reality|w25EgoTwin|g25Seeing My Future|g24GazeMoDiff|g24Voila-A|r25EgoVLA|w26World Action Models are Zero-shot Policies|w26MaskWAM|w26World-in-World|g25MindEye-OmniAssist|t23UniPC|r26EgoScale|g22GIMO|t18Continuity of rotation representations|g26Gaze prompts for VLA fine-tuning|w25Unified World Models|g26Gaze2Act`.split('|').map((s,i)=>{const y=+s.slice(1,3);return{i:i+1,g:s[0],y:y>50?1900+y:2000+y,n:s.slice(3).replace('&amp;','&')}});
+const since=y=>REFS.filter(r=>r.y>=y).length,num=g=>REFS.filter(r=>r.g==g).length;
+const PAPER=['GazeWAM','https://arxiv.org/abs/2612.06653'],CONF=['Conference citation analysis','https://dipplestix.github.io/conf_analysis/analysis_blog.html'],CHI=['Citation practices at CHI','https://arxiv.org/abs/2405.16526'],CVPR=['CVPR 2026 guidelines','https://cvpr.thecvf.com/Conferences/2026/AuthorGuidelines'],ICML=['ICML 2026 instructions','https://icml.cc/Conferences/2026/AuthorInstructions'],SYS=['Citations of systems papers','https://arxiv.org/abs/2301.12663'],DENS=['Reference density 1980 to 2019','https://pmc.ncbi.nlm.nih.gov/articles/PMC8345841'],AMN=['Citational amnesia in NLP','https://arxiv.org/abs/2305.18554'],TR=['Transformer','https://arxiv.org/abs/1706.03762'],RN=['ResNet','https://arxiv.org/abs/1512.03385'];
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const Q=[['two','Two numbers','两个数字',['“100 citations” can mean two opposite things.','“100 个引用”可以指两件相反的事。']],['many','How many?','引多少？',['Length depends on the kind of paper, the age of the field and what is left uncovered.','长度取决于论文类型、领域新旧，以及还有哪里没覆盖到。']],['good','How good?','引得好不好？',['Four tests: position, purpose, depth, accuracy.','四个检验：定位、用途、深度、准确。']]];
+const LABS=[
+{id:'ways',q:'two',n:'References and citations',c:'参考文献与被引',
+lead:['One number looks back and is fixed. The other looks forward and grows.','一个数字朝后看，已经定了；另一个朝前看，还在长。'],
+eq:'<span data-p="ref">references = out-links</span>, &nbsp;<span data-p="cit">citations(t) = in-links up to t</span>',
+hint:['Drag the ring to move “today”.','拖动圆环，移动“今天”。'],
+law:['Move today forward and only the lower arcs multiply. The upper arcs were settled on the day of publication. So a paper that is a few weeks old and shows “100” is almost certainly showing its references.','把今天往后移，只有下方的弧线增加；上方的弧线在发表当天就定了。所以一篇刚发表几周的论文显示“100”，几乎可以肯定是参考文献数。'],
+f:[['References are the works a paper cites. Citations are the later works that cite it. Chinese often uses 引用 for both, which is where the confusion begins.','参考文献（references）是它引了谁；被引（citations）是谁引了它。中文常都叫“引用”，误会就从这里来。'],
+['GazeWAM appeared on arXiv on 4 December 2026 with 98 references. Its citation count could not be checked for this page.','GazeWAM 于 2026 年 12 月 4 日上线 arXiv，有 98 条参考文献。它的被引数本页未能核实。'],
+['The same arrow, read from its two ends. The author controls one end and the future controls the other.','同一支箭头，从两端去读。一端由作者决定，另一端由未来决定。'],
+['A directed graph with out-degree and in-degree. Web page ranking grew from the same picture of links as votes.','这是有向图的出度与入度。网页排名也来自同一幅图景：链接就是投票。'],
+['Before comparing any two counts, ask which way the arrow points and when the counting stopped.','比较任何两个计数之前，先问箭头指向哪边，统计截止到什么时候。'],
+['Can the pattern of out-links, known on day one, predict the in-links that come later?','第一天就已知的“引了谁”，能否预测以后“谁来引”？']],src:[PAPER,SYS]},
+{id:'skew',q:'two',n:'Citations received',c:'好论文被引多少',
+lead:['The average paper does not exist. A few giants invented it.','“平均水平的论文”并不存在，它是少数巨头造出来的。'],
+eq:'<span data-p="mean">mean = Σ c<sub>i</sub> / n</span>, &nbsp;<span data-p="med">median = the middle paper</span>',
+hint:['Drag the paper at the far right. The triangle is the balance point.','拖动最右边的论文，三角形是平衡点。'],
+law:['The mean is where the beam balances, so one heavy paper far out drags it along. The median only counts how many papers sit on each side, so it does not move until your paper crosses the middle.','平均数是横梁的平衡点，远处一篇重的论文就能把它拖走。中位数只数两边各有几篇，除非你拖的那篇越过中间，否则纹丝不动。'],
+f:[['Citation counts are strongly skewed. Read the median for a typical paper, and the share above 100 for a strong one.','被引数高度偏斜。想知道典型论文看中位数，想知道优秀论文看过 100 的比例。'],
+['NeurIPS posters average about 110 citations, but the median is 14. Orals have a median of 54. About 16.5% of all listed NeurIPS papers pass 100.','NeurIPS poster 平均约 110 次被引，中位数只有 14；oral 中位数 54。全部收录论文中约 16.5% 超过 100 次。'],
+['A rule of thumb in hot AI areas. One year: 5 to 20 is normal, 50 is very good. Three years: 20 to 50 is normal, 100 to 300 very good.','热门 AI 方向的经验参考。一年：5–20 正常，50 以上很好。三年：20–50 正常，100–300 很好。'],
+['The same trap appears when averaging benchmark scores or reward: a few extreme runs can carry the headline.','对基准分数或奖励取平均也有同样的陷阱：几次极端结果就能撑起标题里的数字。'],
+['When values spread over powers of ten, report the median and the tail, not the mean alone.','数值跨越多个数量级时，报告中位数和尾部，不要只报平均。'],
+['How should citations be adjusted for age and field so that a new paper can be judged fairly?','如何按年龄与领域校正被引，让新论文得到公平评价？']],src:[CONF]},
+{id:'range',q:'many',n:'How many is normal',c:'多少算正常',
+lead:['Count tells you what kind of paper it is, not how good it is.','数量说明它是哪类论文，不说明它有多好。'],
+eq:'<span data-p="n">n</span> &nbsp;depends on&nbsp; <span data-p="kind">length × fields crossed × age of the topic</span>',
+hint:['Drag the ring to lengthen or shorten the list.','拖动圆环，加长或缩短列表。'],
+law:['Each extra entry adds one line to the page, and the kind of paper it suggests changes. Two of the most influential papers in deep learning sit at the short end. Nothing on this axis measures quality.','每多一条，列表就多一行，它所暗示的论文类型也随之改变。深度学习中影响最大的两篇论文都在短的一端。这条轴上没有任何东西在衡量质量。'],
+f:[['Rough ranges in AI: short or workshop papers 15 to 30, full conference papers 40 to 80, papers on hot or crossing topics 80 to 120, surveys 150 to 300 or more.','AI 领域大致范围：短文或 workshop 15–30，顶会长文 40–80，热门或跨方向 80–120，综述 150–300 以上。'],
+['The Transformer paper lists about 40, ResNet about 50, GazeWAM 98.','Transformer 约 40 条，ResNet 约 50 条，GazeWAM 98 条。'],
+['Lists have grown for decades across many disciplines. At CHI, after the page limit on references was lifted in 2016, the mean rose every year and is heading for about 130 by 2030.','几十年来许多学科的列表都在变长。CHI 于 2016 年取消参考文献页数限制后，均值逐年上升，照此趋势 2030 年约 130 条。'],
+['CVPR and ICML let references run past the page limit, so an extra entry costs the authors no space. A rule changed the habit.','CVPR 和 ICML 的参考文献不占页数限制，多引一条没有篇幅成本。规则改变了习惯。'],
+['When a number has no cost, expect it to grow, and stop reading it as a signal.','当一个数字没有成本，它就会膨胀，这时别再把它当作信号。'],
+['Does a longer list make a paper easier to check, or only longer to read?','更长的列表让论文更容易核查，还是只是读起来更久？']],src:[CHI,CVPR,ICML,DENS,TR,RN]},
+{id:'years',q:'many',n:'Why 98',c:'为什么有 98 条',
+lead:['Most of this list did not exist three years ago.','这张列表的大部分，三年前还不存在。'],
+eq:'<span data-p="new">share since y</span> = | { r : year(r) ≥ <span data-p="cut">y</span> } | / 98',
+hint:['Drag the line through the years. Rest on a dot to read it.','拖动竖线穿过年份，停在点上看是哪篇。'],
+law:['Pull the line back only a little and most of the list has already passed it. The thin tail that remains is classic eye-movement science and basic tools. A young field makes a long list, because new neighbours arrive every week.','竖线只往回拉一点，大部分文献就已在它右侧。剩下的细尾巴是经典眼动研究和基础工具。年轻的领域会产生长列表，因为每周都有新邻居。'],
+f:[[`GazeWAM joins several fields, and each brings its own past: ${num('g')} entries on gaze, ${num('w')} on world and video models, ${num('r')} on learning from people and baselines, ${num('d')} datasets, ${num('t')} tools and metrics.`,`GazeWAM 连接多个领域，每个都带来自己的过去：注视 ${num('g')} 条，世界与视频模型 ${num('w')} 条，向人学习与基线 ${num('r')} 条，数据集 ${num('d')} 条，工具与指标 ${num('t')} 条。`],
+[`${since(2025)} of 98 date from 2025 or 2026, and ${since(2024)} from 2024 or later. The oldest is from 1991.`,`98 条中有 ${since(2025)} 条来自 2025–2026 年，${since(2024)} 条来自 2024 年及以后，最早的一条是 1991 年。`],
+['Four forces add up: many fields, a crowded new topic, a “first” claim that must be defended, and references that cost no page space.','四股力量叠加：领域多、方向新而拥挤、“首个”需要辩护、参考文献不占篇幅。'],
+['Groups do much of the work. One sentence saying that such models are usually built on video generators carries five references.','成组引用贡献很大。仅“这类模型通常建立在视频生成器上”一句，就挂了五篇。'],
+['Read a list by its years first. It shows how fast a field moves and which old ideas still hold it up.','读一张列表先看年份：能看出领域跑得多快，又有哪些老思想仍在支撑它。'],
+['Researchers have measured how NLP forgets older work. Is world-model research forgetting faster?','已有研究测量 NLP 如何遗忘旧工作。世界模型领域是否忘得更快？']],src:[PAPER,AMN]},
+{id:'cover',q:'many',n:'Coverage',c:'覆盖',
+lead:['The tenth reference teaches the reader more than the hundredth.','第十条参考文献，比第一百条告诉读者更多。'],
+eq:'<span data-p="field">cover(S)</span> = | ∪<sub>r∈S</sub> <span data-p="ring">near(r)</span> | / N',
+hint:['Drag the ring along the curve to add references.','沿曲线拖动圆环，增加参考文献。'],
+law:['Chosen to cover, the first few reach most of the field and the curve soon goes flat. Chosen by crowding, the same number piles up in one place, as the dashed curve shows. What matters is where the next one lands.','按覆盖来选，头几条就触及大部分领域，曲线很快变平。按扎堆来选，同样的数量堆在一处，就是那条虚线。关键在于下一条落在哪里。'],
+f:[['A list is complete when each region near your work is represented, not when every paper is present.','每个相邻区域都有代表，列表就算完整，不必收全每一篇。'],
+['For GazeWAM the regions are gaze for robots, gaze for language models, motion forecasting, world action models, egocentric data and evaluation.','对 GazeWAM 来说，区域包括：注视用于机器人、注视用于语言模型、动作预测、世界动作模型、第一人称数据与评测。'],
+['Diminishing returns. Each new item can only add what the earlier ones left uncovered.','边际收益递减：每个新成员只能补上前面留下的空白。'],
+['This is submodular selection. Choosing greedily is guaranteed at least 63% of the best possible coverage, and the same idea picks training data and retrieval results.','这是次模选择。贪心保证至少达到最优覆盖的 63%，同一思想也用于挑训练数据和检索结果。'],
+['Pick the next item by what it adds, not by how good it is alone.','选下一个时，看它补上什么，而不是单看它有多好。'],
+['Can a tool draw the regions around a draft and point to the empty one?','能否有工具画出草稿周围的区域，并指出空着的那一块？']],src:[['Greedy guarantee (1978)','https://doi.org/10.1007/BF01588971']]},
+{id:'gap',q:'good',n:'The gap',c:'空白',
+lead:['“First” is a claim about an empty place. The references draw its walls.','“首个”说的是一块空地，参考文献画出它的围墙。'],
+eq:'first &nbsp;⇔&nbsp; <span data-p="a">A</span> ∩ <span data-p="b">B</span> &nbsp;holds <span data-p="gap">no earlier work</span>',
+hint:['Drag either rim to define a topic more broadly. Drag a centre to shift it.','拖动圆的边缘放宽定义，拖动圆心移动主题。'],
+law:['The square is your paper. While the overlap holds no other dot, “first” stands. Widen either definition and an earlier work slips in. A claim of novelty depends on how you draw the circles, so the references must show where you drew them.','方块是你的论文。重叠处没有别的点，“首个”就成立；放宽任一定义，就有前作滑进来。新意取决于圆怎么画，所以参考文献必须交代你把圆画在哪里。'],
+f:[['A related-work section locates the paper: here is one body of work, here is another, and here is the place where they had not met.','相关工作是在给论文定位：这里是一群工作，那里是另一群，而这里是它们还没相遇的地方。'],
+['GazeWAM says that several world models train on recordings that already include gaze yet do not use it, and that it is, to its authors’ knowledge, the first to read intent from natural gaze.','GazeWAM 指出，好几个世界模型的训练录像里本来就有注视数据却没有用，并称据作者所知，自己是第一个从自然注视读取意图的。'],
+['Newness is relational. Nothing is new alone, only next to what came before.','新意是一种关系。没有什么单独就是新的，只有和前人放在一起才是。'],
+['Many strong AI papers are the first occupant of an overlap: attention without recurrence, diffusion for actions, gaze for world models.','许多有力的 AI 论文都是某个交集的第一位住户：去掉循环的注意力、用于动作的扩散、用于世界模型的注视。'],
+['To find a topic, list two active areas, search their overlap, and ask why it is empty. Sometimes the reason is that it is not worth filling.','找选题时，列出两个活跃方向，搜它们的交集，再问为什么空着。有时答案是它不值得填。'],
+['Can a model search for the paper that breaks a “first” claim, across different vocabularies?','模型能否跨越不同术语，找到推翻“首个”的那篇论文？']],src:[PAPER]},
+{id:'hold',q:'good',n:'Every entry has a job',c:'每条都有用',
+lead:['Pull one out. If nothing moves, it was decoration.','抽掉一条，如果什么都没动，它就是装饰。'],
+eq:'<span data-p="claim">sag of a claim</span> = k / <span data-p="ref">number of supports</span>',
+hint:['Drag a circle away until its thread lets go. Bring it back to tie it again.','把圆拖远直到线断开，拖回来又会接上。'],
+law:['A claim held by one source drops when that source goes. A claim held by four barely moves. The two loose circles can go anywhere and no sentence changes. The first source for a claim matters most; each one after it matters less.','只有一条支撑的论断，抽掉就掉下去；有四条支撑的，几乎不动。那两个没有连线的圆去哪儿都不影响任何句子。一个论断的第一条来源最重要，之后每多一条，作用越小。'],
+f:[['Each reference should do a job: support a claim, serve as a baseline, credit a method or dataset, or mark a difference.','每条引用都该有一份工作：支撑论断、充当基线、注明方法或数据来源、标出差别。'],
+['In GazeWAM, reference 56 is the model it is built on, 51 is its dataset, 23 and 61 are baselines, and 76 is a metric. Remove any of these and an experiment loses its meaning.','在 GazeWAM 中，第 56 条是它所基于的模型，51 是数据集，23 和 61 是基线，76 是指标。去掉任何一条，都有实验失去意义。'],
+['Value is what is lost by removal.','价值，就是去掉之后失去的东西。'],
+['The same test as an ablation study, or as leave-one-out measures of how much a training example matters.','与消融实验相同，也与“留一法”衡量训练样本的重要性相同。'],
+['Use the removal test on figures, features, meetings and paragraphs too.','图、功能、会议、段落，都可以用删除测试。'],
+['Can citation purpose be labelled automatically, so that readers see jobs and not only numbers?','能否自动标注引用目的，让读者看到用途而不只是编号？']],src:[PAPER]},
+{id:'words',q:'good',n:'Depth where it matters',c:'把篇幅给最近的',
+lead:['Space is fixed. Attention given equally is attention wasted.','篇幅固定，平均分配就是浪费。'],
+eq:'<span data-p="all">Σ words<sub>i</sub> = 600</span>, &nbsp;<span data-p="near">words<sub>i</sub> ∝ 1 / i<sup>s</sup></span>',
+hint:['Drag the top of the first line. Then drag the ring at the right to change how many you cite.','拖动第一根线的顶端，再拖右侧圆环改变引用数量。'],
+law:['The total never changes. Shared equally, 98 papers get about six words each, too few to explain any difference. Raise the nearest one and the far ones pay for it, a few words each. That is why distant work is cited in groups and close work gets sentences.','总字数不变。平均分，98 篇每篇约六个词，讲不清任何区别。抬高最近的那篇，远处的各自只少一点。所以远的工作成组引用，近的工作用整句来写。'],
+f:[['Rank references by closeness. The nearest five to ten deserve a sentence on how you differ. The rest can share one.','按接近程度排序。最近的 5–10 篇各值得一句“我们有何不同”，其余可以共用一句。'],
+['GazeWAM names its closest work, says that it predicts touched objects in two rooms, and contrasts that with new places and unlabelled objects.','GazeWAM 点名最接近的工作，说明它只在两个房间里预测会触碰的物体，再与自己面对的新地点、无标注物体作对比。'],
+['Comparison is the unit of understanding. A list of facts about others says nothing about you.','比较才是理解的单位。罗列别人做了什么，说明不了你是谁。'],
+['Attention weights work the same way: they sum to one, so looking harder at one place takes from the rest.','注意力权重也是如此：总和为一，多看一处就要少看别处。'],
+['Under a fixed budget, choose the shape of the distribution on purpose.','预算固定时，要有意识地选择分配的形状。'],
+['How should closeness be measured: shared method, shared task, or shared conclusion?','“接近”该怎么量：方法相同、任务相同，还是结论相同？']],src:[PAPER]},
+{id:'drift',q:'good',n:'Accuracy',c:'引得准确',
+lead:['Every retelling moves the claim a little. Nobody notices the sum.','每转述一次，论断就偏一点，没人注意到总和。'],
+eq:'<span data-p="spread">spread(k)</span> = σ √<span data-p="k">k</span>',
+hint:['Drag the line away from the source. Drag the source itself.','把竖线拖离原文，也可以拖动原文本身。'],
+law:['Each line is one chain of papers, each citing the last without opening the source. The errors are small and point both ways, yet the spread grows with the square root of the number of retellings. Return to the source and it is zero.','每条线是一串论文，每篇只引上一篇，没有打开原文。每次误差很小，有正有负，但散布随转述次数的平方根增长。回到原文，散布归零。'],
+f:[['An accurate citation passes three checks: the work exists, its details are right, and it says what your sentence says.','准确的引用要过三关：文献存在，信息正确，原文确实说了你那句话的意思。'],
+['“Improves in our test” becomes “improves”, then “solves”. Each step looks harmless.','“在我们的测试中有提升”变成“有提升”，再变成“解决了”，每一步看起来都无害。'],
+['A citation is a promise that someone could check.','引用是一个承诺：别人可以去核查。'],
+['Language models can write references that look perfect and do not exist. Checking existence is easy to automate; checking support is the hard part.','语言模型会写出看似完美却不存在的文献。核查“存在”容易自动化，核查“是否支持”才难。'],
+['Measure from the origin, not from the last copy. The rule also holds for data labels and model distillation.','从源头量起，而不是从上一份拷贝量起。数据标注和模型蒸馏也是如此。'],
+['Real retelling may not be symmetric. Do claims grow stronger more often than weaker?','真实的转述也许不对称。论断是不是更容易越传越强？']],src:[]}
+];
+
+/* ---------- figures ---------- */
+const PLAY={
+ways(w,h,r){const pub=w*.44,y0=h*.52,x0=24,x1=w-26,yrs=5,past=[...Array(98)].map(()=>pub-14-(pub-14-x0)*r()**1.8),total=30+r()*110|0,cit=[...Array(total)].map(()=>.12+yrs*(1-(1-r())**.75)).sort((a,b)=>a-b),X=t=>mix(pub,x1,t/yrs);let T=.05;const jit=cit.map(()=>r()*.05);
+ const arc=(c,a,b,s,al,u=1)=>{const p=[],R=(b-a)/2,H=Math.min(h*.42,R*1.05);for(let i=0;i<=24*u;i++){const q=i/24*Math.PI;p.push([b-R+R*Math.cos(q),y0-s*H*Math.sin(q)])}c.P(p,al,.8)};
+ return{draw(c,t){c.p('ref');past.forEach((x,i)=>{arc(c,x,pub,1,.13+.05*Math.sin(t+i));c.C(x,y0,1.8,.6,1)});c.T('98 references',x0,h*.06,.85);c.T('fixed on publication day',x0,h*.06+20,.5);
+  c.p('cit');let k=0;cit.forEach((v,i)=>{if(v+jit[i]<T){k++;arc(c,pub,X(v+jit[i]),-1,.2);c.C(X(v+jit[i]),y0,1.8,.7,1)}});c.T(k+' citations',x1,h*.96,.85,'right');c.T('still growing',x1,h*.96-20,.5,'right');
+  c.p('');c.L(x0,y0,x1,y0,.25);c.R(pub,y0,7,1,1);c.T('the paper',pub,y0+28,.8,'center');const tx=X(T);c.L(tx,y0-h*.2,tx,y0+h*.2,.3,.8,[3,5]);c.C(tx,y0,10+Math.sin(t*1.5),.95,3);const m=Math.round(T*12);c.T(m<1?'today: weeks old':m<12?`today: ${m} month${m>1?'s':''}`:`today: ${(T).toFixed(1)} years`,tx+4,y0-h*.2-10,.8,tx>w*.7?'right':'left')},
+ hs:()=>[{x:X(T),y:y0,id:'t',p:'cit',rad:30}],drag(i,x){T=cl((x-pub)/(x1-pub)*yrs,.04,yrs)},part:(x,y)=>x<pub&&y<y0?'ref':y>y0?'cit':null}},
+skew(w,h,r){const n=15,M=700,Z=[...Array(n)].map((_,i)=>{const p=(i+.5)/n,q=Math.sqrt(-2*Math.log(Math.min(p,1-p)));return(p<.5?-1:1)*(q-(2.30753+.27061*q)/(1+.99229*q+.04481*q*q))}),v=Z.map(z=>Math.max(0,14*Math.exp(2.03*z)*(z?.93+.14*r():1))),x0=40,x1=w-40,X=c=>mix(x0,x1,c/M),by=h*.55,R=8;let act=0,til=0;
+ const pos=()=>{const o=v.map((c,i)=>[c,i]).sort((a,b)=>a[0]-b[0]),st=[],P=[];o.forEach(([c,i])=>{let l=0;while(st.some(s=>s[1]==l&&Math.abs(s[0]-X(c))<R*2+1))l++;st.push([X(c),l]);P[i]=[X(c),by-R-2-l*(R*2+2)]});return P};
+ return{draw(c,t){const mean=v.reduce((a,b)=>a+b)/n,med=[...v].sort((a,b)=>a-b)[7],P=pos();
+  c.p('mean');const f=X(mean);c.P([[f,by+3],[f-15,by+32],[f+15,by+32],[f,by+3]],.9,1);c.T('mean '+Math.round(mean),f,by+54,.9,f<120?'left':'center');
+  c.p('');const s=Math.sin(t*.8)*2.5;c.L(x0-14,by+s*(f-x0)/w,x1+14,by-s*(x1-f)/w,.8,1.2);[0,200,400,600].forEach(k=>c.T(k,X(k),h*.93,.45,'center'));c.T('citations received',x1,h*.93+22,.5,'right');
+  P.forEach((p,i)=>c.C(p[0],p[1],R,i==n-1?.95:.6,i==n-1?1:0));
+  c.p('med');const mx=X(med);c.L(mx,h*.03,mx,by+2,.7,1,[2,4]);c.T('median '+Math.round(med),mx+16,h*.03+8,.9)},
+ hs:()=>pos().map((p,i)=>({x:p[0],y:p[1],id:i,p:'mean'})),drag(i,x){v[i]=cl((x-x0)/(x1-x0))*M},part:(x,y)=>x<w*.16&&y<by?'med':y>by?'mean':null}},
+range(w,h,r){const lo=Math.log(10),hi=Math.log(330),x0=26,x1=w-30,X=n=>mix(x0,x1,(Math.log(n)-lo)/(hi-lo)),S=[['short, workshop',15,30],['full conference paper',40,80],['hot or crossing topic',80,120],['survey',150,300]],K=[['Transformer',40],['ResNet',50],['GazeWAM',98]],len=[...Array(330)].map(()=>.55+r()*.45);let n=98,sh=98;const ay=h*.87;
+ return{draw(c,t){sh=mix(sh,n,still?1:.14);const N=Math.round(n),cols=6,per=55,cw=(x1-x0)/cols,H=h*.36,lh=H/per;c.p('n');for(let i=0;i<Math.min(sh,330);i++){const k=i/per|0,j=i%per;c.L(x0+k*cw,h*.05+j*lh,x0+k*cw+(cw-14)*len[i]*(1+.012*Math.sin(t*1.3+i*.3)),h*.05+j*lh,i>N-1?.1:.42,.8)}
+  c.T(N+' entries',X(n),ay+34,.95,'center');c.L(X(n),h*.45,X(n),ay,.55,.8);c.p('kind');S.forEach((s,i)=>{const y=h*(.52+.085*i),on=n>=s[1]&&n<=s[2];c.L(X(s[1]),y,X(s[2]),y,on?1:.25,on?2.4:1);c.T(s[0],i==3?X(s[2]):X(s[1]),y-8,on?.95:.5,i==3?'right':'left');const q=.5+.5*Math.sin(t*.4+i*2);c.C(mix(X(s[1]),X(s[2]),q),y,2,on?.9:.35,1)});
+  c.p('');c.L(x0,ay,x1,ay,.3);K.forEach((k,i)=>{c.L(X(k[1]),ay-6,X(k[1]),ay+6,.8);if(Math.abs(X(k[1])-X(n))>4||i<2)c.T(k[0],X(k[1]),ay-(i==1?28:12),.7,'center')});c.p('n');c.C(X(n),ay,10,.95,3)},
+ hs:()=>[{x:X(n),y:ay,id:'n',p:'n',rad:30}],drag(i,x){n=Math.exp(mix(lo,hi,cl((x-x0)/(x1-x0))))},part:(x,y)=>y<h*.43?'n':'kind'}},
+years(w,h,r){const L=Math.log(37),x0=28,x1=w-34,X=y=>mix(x1,x0,Math.log(Math.max(1,2027-y))/L),by=h*.8,R=Math.min(w<500?3.6:5.2,(h*.62)/36),A=[...REFS].map(q=>({...q,s:r()})).sort((a,b)=>a.y-b.y||a.s-b.s),cnt={};A.forEach(a=>{const k=cnt[a.y]=(cnt[a.y]||0)+1,c=a.y>=2024?2:1,j=k-1;a.x=X(a.y)+(c==2?((j%2)-.5)*(R*2+2):0);a.Y=by-R-3-(c==2?j>>1:j)*(R*2+2.5)});let cx=X(2023.5);const year=()=>2027-Math.exp((x1-cx)/(x1-x0)*L);
+ return{draw(c,t,e,z,m){const y=Math.ceil(year()-.001),k=since(y);let best=null,bd=18;A.forEach((a,i)=>{const on=a.y>=y;c.p(on?'new':'old');const b=Math.sin(t*.9+a.s*20)*.8;c.C(a.x,a.Y+b,R,on?.85:.35,on?1:0);if(m){const d=hy(m[0]-a.x,m[1]-a.Y);if(d<bd){bd=d;best=a}}});
+  c.p('');c.L(x0-10,by,x1+16,by,.35);[1991,2001,2015,2019,2022,2024,2026].forEach(v=>c.T(v,X(v),by+22,.55,'center'));c.p('cut');c.L(cx,h*.13,cx,by+34,.7,1);c.C(cx,by+34,9+Math.sin(t*1.4),.95,3);c.T(`${k} of 98`,cx,h*.05,.95,'center');c.T(`from ${y} or later`,cx,h*.05+20,.7,'center');if(best){c.p('');c.C(best.x,best.Y,R+5,.9,0);c.T(`[${best.i}] ${best.n}, ${best.y}`,x0,h*.97,.95)}},
+ hs:()=>[{x:cx,y:by+34,id:'c',p:'cut',rad:30}],drag(i,x){cx=cl(x,x0,X(2026)+2)},free:1,part:(x)=>x>cx?'new':null}},
+cover(w,h,r){const N=110,fh=h*.56,rad=Math.min(w,fh)*.17,K=7,cs=[...Array(K)].map((_,i)=>[mix(40,w-40,(i+.2+.6*r())/K),mix(fh*.3,fh-30,r()),i==2?.4:.1]),D=[];for(let i=0;i<N;i++){const k=r()<.38?2:r()*K|0,s=k==2?.075:.05;D.push([cl(cs[k][0]+gauss(r)*w*s,12,w-12),(v=>{const lo=rad*.7;return cl(v<lo?2*lo-v:v,lo,fh-10)})(cs[k][1]+gauss(r)*fh*s*2)])}
+ const nb=D.map(a=>D.map((b,j)=>hy(a[0]-b[0],a[1]-b[1])<rad?j:-1).filter(j=>j>=0)),MX=40,run=pick=>{const cov=new Set(),o=[],c=[0];const left=new Set(D.map((_,i)=>i));for(let k=0;k<MX;k++){const b=pick(cov,left);left.delete(b);o.push(b);nb[b].forEach(j=>cov.add(j));c.push(cov.size/N)}return[o,c]};
+ const[go,gc]=run((cov,left)=>{let b=-1,bv=-1;left.forEach(i=>{const v=nb[i].filter(j=>!cov.has(j)).length+nb[i].length*.001;if(v>bv){bv=v;b=i}});return b}),[,pc]=run((cov,left)=>[...left].sort((a,b)=>nb[b].length-nb[a].length)[0]);
+ let n=4;const gx=34,gw=w-68,gb=h*.94,gh=h*.27,X=k=>gx+gw*k/MX,Y=v=>gb-gh*v;
+ return{draw(c,t){const k=Math.round(n),cv=new Set();go.slice(0,k).forEach(i=>nb[i].forEach(j=>cv.add(j)));c.p('ring');go.slice(0,k).forEach((i,q)=>{c.C(D[i][0],D[i][1],rad*(1+.012*Math.sin(t+q)),.3,0)});c.p('field');D.forEach((d,i)=>c.C(d[0],d[1],go.indexOf(i)>=0&&go.indexOf(i)<k?4:2.2,cv.has(i)?.9:.25,1));c.T(Math.round(gc[k]*100)+'% of the field covered',gx,h*.62,.95);
+  c.p('');c.L(gx,gb,gx+gw,gb,.3);c.P(pc.map((v,i)=>[X(i),Y(v)]),.55,1,[3,5]);c.P(gc.map((v,i)=>[X(i),Y(v)]),.95,1.2);c.T('chosen by crowding',X(MX),Y(pc[MX])+22,.6,'right');c.p('ring');c.L(X(n),gb,X(n),Y(gc[k]),.3,.8,[2,4]);c.C(X(n),Y(gc[k]),9,.95,3);c.T(k+(k==1?' reference':' references'),X(n)+(k<30?14:-14),Y(gc[k])+(k<30?22:-14),.85,k<30?'left':'right')},
+ hs:()=>[{x:X(n),y:Y(gc[Math.round(n)]),id:'n',p:'ring',rad:30}],drag(i,x){n=cl((x-gx)/gw*MX,1,MX)},part:(x,y)=>y<fh?'field':null}},
+gap(w,h,r){const R0=Math.min(w*.235,h*.33),cy=h*.5,A={x:w/2-R0*.78,y:cy,r:R0},B={x:w/2+R0*.78,y:cy,r:R0},me=[w/2,cy],D=[];const ins=(p,c,m=0)=>hy(p[0]-c.x,p[1]-c.y)<c.r+m;
+ for(let i=0;D.length<46&&i<5000;i++){const s=r(),c=s<.45?A:B,a=r()*TAU,q=R0*Math.sqrt(r())*1.35,p=[c.x+Math.cos(a)*q,c.y+Math.sin(a)*q];if(p[0]<10||p[0]>w-10||p[1]<34||p[1]>h-44||(ins(p,A,9)&&ins(p,B,9))||D.some(d=>hy(d[0]-p[0],d[1]-p[1])<15))continue;D.push(p)}
+ return{draw(c,t){const inn=D.filter(p=>ins(p,A)&&ins(p,B)).length;for(const[k,o,l]of[['a',A,'A: world action models'],['b',B,'B: natural gaze']]){c.p(k);c.C(o.x,o.y,o.r+Math.sin(t*.7+o.x)*1.2,.75,0);c.C(o.x,o.y,3,.5,1);const hx=k=='a'?-1:1;c.C(o.x+hx*o.r*.707,o.y+o.r*.707,8,.95,3);c.T(l,k=='a'?12:w-12,20,.9,k=='a'?'left':'right')}
+  D.forEach((p,i)=>{const a=ins(p,A),b=ins(p,B);c.p(a&&b?'gap':a?'a':b?'b':'x');c.C(p[0]+Math.sin(t*.6+i)*1.2,p[1]+Math.cos(t*.5+i*2)*1.2,a&&b?5.5:3,a&&b?1:a||b?.55:.22,1);if(a&&b)c.C(p[0],p[1],10,.8,0)});
+  c.p('gap');const i2=ins(me,A)&&ins(me,B);c.R(me[0],me[1],6,.95,1);c.T('your paper',me[0],me[1]+24,.85,'center');c.T(!i2?'your paper is outside its own topic':inn?`${inn} earlier ${inn==1?'work':'works'} already here: not the first`:'the overlap is empty: “first” stands',w/2,h-12,1,'center')},
+ hs:()=>[{x:A.x-A.r*.707,y:A.y+A.r*.707,id:'ra',p:'a'},{x:B.x+B.r*.707,y:B.y+B.r*.707,id:'rb',p:'b'},{x:A.x,y:A.y,id:'ca',p:'a'},{x:B.x,y:B.y,id:'cb',p:'b'}],
+ drag(id,x,y,dx,dy){const o=id[1]=='a'?A:B;if(id[0]=='r')o.r=cl(hy(x-o.x,y-o.y),R0*.4,Math.min(h*.46,R0*1.7));else{o.x=cl(x,30,w-30);o.y=cl(y,h*.25,h*.75)}},part:(x,y)=>{const a=ins([x,y],A),b=ins([x,y],B);return a&&b?'gap':a?'a':b?'b':null}}},
+hold(w,h,r){const names=['we build on this model','this problem is real','video helps robots act'],sup=[1,2,4],ord=[0,1,2].sort(()=>r()-.5),y0=h*.17,lim=h*.2,cb=h*.42,R=[],C=[];const slots=9,X=i=>mix(w*.06,w*.94,(i+.5)/slots);let s=0;const loose=[r()*3|0];ord.forEach((k,j)=>{if(j==loose[0]){R.push({x:X(s),y:y0,hx:X(s++),c:-1});R.push({x:X(s),y:y0,hx:X(s++),c:-1})}const a=s;for(let q=0;q<sup[k];q++)R.push({x:X(s),y:y0+(r()-.5)*h*.06,hx:X(s++),c:j});C.push({x:(X(a)+X(s-1))/2,n:names[k],y:cb,v:0})});R.forEach(q=>q.hy=q.y);let lt=0;const ok=q=>q.c>=0&&hy(q.x-q.hx,q.y-q.hy)<lim,floor=h*.8;
+ return{draw(c,t){let dt=Math.min(.04,t-lt);lt=t;if(still)dt=0;C.forEach((o,j)=>{const S=R.filter(q=>q.c==j&&ok(q)),tg=S.length?cb+h*.24/S.length:floor;if(still)o.y=tg;else for(let i=0;i<2;i++){o.v+=((tg-o.y)*26-o.v*(S.length?4:7))*dt/2;o.y=Math.min(floor,o.y+o.v*dt/2)}
+   c.p('ref');S.forEach((q,i)=>{const ex=o.x+(i-(S.length-1)/2)*14,p=[];for(let k=0;k<=20;k++){const u=k/20,v=1-u,b=(o.y-q.y)*.5,sw=Math.sin(t*.9+q.hx)*3;p.push([v*v*v*q.x+3*v*v*u*(q.x+sw)+3*v*u*u*(ex-sw)+u*u*u*ex,v*v*v*q.y+3*v*v*u*(q.y+b)+3*v*u*u*(o.y-b)+u*u*u*o.y])}c.P(p,.6,.9)});
+   c.p('claim');const L=Math.min(74,w*.13);c.L(o.x-L,o.y,o.x+L,o.y,.95,1.6);c.T(o.n,o.x,o.y+22+(w<560?j%2*20:0),S.length?.9:.55,'center');c.T(S.length?S.length+(S.length==1?' source':' sources'):'no source',o.x,o.y+40+(w<560?j%2*20:0),.5,'center')});
+  c.p('ref');R.forEach(q=>c.C(q.x,q.y+(q.c<0?Math.sin(t+q.hx)*3:0),9,q.c<0?.4:.95,ok(q)?1:0));c.T('references',X(0)-8,h*.05,.7);c.p('');c.L(w*.04,floor+52+(w<560?16:0),w*.96,floor+52+(w<560?16:0),.12)},
+ hs:()=>R.map((q,i)=>({x:q.x,y:q.y,id:i,p:'ref'})),drag(i,x,y){R[i].x=cl(x,10,w-10);R[i].y=cl(y,10,h-10)},part:(x,y)=>y<h*.3?'ref':'claim'}},
+words(w,h,r){const W=600,MXN=120,x0=30,x1=w-30,by=h*.86,H=h*.74,VM=200;let n=98,s=.7+r()*.3;const X=i=>mix(x0,x1,i/(MXN-1)),hn=(s,n)=>{let a=0;for(let i=1;i<=n;i++)a+=i**-s;return a},Y=v=>by-H*v/VM;
+ return{draw(c,t){const N=Math.round(n),Z=W/hn(s,N);c.p('all');for(let i=0;i<N;i++){const v=Z*(i+1)**-s;c.p(i<8?'near':'all');c.L(X(i),by,X(i)+Math.sin(t*.8+i*.25)*1.2,Y(v),i<8?.95:.4,i<8?1.8:1)}
+  c.p('');c.L(x0-8,by,x1,by,.3);c.p('near');c.C(X(0),Y(Z),9,.95,3);c.T(`nearest paper: ${Math.round(Z)} words`,X(0)+20,Y(Z)+(Y(Z)<24?20:4),.95);let a=0;for(let i=0;i<Math.min(8,N);i++)a+=Z*(i+1)**-s;c.T(`nearest 8 together: ${Math.round(a)} of 600`,X(18),h*.36,.7);
+  c.p('all');c.C(X(N-1),by,9,.95,3);const last=Z*N**-s;c.T(`paper ${N}: ${last<10?last.toFixed(1):Math.round(last)} words`,X(N-1)+8,by-22,.8,'right');c.T('closest',x0-6,by+26,.55);c.T('most distant',X(N-1),by+26,.55,N<30?'left':'right')},
+ hs:()=>{const N=Math.round(n);return[{x:X(0),y:Y(W/hn(s,N)),id:'s',p:'near',rad:30},{x:X(N-1),y:by,id:'n',p:'all',rad:30}]},
+ drag(id,x,y){if(id=='n')n=cl((x-x0)/(x1-x0)*(MXN-1)+1,12,MXN);else{const N=Math.round(n),g=cl((by-y)/H*VM,W/N,VM);let a=0,b=4;for(let i=0;i<40;i++){const m=(a+b)/2;W/hn(m,N)<g?a=m:b=m}s=a}},part:(x,y)=>x<X(9)?'near':'all'}},
+drift(w,h,r){const K=12,N=w<500?46:80,x0=34,x1=w-40,X=k=>mix(x0,x1,k/K),sg=h*.052,P=[...Array(N)].map(()=>{let y=0;return[0,...[...Array(K)].map(()=>y+=gauss(r)*sg)]});let k=3+r()*3,sy=h*.46;
+ return{draw(c,t){P.forEach((p,j)=>{const q=[];const kk=Math.floor(k);for(let i=0;i<=kk;i++)q.push([X(i),sy+p[i]]);if(kk<K)q.push([X(k),sy+mix(p[kk],p[kk+1],k-kk)]);c.p('spread');c.P(q,.2,.8);const e=q[q.length-1];c.C(e[0],e[1],2.2,.7,1);const u=(t*.12+j*.37)%1*k,f=u|0;if(j%4==0&&f<K)c.C(X(u),sy+mix(p[f],p[f+1],u-f),1.6,.8,1)});
+  c.p('spread');for(const s of[-1,1])c.P([...Array(49)].map((_,i)=>{const q=i/48*K;return[X(q),sy+s*2*sg*Math.sqrt(q)]}),.7,1,[3,5]);
+  c.p('');c.L(X(0),sy,X(K),sy,.35,.8);c.R(X(0),sy,7,1,1);c.T('source',X(0)-10,sy-18,.9);c.p('k');c.L(X(k),h*.06,X(k),h*.92,.4,.8);c.C(X(k),h*.92,9,.95,3);const n=Math.round(k*10)/10;c.T(k<.05?'reading the source':`${Math.round(k)} ${Math.round(k)==1?'retelling':'retellings'} away`,X(k)+(k<8?14:-14),h*.92+5,.9,k<8?'left':'right');c.T(`spread ${Math.sqrt(k).toFixed(1)}σ`,X(k)+(k<8?10:-10),h*.08,.9,k<8?'left':'right')},
+ hs:()=>[{x:X(k),y:h*.92,id:'k',p:'k',rad:30},{x:X(0),y:sy,id:'s',p:'spread',rad:26}],drag(id,x,y){if(id=='k')k=cl((x-x0)/(x1-x0)*K,0,K);else sy=cl(y,h*.36,h*.56)},part:(x,y)=>x<X(k)?'spread':null}}
+};
+
+/* ---------- figure engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:7+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[e.length-1].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!==null&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null);if(this.fz)this.kick()}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;const S=$$('span[data-p]',this.eq),any=S.some(s=>s.dataset.p==p);this.eq.classList.toggle('foc',any);S.forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.t=0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.t=0;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  this.g=still?1:Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.035,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+   R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.fillRect(a-r,b-r,r*2,r*2)},
+   T(s,a,b,al,q){st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz,m)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`).join('');
+const FIG={};LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});FIG[l.id]=new Fig(s,l.id,l.law,l.hint)});
+$('#srcs').innerHTML=[PAPER,CONF,CHI,CVPR,ICML,SYS,DENS,AMN,TR,RN].map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['write','Build your own list','写自己的'],['essence','What it comes down to','本质']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: 98 references flow in, nine ideas flow out ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[];let w=0,h=0,C=[0,0],hot=null,dot=null,on=1,t=0,g=still?1:0,last=0,raf=0;
+ const go=Object.keys(GR).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),R=go.flatMap(k=>REFS.filter(r=>r.g==k).sort(()=>Math.random()-.5)).map((r,i)=>({...r,u:(i+.5)/98,j:Math.random(),d:Math.random()*.5}));
+ const add=(id,l,html,say,par)=>{const b=document.createElement('button');b.className='n '+(l?'':'q');b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,say,par};N.push(n);return n};
+ Q.forEach(q=>{const p=add(q[0],0,q[1]+`<span class="cn">${q[2]}</span>`,q[3]);LABS.filter(l=>l.q==q[0]).forEach(l=>add(l.id,1,l.n+`<span class="cn">${l.c}</span>`,l.lead,p))});
+ const say=s=>{$('#say').innerHTML=s?bi(...s):''},lit=n=>!hot||n==hot||n.par==hot||hot.par==n;
+ const focus=n=>{hot=n;N.forEach(q=>q.b.classList.toggle('dim',!lit(q)));say(n&&n.say);kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;if(!w)return;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=w<700;C=[w*(s?.42:.47),h*.5];
+  R.forEach(r=>{const a=mix(-1.42,1.42,r.u),age=Math.log(2027-r.y)/Math.log(37),q=cl(.3+.66*age+(r.j-.5)*.1,.26,1);r.x=C[0]-(C[0]-10)*q*Math.cos(a)**.8;r.Y=C[1]+h*.47*(.45+.55*q)*Math.sin(a)});
+  const L=[N.filter(n=>!n.l),N.filter(n=>n.l)];L[1].forEach((n,i)=>{n.w2=n.b.offsetWidth/2;n.hx=s?w-n.w2-4:w*.87+(Math.random()-.5)*w*.04;n.hy=h*(.04+.92*(i+.5)/9)});L[0].forEach(n=>{n.w2=n.b.offsetWidth/2;const k=L[1].filter(q=>q.par==n);n.hx=w*.645;n.hy=k.reduce((a,q)=>a+q.hy,0)/k.length});
+  N.forEach(n=>{if(!n.x){n.x=still?n.hx:C[0];n.y=still?n.hy:C[1]}});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}const id=n.l?n.id:LABS.find(l=>l.q==n.id).id;document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('pointermove',e=>{if(hot)return;const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let k=null,bd=16;R.forEach(r=>{const v=hy(r.x-X,r.Y-Y);if(v<bd){bd=v;k=r}});if(k!=dot){dot=k;say(k?[`[${k.i}] ${k.n}, ${k.y}. One of ${num(k.g)} on ${GR[k.g][0]}.`,`第 ${k.i} 条，${k.y} 年。属于“${GR[k.g][1]}”，共 ${num(k.g)} 条。`]:null);kick()}});
+ box.addEventListener('pointerleave',()=>{dot=null;if(!hot)say(null)});box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.x=C[0];n.y=C[1]})}});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const bz=(a,b,c,d,s)=>{const i=1-s;return[i*i*i*a[0]+3*i*i*s*b[0]+3*i*s*s*c[0]+s*s*s*d[0],i*i*i*a[1]+3*i*i*s*b[1]+3*i*s*s*c[1]+s*s*s*d[1]]};
+ const curve=(P,u,al,lw)=>{x.globalAlpha=al;x.lineWidth=lw;x.beginPath();for(let i=0;i<=26;i++){const p=bz(...P,u*i/26);i?x.lineTo(...p):x.moveTo(...p)}x.stroke()};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  R.forEach((r,i)=>{const u=cl(g*1.8-r.d),sel=dot&&dot.g==r.g,f=hot?.35:dot?(sel?2.2:.3):1,by=still?0:Math.sin(t*.7+i)*1.6,A=[r.x,r.Y+by],P=[A,[mix(r.x,C[0],.55),r.Y+by],[mix(r.x,C[0],.72),C[1]],C];curve(P,u,cl(.2*f),.7);x.globalAlpha=cl(.75*(hot?.4:dot?(sel?1.3:.3):1));x.beginPath();x.arc(...A,r==dot?5.5:2.8,0,TAU);r.g=='g'?x.fill():r.g=='w'?x.stroke():(x.globalAlpha*=.55,x.fill());if(!still&&u>=1&&i%6==0){x.globalAlpha=.5*Math.min(1,f);x.beginPath();x.arc(...bz(...P,(t*.1+r.j)%1),1.3,0,TAU);x.fill()}});
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.4+q.f)*4,sy=still?0:Math.cos(t*.5+q.f)*3;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*20-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*20-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  const s=w<700;N.forEach(q=>{if(s&&!q.l)return;const p=q.l&&!s?q.par:null,a=p?[p.X+p.w2,p.y]:C,b=[q.X-q.w2,q.y],k=(b[0]-a[0])*.5;const P=[a,[a[0]+k,a[1]],[b[0]-k,b[1]],b],f=lit(q)&&(!p||lit(p));curve(P,cl(g*1.6-.5),hot?(f?.85:.06):dot?.15:.35,hot&&f?1.1:.8);if(!still&&g>=1){x.globalAlpha=hot&&!f?.05:.5;x.beginPath();x.arc(...bz(...P,(t*.12+q.f)%1),1.4,0,TAU);x.fill()}});
+  x.globalAlpha=1;x.fillStyle='#fff';x.beginPath();x.arc(...C,17+(still?0:Math.sin(t)),0,TAU);x.fill();x.stroke();x.fillStyle='#000';x.font='400 20px "Yanone Kaffeesatz",sans-serif';x.textAlign='center';x.fillText('98',C[0],C[1]+7);
+  if(!s){x.font='italic 14px Lora,serif';x.textAlign='left';let a=0,py=-99;const ys=go.map(k=>{const n0=num(k),u=(a+n0/2)/98;a+=n0;return py=Math.max(py+24,C[1]+h*.4*Math.sin(mix(-1.42,1.42,u)))});go.forEach((k,i)=>{const n0=num(k),y=ys[i]-Math.max(0,py-h+12)*(i/4);x.save();x.strokeStyle='#fff';x.lineWidth=5;x.globalAlpha=1;x.strokeText(`${GR[k][0]}, ${n0}`,4,y);x.restore();x.globalAlpha=cl((dot?(dot.g==k?1:.2):.72)*g);x.fillText(`${GR[k][0]}, ${n0}`,4,y)})}
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ $('#cn').addEventListener('click',()=>N.forEach(n=>n.w2=n.b.offsetWidth/2));document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
