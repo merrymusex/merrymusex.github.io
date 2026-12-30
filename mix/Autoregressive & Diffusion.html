@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autoregressive & Diffusion</title>
+<meta name="claude:search" content="An interactive knowledge page on generative modeling that compares autoregressive and diffusion models. Opens on a Bezier knowledge map, then gives each idea one drawing to drag: a shared noise schedule, a word tree with temperature, a cup dissolving into noise, a point cloud being denoised, few versus many steps, and robot paths around an obstacle. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx,th{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:190px}
+nav:hover,nav:focus-within,nav.on{width:260px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(max-width:860px){h1{font-size:34px}header{padding:20px 20px 0}#cn{width:64px}html{scroll-snap-type:none}section{padding-inline:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Autoregressive & Diffusion</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 34px}
+.intro{grid-column:2;max-width:860px}
+#note{grid-column:1;grid-row:2;align-self:center;color:#8c8c8c;font-size:11px;line-height:1.55;display:grid;gap:12px}
+#note h2{font-size:14px;margin-bottom:3px}#note .cn{font-size:11px;color:#8c8c8c;margin-top:4px}
+#net{grid-column:2;grid-row:2;position:relative}
+#net canvas{position:absolute;inset:0;pointer-events:none}
+.n{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;transition:opacity .6s;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.b{font-weight:500;font-size:18px}.n.o{font-style:italic;color:var(--soft)}.n.t{color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font:400 13px/1.2 Lora,serif}
+#say{grid-column:2;min-height:50px;color:var(--mid)}
+@media(max-width:860px){#overview{display:flex;flex-direction:column;height:auto;gap:10px}#net{height:560px;flex:none}#note{order:5;align-self:auto;padding-bottom:40px}.n{font-size:14px}.n.b{font-size:16px}}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>To generate is to turn chance into something that could have been real. That leap is too hard to learn whole, so both paradigms cut it into small steps: autoregression along the order of elements, diffusion along the level of noise.</p>
+    <p class="cn">生成，就是把随机变成“像真的一样”的东西。这一跃太难，无法一次学会，所以两种范式都把它切成小步：自回归沿元素的顺序切，扩散沿噪声的强度切。</p>
+  </div>
+  <aside id="note">
+    <div><h2>Where this began</h2><p>Can autoregressive and diffusion-based generation be understood as the two most important types of generation? What is the essence of diffusion?</p><p class="cn">这句话中是不是可以理解，最重要的两种类型，Autoregressive Generation，Diffusion-based Generation？你带着我。回顾一下 diffustion 的本质是什么。</p></div>
+    <div><h2>Short answer</h2><p>Two of the most important, not the only two. Diffusion learns to undo gradual corruption, and so learns to turn a simple distribution into a complex one.</p><p class="cn">是最重要的两种，但不是仅有的两种。扩散学习逆转逐步加噪，从而学会把简单分布变成复杂分布。</p></div>
+  </aside>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+.lab{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(360px,450px);gap:44px;height:100vh;height:100svh;min-height:740px}
+.lab.flip{grid-template-columns:minmax(360px,450px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair;position:relative}.stage canvas{position:absolute;inset:0}
+.cap{min-height:100px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}.cap>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .5s}.cap{display:grid}.cap>.on{visibility:visible;opacity:1}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.nw{white-space:nowrap}.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+pre{margin:0;overflow-x:auto;font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#333}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(62vh,480px)}.cap{min-height:0}.cap>div:not(.on){display:none}
+}
+</style>
+<div id="A"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:start;padding-top:calc(var(--head) + 7vh);padding-bottom:50px}.zh .deep{gap:22px;padding-top:calc(var(--head) + 8px)}
+.three,.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.when{color:var(--mid);font-style:italic}
+table{border-collapse:collapse;width:100%}th{font-size:24px;text-align:left}th,td{padding:7px 20px 7px 0;vertical-align:top;border-bottom:.5px solid #ddd;transition:opacity .5s}tr>:first-child{color:var(--mid);width:24%}
+tbody:hover tr:not(:hover) td{opacity:.28}td .cn{font-size:14px}
+.pair{display:grid;grid-template-columns:1.35fr 1fr;gap:26px 64px}
+@media(max-width:860px){.three,.moves,.moves.two,.pair{grid-template-columns:minmax(0,1fr)}th,td{padding-right:10px;font-size:14px}th{font-size:20px}}
+</style>
+<section class="deep" id="compare">
+ <div><h2>Two paradigms, side by side<span class="cn">两种范式的对照</span></h2></div>
+ <div class="pair">
+  <table><thead><tr><th>Dimension</th><th>Autoregressive</th><th>Diffusion</th></tr></thead><tbody id="cmp"></tbody></table>
+  <div style="display:grid;gap:18px;align-content:start">
+   <div><p class="lead">Modality is not paradigm.</p><p>Modality says what to generate. Paradigm says how. Every pairing below exists.</p><p class="cn">模态决定“生成什么”，范式决定“如何生成”。文字并非只能自回归，图像也并非只能扩散。下面每一种组合都真实存在。</p></div>
+   <table><thead><tr><th>What</th><th>Autoregressive</th><th>Diffusion</th></tr></thead><tbody id="mod"></tbody></table>
+  </div>
+ </div>
+</section>
+<div id="B"></div>
+<section class="deep" id="physical">
+ <div><h2>Connections to Physical AI<span class="cn">与物理智能的联系</span></h2><p>A robot has to do both: choose discrete steps, and shape a continuous movement. This is where the two paradigms meet in one machine.</p><p class="cn">机器人两件事都要做：选择离散的步骤，塑造连续的动作。两种范式在同一台机器里相遇。</p></div>
+ <div class="moves two" id="phys"></div>
+</section>
+<section class="deep" id="questions">
+ <div><h2>Further thinking<span class="cn">延伸思考</span></h2></div>
+ <div class="moves two" id="qs"></div>
+</section>
+<section class="deep" id="transfer">
+ <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is stated as a move, then where it works outside generative modeling.</p><p class="cn">先说思想动作，再说它在别处何时有用。</p></div>
+ <div class="moves" id="moves"></div>
+ <div><h2>Small enough to test<span class="cn">小到可以动手检验的研究问题</span></h2></div>
+ <div class="three" id="rq"></div>
+</section>
+<section class="deep" id="summary">
+ <div><h2>In plain words<span class="cn">总结</span></h2>
+ <p>Autoregression writes like a person with a pen: one word, then the next, and no eraser. Diffusion works like a photograph developing: the whole picture is there from the start, faint and wrong, and everything sharpens together. One learns to construct; the other learns to reverse corruption and refine. Underneath, the trick is the same: never ask the model for the whole leap, only for the next small step.</p>
+ <p class="cn">自回归像用钢笔写字：写完一个词再写下一个，没有橡皮。扩散像照片显影：整幅画从一开始就在，只是模糊、不对，然后各处一起变清晰。一个学习构建，一个学习逆转加噪并不断精炼。底层是同一个窍门：从不要求模型完成整个跨越，只要求它走好下一小步。</p></div>
+ <div class="three" id="path"></div>
+ <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Written 30 December 2026. Every drawing computes its own small mathematics live, using the exact answer for a toy distribution where a real system would use a trained network. The word probabilities are invented. The shared-essence reading, the transfer ideas and the research questions are this page’s interpretation.</p><p class="cn">写于 2026 年 12 月 30 日。每幅图都在实时计算自己的小数学模型：真实系统用训练好的网络，这里用玩具分布的精确解。词的概率是虚构的。“共同本质”的解读、迁移思想与研究问题属于本页的理解。</p></div>
+ <p class="src" id="srcs"></p>
+</section>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const X=n=>'https://arxiv.org/abs/'+n;
+
+/* ---------- content: one entry per screen with a figure ---------- */
+const LABS=[
+{id:'one',at:'A',nav:'One shared idea',navc:'共同本质',full:'One leap, cut into small steps',fullc:'一次大跨越，切成许多小步',
+lead:['Both paradigms do the same thing. They differ only in the direction of the cut.','两种范式做的是同一件事，差别只在切的方向。'],
+eq:'<span data-p="k">p(x)</span> = ∏ p( <span data-p="n">next small step</span> | <span data-p="d">what is already settled</span> )',
+hint:['Drag the ring at the bottom from left to right. Drag the ring on the curve to move through time.','把底部圆环从左拖到右；拖曲线上的圆环穿越时间。'],
+law:['The curve shows how noisy each element is right now. Make it a cliff and elements are finished one by one: autoregression. Make it flat and everything clears together: diffusion. Nothing jumps in between, so the two are ends of one line. The pictures show the states each method passes through, not a trained model.','曲线表示每个元素此刻有多少噪声。让它成为悬崖，元素逐个完成，就是自回归；让它变平，所有元素一起变清晰，就是扩散。中间没有断裂，两者是同一条线的两端。画面展示的是各方法经过的状态，并非训练好的模型。'],
+f:[['Definition','定义','Generative modeling learns a data distribution from examples, then draws new samples from it. The hard part is that a picture or a paragraph has far too many joint possibilities to learn in one go.','生成建模从样本中学习数据分布，再从中抽取新样本。难点在于一幅画、一段文字的联合可能性太多，无法一次学会。'],
+['Motivation','动机','A direct map from noise to data must settle everything at once. A small conditional step has a narrow set of good answers, so a network can learn it.','从噪声直接到数据，必须一次定下一切。而一个小的条件步骤，合理答案的范围很窄，网络学得会。'],
+['Example','示例','Autoregression paints this cup dot by dot from the top. Diffusion lets the whole cup surface out of grain. Same cup, same number of dots.','自回归从上到下一点一点画出杯子；扩散让整只杯子从颗粒中浮现。同一只杯子，同样多的点。'],
+['Essence','本质','Problem decomposition. Autoregression gets it free from the chain rule of probability. Diffusion has to build its own ladder by adding noise gradually.','问题分解。自回归直接用概率的链式法则得到分解；扩散则靠逐步加噪，自己造出一架梯子。'],
+['Reuse','可复用','When a target is too complex to predict directly, first look for an axis along which it can be cut. The choice of axis is a design decision.','当目标复杂到无法直接预测时，先找一条可以切开它的轴。选哪条轴，本身就是设计。'],
+['Innovate','可创新','Diffusion Forcing trains with a separate noise level for each element, which opens the whole middle of this line. Which slope suits video, plans or robot actions best?','Diffusion Forcing 让每个元素拥有各自的噪声强度，打开了这条线的整个中段。视频、规划、机器人动作，各自最适合哪种坡度？']],
+src:[['Diffusion Forcing',X('2407.01392')],['Diffusion’s origin, 2015',X('1503.03585')]]},
+{id:'ar',at:'A',nav:'Autoregressive',navc:'自回归',full:'Autoregressive generation',fullc:'自回归生成',
+lead:['Predict the next element from everything already there. Then treat your own answer as fact.','根据已有的一切预测下一个元素，再把自己的答案当作事实。'],
+eq:'P(x) = ∏<sub>t</sub> P( <span data-p="nx">x<sub>t</sub></span> | <span data-p="pre">x<sub>&lt;t</sub></span> ), &nbsp;P ∝ exp( logit / <span data-p="T">T</span> )',
+hint:['Drag a word up or down to make it more or less likely. Drag the ring below to change temperature.','上下拖动词语，改变它的可能性；拖下方圆环改变温度。'],
+law:['Line width is probability. Raise one early word and every later column shifts, because each choice conditions the next. Cool the temperature and one sentence wins every time. Warm it and many sentences appear, some of them odd. The probabilities are invented; the sums over all 108 sentences are exact.','线的粗细就是概率。抬高前面的一个词，后面每一列都会改变，因为每次选择都是下一次的条件。温度低，总是同一句话胜出；温度高，句子变多，也会出现怪句。概率是虚构的，但对全部 108 个句子的求和是精确的。'],
+f:[['Training','训练','Show the model a real prefix and ask for the next element. Using the true prefix rather than the model’s own guess is called teacher forcing. The loss is cross-entropy on the next token.','给模型看真实的前缀，让它预测下一个元素。使用真实前缀而非模型自己的猜测，叫 teacher forcing。损失是下一个 token 的交叉熵。'],
+['Inference','推理','Sample or select the next element, append it to the prefix, repeat. Its own output becomes its own input.','采样或选出下一个元素，接到前缀后面，再重复。自己的输出又成为自己的输入。'],
+['Code','代码',null,`# Conceptual autoregressive inference
+tokens = prompt_tokens
+for t in range(max_length):
+    logits = model(tokens)
+    next_token = sample(logits[-1] / T)
+    tokens = append(tokens, next_token)`],
+['Examples','经典示例','GPT writes text this way. PixelRNN and PixelCNN painted images pixel by pixel in 2016. WaveNet produced speech one audio sample at a time.','GPT 就这样写文字。2016 年的 PixelRNN 与 PixelCNN 逐像素画图。WaveNet 逐个采样点生成语音。'],
+['Essence','本质','The chain rule is exact, so nothing is lost by cutting. The price is commitment: an early mistake becomes the ground everything later stands on.','链式法则是精确的，切开不损失任何东西。代价是无法反悔：早期的错误会成为后面一切的地基。'],
+['Reuse','可复用','Fits anything with a natural order and discrete parts: code, plans, molecules written as strings, tool calls.','适合有自然顺序、由离散部件组成的东西：代码、计划、写成字符串的分子、工具调用。'],
+['Innovate','可创新','Can a model learn to notice and undo its own early mistake, without giving up the simplicity of left to right?','模型能否学会察觉并撤回自己早期的错误，又不放弃从左到右的简洁？']],
+src:[['GPT-3',X('2005.14165')],['PixelRNN',X('1601.06759')],['WaveNet',X('1609.03499')]]},
+{id:'forward',at:'A',nav:'Adding noise',navc:'加噪过程',full:'Diffusion, first half: destroy slowly',fullc:'扩散的前半程：慢慢毁掉',
+lead:['Trade structure for randomness, a little at a time, until nothing is left to know.','用随机一点点换走结构，直到再没有什么可知。'],
+eq:'x<sub>t</sub> = <span data-p="s">√ᾱ<sub>t</sub> x<sub>0</sub></span> + <span data-p="e">√(1 − ᾱ<sub>t</sub>) ε</span>',
+hint:['Drag the ring along the arc.','沿着弧线拖动圆环。'],
+law:['Signal and noise are two sides of a right triangle whose long side never changes. That is why the point stays on a circle: the picture keeps the same overall energy while its meaning drains away. Moving back along the arc looks like generation, but here the answer x₀ is already known. A model has to guess it.','信号与噪声是直角三角形的两条直角边，斜边始终不变，所以点一直在圆上：画面总能量不变，意义却慢慢流走。沿弧线往回拖看起来像生成，但这里答案 x₀ 是已知的，而模型必须自己去猜。'],
+f:[['Definition','定义','Take real data and mix in Gaussian noise over many levels. The end point is a simple distribution anyone can sample.','取真实数据，在许多强度下逐级混入高斯噪声。终点是一个谁都能采样的简单分布。'],
+['Training','训练','Pick a clean sample, a random timestep and random noise. Corrupt the data, then ask the network which noise was added. Compare with squared error, backpropagate, update θ.','选取真实样本、随机时间步和随机噪声。加噪后，让网络回答加了什么噪声。用均方误差比较，反向传播，更新 θ。'],
+['Loss','损失','ℒ = E<sub>x₀, t, ε</sub> [ ‖ ε − ε<sub>θ</sub>(x<sub>t</sub>, t) ‖² ]. A plain regression. No adversary, no hand-made labels: the corruption supplies the answer.','这只是普通的回归。没有对抗网络，也不需要人工标注：加噪过程自己就提供了答案。'],
+['Code','代码',null,`# Conceptual DDPM training step
+x0 = image
+t = sample_timestep()
+eps = torch.randn_like(x0)
+xt = scheduler.add_noise(x0, eps, t)
+pred_eps = model(xt, t)
+loss = F.mse_loss(pred_eps, eps)
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()`],
+['Essence','本质','Destruction is easy and needs no learning. Each destroyed example is a lesson in repair. When steps are small, the reverse step is also close to Gaussian, which is what makes it learnable.','毁掉很容易，不需要学习；而每个被毁掉的样本，都是一堂修复课。步子足够小时，逆向的一步也接近高斯分布，所以学得会。'],
+['Reuse','可复用','Break something in a controlled way, then learn to mend it. Masked language models follow the same recipe with hidden words.','以可控的方式破坏，再学习修复。掩码语言模型用的是同一个配方，只是把噪声换成了遮住的词。'],
+['Innovate','可创新','Noise need not be Gaussian. What corruption matches the structure of graphs, contacts or plans?','噪声不必是高斯的。对图结构、接触状态或计划，怎样的“破坏”才贴合其结构？']],
+src:[['DDPM',X('2006.11239')]]},
+{id:'dist',at:'A',nav:'A distribution dissolves',navc:'分布的变化',full:'What noise does to a distribution',fullc:'噪声对分布做了什么',
+lead:['Look past the single image. A whole landscape of possibilities is being flattened into one hill.','别只看一张图。被抹平成一座小山的，是整片可能性的地形。'],
+eq:'p<sub>t</sub>(x) = ½ N( <span data-p="m">√ᾱ<sub>t</sub> μ<sub>1</sub></span>, σ<sub>t</sub>² ) + ½ N( <span data-p="m">√ᾱ<sub>t</sub> μ<sub>2</sub></span>, σ<sub>t</sub>² ), &nbsp;<span data-p="l" class="nw">σ<sub>t</sub>² = ᾱ<sub>t</sub> σ² + 1 − ᾱ<sub>t</sub></span>',
+hint:['Drag a peak at the front sideways. Drag the ring on the right up through the noise levels.','左右拖动最前面的山峰；把右侧圆环向上拖过各个噪声强度。'],
+law:['Front is data, back is pure noise. Two peaks slide together and at one moment become one. Pull the peaks apart and that moment comes later. Run backwards, it is the point where a sample must choose a side: the big decisions are made while the noise is still high, the details afterwards.','最前是数据，最后是纯噪声。两座峰相互靠拢，在某一刻合成一座。把峰拉得更开，这一刻就来得更晚。倒过来看，那正是样本必须“选边”的时刻：大的决定在噪声还很强时做出，细节留到后面。'],
+f:[['Definition','定义','Real data here is a mixture of two Gaussians. Adding noise shrinks both centres toward zero and widens both peaks until they match the standard Gaussian, drawn dashed.','这里把真实数据抽象成两个高斯的混合。加噪让两个中心收向零、两座峰变宽，直到与虚线的标准高斯重合。'],
+['Meaning','含义','Two peaks could be cats and dogs, or passing an obstacle on the left and on the right.','两座峰可以是猫与狗，也可以是从左边与从右边绕过障碍。'],
+['Mechanism','机制','Every noise level has its own distribution. Together they form a smooth bridge between a shape nobody can write down and one everybody knows.','每个噪声强度都有自己的分布，它们连成一座平滑的桥，一头是谁也写不出的形状，另一头是人人熟悉的形状。'],
+['Essence','本质','The deep idea is not removing noise. It is learning a mechanism for transforming probability distributions.','更深的思想不是去除噪声，而是学习一种转换概率分布的机制。'],
+['Reuse','可复用','To connect something intractable with something simple, build a continuous path between them and learn to walk it. Annealing in optimisation and in physics shares this shape.','要把难处理的东西与简单的东西相连，就在中间造一条连续的路，再学会走它。优化与物理中的退火有同样的形状。'],
+['Innovate','可创新','If content is decided early and detail late, should a model spend its capacity evenly across noise levels?','既然内容早早决定、细节后来补上，模型的能力还应该平均分给每个噪声强度吗？']],
+src:[['Score-based generative modeling through SDEs',X('2011.13456')]]},
+{id:'score',at:'A',nav:'Denoising creates',navc:'去噪如何生成',full:'Diffusion, second half: find the way back',fullc:'扩散的后半程：找到回去的路',
+lead:['At every point the best guess of the clean data is also a direction: toward where data is more likely.','在每个位置，对干净数据的最佳猜测同时也是一个方向：指向数据更可能出现的地方。'],
+eq:'<span data-p="f">∇ log p<sub>t</sub>(x<sub>t</sub>)</span> = − <span data-p="g">E[ ε | x<sub>t</sub> ]</span> / √(1 − ᾱ<sub>t</sub>)',
+hint:['Drag any ring on the curve to change the data. Drag the black dot to ask for its best guess.','拖曲线上的圆环改变数据；拖黑点，看它的最佳猜测。'],
+law:['No dot is told where to go. Each follows the small arrows, and the arrows come only from denoising. Watch the black dot’s guess: under heavy noise it points at the middle of everything, and as noise falls it commits to a nearby part of the curve. Change the curve and the same rule grows the new shape.','没有哪个点被告知终点。每个点只跟随小箭头，而箭头只来自去噪。看黑点的猜测：噪声很强时指向一切的中间，噪声降低后才落到曲线附近的某一段。改变曲线，同一条规则就长出新的形状。'],
+f:[['Inference','推理','Start from Gaussian noise. The network estimates the noise, a scheduler takes one reverse step, and the two repeat. The result is a new plausible sample, not a copy of a chosen training image.','从高斯噪声开始。网络估计噪声，调度器走一步逆向转换，两者反复进行。结果是新的合理样本，而不是恢复某张指定的训练图。'],
+['Code','代码',null,`# Conceptual DDPM inference
+x = torch.randn(sample_shape)
+for t in scheduler.timesteps:
+    pred_eps = model(x, t)
+    x = scheduler.step(pred_eps, t, x).prev_sample`],
+['Why it works','为何有效','To remove noise well, a network must know what data looks like. Across many examples and noise levels it learns that structure as a field of directions. Following the field turns random points into data.','要把噪声去好，网络必须知道数据长什么样。在大量样本和各种噪声强度下，它把这种结构学成一片方向场；沿着方向场走，随机点就变成了数据。'],
+['Examples','经典示例','DDPM made the method practical for images in 2020. Stable Diffusion runs it in a compressed latent space. DiffWave does it for sound.','DDPM 在 2020 年让该方法在图像上真正可用。Stable Diffusion 在压缩的潜空间里运行它。DiffWave 用它生成声音。'],
+['Essence','本质','Denoising is a compass. Generation is following it for long enough.','去噪是指南针，生成就是跟着它走得足够久。'],
+['Reuse','可复用','The compass can be bent. Add a second direction, such as a text prompt or a goal, and the same samples drift to satisfy both.','指南针可以被弯折。再加一个方向，比如文字提示或目标，同一批样本就会漂向同时满足两者的地方。'],
+['Innovate','可创新','A perfect compass for the training set would only return training examples. New images come from how networks err and smooth. What decides which errors are creative?','对训练集而言完美的指南针，只会带回训练样本。新图像来自网络的误差与平滑。是什么决定了哪些误差是创造性的？']],
+src:[['Score matching, Song and Ermon',X('1907.05600')],['Stable Diffusion',X('2112.10752')],['DiffWave',X('2009.09761')]]},
+{id:'steps',at:'A',nav:'Why many steps',navc:'为何需要多步',full:'Why not do it in one step?',fullc:'为什么不能一步到位？',
+lead:['Asked once, the safest answer is the average. Asked again and again, it has to choose.','只问一次，最稳妥的答案是平均；反复地问，它就不得不选择。'],
+eq:'<span data-p="k">1 step</span>: x = <span data-p="m">E[ x<sub>0</sub> | noise ]</span>, &nbsp;<span data-p="k">K steps</span>: x ~ <span data-p="d">p(x<sub>0</sub>)</span>',
+hint:['Drag the ring on the top line: a long first step means few steps. Drag the two marks on the right to move the data.','拖动顶部横线上的圆环：第一步越长，总步数越少。拖右侧两个标记移动数据。'],
+law:['One giant step sends every starting point to the same place, between the two peaks, where no data lives. In images this is blur. More steps let each path correct itself, and the crowd splits to match the dashed curve. After a while extra steps change little, which is the opening for fast samplers.','一大步会把所有起点送到同一个地方：两峰之间，那里根本没有数据。在图像上，这就是模糊。步数增多，每条路径都能修正自己，人群分流，逐渐贴合虚线。再往后，更多步几乎没有变化，这正是快速采样器的机会。'],
+f:[['Motivation','动机','Trained with squared error, a network’s ideal output is the mean of all clean images consistent with the noise. The mean of many faces is not a face.','用平方误差训练，网络的理想输出是所有与该噪声相符的干净图像的平均。许多张脸的平均，并不是一张脸。'],
+['Mechanism','机制','Each step moves only part of the way toward the current average, then asks again. A slightly cleaner input has fewer possible answers, so the next average is sharper.','每一步只朝当前的平均走一小段，然后重新提问。稍微干净一点的输入，可能的答案更少，下一次的平均就更清晰。'],
+['Example','示例','In the drawing, paths leave the noise almost together, then part near the middle. That fork is the choice between two kinds of data.','图中各条路径离开噪声时几乎并行，到中段才分开。那个岔口，就是在两类数据之间的选择。'],
+['Essence','本质','Refinement is a way to sample from a hard distribution using only averages.','逐步精炼，是只用“平均”就能从复杂分布中采样的办法。'],
+['Reuse','可复用','Replace one large decision with a loop of small revisions, each seeing the last result. Editing, planning and design all allow it.','把一次大决定换成一圈小修订，每次都能看到上一次的结果。编辑、规划、设计都可以这样做。'],
+['Innovate','可创新','Speed is the main cost of diffusion. How few steps can a robot policy use before two valid behaviours melt into one bad one?','速度是扩散的主要代价。机器人策略最少能用几步，才不会把两种合理行为熔成一种错误行为？']],
+src:[['Progressive distillation',X('2202.00512')],['Flow Matching',X('2210.02747')]]},
+{id:'policy',at:'B',nav:'Diffusion Policy',navc:'扩散策略',full:'Diffusion Policy: an action is a sample',fullc:'扩散策略：动作也是一次采样',
+lead:['Passing on the left works. Passing on the right works. The middle is a collision.','走左边对，走右边也对，走中间就撞上。'],
+eq:'<span data-p="s">a<sub>1:H</sub> ~ p( a | o )</span> &nbsp;is not&nbsp; <span data-p="m">E[ a | o ]</span>',
+hint:['Drag the obstacle across the route, then far to one side.','把障碍物拖过路线，再拖到很偏的一侧。'],
+law:['Random scribbles settle into whole, smooth paths, each fully on one side. The dashed average of the same demonstrations runs into the obstacle. Move the obstacle aside until one side is clearly better and the average is safe again: averaging fails only when there is more than one right answer.','随机的乱线逐渐变成完整平滑的路径，每条都彻底走在某一侧。同一批示范的平均（虚线）却撞上障碍。把障碍移开，直到只剩一侧明显更好，平均又安全了：只有正确答案不止一个时，平均才会失败。'],
+f:[['Definition','定义','Given what the robot sees, generate a short sequence of actions by iterative denoising. Real actions may be joint positions, poses or other controls.','给定机器人看到的内容，通过迭代去噪生成一小段动作序列。真实动作可以是关节位置、位姿或其他控制量。'],
+['Mechanism','机制','Random action sequence, refinement, plausible sequence. The robot executes the first part, looks again, and generates afresh.','随机动作序列，逐步精炼，得到合理序列。机器人执行开头一段，重新观察，再重新生成。'],
+['Why diffusion','为何用扩散','It keeps several modes apart and makes the whole sequence agree with itself. It is not always best: sampling delay and controller limits matter.','它能让多种模式保持分离，并使整段序列前后一致。但并非总是最佳，还要考虑采样延迟和控制约束。'],
+['Essence','本质','A movement is generated like an image. The canvas is time.','动作像图像一样被生成，只是画布换成了时间。'],
+['Reuse','可复用','Whenever people solve the same case in different ways, model the whole distribution, then commit to one sample.','只要人们会用不同方式解决同一情形，就对整个分布建模，然后坚定地选一个样本。'],
+['Innovate','可创新','Generating several paths shows how unsure the policy is. Could that spread tell a robot when to slow down or ask?','同时生成多条路径，能看出策略有多不确定。这种分散程度能否告诉机器人何时该减速，或该求助？']],
+src:[['Diffusion Policy',X('2303.04137')]]}
+];
+const CMP=[['Core mechanism','核心机制','Sequential prediction','顺序预测','Learned reverse diffusion','学到的逆扩散'],
+['Cuts along','沿什么切','Order of elements','元素顺序','Level of noise','噪声强度'],
+['Generation','生成思想','Incremental construction','逐步构建','Iterative refinement','迭代精炼'],
+['Learning target','学习目标','Next-element distribution','下一元素的分布','Reverse dynamics, often via noise prediction','逆向过程，常通过预测噪声'],
+['Starting point','初始状态','Start token or prefix','起始符或前缀','Random noise','随机噪声'],
+['A mistake','出错之后','Stays, and later steps build on it','留下来，后续都建立其上','Can still be revised until the end','直到最后仍可修正'],
+['Cost grows with','代价随什么增长','Length of the output','输出长度','Number of denoising steps','去噪步数'],
+['Typical examples','典型应用','Text, code','文字、代码','Images, video, audio, actions','图像、视频、音频、动作']];
+const MOD=[['Text','文字',['GPT-3','2005.14165'],['LLaDA','2502.09992']],['Image','图像',['PixelRNN','1601.06759'],['DDPM','2006.11239']],['Audio','音频',['WaveNet','1609.03499'],['DiffWave','2009.09761']],['Video','视频',['VideoGPT','2104.10157'],['Video Diffusion','2204.03458']],['Robot action','机器人动作',['RT-2','2307.15818'],['Diffusion Policy','2303.04137']]];
+const PHYS=[['VLA','视觉-语言-动作模型','Vision and language condition the action. The action head is a separate choice: RT-2 and OpenVLA write actions as tokens, one after another; π0 uses flow matching, a close relative of diffusion.','视觉和语言作为条件，动作头是独立的选择：RT-2 与 OpenVLA 把动作写成 token 逐个生成；π0 使用与扩散相近的流匹配。',[['OpenVLA',X('2406.09246')],['π0',X('2410.24164')]]],
+['World action model','世界动作模型','Generate the future world state together with the action that leads there. The task says what to model. The paradigm is still free.','把未来的世界状态与通向它的动作一起生成。任务规定建模什么，范式依然可以自由选择。',[]],
+['Cosmos 3','','NVIDIA’s model, released in May 2026, holds both paradigms at once: an autoregressive transformer reasons over text and vision, and a diffusion transformer generates video, sound and action, inside one Mixture-of-Transformers design.','英伟达 2026 年 5 月发布的模型同时容纳两种范式：自回归 Transformer 对文字与视觉做推理，扩散 Transformer 生成视频、声音与动作，两者处于同一个混合 Transformer 架构中。',[['Repository','https://github.com/nvidia/Cosmos'],['NVIDIA’s description','https://developer.nvidia.com/blog/develop-physical-ai-reasoning-world-and-action-models-with-nvidia-cosmos-3']]],
+['The pattern','其中的规律','Discrete, ordered thought suits autoregression. Continuous, many-sided motion suits diffusion. Transfusion trains one transformer with both losses, next token for text and denoising for images.','离散而有序的思考适合自回归，连续而多解的运动适合扩散。Transfusion 用两种损失训练同一个 Transformer：文字用下一个 token，图像用去噪。',[['Transfusion',X('2408.11039')]]]];
+const QS=[['Why predict noise rather than the original sample?','为什么预测噪声，而不是原始数据？','It gives a convenient training target and connects to the variational DDPM objective and to score estimation. It is not the only choice. Predicting x₀ or velocity also works, with different weighting and numerical behaviour.','它是便捷的训练目标，并与 DDPM 的变分目标和 score 估计相关。但不是唯一选择：也可以预测 x₀ 或 velocity，只是损失权重与数值表现不同。'],
+['How is diffusion related to score matching?','扩散与 Score Matching 有什么关系？','The score is the gradient of log density with respect to the noisy data. Under Gaussian corruption, the best noise prediction is the negative score times a factor set by the noise level. Learning to denoise is learning which way density rises.','Score 是对数概率密度对带噪数据的梯度。在高斯加噪下，最优噪声预测等于负 score 乘以由噪声强度决定的系数。学会去噪，就是学会密度往哪个方向升高。'],
+['How is diffusion different from flow matching?','扩散与 Flow Matching 有什么不同？','Flow matching learns a time-dependent velocity field that carries a base distribution to the data, usually by solving an ODE. Diffusion fixes a random corruption process and learns its reversal. The families meet in the probability-flow ODE.','Flow Matching 学习随时间变化的速度场，把基础分布输运到数据分布，采样时通常求解 ODE。扩散先指定随机加噪过程，再学习其逆过程。两者在概率流 ODE 处相遇。'],
+['Are these the two most important types?','它们是最重要的两种类型吗？','They lead today’s large models, but they are not a full list. VAEs learn a compressed code, GANs learn from a critic, normalizing flows use invertible maps, and flow matching learns a velocity. Many systems combine several.','它们是当今大模型的主流，但不是完整清单。VAE 学习压缩编码，GAN 从判别器中学习，归一化流使用可逆映射，流匹配学习速度场。许多系统会组合使用。']];
+const MOVES=[['Cut the leap','切开跨越','Find an axis along which a hard target becomes easy steps. Works for long proofs, software tasks, molecule design.','找一条轴，让困难的目标变成容易的小步。适用于长证明、软件任务、分子设计。'],
+['Break it to learn repair','先破坏，再学修复','Corruption makes free training pairs. Works where clean data is plentiful and labels are rare: sensor logs, code, genomes.','破坏能免费制造训练对。适用于干净数据多而标注少的地方：传感器日志、代码、基因组。'],
+['Decide coarse before fine','先粗后细','High noise settles content, low noise settles detail. Works for layout before pixels, or a route before joint angles.','强噪声决定内容，弱噪声决定细节。适用于先布局后像素、先路线后关节角。'],
+['Sample, never average','采样，而不是平均','When several answers are right, commit to one whole answer. Works for planning, design and dialogue.','当正确答案不止一个时，坚定地选一个完整答案。适用于规划、设计与对话。'],
+['Keep the draft open','让草稿保持开放','If early errors are costly, prefer a method that can revise everything until the end. Works for schedules and long documents.','如果早期错误代价高，就选一个直到最后都能修改全部内容的方法。适用于排程与长文档。'],
+['Separate what from how','把“什么”与“如何”分开','Treat the generator as a replaceable part. Works for any system where the output type and the method are being confused.','把生成器当作可替换的部件。适用于一切把输出类型与方法混为一谈的系统。']];
+const RQ=[['Which slope for action?','动作适合哪种坡度？','Train one small policy with per-step noise levels. Sweep from cliff to flat and measure success against reaction delay.','训练一个小策略，让每个动作步有自己的噪声强度。从悬崖扫到平坦，测量成功率与反应延迟的关系。'],
+['When do modes merge?','模式何时融合？','Fix a task with two valid paths. Cut the denoising steps from 50 to 1 and find where collisions begin.','固定一个有两条合理路径的任务，把去噪步数从 50 降到 1，找出碰撞从哪里开始。'],
+['Tokens or noise?','用 token 还是用噪声？','Give the same backbone an autoregressive head and a diffusion head under an equal time budget. Where does each win?','给同一主干分别接自回归头与扩散头，限定相同的时间预算。各自在哪里胜出？']];
+const PATH=[['See','先看见','Drag the slope in One shared idea until autoregression becomes diffusion.','在“共同本质”里拖动坡度，直到自回归变成扩散。','one'],['Doubt','再怀疑','Set Why many steps to a single step and look at where everything lands.','在“为何需要多步”里设成一步，看所有点落在哪里。','steps'],['Use','然后使用','Take the obstacle in Diffusion Policy and find where averaging becomes safe.','在“扩散策略”里移动障碍，找到平均何时变得安全。','policy']];
+
+/* ---------- small mathematics shared by the figures ---------- */
+const AB=t=>cl(Math.cos(Math.PI/2*t)**2,1e-6,.99999); // cumulative signal level at time t, 0 data, 1 noise
+const spl=(q,z)=>{const s=cl(z)*(q.length-1),i=Math.min(q.length-2,s|0),f=s-i,p=[q[Math.max(0,i-1)],q[i],q[i+1],q[Math.min(q.length-1,i+2)]];return[0,1].map(j=>.5*(2*p[1][j]+(p[2][j]-p[0][j])*f+(2*p[0][j]-5*p[1][j]+4*p[2][j]-p[3][j])*f*f+(3*p[1][j]-p[0][j]-3*p[2][j]+p[3][j])*f*f*f))};
+/* exact denoiser E[x0|xt] when the data is a mixture of Gaussians of width s round the centres C */
+const denoise=(x,C,s,a)=>{const V=a*s*s+1-a,ra=Math.sqrt(a),n=x.length;let m=1e18;const d=C.map(c=>{let z=0;for(let j=0;j<n;j++)z+=(x[j]-ra*c[j])**2;if(z<m)m=z;return z});let S=0;const o=new Array(n).fill(0);C.forEach((c,i)=>{const w=Math.exp(-(d[i]-m)/2/V);if(w<1e-9)return;S+=w;for(let j=0;j<n;j++)o[j]+=w*(c[j]+ra*s*s/V*(x[j]-ra*c[j]))});for(let j=0;j<n;j++)o[j]/=S;return o};
+const back=(x,C,s,a,b)=>{const D=denoise(x,C,s,a),k=Math.sqrt((1-b)/(1-a)),q=Math.sqrt(b)-Math.sqrt(a)*k;return x.map((v,j)=>k*v+q*D[j])};
+/* the cup from the original page, as an n by n field with mean 0 and variance 1; dark is negative */
+const cup=n=>{const e=document.createElement('canvas');e.width=e.height=n;const c=e.getContext('2d');c.scale(n/128,n/128);c.fillStyle='#fff';c.fillRect(0,0,128,128);const E=(x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()};
+ E(62,111,52,6,'#c4c4c4');c.strokeStyle='#444';c.lineWidth=8;c.beginPath();c.ellipse(98,66,20,23,0,-1.5,1.5);c.stroke();const g=c.createLinearGradient(24,0,99,0);g.addColorStop(0,'#aaa');g.addColorStop(.6,'#333');g.addColorStop(1,'#111');c.fillStyle=g;c.beginPath();c.moveTo(22,36);c.lineTo(100,36);c.lineTo(90,96);c.quadraticCurveTo(61,115,33,96);c.closePath();c.fill();E(61,36,39,11,'#eee');E(61,37,32,7,'#555');
+ const d=c.getImageData(0,0,n,n).data,v=[...Array(n*n)].map((_,i)=>d[i*4]),m=v.reduce((a,b)=>a+b)/v.length,s=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);return v.map(q=>(q-m)/s)};
+const dot=(v,cell)=>cell*.6*cl(.27-.29*v,0,1.05);
+const GROW={ar:4,one:1,forward:1,score:1,policy:3,steps:4};
+
+const PLAY={
+one(w,h,r){const n=w<500?20:26,N=n*n,z=cup(n),e=z.map(()=>gauss(r)),S=Math.min(w*.86,h*.6),cell=S/n,ix=(w-S)/2,iy=2,gx=Math.max(46,w*.08),gw=w-gx-20,gy=h*.68,gh=h*.17,my=h*.95,mx=w*.3,mw=w*.4;let m=r()<.5?.04:.97,u=null,uu=0,ph=0,l0=0,auto=1,tm=m;const s0=m>.5?0:Math.PI;
+ const K=()=>cl((1/Math.max(m,.002)-1)**1.6,0,900),Q=(s,k,u)=>cl(u*(1+k)-s*k);
+ const pos=()=>{const k=K(),s=k<.02?.5:cl((uu*(1+k)-.5)/k,0,1);return[gx+gw*s,gy+gh*Q(s,k,uu)]};
+ return{draw(c,t,g,fz){const dt=t-l0;l0=t;if(g>.6)ph+=dt;if(auto){tm=.5+.5*Math.cos(Math.floor(ph/9)*Math.PI+s0);m+=(tm*.96+.02-m)*cl(dt*2)}uu=u??cl((ph%9)/7);if(still)uu=.5;const k=K();
+  let fr=0;for(let i=0;i<N;i++){const q=Q(i/N,k,uu),x=ix+(i%n+.5)*cell,y=iy+((i/n|0)+.5)*cell,v=Math.sqrt(q)*z[i]+Math.sqrt(1-q)*e[i];c.p(q>=1?'d':q>0?'n':'k');c.C(x,y,dot(v,cell),q>=1?.92:q>0?.75:.4,1)}
+  c.p('k');c.L(gx,gy,gx+gw,gy,.12);c.L(gx,gy+gh,gx+gw,gy+gh,.12);c.T('noise',gx-8,gy+5,.7,'right');c.T('clean',gx-8,gy+gh+5,.7,'right');c.T('first element',gx,gy+gh+20,.6);c.T('last',gx+gw,gy+gh+20,.6,'right');
+  c.p('n');c.P([...Array(301)].map((_,i)=>[gx+gw*i/300,gy+gh*Q(i/300,k,uu)]),.95,1.5);const p=pos();c.C(...p,9,.9,3);
+  c.p('k');c.L(mx,my,mx+mw,my,.3);c.C(mx+mw*m,my,9,1,3);c.C(mx+mw*m,my,3,1,1);c.T('autoregressive',mx-16,my+5,m<.15?1:.5,'right');c.T('diffusion',mx+mw+16,my+5,m>.85?1:.5)},
+ hs(){const p=pos();return[{x:p[0],y:p[1],id:'u',p:'n'},{x:mx+mw*m,y:my,id:'m',p:'k'}]},
+ drag(id,x,y,dx,dy){auto=0;if(id=='m'){m=cl(m+dx/mw)}else{const k=K();u=cl((u??uu)+dx/gw*k/(1+k)+dy/gh/(1+k))}},
+ part:(x,y)=>y>h*.64?'n':'d'}},
+
+ar(w,h,r){const W=[['The'],['robot','child','cat'],['picks up','drops','sees'],['a cup','a bottle','an apple','a cloud'],['carefully','again','quietly']],C=W.length,
+ A=[null,[[1,.5,.1]],[[1.7,.2,-.5],[.7,.8,.3],[-1.4,1.5,1.1]],[[1.4,1,.7,-3],[1.5,.7,.8,-3],[.1,-.2,.3,1.3]],[[1.3,.4,.3],[0,.9,.5],[-.8,.8,1.2]]];
+ const B=W.map(a=>a.map(()=>(r()-.5)*.6)),top=h*.17,bot=h*.84,Xc=c=>mix(Math.max(24,w*.05),w-Math.max(34,w*.08),c/(C-1)),gap=c=>(bot-top)/W[c].length,lim=c=>Math.min(46,gap(c)*.36),Y=(c,i)=>top+gap(c)*(i+.5)-B[c][i]/3*lim(c),ty=h*.94,tx=w*.36,tw=w*.4;let T=1,seq=[0],next=1.2,past=[],F,M,H;
+ const cond=(c,pre)=>{const L=A[c][c==2?pre[1]:c==3?pre[2]:c==4?pre[1]:0].map((v,i)=>v+B[c][i]),m=Math.max(...L),e=L.map(v=>Math.exp((v-m)/T)),S=e.reduce((a,b)=>a+b);return e.map(v=>v/S)};
+ const calc=()=>{F=W.map((a,c)=>c?W[c-1].map(()=>a.map(()=>0)):0);M=W.map(a=>a.map(()=>0));H=0;const go=(pre,p)=>{const c=pre.length;M[c-1][pre[c-1]]+=p;if(c>1)F[c-1][pre[c-2]][pre[c-1]]+=p;if(c==C){if(p>0)H-=p*Math.log(p);return}cond(c,pre).forEach((q,i)=>go([...pre,i],p*q))};go([0],1)};calc();
+ const Tx=()=>tx+tw*Math.log(T/.15)/Math.log(3/.15);
+ return{draw(c,t){if(t>next){if(seq.length==C){past.push(seq);if(past.length>5)past.shift();seq=[0];next=t+1}else{const p=cond(seq.length,seq);let u=Math.random(),i=0;while(i<p.length-1&&(u-=p[i])>0)i++;seq=[...seq,i];next=t+(seq.length==C?2.4:1.15)}}
+  if(still)while(seq.length<C)seq.push(0);
+  const cur=(c0,i,j)=>{const a=[Xc(c0-1)+9,Y(c0-1,i)],b=[Xc(c0)-9,Y(c0,j)],m=(a[0]+b[0])/2;return[...Array(19)].map((_,k)=>{const s=k/18,q=1-s;return[q*q*q*a[0]+3*q*q*s*m+3*q*s*s*m+s*s*s*b[0],a[1]+(b[1]-a[1])*s*s*(3-2*s)]})};
+  for(let k=1;k<C;k++)F[k].forEach((row,i)=>row.forEach((p,j)=>{const nx=k==seq.length&&i==seq[k-1];c.p(nx?'nx':'T');c.P(cur(k,i,j),nx?.5:.16+.3*p,.4+p*13)}));
+  past.forEach((s,q)=>{c.p('pre');for(let k=1;k<C;k++)c.P(cur(k,s[k-1],s[k]).map(v=>[v[0],v[1]+(q-2)*2]),.12+.05*q,.8)});
+  c.p('pre');for(let k=1;k<seq.length;k++)c.P(cur(k,seq[k-1],seq[k]),1,1.6);
+  const pn=seq.length<C?cond(seq.length,seq):null;
+  if(pn){c.p('nx');const u=cl(1-(next-t)/1.15);pn.forEach((p,j)=>{const q=cur(seq.length,seq[seq.length-1],j),z=q[Math.min(18,(u*18)|0)];c.C(...z,2+p*5,.3+.6*p,1)})}
+  W.forEach((a,k)=>a.forEach((s,i)=>{const on=seq[k]==i,nx=k==seq.length;c.p(nx?'nx':on?'pre':'T');const R=4+Math.sqrt(M[k][i])*11;c.C(Xc(k),Y(k,i),R,on?1:.6,on?1:3);c.T(s+(nx&&w>600?'  '+(pn[i]*100).toFixed(0)+'%':''),Xc(k),Y(k,i)-R-7,on||nx?1:.7,'center')}));
+  let pr=1;for(let k=1;k<seq.length;k++)pr*=cond(k,seq)[seq[k]];
+  c.p('pre');c.T(seq.map((i,k)=>W[k][i]).join(' ')+(seq.length<C?' …':'.'),w*.03,h*.045,1);c.T('P = '+(pr<.095?pr.toFixed(3):pr.toFixed(2)),w*.97,h*.045,.8,'right');
+  c.p('T');c.L(tx,ty,tx+tw,ty,.3);c.C(Tx(),ty,9,1,3);c.C(Tx(),ty,3,1,1);c.T('T = '+T.toFixed(2),tx-14,ty+5,.85,'right');const ef=Math.exp(H);c.T(w>600?'about '+Math.round(ef)+(Math.round(ef)==1?' likely sentence':' likely sentences'):'≈ '+Math.round(ef)+' kinds',tx+tw+14,ty+5,.85)},
+ hs:()=>[{x:Tx(),y:ty,id:'T',p:'T'},...W.flatMap((a,c)=>c?a.map((_,i)=>({x:Xc(c),y:Y(c,i),id:c+'-'+i,p:'nx'})):[])],
+ drag(id,x,y,dx,dy){if(id=='T')T=cl(.15*Math.exp(cl((x-tx)/tw)*Math.log(20)),.15,3);else{const[c,i]=id.split('-').map(Number);B[c][i]=cl(B[c][i]-dy/lim(c)*3,-3,3)}calc()},
+ part:(x,y)=>y>h*.89?'T':x<Xc(seq.length-1)+20?'pre':'nx'}},
+
+forward(w,h,r){const nar=w<600,n=nar?32:46,z=cup(n),e1=z.map(()=>gauss(r)),e2=z.map(()=>gauss(r)),S=nar?Math.min(w*.8,h*.56):Math.min(w*.56,h*.86),cell=S/n,ix=nar?(w-S)/2:w*.01,iy=nar?0:(h-S)/2,R=nar?h*.29:Math.min(w*.27,h*.44),ox=nar?w*.3:w*.68,oy=nar?h*.93:h*.5+R*.45;let th=.5+.5*r(),own=0,ph=r()*6;
+ return{draw(c,t){if(!own)th=.78-.72*Math.cos(t*.35+ph);const s=Math.cos(th),q=Math.sin(th),ca=Math.cos(t*.12),sa=Math.sin(t*.12);
+  for(let i=0;i<n*n;i++){const e=ca*e1[i]+sa*e2[i],v=s*z[i]+q*e;c.p(Math.abs(q*e)>Math.abs(s*z[i])?'e':'s');c.C(ix+(i%n+.5)*cell,iy+((i/n|0)+.5)*cell,dot(v,cell),.88,1)}
+  const x=ox+R*s,y=oy-R*q;c.p('');c.P([...Array(41)].map((_,i)=>[ox+R*Math.cos(i/40*TAU/4),oy-R*Math.sin(i/40*TAU/4)]),.35,1);
+  c.p('s');c.L(ox,oy,x,oy,.95,2.4);c.L(x,oy,x,y,.3,.8,[2,5]);c.T('signal '+s.toFixed(2),ox+R*.5,oy+22,.9,'center');c.T('data',ox+R+10,oy-6,.7);
+  c.p('e');c.L(ox,oy,ox,y,.95,2.4);c.L(ox,y,x,y,.3,.8,[2,5]);c.T('noise '+q.toFixed(2),ox-8,oy-R*.5,.9,'right');c.T('pure noise',ox,oy-R-12,.7,'center');
+  c.p('');c.L(ox,oy,x,y,.7,1);c.T('always 1',mix(ox,x,.62)+8,mix(oy,y,.62)+16,.7);c.C(x,y,10,1,3);c.C(x,y,3.5,1,1)},
+ hs:()=>[{x:ox+R*Math.cos(th),y:oy-R*Math.sin(th),id:'a',p:'e'}],drag(id,x,y){own=1;th=cl(Math.atan2(oy-y,x-ox),0,TAU/4)},part:(x,y)=>null}},
+
+dist(w,h,r){const K=26,fy=h*.93,by=h*.24,x0=w*.05,x1=w*.88,sx=0.4,Xp=x=>mix(x0,x1,(x+4.2)/8.4),amp=h*.33;let mu=[-1.7-r()*.5,1.7+r()*.5],l=.3,own=0,ph=r()*6;const P=[...Array(w<500?22:46)].map(()=>[r()<.5?0:1,gauss(r),gauss(r)]);
+ const N=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/s/2.5066,den=(x,l)=>{const a=Math.sqrt(1-l),s=Math.sqrt((1-l)*sx*sx+l);return .5*N(x,a*mu[0],s)+.5*N(x,a*mu[1],s)},Yl=l=>mix(fy,by,l),peaks=l=>{let k=0,a=0,b=den(-4.5,l);for(let i=1;i<=360;i++){const v=den(-4.5+i*.025,l);if(b>a&&b>=v)k++;a=b;b=v}return k};
+ const row=(c,l,al,lw)=>{const p=[...Array(121)].map((_,i)=>{const x=-4.2+8.4*i/120;return[Xp(x),Yl(l)-amp*den(x,l)]});c.F([...p,[x1,Yl(l)+1],[x0,Yl(l)+1]]);c.P(p,al,lw)};
+ return{draw(c,t){if(!own)l=.45-.45*Math.cos(t*.3+ph);let done=0;const cur=()=>{done=1;c.p('l');row(c,l,1,2)};const dots=()=>{c.p('l');const a=Math.sqrt(1-l),s=Math.sqrt(l);P.forEach(q=>c.C(Xp(a*(mu[q[0]]+sx*q[1])+s*q[2]),Yl(l)+3,2,.7,1))};
+  c.p('');c.P([...Array(121)].map((_,i)=>{const x=-4.2+8.4*i/120;return[Xp(x),by-amp*N(x,0,1)]}),.7,1.4,[5,5]);
+  for(let i=K;i>=0;i--){const q=i/K;if(!done&&q<=l)cur();c.p('m');row(c,q,i==0?.95:.17+.16*(1-q),i==0?1.5:.8)}if(!done)cur();dots();
+  c.p('m');mu.forEach((m,i)=>{const p=[];for(let k=0;k<=K;k++)p.push([Xp(Math.sqrt(1-k/K)*m),Yl(k/K)-amp*den(Math.sqrt(1-k/K)*m,k/K)]);c.P(p,.45,.8,[1,4]);c.C(p[0][0],p[0][1],9,1,3)});c.T('data',x0,fy+18,.8);
+  c.p('l');c.L(x1,fy,x1,by,.25);c.C(x1,Yl(l),9,1,3);c.C(x1,Yl(l),3,1,1);c.T(peaks(l)>1?'two peaks':'one peak',x1+(w<500?8:16),Yl(l)-14,1,w<500?'right':'left');c.T((l*100).toFixed(0)+'% noise',x1+(w<500?8:16),Yl(l)+(w<500?22:5),.75,w<500?'right':'left')},
+ hs:()=>[{x:x1,y:Yl(l),id:'l',p:'l'},...mu.map((m,i)=>({x:Xp(m),y:fy-amp*den(m,0),id:'m'+i,p:'m'}))],drag(id,x,y,dx,dy){if(id=='l'){own=1;l=cl(l+dy/(by-fy))}else{const i=+id[1],q=(x-x0)/(x1-x0)*8.4-4.2;mu[i]=i?cl(q,.05,3.2):cl(q,-3.2,-.05)}},part:(x,y)=>Math.abs(y-Yl(l))<30?'l':'m'}},
+
+score(w,h,r){const U=Math.min(w*.215,h*.215),ox=w/2,oy=h*.5,px=p=>[ox+p[0]*U,oy+p[1]*U],n=w<500?150:300,s=.045,shape=r()*4|0;
+ const q=[...Array(7)].map((_,i)=>{const k=i/6;return shape==0?[-1.6+3.2*k,Math.sin(k*TAU)*1.05]:shape==1?[Math.cos(k*8)*(.35+1.2*k),Math.sin(k*8)*(.35+1.2*k)]:shape==2?[Math.cos(Math.PI*(1.15-1.3*k))*1.5,.75-1.7*Math.sin(Math.PI*(1.15-1.3*k)*.98)*.95]:[-1.5+3*k,[.9,-.9][i%2]*(.6+.4*r())]});
+ let C,P,tau,hold,l0=0,pb=[-1.7+r()*.5,1.2*(r()-.5)],tr;const cen=()=>C=[...Array(60)].map((_,i)=>spl(q,i/59));cen();
+ const birth=()=>{P=[...Array(n)].map(()=>[gauss(r),gauss(r)]);tau=.99;hold=0;tr=P.map(p=>[p.slice()])};birth();
+ const step=d=>{const a=AB(tau),nt=Math.max(.004,tau-d),b=AB(nt);P=P.map(p=>back(p,C,s,a,b));tau=nt};if(still)while(tau>.3)step(.02);
+ return{draw(c,t,g){const dt=t-l0;l0=t;if(g>.5&&dt>0){if(tau>.005){step(dt/7);P.forEach((p,i)=>{tr[i].push(p.slice());if(tr[i].length>22)tr[i].shift()})}else if((hold+=dt)>3.5)birth()}
+  const a=AB(tau),sg=Math.sqrt(1-a);c.p('f');const G=w<500?.42:.34,gxn=Math.ceil(w/2/U/G),gyn=Math.ceil(h/2/U/G);
+  for(let i=-gxn;i<=gxn;i++)for(let j=-gyn;j<=gyn;j++){const x=[i*G,j*G],D=denoise(x,C,s,a),v=[Math.sqrt(a)*D[0]-x[0],Math.sqrt(a)*D[1]-x[1]],m=hy(...v)||1,L=Math.min(12,3+m*8),z=px(x);c.L(z[0],z[1],z[0]+v[0]/m*L,z[1]+v[1]/m*L,.26,.8);c.C(z[0]+v[0]/m*L,z[1]+v[1]/m*L,1.1,.3,1)}
+  c.p('d');c.P(C.map(px),.28,1);
+  c.p('f');if(tau>.005)tr.forEach((p,i)=>{if(i%3==0)c.P(p.map(px),.13,.7)});P.forEach(p=>c.C(...px(p),2.1,.8,1));
+  c.p('d');q.forEach((p,i)=>{if(i%2==0)c.C(...px(p),8,.75,0)});
+  c.p('g');const D=denoise(pb,C,s,Math.min(a,AB(.12))),A=px(pb) /* the probe always sees a little noise, so its guess stays readable */,E=px(D);c.L(...A,...E,.9,1.2,[3,4]);c.C(...A,6,1,1);c.C(...E,7,1,3);c.C(...E,2,1,1);c.T('best guess',E[0],E[1]-13,1,'center');
+  c.p('');c.T('noise '+(sg*100).toFixed(0)+'%',w*.03,h*.975,.8)},
+ hs:()=>[{x:px(pb)[0],y:px(pb)[1],id:'p',p:'g'},...q.map((p,i)=>({x:px(p)[0],y:px(p)[1],id:'q'+i,p:'d'})).filter((_,i)=>i%2==0)],
+ drag(id,x,y){const p=[cl(x,6,w-6),cl(y,6,h-30)],v=[(p[0]-ox)/U,(p[1]-oy)/U];if(id=='p')pb=v;else{q[+id[1]]=v;cen();if(tau<.5){const a=AB(tau),b=AB(.62),k=Math.sqrt(b/a),z=Math.sqrt(1-b/a);P=P.map(p=>p.map(v=>k*v+z*gauss(r)));tau=.62;hold=0;tr=P.map(p=>[p.slice()])}}},part:()=>'f'}},
+
+steps(w,h,r){const x0=w*.13,x1=w*.76,W=x1-x0,cy=h*.52,U=h*.135,Y=v=>cy-v*U,s=.17,n=w<500?26:44,N=500,ty=h*.055;let mu=[[-1.45-r()*.4],[1.45+r()*.4]],K=r()<.5?1:3,TR,EN,hit,HB;
+ const Z=[...Array(N)].map((_,i)=>{let p=(i+.5)/N,q=p<.5?p:1-p,t=Math.sqrt(-2*Math.log(q)),v=t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t**3);return p<.5?-v:v});
+ const calc=()=>{const run=z=>{let x=[z],o=[z];for(let k=0;k<K;k++){const a=k?AB(1-k/K):1e-6,b=k==K-1?1:AB(1-(k+1)/K);x=b==1?denoise(x,mu,s,a):back(x,mu,s,a,b);o.push(x[0])}return o};TR=[...Array(n)].map((_,i)=>run(Z[((i+.5)/n*N)|0]));EN=Z.map(z=>run(z)[K]);hit=EN.filter(v=>mu.some(m=>Math.abs(v-m[0])<3*s)).length/N;HB=Array(64).fill(0);EN.forEach(v=>{const i=((v+3.4)/6.8*64)|0;if(i>=0&&i<64)HB[i]++})};calc();
+ return{draw(c,t){c.p('k');c.L(x0,ty,x1,ty,.3);for(let k=0;k<=K;k++){const x=x0+W*k/K;c.L(x,ty-5,x,ty+5,.6);c.L(x,h*.1,x,h*.92,K>14?.07:.14)}const hx=x0+W/K;c.L(x0,ty,hx,ty,1,2);c.C(hx,ty,9,1,3);c.C(hx,ty,3,1,1);c.T(K+(K==1?' step':' steps'),x0-12,ty+5,1,'right');
+  const ev=(o,u)=>{const z=cl(u)*K,i=Math.min(K-1,z|0);return mix(o[i],o[i+1],z-i)};
+  c.p('m');TR.forEach((o,i)=>{c.P(o.map((v,k)=>[x0+W*k/K,Y(v)]),.3,.9);const u=((t*.11+(i*.618)%1)%1);c.C(x0+W*u,Y(ev(o,u)),2.4,.9,1)});
+  c.p('k');const g0=[...Array(61)].map((_,i)=>{const v=-3.2+6.4*i/60;return[x0-Math.exp(-v*v/2)*w*.09,Y(v)]});c.P(g0,.7,1);c.T('noise',x0-4,h*.965,.8,'right');
+  c.p('d');const sc=w*.2,mx=Math.max(...HB);HB.forEach((b,i)=>{if(b)c.L(x1+6,Y(-3.4+6.8*(i+.5)/64),x1+6+sc*Math.min(1.05,b/N*64/6.8/1.17),Y(-3.4+6.8*(i+.5)/64),.75,2)});
+  c.P([...Array(121)].map((_,i)=>{const v=-3.4+6.8*i/120;return[x1+6+sc*mu.reduce((a,m)=>a+.5*Math.exp(-(((v-m[0])/s)**2)/2)/s/2.5066,0)/1.17*.997,Y(v)]}),.85,1,[4,4]);mu.forEach(m=>c.C(x1+6,Y(m[0]),8,1,3));if(w>500)c.T('data',x1+6,h*.965,.8);
+  c.T((hit*100).toFixed(0)+'% land on real data',w*.985,h*.965,1,'right')},
+ hs:()=>[{x:x0+W/K,y:ty,id:'K',p:'k'},...mu.map((m,i)=>({x:x1+6,y:Y(m[0]),id:'m'+i,p:'d'}))],
+ drag(id,x,y,dx){if(id=='K')K=cl(Math.round(W/Math.max(1,x-x0)),1,40);else{const i=+id[1],v=(cy-y)/U;mu[i]=[i?cl(v,.2,2.9):cl(v,-2.9,-.2)]}calc()},part:(x)=>x>x1?'d':x<x0?'k':'m'}},
+
+policy(w,h,r){const H=16,ly=h*.5,x0=w*.06,x1=w*.94,Zs=h*.17,R=Math.min(w,h)*.1,M=28,n=w<500?9:16,s=.05,ds=[...Array(M)].map((_,i)=>({u:(i+.5)/M,m:.35+r()*.8,k:.85+r()*.4})),X=i=>mix(x0,x1,i/(H-1)),wid=w*.17;let O=[w*(.45+.1*r()),ly+(r()-.5)*R*.5],D,mean,P,tau,hold=0,l0=0;
+ const demo=()=>{const up=1/(1+Math.exp(-(O[1]-ly)/(R*.3)));D=ds.map(e=>{const g=e.u<up?-1:1,edge=O[1]+g*(R*1.12+R*e.m),o=g<0?Math.min(0,edge-ly):Math.max(0,edge-ly);return[...Array(H)].map((_,i)=>o*Math.exp(-(((X(i)-O[0])/(wid*e.k))**2))/Zs)});mean=[...Array(H)].map((_,i)=>D.reduce((a,d)=>a+d[i],0)/M)};demo();
+ const birth=()=>{P=[...Array(n)].map(()=>[...Array(H)].map(()=>gauss(r)));tau=.985;hold=0};birth();
+ const step=d=>{const a=AB(tau),nt=Math.max(.004,tau-d),b=AB(nt);P=P.map(p=>back(p,D,s,a,b));tau=nt};if(still)while(tau>.005)step(.02);
+ const line=o=>{const q=o.map((v,i)=>[X(i),ly+v*Zs]);return[...Array(76)].map((_,i)=>spl(q,i/75))};
+ return{draw(c,t,g){const dt=t-l0;l0=t;if(g>.5&&dt>0){if(tau>.005)step(dt/5.5);else if((hold+=dt)>6)birth()}
+  c.p('');D.forEach(d=>c.P(line(d),.07,.8));
+  const mp=line(mean),hit=mp.some(p=>hy(p[0]-O[0],p[1]-O[1])<R);c.C(...O,R,1,hit?2:3);c.C(...O,R,.9,0);
+  c.p('s');const cl0=tau<.35;P.forEach((p,i)=>{const L=line(p);c.P(L,.2+.4*(1-tau),i==0&&tau<.01?1.8:1);if(tau<.25)p.forEach((v,j)=>c.C(X(j),ly+v*Zs,1.6,.5*(1-tau*4),1));if(tau<=.005){const z=L[Math.min(75,(cl(hold/4.5-i*.012)*75)|0)];c.C(...z,i?2.6:6,i?.7:1,1)}});
+  c.T(tau>.8?'random action sequence':tau>.12?'refinement':'plausible sequences',w*.04,h*.965,.9);
+  c.p('m');c.P(mp,1,1.8,[7,6]);c.T(hit?'the average hits it':'the average is safe',O[0],O[1]+4,1,'center');
+  c.p('');c.C(x0,ly,6,1,1);c.C(x1,ly,10,1,3);c.C(x1,ly,3,1,1);c.T('goal',x1,ly-20,.75,'center')},
+ hs:()=>[{x:O[0],y:O[1],id:'O',rad:R,p:'m'}],drag(id,x,y,dx,dy){O[0]=cl(O[0]+dx,w*.24,w*.76);O[1]=cl(O[1]+dy,R*1.05,h-R*1.4);demo();if(tau<.35){const a=AB(tau),b=AB(.5),k=Math.sqrt(b/a),z=Math.sqrt(1-b/a);P=P.map(p=>p.map(v=>k*v+z*gauss(r)));tau=.5;hold=0}},part:(x,y)=>Math.abs(y-ly)<h*.05?'m':'s'}}
+};
+
+/* ---------- engine: growth, focus, drag, freeze, reset ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:GROW[id]??(Math.random()*4|0),gust:0,next:9+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.cap.innerHTML=`<div>${bi(...hint)}</div><div>${bi(...law)}</div>`;this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-(this.ox||0))/(this.sc||1),(e.clientY-b.top)/(this.sc||1)]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l];clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?160:800);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);[...this.cap.children].forEach((e,i)=>e.classList.toggle('on',i==(v?1:0)))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;if(this.eq){this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p))}this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.t=0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.bh&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.q=q;this.bh=h;this.cv.width=w*q;this.cv.height=h*q;/* a change of height alone (CN on or off) rescales and keeps the experiment */if(this.pl&&!f&&w==this.w){this.sc=Math.min(1,h/this.h);this.ox=(w-w*this.sc)/2;this.paint();this.kick();return}this.sc=1;this.ox=0;this.w=w;this.h=h;this.t=0;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.4);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=12+Math.random()*18;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,this.cv.width,this.cv.height);x.setTransform(this.q*this.sc,0,0,this.q*this.sc,this.ox*this.q,0);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];if(md==4)return[Math.min(X,w*(1.02-k)),Y];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const path=p=>{x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)})};
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);path(p);x.stroke()},
+   F(p){x.save();x.globalAlpha=1;x.fillStyle='#fff';path(p);x.fill();x.restore()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f>=2){x.save();x.globalAlpha=1;x.fillStyle=f==2?'#f1f1f1':'#fff';x.fill();x.restore();if(f==3)x.stroke()}else x.stroke()},
+   T(s,a,b,al,q){st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build the page ---------- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),lk=s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`;let flip=Math.random()<.5;
+for(const at of['A','B'])$('#'+at).innerHTML=LABS.filter(l=>l.at==at).map(l=>`<section class="lab${(flip=!flip)?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><h2>${l.full}<span class="cn">${l.fullc}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${l.f.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${f[2]?bi(f[2],f[3]):`<pre>${esc(f[3])}</pre>`}</div>`).join('')}</div>
+<p class="src">${l.src.map(lk).join('')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});l.fig=new Fig(s,l.id,l.law,l.hint)});
+const zh=s=>!s?'':`<span class="cn">${s}</span>`,blk=m=>`<div><h3>${m[0]}${zh(m[1])}</h3>${bi(m[2],m[3])}${m[4]&&m[4].length?`<p class="src">${m[4].map(lk).join('')}</p>`:''}</div>`;
+$('#cmp').innerHTML=CMP.map(r=>`<tr><td>${r[0]}${zh(r[1])}</td><td>${r[2]}${zh(r[3])}</td><td>${r[4]}${zh(r[5])}</td></tr>`).join('');
+$('#mod').innerHTML=MOD.map(r=>`<tr><td>${r[0]}${zh(r[1])}</td>${[r[2],r[3]].map(p=>`<td>${lk([p[0],X(p[1])])}</td>`).join('')}</tr>`).join('');
+$('#phys').innerHTML=PHYS.map(blk).join('');$('#qs').innerHTML=QS.map(blk).join('');$('#moves').innerHTML=MOVES.map(blk).join('');$('#rq').innerHTML=RQ.map(blk).join('');
+$('#path').innerHTML=PATH.map(p=>`<div><h3><a href="#${p[4]}">${p[0]}</a>${zh(p[1])}</h3>${bi(p[2],p[3])}</div>`).join('');
+$('#srcs').innerHTML=[...new Map([...LABS.flatMap(l=>l.src),...PHYS.flatMap(p=>p[4]),...MOD.flatMap(m=>[m[2],m[3]].map(p=>[p[0],X(p[1])]))].map(s=>[s[1],s])).values()].map(lk).join('');
+const nv=l=>[l.id,l.nav,l.navc],NAV=[['overview','Overview','总览'],...LABS.filter(l=>l.at=='A').map(nv),['compare','Side by side','对照'],...LABS.filter(l=>l.at=='B').map(nv),['physical','Physical AI','物理智能'],['questions','Further thinking','延伸思考'],['transfer','Ideas that travel','迁移与创新'],['summary','In plain words','总结']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}${zh(n[2])}</a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: the left half of the map builds bead by bead, the right half settles out of noise ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],E=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,S=null;
+ const M=[['goal',0,'g','Generative modeling','生成建模','overview','Learn a data distribution, then draw new samples from it.','学习数据分布，生成新的数据。'],
+ ['one',1,'','Small conditional steps','小小的条件步骤','one','The idea both paradigms share. Cut one impossible leap into many easy ones.','两种范式共有的思想：把不可能的一跃切成许多容易的小步。'],
+ ['ar',2,'b','Autoregressive','自回归','ar','Sequential prediction. Build the sample element by element.','顺序预测，逐个元素构建样本。'],
+ ['ot',2,'o','VAE, GAN, flows','其他生成范式','questions','Two paradigms are not the whole list: VAE, GAN, normalizing flows and flow matching too.','这并非完整分类：还有 VAE、GAN、归一化流与流匹配。'],
+ ['df',2,'b','Diffusion','扩散','forward','Learned reverse diffusion. Refine the whole sample at once.','学到的逆扩散，对整个样本反复精炼。'],
+ ['nx',3,'','Next element','下一个元素','ar','Predict, append, repeat.','预测，接上，再重复。'],
+ ['tp',3,'','Temperature','温度','ar','How boldly to choose among likely continuations.','在可能的后续中，选得有多大胆。'],
+ ['fw',3,'','Adding noise','加噪','forward','Destroy structure slowly, so that repair can be learned.','慢慢毁掉结构，修复才学得会。'],
+ ['ds',3,'','Distribution','分布','dist','Many peaks melt into one simple hill.','许多山峰融成一座简单的小山。'],
+ ['sc',3,'','Denoising','去噪','score','Every best guess is also a direction.','每个最佳猜测，同时也是一个方向。'],
+ ['st',3,'','Many steps','多步精炼','steps','One step gives the average. Many steps give a choice.','一步得到平均，多步才有选择。'],
+ ['tx',4,'t','Text and code','文字与代码','compare','Usually autoregressive, though diffusion works too.','通常用自回归，但扩散也可以。'],
+ ['im',4,'t','Images, video, audio','图像、视频、音频','compare','Usually diffusion, though autoregression works too.','通常用扩散，但自回归也可以。'],
+ ['vl',4,'t','VLA','视觉-语言-动作','physical','Vision and language condition an action. Either paradigm can write it.','视觉与语言作为条件，两种范式都能生成动作。'],
+ ['c3',4,'t','Cosmos 3','Cosmos 3','physical','Both paradigms in one model: autoregression reasons, diffusion generates.','一个模型里的两种范式：自回归负责推理，扩散负责生成。'],
+ ['wa',4,'t','World action model','世界动作模型','physical','Generate the future and the action that leads to it.','同时生成未来，以及通向它的动作。'],
+ ['dp',4,'t','Diffusion Policy','扩散策略','policy','An action is a sample, not an average.','动作是一次采样，不是平均。']];
+ M.forEach(m=>{const b=document.createElement('button');b.className='n '+m[2];b.innerHTML=m[3]+(m[4]!=m[3]?zh(m[4]):'');box.append(b);N.push({id:m[0],l:m[1],to:m[5],say:[m[6],m[7]],b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6})});
+ const by=Object.fromEntries(N.map(n=>[n.id,n]));
+ 'goal-one one-ar:a one-ot one-df:d ar-nx:a ar-tp:a df-fw:d df-ds:d df-sc:d df-st:d nx-tx:a tp-tx:a nx-im:a nx-vl:a nx-c3:a ds-im:d fw-im:d sc-dp:d st-dp:d sc-c3:d sc-vl:d sc-wa:d ds-wa:d sc-tx:d'.split(' ').forEach(s=>{const[p,k]=s.split(':'),[a,b]=p.split('-');E.push({a:by[a],b:by[b],k:k||'',f:Math.random()*9,s:Math.random()*99,c:.3+Math.random()*.35})});
+ const near=n=>{const s=new Set([n]),go=(q,d)=>E.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);go(b,d)}});go(n,1);const up=new Set([n]);const gu=q=>E.forEach(e=>{if(e.b==q&&!up.has(e.a)){up.add(e.a);gu(e.a)}});gu(n);up.forEach(q=>s.add(q));return s};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ const place=()=>{const b=box.getBoundingClientRect();if(b.width<40)return;w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;cv.style.width=w+'px';cv.style.height=h+'px';x.setTransform(q,0,0,q,0,0);N.forEach(n=>{n.w2=n.b.offsetWidth/2;n.h2=n.b.offsetHeight/2-5});
+  const rows=[];for(let l=0;l<5;l++){let row=[],sum=0;N.filter(n=>n.l==l).forEach(n=>{if(sum+n.w2*2+14>w&&row.length){rows.push([l,row]);row=[];sum=0}row.push(n);sum+=n.w2*2+14});rows.push([l,row])}
+  const gapY=(h-60)/(rows.length-1);rows.forEach(([l,row],i)=>{const tot=row.reduce((a,n)=>a+n.w2*2,0),sp=Math.min((w-tot)/(row.length+(l>2?0:1)),l==2?260:999),wide=tot+sp*(row.length-1);let px=(w-wide)/2;row.forEach((n,j)=>{const jig=w>800&&l>1?(l==2?0:(j%2?1:-1)*Math.min(20,h*.03)):0;n.hx=cl(px+n.w2+(row.length>1&&w>800?(Math.random()-.5)*Math.min(sp*.5,40):l<2&&w>800?(Math.random()-.5)*w*.12:0),n.w2,w-n.w2);n.hy=24+gapY*i+jig;px+=n.w2*2+sp;if(!n.x){n.x=still?n.hx:mix(n.hx,w/2,.6);n.y=still?n.hy:n.hy+(Math.random()-.5)*h*.5}})});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.to).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==box||e.target==cv){g=0;place();N.forEach(n=>{n.vx=gauss(Math.random)*700;n.vy=gauss(Math.random)*400})}});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/5);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*4,sy=still?0:Math.cos(t*.6*q.k+q.f)*3;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*20-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*20-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  E.forEach(e=>{const f=!S||S.has(e.a)&&S.has(e.b),A=e.a,B=e.b,x0=A.X,x1=B.X,y0=A.y+A.h2,y1=B.y-B.h2,k=(y1-y0)*(.35+e.c*.5),wv=still?0:Math.sin(t*.6+e.f)*8,al=S?(f?.85:.05):.27,dp=(A.l+.2)/4.6,u=cl((g-dp*.62)/.34);if(!u)return;
+   const P=s=>{const i=1-s;return[i*i*i*x0+3*i*i*s*(x0+wv)+3*i*s*s*(x1-wv)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+k)+3*i*s*s*(y1-k)+s*s*s*y1]};
+   x.lineWidth=S&&f?1.1:.75;x.globalAlpha=al;
+   if(e.k=='a'){const m=16,c=Math.floor(u*m),z=Math.floor((t*3.2+e.s)%(m+7));x.beginPath();for(let i=0;i<=c*2;i++){const p=P(i/m/2);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();for(let i=0;i<=c;i++){if(!(i<=z&&z<=m+6))continue;const p=P(i/m);x.globalAlpha=al*(i==z?3:1.5)>1?1:al*(i==z?3:1.5);x.beginPath();x.arc(...p,i==z?2.4:1.2,0,TAU);x.fill()}}
+   else if(e.k=='d'){const r=(1-u)**1.5;x.beginPath();for(let i=0;i<=40;i++){const p=P(i/40),b=Math.sin(i/40*Math.PI)*90*r;p[0]+=Math.sin(i*12.9+e.s)*b;p[1]+=Math.cos(i*7.7+e.s)*b*.6;i?x.lineTo(...p):x.moveTo(...p)}x.globalAlpha=al*(.3+.7*u);x.stroke();
+     if(u>=1&&!still){const s=1-((t*.16+e.f)%1);x.globalAlpha=Math.min(1,al*1.7);for(let i=0;i<9;i++){const p=P((i+.5)/9);x.beginPath();x.arc(p[0]+Math.sin(i*9.1+e.s)*34*s*s,p[1]+Math.cos(i*5.3+e.s*2)*26*s*s,1.1,0,TAU);x.fill()}}}
+   else{x.beginPath();for(let i=0;i<=24;i++){const p=P(u*i/24);i?x.lineTo(...p):x.moveTo(...p)}x.stroke()}});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);const mo=new MutationObserver(place);mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
