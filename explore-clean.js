@@ -123,7 +123,7 @@
     const tags=[...doc.head.querySelectorAll('meta[name]')].filter(m=>['tags','tag','category','categories'].includes(m.name.trim().toLowerCase())).flatMap(m=>m.content.split(/[,;|]/));
     const recognized=normalizeTags(tags);
     const p={path:entry.path,title:doc.head.querySelector('title')?.textContent.trim()||label(entry.path),createdAt:previous?.createdAt||null,blobSha:entry.sha,
-      categories:recognized.length?recognized:normalizeTags(categories[entry.path]),tagsKnown:true};
+      categories:recognized.length?recognized:previous?.categories?.length?previous.categories:normalizeTags(categories[entry.path]),tagsKnown:true};
     if(timestamp(p.createdAt)===null) {try{p.createdAt=await firstDate(p.path);}catch(_) {}}
     return p;
   }
@@ -160,7 +160,8 @@
           const exact=[old,previous].find(p=>p?.blobSha===entry.sha&&p.tagsKnown);
           if(exact){
             if(timestamp(exact.createdAt)===null){try{exact.createdAt=await firstDate(entry.path);}catch(_) {}}
-            return exact;
+            // An untagged cached page takes its categories from the manifest.
+            return exact.categories.length||!old?.categories?.length?exact:{...exact,categories:old.categories};
           }
           try {return await readPage(entry,old||previous);}
           catch(_) {pending=true;return old||previous||null;}

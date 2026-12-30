@@ -1,5 +1,385 @@
 [
   {
+    "path": "mix/Physical_AI.html",
+    "title": "Physical AI",
+    "createdAt": "2026-12-29T19:37:40Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Cosmos3_Physical_AI.html",
+    "title": "Cosmos 3 — Understanding, Predicting, Acting",
+    "createdAt": "2026-12-29T18:14:03Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/JEPA_Research_Atlas.html",
+    "title": "JEPA Research Atlas",
+    "createdAt": "2026-12-29T17:31:41Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Aware.html",
+    "title": "Aware",
+    "createdAt": "2026-12-29T16:08:47Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Bias_Dynamics_Research_Atlas_2.html",
+    "title": "Bias as a dynamic system",
+    "createdAt": "2026-12-29T00:50:30Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Bias_Dynamics_Research_Atlas.html",
+    "title": "Bias as a Dynamic System · 118 references",
+    "createdAt": "2026-12-29T00:50:30Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/learning-to-abstract.html",
+    "title": "Learning to abstract",
+    "createdAt": "2026-12-28T00:39:01Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Pixels and points.html",
+    "title": "Pixels and points",
+    "createdAt": "2026-12-28T00:31:23Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Degrees of freedom.html",
+    "title": "Degrees of freedom",
+    "createdAt": "2026-12-28T00:30:57Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/The Mathematics of Enough.html",
+    "title": "The Mathematics of Enough",
+    "createdAt": "2026-12-26T21:44:38Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/What counts as alike.html",
+    "title": "What counts as alike",
+    "createdAt": "2026-12-26T21:43:07Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Vision only.html",
+    "title": "Vision only",
+    "createdAt": "2026-12-26T21:41:42Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Fifty laws of AI and robotics.html",
+    "title": "Fifty laws of AI and robotics",
+    "createdAt": "2026-12-26T21:41:12Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Scaling law.html",
+    "title": "Scaling law",
+    "createdAt": "2026-12-26T21:40:56Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/EgoScale.html",
+    "title": "EgoScale",
+    "createdAt": "2026-12-26T21:40:28Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Between and beyond.html",
+    "title": "Between and beyond",
+    "createdAt": "2026-12-26T21:40:09Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/The verbs of manipulation.html",
+    "title": "The verbs of manipulation",
+    "createdAt": "2026-12-26T19:14:28Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Strong logical thinking.html",
+    "title": "Strong logical thinking",
+    "createdAt": "2026-12-26T15:36:00Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Where the eye lands.html",
+    "title": "Where the eye lands",
+    "createdAt": "2026-12-26T15:36:00Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/ways-in.html",
+    "title": "Ways In, one hundred openings",
+    "createdAt": "2026-12-25T23:23:50Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/The Hidden Rules.html",
+    "title": "The Hidden Rules",
+    "createdAt": "2026-12-25T23:23:05Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/3D_Augmentation.html",
+    "title": "3D Augmentation",
+    "createdAt": "2026-12-24T23:58:27Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Robot policies.html",
+    "title": "Robot policies",
+    "createdAt": "2026-12-23T19:44:50Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Robot AI in 20 papers.html",
+    "title": "Robot AI in 20 papers",
+    "createdAt": "2026-12-23T16:14:59Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Kinematics by hand.html",
+    "title": "Kinematics by hand",
+    "createdAt": "2026-12-23T15:37:48Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/robot-ai-lab.html",
+    "title": "Inside a robot AI lab",
+    "createdAt": "2026-12-22T23:11:47Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Egocentric vocabulary.html",
+    "title": "Egocentric vocabulary",
+    "createdAt": "2026-12-22T21:24:30Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Understanding alignment.html",
+    "title": "Understanding alignment",
+    "createdAt": "2026-12-22T19:13:20Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Residual Effects · Merry Muse.html",
+    "title": "Residual Effects · Merry Muse",
+    "createdAt": "2026-12-22T18:26:42Z",
+    "categories": [
+      "Knowledge",
+      "Idea"
+    ]
+  },
+  {
+    "path": "mix/Robot learning labs.html",
+    "title": "Robot learning labs",
+    "createdAt": "2026-12-22T17:57:22Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Language_as_an_Information_System.html",
+    "title": "Language as an Information System · Merry Muse",
+    "createdAt": "2026-12-22T17:49:37Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Designing_Against_Forgetting.html",
+    "title": "Designing Against Forgetting · Merry Muse",
+    "createdAt": "2026-12-22T14:57:09Z",
+    "categories": [
+      "Knowledge",
+      "Idea"
+    ]
+  },
+  {
+    "path": "mix/Egocentric_Vision_Glasses_Top_10_Papers.html",
+    "title": "Egocentric Vision Glasses · Top 10 Papers in Robot AI",
+    "createdAt": "2026-12-21T22:58:07Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Intention_and_Attention_in_Robot_AI.html",
+    "title": "Intention & Attention in Robot AI",
+    "createdAt": "2026-12-21T22:44:23Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Building_Navigation_as_an_Embodied_AI_Research_Scenario.html",
+    "title": "Building Navigation as an Embodied AI Research Scenario · Merry Muse",
+    "createdAt": "2026-12-21T22:32:43Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Human_Robot_Embodiment_Gap.html",
+    "title": "The Human–Robot Embodiment Gap | Merry Muse",
+    "createdAt": "2026-12-21T22:26:03Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/The_Foundations_of_Spatial_Intelligence.html",
+    "title": "The Foundations of Spatial Intelligence",
+    "createdAt": "2026-12-21T20:05:55Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Beyond_Human_Perception.html",
+    "title": "Beyond Human Perception",
+    "createdAt": "2026-12-21T19:51:19Z",
+    "categories": [
+      "Knowledge",
+      "Idea"
+    ]
+  },
+  {
+    "path": "mix/Egocentric_and_Exocentric_Vision_in_Embodied_AI.html",
+    "title": "Egocentric & Exocentric Vision in Embodied AI",
+    "createdAt": "2026-12-21T19:45:29Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Egocentric_Vision_Glasses_Introduction.html",
+    "title": "Egocentric Vision Glasses — An Introduction",
+    "createdAt": "2026-12-21T18:37:42Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Egocentric_Vision_Glasses.html",
+    "title": "Egocentric Vision Glasses",
+    "createdAt": "2026-12-21T18:15:35Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/The_Foundations_of_Scientific_Research.html",
+    "title": "The Foundations of Scientific Research",
+    "createdAt": "2026-12-20T22:35:14Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Research_Creativity_and_Innovation.html",
+    "title": "Creativity & Innovation — A Living Research Atlas",
+    "createdAt": "2026-12-20T03:44:23Z",
+    "categories": [
+      "Knowledge",
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/The_Architecture_of_Happiness.html",
+    "title": "The Architecture of Happiness | Merry Muse",
+    "createdAt": "2026-12-20T02:58:55Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Wildwood_Wander.html",
+    "title": "Wildwood · Living sanctuary",
+    "createdAt": "2026-12-19T22:04:42Z",
+    "categories": [
+      "Creativity"
+    ]
+  },
+  {
+    "path": "mix/Language_and_Its_Limits.html",
+    "title": "Language and Its Limits",
+    "createdAt": "2026-12-19T21:49:27Z",
+    "categories": [
+      "Knowledge"
+    ]
+  },
+  {
+    "path": "mix/Learning_Environment_Idea.html",
+    "title": "What if schools learned from casinos? | Merry Muse",
+    "createdAt": "2026-12-18T18:38:32Z",
+    "categories": [
+      "Idea"
+    ]
+  },
+  {
     "path": "mix/The_Design_of_Design.html",
     "title": "The Design of Design — An Atlas of Design Intelligence",
     "createdAt": "2026-12-15T23:09:42Z",
@@ -281,7 +661,7 @@
   },
   {
     "path": "mix/Math_Gems.html",
-    "title": "Math Gems · A Visual Atlas",
+    "title": "Math Gems",
     "createdAt": "2026-12-03T23:55:29Z",
     "categories": [
       "Knowledge"

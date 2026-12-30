@@ -3,7 +3,29 @@
     "Knowledge",
     "Creativity"
   ],
+  "mix/3D_Augmentation.html": [
+    "Knowledge"
+  ],
   "mix/AI_Pattern_Atlas.html": [
+    "Knowledge"
+  ],
+  "mix/Aware.html": [
+    "Knowledge"
+  ],
+  "mix/Between and beyond.html": [
+    "Knowledge"
+  ],
+  "mix/Beyond_Human_Perception.html": [
+    "Knowledge",
+    "Idea"
+  ],
+  "mix/Bias_Dynamics_Research_Atlas.html": [
+    "Knowledge"
+  ],
+  "mix/Bias_Dynamics_Research_Atlas_2.html": [
+    "Knowledge"
+  ],
+  "mix/Building_Navigation_as_an_Embodied_AI_Research_Scenario.html": [
     "Knowledge"
   ],
   "mix/CSRankings_University_Explorer.html": [
@@ -19,7 +41,38 @@
   "mix/Chaos_Crystal.html": [
     "Creativity"
   ],
+  "mix/Cosmos3_Physical_AI.html": [
+    "Knowledge"
+  ],
+  "mix/Degrees of freedom.html": [
+    "Knowledge"
+  ],
+  "mix/Designing_Against_Forgetting.html": [
+    "Knowledge",
+    "Idea"
+  ],
+  "mix/EgoScale.html": [
+    "Knowledge"
+  ],
+  "mix/Egocentric vocabulary.html": [
+    "Knowledge"
+  ],
+  "mix/Egocentric_Vision_Glasses.html": [
+    "Knowledge"
+  ],
+  "mix/Egocentric_Vision_Glasses_Introduction.html": [
+    "Knowledge"
+  ],
+  "mix/Egocentric_Vision_Glasses_Top_10_Papers.html": [
+    "Knowledge"
+  ],
+  "mix/Egocentric_and_Exocentric_Vision_in_Embodied_AI.html": [
+    "Knowledge"
+  ],
   "mix/Europe_Time_Atlas.html": [
+    "Knowledge"
+  ],
+  "mix/Fifty laws of AI and robotics.html": [
     "Knowledge"
   ],
   "mix/Fifty_Forms_of_Snow_Cloth_Physics.html": [
@@ -34,8 +87,29 @@
   "mix/Fifty_Forms_of_Winter_Silk.html": [
     "Creativity"
   ],
+  "mix/Human_Robot_Embodiment_Gap.html": [
+    "Knowledge"
+  ],
+  "mix/Intention_and_Attention_in_Robot_AI.html": [
+    "Knowledge"
+  ],
+  "mix/JEPA_Research_Atlas.html": [
+    "Knowledge"
+  ],
+  "mix/Kinematics by hand.html": [
+    "Knowledge"
+  ],
   "mix/Language and Mindset Map.html": [
     "Knowledge"
+  ],
+  "mix/Language_and_Its_Limits.html": [
+    "Knowledge"
+  ],
+  "mix/Language_as_an_Information_System.html": [
+    "Knowledge"
+  ],
+  "mix/Learning_Environment_Idea.html": [
+    "Idea"
   ],
   "mix/Math_Gems.html": [
     "Knowledge"
@@ -50,6 +124,12 @@
   "mix/Optimizer Field Guide.html": [
     "Knowledge"
   ],
+  "mix/Physical_AI.html": [
+    "Knowledge"
+  ],
+  "mix/Pixels and points.html": [
+    "Knowledge"
+  ],
   "mix/Preconception.html": [
     "Knowledge"
   ],
@@ -57,7 +137,42 @@
     "Knowledge",
     "Creativity"
   ],
+  "mix/Residual Effects · Merry Muse.html": [
+    "Knowledge",
+    "Idea"
+  ],
+  "mix/Robot AI in 20 papers.html": [
+    "Knowledge"
+  ],
+  "mix/Robot learning labs.html": [
+    "Knowledge"
+  ],
+  "mix/Robot policies.html": [
+    "Knowledge"
+  ],
+  "mix/Scaling law.html": [
+    "Knowledge"
+  ],
+  "mix/Strong logical thinking.html": [
+    "Knowledge"
+  ],
   "mix/StyleID_first draft_todo.html": [
+    "Creativity"
+  ],
+  "mix/The Hidden Rules.html": [
+    "Knowledge"
+  ],
+  "mix/The Mathematics of Enough.html": [
+    "Knowledge"
+  ],
+  "mix/The verbs of manipulation.html": [
+    "Knowledge"
+  ],
+  "mix/The_Foundations_of_Spatial_Intelligence.html": [
+    "Knowledge"
+  ],
+  "mix/The_Mathematics_of_Beauty.html": [
+    "Knowledge",
     "Creativity"
   ],
   "mix/The_Moment_Time_Stood_Still.html": [
@@ -67,6 +182,21 @@
     "Creativity"
   ],
   "mix/The_Poetry_of_Chaos_50_Worlds.html": [
+    "Creativity"
+  ],
+  "mix/Understanding alignment.html": [
+    "Knowledge"
+  ],
+  "mix/Vision only.html": [
+    "Knowledge"
+  ],
+  "mix/What counts as alike.html": [
+    "Knowledge"
+  ],
+  "mix/Where the eye lands.html": [
+    "Knowledge"
+  ],
+  "mix/Wildwood_Wander.html": [
     "Creativity"
   ],
   "mix/Word_Constellation_Crystal_Garden.html": [
@@ -109,6 +239,9 @@
   "mix/kl_divergence.html": [
     "Knowledge"
   ],
+  "mix/learning-to-abstract.html": [
+    "Knowledge"
+  ],
   "mix/little_reminders_wall.html": [
     "Creativity"
   ],
@@ -132,5 +265,11 @@
   ],
   "mix/representation_learning_evolution.html": [
     "Knowledge"
+  ],
+  "mix/robot-ai-lab.html": [
+    "Knowledge"
+  ],
+  "mix/ways-in.html": [
+    "Creativity"
   ]
 }
