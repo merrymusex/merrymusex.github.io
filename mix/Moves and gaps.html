@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moves and gaps</title>
+<meta name="claude:search" content="An interactive knowledge page on rhetorical moves in research writing: signal words, reusable signal phrases for each move, the CARS model, four ways to open a niche, nested gaps, fit between problem and method, and machine reading of moves. Opens on a valley-shaped knowledge map, then a picture index and ten drawings to drag. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:2vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:3px 0;white-space:nowrap;width:210px}
+nav:hover,nav:focus-within,nav.on{width:250px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Moves and gaps</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:grid;grid-template-columns:176px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 34px}
+.intro{grid-column:2;max-width:860px}
+.note{grid-column:1;grid-row:1/4;align-self:center;font-size:11px;line-height:1.6;color:#767676;display:grid;gap:7px}
+.note h3{font-size:14px;color:#767676}.note .cn{font-size:11px;color:#767676}
+#net{position:relative;grid-column:2}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:6px;font-size:16px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.u{font-style:italic;color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2;font-family:Lora,serif}
+#say{min-height:50px;color:var(--mid);grid-column:2}
+@media(max-width:860px){html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ #overview{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-bottom:50px}.intro,#net,#say,.note{grid-column:1;grid-row:auto}#net{height:600px}.n{font-size:14px;padding:4px}.n.g{font-size:21px}.intro{font-size:15px}}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>A sentence is not only about something. It does something to the reader. That act is a move, and the strongest one is to open a gap.</p>
+    <p class="cn">一句话不只是在“讲什么”，也在对读者“做什么”。这个动作就是语步，其中最有力的一步，是打开一个缺口。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+  <aside class="note">
+    <h3>Where it began<span class="cn">最初的发现</span></h3>
+    <p>“I found something interesting. In a paper abstract, <i>however</i> brings out the limitation, <i>present</i> brings out the method, <i>first, then, finally</i> bring out the steps, and a small number growing into a big one stands for the result.”</p>
+    <p class="cn">“我发现了一件有趣的事情：一个 paper abstract，however 将引出局限，present 将引出方法，first, then, and finally 将引出详细步骤，从小数字到大数字将代表结果。”</p>
+    <h3>Short answer<span class="cn">简短回答</span></h3>
+    <p>Those words are signposts. What they point to is a move: a stretch of text with one job to do on the reader.</p>
+    <p class="cn">这些词是路标。路标指向的是语步：一段对读者完成某个任务的文字。</p>
+    <p>30 December 2026, while reading EMBODY</p>
+  </aside>
+</section>
+
+<style>
+#pics{display:grid;align-content:center;gap:22px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 30px}
+.grid a{color:var(--ink);display:grid;gap:4px;align-content:start;transition:opacity .5s}.grid:hover a{opacity:.35}.grid a:hover{opacity:1;color:var(--hot)}
+.grid canvas{height:auto;aspect-ratio:4/3}.grid small{font-size:14px;font-style:italic;color:var(--mid);line-height:1.4}
+#abstract{display:grid;align-content:center;gap:12px}
+.rows{display:grid}.rows>div{display:grid;grid-template-columns:180px minmax(0,340px) minmax(0,1fr);gap:4px 34px;padding:6px 0;transition:opacity .5s}
+.rows:hover>div{opacity:.25}.rows>div:hover{opacity:1}.rows h3{font-size:24px}#rows{font-size:15px;line-height:1.45}#rows .when{font-size:14px}.ph{display:flex;flex-wrap:wrap;gap:1px 16px}.ph button{text-align:left;user-select:text;transition:color .3s}.ph button:hover{color:var(--hot)}.fr{font-style:italic;color:var(--mid);margin-top:2px}#copied{min-height:24px}@media(hover:none){.ph button{padding:7px 0}}.rows i{color:var(--mid)}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.rows>div{grid-template-columns:minmax(0,1fr);padding:12px 0}#pics,#abstract{padding-bottom:50px}}
+</style>
+<section id="pics"><div><h2>Picture index<span class="cn">图片索引</span></h2><p>Ten ideas, one picture each. Click to go in.</p><p class="cn">十个概念，各一幅图，点击进入。</p></div><div class="grid" id="grid"></div></section>
+
+<section id="abstract">
+  <div><h2>Signals you can reuse<span class="cn">可复用的信号词</span></h2>
+  <p>Eight moves, each with the question it answers, what the abstract of <a href="https://arxiv.org/abs/2612.10702" target="_blank" rel="noopener">EMBODY</a> does with it, and common signals from other papers. Click a phrase to copy it.</p>
+  <p class="cn">八个语步：各自回答的问题、EMBODY 摘要里的写法，以及其他论文常用的信号词。点击短语即可复制。</p></div>
+  <div class="rows" id="rows"></div>
+  <div><p id="copied" aria-live="polite"></p><p class="when">A signal only suggests a move. <a href="#signal">See why</a>. The list was compiled for this page; for hundreds more, sorted by function, use the <a href="https://www.phrasebank.manchester.ac.uk/" target="_blank" rel="noopener">Academic Phrasebank</a>.</p>
+  <p class="cn">信号词只是提示，不能保证。这份清单为本页整理；更多按功能分类的短语见 Academic Phrasebank。</p></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:104px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}.from{font-size:14px;color:var(--mid)}.from .cn{font-size:13px}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+@media(max-width:860px){.lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:center;padding-bottom:50px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}
+.when{color:var(--mid);font-style:italic}
+.names>div{grid-template-columns:240px minmax(0,1.3fr) minmax(0,1fr)}
+#plain p{max-width:820px}#plain .big{font-weight:500}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.names>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="names">
+  <div><h2>One skeleton, many names<span class="cn">一副骨架，许多名字</span></h2><p>Stable, broken, restored. Several trades found it separately. The real difference is where the gap sits.</p><p class="cn">稳定、打破、恢复。许多行业各自发现了它，真正的差别在于缺口落在谁身上。</p></div>
+  <div class="rows names" id="nrows"></div>
+</section>
+<section class="deep" id="use">
+  <div><h2>Put it to work<span class="cn">怎么用</span></h2></div>
+  <div class="three">
+    <div><h3>Reading a paper<span class="cn">读论文</span></h3><p>Look at the title and Figure 1 only. Guess the gap. Then find the <i>however</i> and check. For every module, ask which small gap it fills. For every number, ask what it is compared with.</p><p class="cn">先只看标题和图 1，猜它的空位，再去找 however 对答案。每个模块，问它补哪个小空位；每个数字，问它跟谁比。</p></div>
+    <div><h3>Writing an introduction<span class="cn">写引言</span></h3><p>Write the gap in one sentence before anything else. Write what you did in one sentence. Put the two side by side. If they do not have the same shape, change one of them before you write the rest.</p><p class="cn">先用一句话写空位，再用一句话写你做了什么，并排对照。形状对不上，就先改其中一个，再往下写。</p></div>
+    <div><h3>A PhD statement<span class="cn">写研究计划</span></h3><p>Place the gap in the research question, not in the group. “Your group works on X. Y is still open. I have done Z and would start there.” It shows a reader who already thinks about the next step.</p><p class="cn">把缺口放在研究问题上，而不是放在对方身上：“贵组在做 X，其中 Y 还没解决，我做过 Z，想从这里入手。”</p></div>
+  </div>
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2></div>
+  <div class="moves" id="moves"></div>
+</section>
+<section class="deep" id="next">
+  <div><h2>Questions still open<span class="cn">可以创新的问题</span></h2><p>Each is small enough to test. These are this page’s ideas; no search was made for who has already tried them.</p><p class="cn">每一个都小到可以检验。这些是本页的想法，尚未查证是否已有人做过。</p></div>
+  <div class="three">
+    <div><h3>A map of gaps<span class="cn">空位地图</span></h3><p>Extract the gap and the method from many robotics papers. Link each method to the gap it claims to fill. Which gaps are named again and again and never closed?</p><p class="cn">从大量机器人论文中抽取“空位”与“方法”并连线。哪些空位反复被提到，却一直没人补上？</p></div>
+    <div><h3>Can a model feel misfit?<span class="cn">模型能否察觉不咬合？</span></h3><p>Take real introductions and swap their Move 3 with one from a neighbouring paper. Can a language model tell which pairs still fit, and say on which side they fail?</p><p class="cn">把真实引言的第 3 步换成相近论文的。语言模型能否判断哪些仍然咬合，并说出是哪一边出了错？</p></div>
+    <div><h3>Moves for robot skill<span class="cn">机器人技能的语步</span></h3><p>Segment demonstrations by what each part achieves, not by how it moves. Does a function-based cut transfer to a new body better than a motion-based one?</p><p class="cn">按“达成了什么”而非“怎么动”来切分示范。按功能切分，是否比按运动切分更容易迁移到新身体？</p></div>
+  </div>
+</section>
+<section class="deep" id="plain">
+  <div><h2>In plain words<span class="cn">总结</span></h2></div>
+  <div style="display:grid;gap:16px">
+    <p class="big">Good argument lets the reader see a real gap, then fills exactly that gap.</p><p class="cn">好的论述，是先让读者看见一个真实的缺口，再把它恰好补上。</p>
+    <p>The word is a signpost; the job is the move. The same <i>first</i> can claim novelty or count steps.</p><p class="cn">词是路标，功能才是语步。同一个 first，可以表示创新，也可以表示步骤。</p>
+    <p>The gap is the engine. Without one, even a good method looks unnecessary.</p><p class="cn">空位是发动机。没有缺口，方法再好也显得没必要。</p>
+    <p>The pit and the fill share one shape. Solve the problem you named, no less and no more.</p><p class="cn">坑和土要同形。指出什么问题，就解决什么问题，不少也不多。</p>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2>
+  <p>Checked 30 December 2026. Sources sit beside each idea, under its title. The 1981 study is described here through <a href="https://sanad.iau.ir/en/Journal/DownloadFile/961382" target="_blank" rel="noopener">a later paper</a>, Hyland’s five moves through <a href="https://czasopisma.uni.lodz.pl/research/article/download/8056/7972/20637" target="_blank" rel="noopener">a comparative study</a>, and SCQA, PAS and three acts through introductory pages, not the original books. Who first wrote PAS is not settled. EMBODY’s figures are the <a href="https://arxiv.org/abs/2612.10702" target="_blank" rel="noopener">authors’ own</a>.</p>
+  <p class="cn">核查于 2026 年 12 月 30 日。出处写在每个概念的标题下方。1981 年的研究、Hyland 的五步，以及 SCQA、PAS、三幕结构，引用的是后来的论文或介绍页面，并非原书。PAS 最早由谁提出并无定论。EMBODY 的数字为作者自报。</p>
+  <p>Every drawing is a small model written for this page. Its numbers show a law, not a measurement of real texts. Moves describe common practice; they are not rules, and disciplines differ.</p>
+  <p class="cn">所有图形都是为本页写的小模型，数字用来呈现规律，不是对真实文本的测量。语步描述的是常见写法，不是规则，各学科也有差异。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+/* [[text|url]] becomes a link */
+const ln=s=>s.replace(/\[\[(.+?)\|(.+?)\]\]/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+const bi=(a,b)=>`<p>${ln(a)}</p><p class="cn">${ln(b)}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'signal',g:'terr',u:['read','ai'],n:'Signal words',c:'信号词',sub:'The clue you noticed first',subc:'你最先注意到的线索',
+lead:['A word points. Its neighbours decide where.','词负责指路，邻居决定指向哪里。'],
+eq:'P(<span data-p="y">novelty</span> | first) = σ( Σ <span data-p="c">w<sub>i</sub></span> · e<sup>−d<sub>i</sub>²</sup> )',
+hint:['Drag words towards “first” or away from it.','把周围的词拖近或拖离 first。'],
+law:['Bring “to our knowledge” close and first claims novelty. Bring “then” close and it only counts a step. The word never changed; its company did. The weights here are set by hand; a real reader learns them.','把 to our knowledge 拖近，first 表示创新；把 then 拖近，它就只是步骤。词没变，变的是邻居。这里的权重是手工设定的，真实读者靠学习得到。'],
+f:[['A signal word is a surface trace that a move often leaves: <i>however</i>, <i>we present</i>, <i>since</i>, <i>while</i>.','信号词是语步常留在表面的痕迹，如 however、we present、since、while。'],
+['EMBODY uses <i>first</i> twice. “The first method” claims novelty. “It first optimizes” starts a list of steps.','EMBODY 摘要里 first 出现两次：the first method 说创新，it first optimizes 说步骤。'],
+['Writers meet the same need again and again, so they reach for the same words. Readers learn the link and skim by it.','作者反复遇到同样的需要，于是反复用同样的词；读者学会了这种对应，便能快速浏览。'],
+['Purpose shapes structure, and structure leaves traces in language.','目的决定结构，结构留下语言痕迹。'],
+['This is word sense in context, the idea behind [[contextual word vectors|https://arxiv.org/abs/1802.05365]]: one word, a different vector in each sentence.','这就是语境中的词义，也是[[上下文词向量|https://arxiv.org/abs/1802.05365]]的思路：同一个词，在每句话里有不同的向量。'],
+['Use cues to find a place fast, then judge by function.','用线索快速定位，再按功能判断。'],
+['Which moves leave no signal word at all, and how do readers still notice them?','哪些语步完全不留信号词？读者又是怎么察觉的？']]},
+{id:'move',g:'terr',u:['read','write'],n:'What a move is',c:'语步是什么',sub:'A unit of doing, not of saying',subc:'“做事”的单位，不是“说话”的单位',
+lead:['Different words, the same step.','字不同，步相同。'],
+eq:'<span data-p="m">move</span> = <span data-p="b">reader after</span> − <span data-p="a">reader before</span>',
+hint:['Bend the dark path by its rings. Then drag either end.','拖动深色路径上的圆环改变弯度，再拖两端。'],
+law:['Bend the path as you like: its length changes, the displacement does not. Wording is the path, the move is where the reader ends up. Only by moving an end do you make a different move. A real reader’s state has far more than two dimensions.','随意弯曲路径，长度在变，位移不变。措辞是路径，语步是读者最终到了哪里。只有移动端点，才是另一个语步。真实读者的状态远不止二维。'],
+f:[['A stretch of text that does one job for the writer. It may be half a sentence or several.','为作者完成一个任务的一段文字，可以是半句，也可以是好几句。'],
+['Borrowing money. “Busy lately?” warms up. “Rent is tight this month” shows need. “Could you lend me two thousand?” asks. “Back by the fifth” calms a worry.','借钱：“最近忙吗”是套近乎，“这个月房租有点紧”是说困难，“能借我两千吗”是提请求，“下月 5 号还你”是打消顾虑。'],
+['Four levels: a genre holds moves, a move holds steps, and steps leave signal words.','四个层级：体裁包含语步，语步包含步骤，步骤留下信号词。'],
+['A sentence is cut by grammar, a topic by content, a move by purpose.','句子按语法切，主题按内容切，语步按目的切。'],
+['Like a subgoal in robot control. “Grasp the cup” stays fixed while many motions achieve it. The parallel is this page’s own.','像机器人控制中的子目标：“拿起杯子”不变，动作可以千变万化。这个类比是本页提出的。'],
+['Ask of any text: what does the writer want to do to me here?','读任何文字都可以问：作者在这里想对我做什么？'],
+['Can the change in a reader be measured, instead of labelling the text?','能否直接测量读者的变化，而不是给文本贴标签？']]},
+{id:'space',g:'terr',u:['read','write'],n:'Research space',c:'研究空间',sub:'Swales and the CARS model',subc:'Swales 与 CARS 模型',
+lead:['Nobody draws the gap. The neighbours leave it.','没有人画出空位，是邻居留下了它。'],
+eq:'<span data-p="n">niche</span> = max<sub>x</sub> min<sub>i</sub> ‖ x − <span data-p="p">work<sub>i</sub></span> ‖',
+hint:['Each dot is an earlier work. Drag one, best of all one that touches the circle.','每个点是一项前人工作。拖动一个，最好是碰着圆的那个。'],
+law:['The circle is the largest empty place, computed live. It is held by the works that touch it. Push one of them inside and the niche shrinks, then jumps somewhere else. How you describe the territory decides which gap exists. An empty place may also be empty for a good reason.','圆是实时算出的最大空处，由碰到它的几项工作撑住。把其中一个推进去，空位先缩小，然后跳到别处。你怎么描述地盘，就决定了空位在哪。不过，空着也可能是因为不值得做。'],
+f:[['Create a Research Space, in three moves: establish a territory, establish a niche, occupy the niche.','Create a Research Space，三步：划地盘、找空位、占空位。'],
+['“Home robots must handle many objects. Most learn from teleoperation. But that is slow and costly. We train from everyday video.” (written for this page)','“家用机器人要处理各种物品，多靠遥操作学习。但这又慢又贵。我们用日常视频训练。”（为本页所写）'],
+['John Swales [[studied 48 introductions in 1981|https://sanad.iau.ir/en/Journal/DownloadFile/961382]] and proposed four moves. His 1990 book settled on three, and he revised them in 2004.','John Swales 1981 年分析 48 篇引言，提出四步；1990 年的书定为三步，2004 年又做修订。'],
+['[[An ecological metaphor|https://www.phrasebank.manchester.ac.uk/introducing-work/]]. A crowded field is a habitat, and new work survives by finding a niche.','这是生态学的比喻：拥挤的领域像栖息地，新研究要找到生态位才能存活。'],
+['Finding the point farthest from known data is also how [[core-set active learning|https://arxiv.org/abs/1708.00489]] chooses what to label next.','寻找离已知数据最远的点，也是[[核心集主动学习|https://arxiv.org/abs/1708.00489]]挑选标注对象的思路。'],
+['Describe the territory so that your gap is visible in it, and honest.','描述地盘时，让你的空位自然显现，并且真实。'],
+['Can we tell a gap nobody has seen from a gap nobody wants?','能否区分“没人看见的空位”与“没人想要的空位”？']]},
+{id:'wonder',g:'niche',u:['read','write'],n:'Edge of knowing',c:'已知的边缘',sub:'Why territory comes before the gap',subc:'为什么先划地盘，再找空位',
+lead:['A gap needs something around it.','缺口的四周，得先有东西。'],
+eq:'<span data-p="b">borders</span> ∝ 2 <span data-p="k">p</span> (1 − <span data-p="k">p</span>)',
+hint:['Drag left or right to change how much the reader knows.','左右拖动，改变读者已知的多少。'],
+law:['Dark squares are known; lines mark where known meets unknown. Know nothing and there are no borders. Know everything and there are none either. They are richest in the middle. So Move 1 first gives you something to know, and Move 2 can then show its edge. Taking borders as curiosity is this page’s reading.','深色格是已知，线条是已知与未知的交界。一无所知没有边界，全都知道也没有，中间最多。所以第 1 步先给你一些已知，第 2 步才能指出边缘。把边界看作好奇心，是本页的解读。'],
+f:[['George Loewenstein’s information gap: curiosity comes from noticing a distance between what we know and what we want to know.','George Loewenstein 的信息缺口：好奇来自察觉“已知”与“想知”之间的距离。'],
+['“Mornings matter. Have a coffee.” True, but nothing pulls. Add “yet you never wake up properly” and the offer has a reason.','“早晨很重要，来杯咖啡。”没错，但没有拉力。加上“可你总是没睡醒”，咖啡才有了理由。'],
+['Background raises what is known. The gap sentence points at one border. The method crosses it.','背景增加已知，空位句指出一处边界，方法跨过去。'],
+['Moves answer the reader’s doubts in the order they arise: Why care? Isn’t it solved? What did you do? Does it work?','语步按疑问出现的顺序作答：关我什么事？不是解决了吗？你做了什么？真的行吗？'],
+['[[Curiosity-driven agents|https://arxiv.org/abs/1705.05363]] are rewarded for what they cannot yet predict, so they too are drawn to the edge of what they know.','[[好奇心驱动的智能体|https://arxiv.org/abs/1705.05363]]因“还预测不了的东西”得到奖励，所以同样被吸引到已知的边缘。'],
+['Before giving an answer, make sure the question is felt.','给答案之前，先确认对方感到了问题。'],
+['How much background is enough for an expert, and for a newcomer?','对专家和新手来说，多少背景才算刚好？']]},
+{id:'ways',g:'niche',u:['write'],n:'Four openings',c:'四种开口',sub:'Ways to establish a niche',subc:'找空位的四种手段',
+lead:['Where you stand decides what you may say.','站在哪里，决定你能说什么。'],
+eq:'<span data-p="x">you</span> versus <span data-p="d">what is known</span>',
+hint:['Drag the ring. Try on the curve, off it, in the hole, between the rivals, and past the end.','拖动圆环：试试曲线上、曲线外、空白处、两条之间、尽头之外。'],
+law:['The label is computed from where you stand among the evidence. Off a well-supported curve you must argue against it. In the hole you may say nobody looked. Between rivals you ask which is right. Past the end you extend. On the curve there is nothing to open: that is already known.','标签由你相对证据的位置算出。偏离证据充分的曲线，就得反驳；落在空白处，可说没人看过；夹在两种说法之间，就提出问题；越过尽头，是延续。正好在曲线上，则没有空位：那已经是已知。'],
+f:[['Counter-claim, indicate a gap, raise a question, or continue a tradition.','反驳、指出空白、提出问题、延续传统。'],
+['“This assumption fails when…” “Little is known about…” “It remains unclear whether…” “We extend this to…”','This assumption fails when… / Little is known about… / It remains unclear whether… / We extend this to…'],
+['The further you stand from accepted evidence, the more evidence you owe.','离公认的证据越远，你欠下的证据就越多。'],
+['A niche is a relation between you and the field, not a property of your idea.','空位是你与领域之间的关系，不是你想法自身的属性。'],
+['The same map a model faces: contradiction, missing data, conflicting labels, out-of-distribution.','模型也面对同一张地图：矛盾、缺失数据、标签冲突、分布外。'],
+['Name your opening in one word before writing Move 2. Continuing is safest, and most easily looks incremental.','写第 2 步前，先用一个词说出你的开口方式。延续最稳，也最容易显得增量小。'],
+['Do papers that argue against a claim live longer than papers that extend one?','反驳型论文的影响，是否比延续型更持久？']]},
+{id:'nest',g:'niche',u:['read','ai'],n:'Gaps within gaps',c:'嵌套的空位',sub:'Every answer opens smaller questions',subc:'每个回答都打开更小的问题',
+lead:['Fill a gap and its edges become new gaps.','补上一个空位，它的边缘又成了新的空位。'],
+eq:'<span data-p="l">left</span> after n levels = (1 − <span data-p="r">r</span>)<sup>n</sup>',
+hint:['Drag either edge of the first dark bar.','拖动第一根深色条的任一边缘。'],
+law:['One pattern repeats at every level. Fill half and half of each remaining gap stays, so what is left shrinks by the same factor every time and never quite reaches zero. A paper stops where the rest is small enough to accept. Real gaps are not this regular.','同一模式逐层重复。每层补一半，剩余就每次乘以同一比例，却始终到不了零。论文停在“剩下的可以接受”之处。真实的空位不会这么整齐。'],
+f:[['A method meets its own difficulties, and each is a small Move 2 with a small Move 3 inside the big one.','方法会遇到自己的难题，每个难题都是大语步里的一对小“找空位”和小“占空位”。'],
+['EMBODY. Big gap: video is hard to learn from directly. Small gap: a recording shows no forces. Small fill: an agent assigns physical parameters, then tests them in simulation.','EMBODY 的大空位：视频难以直接用来学习。小空位：视频里看不到力。小填补：由 agent 推测物理参数，再用仿真检验。'],
+['<i>Since</i>, <i>because</i> and <i>to handle this</i> mark the inner gaps.','since、because、to handle this 常标记内层空位。'],
+['A good method section is a chain of reasons, not a list of parts.','好的方法部分是一条理由链，不是零件清单。'],
+['Hierarchical planning has this form: a goal splits into subgoals until each can be done directly.','分层规划也是这样：目标不断拆成子目标，直到可以直接执行。'],
+['For every module ask: which gap does it fill? If none, is it needed?','对每个模块都问：它补哪个空位？如果没有，它真的必要吗？'],
+['Could ablations be planned from the gap tree, one test per inner gap?','能否按空位树来设计消融实验，每个内层空位对应一次检验？']]},
+{id:'fit',g:'occ',u:['write'],n:'Pit and fill',c:'坑与土',sub:'Where Move 3 meets Move 2',subc:'第 3 步与第 2 步的咬合',
+lead:['Claim too much in one place, and nothing sits down.','一处说得太满，整块都落不下去。'],
+eq:'<span data-p="lift">lift</span> = max<sub>i</sub> ( <span data-p="fill">claim<sub>i</sub></span> − <span data-p="pit">gap<sub>i</sub></span> , 0 )',
+hint:['Drag the ground’s dots to reshape the gap, the block’s rings to reshape the method.','拖地面的圆点改变坑，拖方块的圆环改变方法。'],
+law:['Let the method fall short in one place and only that place stays empty. Let it overreach in one place and the whole block is held up, leaving space everywhere. An overclaim costs more than a modest claim. This is geometry; reviewers are less strict and less fair.','方法某处不足，只有那一处空着；某处说过头，整块都被顶起来，处处漏空。夸大比保守代价更高。这只是几何，审稿人没这么严格，也没这么公平。'],
+f:[['The third move must answer the second: same problem, same terms, same size.','第 3 步必须正好回答第 2 步：同一个问题、同样的说法、同样的大小。'],
+['If the gap says “too costly”, a method that only raises accuracy misses it. It must be cheaper.','如果空位说的是“太贵”，只提高精度的方法就没对上，它得更便宜。'],
+['Move 1 decides which gaps can be seen. Move 2 decides what the method must be. Move 3 is tested against it.','第 1 步决定能看见哪些空位，第 2 步决定方法该长什么样，第 3 步接受它的检验。'],
+['Coherence is a fit between promise and delivery.','连贯，就是承诺与兑现的吻合。'],
+['Loss and metric have the same problem. Train for one shape, test for another, and space opens between them.','损失函数与评测指标也有同样的问题：按一个形状训练，按另一个形状测试，中间就漏空。'],
+['Put your gap sentence and your contribution sentence side by side. Fix that pair first.','把空位句与贡献句并排放，先把这一对改好。'],
+['Can misfit between two sentences be scored in a way authors agree with?','两句话之间的不咬合，能否用作者认可的方式打分？']]},
+{id:'proof',g:'occ',u:['read'],n:'Compared with what',c:'跟谁比',sub:'Reading a number that grew',subc:'读懂变大的数字',
+lead:['A perfect score can say less than a good one.','满分说明的，可能比高分还少。'],
+eq:'<span data-p="k">k / n</span> &nbsp;⟶&nbsp; <span data-p="i">95% interval</span> (Wilson)',
+hint:['Drag the ring at the end of each row to change its count.','拖动每行末端的圆环，改变次数。'],
+law:['Nineteen and thirty-eight out of forty have intervals that stand clearly apart. Three out of three is perfect, yet its interval still reaches down to 44%. Stretch the third row: the score stays 100%, only the certainty grows. The formula treats runs as independent; forty runs on eight clips are not fully so.','40 次里 19 次与 38 次，区间明显分开。3 次全中虽是满分，区间却低到 44%。拉长第三行：成绩始终 100%，增加的只是把握。公式假设每次独立，而 8 个片段上的 40 次并非完全独立。'],
+f:[['The result move: evidence that the gap was filled.','结果语步：证明空位已被补上。'],
+['EMBODY reports 19 to 38 of 40 when its own decoupling step is added. That is an ablation. Against another pipeline it reports three tasks to none.','EMBODY 的 19 到 38（共 40 次）是给自己的方法加上解耦，属于消融；跟别人的流程比，是三个任务对零个。'],
+['A number means something only beside a baseline, a sample size and a condition.','数字只有放在基线、样本量和条件旁边才有意义。'],
+['A result is a comparison, not a number.','结果是比较，不是数字。'],
+['Robot trials are slow, so samples are small. Intervals matter more here than in most of machine learning.','机器人实验很慢，样本就少。区间在这里比在多数机器学习领域更要紧。'],
+['Ask three things of any gain: from what, over how many, under which condition?','对任何提升都问三件事：从什么开始、多少次、什么条件？'],
+['How many recent robot results would keep their order if intervals were drawn?','如果都画上区间，近期机器人论文里有多少排名仍然成立？']]},
+{id:'strings',g:'occ',u:['write','read'],n:'One shape',c:'同一形状',sub:'Beyond papers: stable, broken, restored',subc:'论文之外：稳定、打破、恢复',
+lead:['Pull the string, and it wants to come back.','把弦拉开，它就想回去。'],
+eq:'<span data-p="e">pull</span> ∝ <span data-p="a">depth²</span> ( 1/l<sub>1</sub> + 1/l<sub>2</sub> )',
+hint:['Pull any string up, down or sideways at its ring.','在圆环处把任意一根弦上下左右拉动。'],
+law:['A flat string holds no pull. Pull twice as deep and the wish to return is four times as strong. The shape is the same for a paper, an advert and a film; what changes is whose gap it is. A gap can also be faked, so ask whether it is real.','平的弦没有拉力。拉深一倍，回去的愿望强四倍。论文、广告、电影是同一个形状，变的只是缺口属于谁。缺口也可以是制造出来的，所以要问：它真的存在吗？'],
+f:[['A steady world, a break, a repair.','稳定的世界，出现裂缝，再修好。'],
+['Quiet town, something happens, the hero steps in. Mornings matter, you never wake up, have a coffee.','平静的小镇，出事了，主角上场。早晨很重要，你总没睡醒，来杯咖啡。'],
+['The middle part supplies the force. Without it, the ending has nothing to do.','中间那一步提供力量。没有它，结尾就无事可做。'],
+['Tension is a promise that something will be resolved.','张力，就是“会有结果”的承诺。'],
+['Prompts work the same way: state the situation, the obstacle and the outcome you want.','写提示词也一样：说清现状、障碍和想要的结果。'],
+['Move the gap to where the listener lives: in the field, the user, the hero or the question.','把缺口放到听者所在之处：领域、用户、主角或问题。'],
+['Where is the line between showing a need and manufacturing one?','“指出需要”与“制造需要”的界线在哪里？']]},
+{id:'machine',g:'occ',u:['ai'],n:'Machine reading',c:'机器读语步',sub:'Argumentative zoning and beyond',subc:'论证分区及其延伸',
+lead:['One sentence may mislead. The order corrects it.','一句话可能误导，顺序会纠正它。'],
+eq:'min Σ<sub>j</sub> <span data-p="e">misfit(evidence<sub>j</sub>, move<sub>j</sub>)</span> + <span data-p="s">jump cost</span>',
+hint:['Each ring is what one sentence looks like on its own. Drag it up or down.','每个圆环是单看一句时的样子，上下拖动它。'],
+law:['Dashed: each sentence judged alone. Solid: the best whole path, found by the Viterbi algorithm. Pull one ring away and the solid line holds, because its neighbours vote. Pull several neighbours the same way and it gives way. The evidence and costs are invented; a real system learns them.','虚线是逐句单独判断，实线是用 Viterbi 算法求出的整体最优路径。拉偏一个圆环，实线不动，因为邻居在投票；把相邻几个往同一方向拉，它才让步。证据和代价是虚构的，真实系统靠学习得到。'],
+f:[['Label each sentence by its function in the argument, not by its topic.','按句子在论证中的功能来标注，而不是按主题。'],
+['The fifth sentence of EMBODY’s abstract, “Since a recording reveals no forces”, looks like a gap but sits among the steps. It is a gap inside the method.','EMBODY 摘要第五句 Since a recording reveals no forces 看着像空位，却在步骤之间：它是方法内部的空位。'],
+['Simone Teufel’s Argumentative Zoning (1999) used seven zones, with models built on sentence features.','Simone Teufel 1999 年的 Argumentative Zoning 分七个区，模型以句子特征为基础。'],
+['Meaning comes from position as well as content.','意义来自内容，也来自位置。'],
+['Cutting a demonstration into skills is the same problem, with motion in place of sentences.','把一段示范切成技能是同一个问题，只是句子换成了动作。'],
+['When single judgements are noisy, add what you know about order.','单个判断有噪声时，加入你对顺序的了解。'],
+['One label per sentence is too simple. How should a sentence with two jobs be marked?','一句一个标签太简单。身兼两职的句子该怎么标？']]}
+];
+const FROM={
+"signal": [
+"Origin: Swales also studied the language that carries each move. Ready phrases by function: [[Academic Phrasebank|https://www.phrasebank.manchester.ac.uk/]], University of Manchester.",
+"出处：Swales 也研究了实现每个语步的语言。按功能整理的现成短语见曼彻斯特大学 [[Academic Phrasebank|https://www.phrasebank.manchester.ac.uk/]]。"
+],
+"move": [
+"Origin: John Swales, 1981 and 1990. A move is a section of text with a specific communicative function, [[as summarised here|https://www.phrasebank.manchester.ac.uk/about-academic-phrasebank/]].",
+"出处：John Swales，1981、1990。语步是承担特定交际功能的一段文字，[[见此处概述|https://www.phrasebank.manchester.ac.uk/about-academic-phrasebank/]]。"
+],
+"space": [
+"Origin: Swales, Genre Analysis, 1990. [[The three moves and their steps|https://www.umass.edu/writing-center/resources/creating-research-space]]. Revisited in [[Research Genres, 2004|https://assets.cambridge.org/97805215/33348/excerpt/9780521533348_excerpt.pdf]].",
+"出处：Swales《Genre Analysis》，1990。[[三步及其步骤|https://www.umass.edu/writing-center/resources/creating-research-space]]；2004 年在 [[Research Genres|https://assets.cambridge.org/97805215/33348/excerpt/9780521533348_excerpt.pdf]] 中再次讨论。"
+],
+"wonder": [
+"Origin: George Loewenstein, [[The Psychology of Curiosity|https://www.cmu.edu/dietrich/sds/docs/loewenstein/PsychofCuriosity.pdf]], Psychological Bulletin, 1994.",
+"出处：George Loewenstein，[[The Psychology of Curiosity|https://www.cmu.edu/dietrich/sds/docs/loewenstein/PsychofCuriosity.pdf]]，Psychological Bulletin，1994。"
+],
+"ways": [
+"Origin: Move 2 of Swales’s model, 1990. [[Outline|https://www.umass.edu/writing-center/resources/creating-research-space]], and [[phrases for each|https://www.phrasebank.manchester.ac.uk/introducing-work/]].",
+"出处：Swales 1990 年模型的第 2 步。[[概要|https://www.umass.edu/writing-center/resources/creating-research-space]]，以及[[对应短语|https://www.phrasebank.manchester.ac.uk/introducing-work/]]。"
+],
+"nest": [
+"Origin: this page’s reading of [[EMBODY|https://arxiv.org/abs/2612.10702]]. Repeating move cycles are reported in [[work on abstracts|https://publications.aston.ac.uk/id/document/86258]].",
+"出处：本页对 [[EMBODY|https://arxiv.org/abs/2612.10702]] 的解读。语步成对循环的现象，见[[关于摘要的研究|https://publications.aston.ac.uk/id/document/86258]]。"
+],
+"fit": [
+"Origin: the link from Move 2 to Move 3 in [[Swales’s model|https://www.umass.edu/writing-center/resources/creating-research-space]]. The pit and the block are this page’s picture.",
+"出处：[[Swales 模型|https://www.umass.edu/writing-center/resources/creating-research-space]]中第 2 步到第 3 步的衔接。“坑与土”是本页的比喻。"
+],
+"proof": [
+"Origin: E. B. Wilson, [[Probable Inference|https://doi.org/10.2307/2276774]], 1927. Why it suits small samples: [[Agresti and Coull, 1998|https://math.unm.edu/~james/Agresti1998.pdf]].",
+"出处：E. B. Wilson，[[Probable Inference|https://doi.org/10.2307/2276774]]，1927。为何适合小样本：[[Agresti 与 Coull，1998|https://math.unm.edu/~james/Agresti1998.pdf]]。"
+],
+"strings": [
+"Origin: Syd Field’s three acts, in [[Screenplay, 1979|https://en.wikipedia.org/wiki/Screenplay_(book)]]. Its cousins, with sources, are in <a href=\"#names\">Many names</a>.",
+"出处：Syd Field 的三幕结构，[[Screenplay，1979|https://en.wikipedia.org/wiki/Screenplay_(book)]]。同类说法及来源见<a href=\"#names\">许多名字</a>。"
+],
+"machine": [
+"Origin: Simone Teufel, [[Argumentative Zoning, 1999|https://www.cl.cam.ac.uk/~sht25/thesis/abstract.html]], and [[Teufel and Moens, 2002|https://aclanthology.org/J02-4002]]. The path search is [[Viterbi’s, 1967|https://arxiv.org/abs/cs/0504020]].",
+"出处：Simone Teufel，[[Argumentative Zoning，1999|https://www.cl.cam.ac.uk/~sht25/thesis/abstract.html]]；[[Teufel 与 Moens，2002|https://aclanthology.org/J02-4002]]。路径搜索用 [[Viterbi 算法，1967|https://arxiv.org/abs/cs/0504020]]。"
+]
+};
+const GR=[['terr','Territory','划地盘',['Move 1. Make the reader agree that this place matters.','第 1 步：让读者承认这里值得关注。']],['niche','Niche','找空位',['Move 2. Show what is missing. The engine of the whole argument.','第 2 步：指出缺了什么。它是整个论述的发动机。']],['occ','Occupy','占空位',['Move 3. Fill exactly that place, and prove it.','第 3 步：恰好补上，并加以证明。']]];
+const US=[['read','to read','用来读',['Reading: find the gap first, then see what fills it.','读：先找空位，再看用什么来补。']],['write','to write','用来写',['Writing: name the gap in one sentence before the method.','写：先用一句话说清空位，再写方法。']],['ai','to teach machines','教给机器',['Machines: moves are labels for what text, or motion, is doing.','机器：语步是给“文字或动作在做什么”贴的标签。']]];
+const ROWS=[
+ {
+  "n": "Background",
+  "c": "背景",
+  "q": "Why care?",
+  "qc": "为什么重要",
+  "sig": "often no signal",
+  "en": "First-person video is easy to collect at scale.",
+  "cn": "第一视角视频容易大量获取。",
+  "words": "is essential for, plays a key role in, has attracted growing interest, is widely used, recent advances in, increasingly",
+  "frame": "X has become central to Y because …"
+ },
+ {
+  "n": "Limitation",
+  "c": "局限",
+  "q": "What is missing?",
+  "qc": "还缺什么",
+  "sig": "however, requires",
+  "en": "Contacts are only partly seen, and human motion does not suit the robot’s body.",
+  "cn": "交互只能看到一部分，人的动作也不适合机器人的身体。",
+  "words": "however, yet, but, despite, although, remains challenging, is limited to, fails to, little is known about, has been overlooked, it is unclear whether",
+  "frame": "Despite progress in X, Y remains …"
+ },
+ {
+  "n": "Method",
+  "c": "方法",
+  "q": "What did you do?",
+  "qc": "你做了什么",
+  "sig": "we present",
+  "en": "The name appears: EMBODY.",
+  "cn": "名字出现：EMBODY。",
+  "words": "we present, we propose, we introduce, we develop, in this paper, this work, here we, to address this, to this end",
+  "frame": "To address this, we propose X, a … that …"
+ },
+ {
+  "n": "Novelty",
+  "c": "创新",
+  "q": "What is new?",
+  "qc": "新在哪里",
+  "sig": "to our knowledge the first",
+  "en": "The authors say no earlier method does this from such video alone.",
+  "cn": "作者称此前没有方法能只靠这类视频做到。",
+  "words": "to our knowledge, the first to, unlike prior work, in contrast to, rather than, instead of, for the first time, without requiring",
+  "frame": "Unlike prior work, which …, our method …"
+ },
+ {
+  "n": "Reason",
+  "c": "设计理由",
+  "q": "Why this way?",
+  "qc": "为什么这样做",
+  "sig": "since",
+  "en": "Video shows no forces, so physical parameters must be inferred. Easy to skip, often the best idea.",
+  "cn": "视频里看不到力，所以要推测物理参数。最容易读漏，却往往最有想法。",
+  "words": "since, because, as, given that, due to, the key insight is, motivated by, inspired by, this allows us to, so that",
+  "frame": "Since X is not observed, we …"
+ },
+ {
+  "n": "Steps",
+  "c": "步骤",
+  "q": "How, exactly?",
+  "qc": "具体怎么做",
+  "sig": "first, then, finally",
+  "en": "Hands, then the whole body, then everything together.",
+  "cn": "先手，再全身，最后联合优化。",
+  "words": "first, second, next, then, finally, in the first stage, given X, followed by, based on, by means of, jointly",
+  "frame": "We first …, then …, and finally …"
+ },
+ {
+  "n": "Result",
+  "c": "结果",
+  "q": "Does it work?",
+  "qc": "效果如何",
+  "sig": "completes, while, from 19 to 38",
+  "en": "Tasks done, a rival compared, one design choice tested.",
+  "cn": "任务完成，与他人对比，检验一项设计。",
+  "words": "outperforms, achieves, improves by, reduces, from X to Y, compared with, while, whereas, on par with, up to, we show that, consistently",
+  "frame": "X improves Y from A to B on Z."
+ },
+ {
+  "n": "Conclusion",
+  "c": "结论",
+  "q": "So what?",
+  "qc": "意味着什么",
+  "sig": "left out here",
+  "en": "This abstract stops at the real-robot result.",
+  "cn": "这篇摘要停在真机结果，没有写结论。",
+  "words": "these results suggest, overall, taken together, this indicates, paves the way for, highlights the need for, in future work, may, could",
+  "frame": "Together, these results suggest that …"
+ }
+];
+const NR=[['Research paper','论文','[[CARS|https://www.umass.edu/writing-center/resources/creating-research-space]]: territory, niche, occupy. John Swales, 1990','地盘、空位、占位','The gap is in what the field knows.','缺口在领域的知识里'],
+['Consulting','咨询','[[SCQA|https://managementconsulted.com/scqa-framework/]]: situation, complication, question, answer. Barbara Minto, The Pyramid Principle','情境、冲突、疑问、答案','In the client’s decision.','在客户的决策里'],
+['Advertising','广告','[[PAS|https://copyblogger.com/problem-agitate-solve/]]: problem, agitate, solve. Often credited to Dan Kennedy','问题、放大、解决','In you.','在你身上'],
+['Film','电影','[[Three acts|https://en.wikipedia.org/wiki/Screenplay_(book)]]: setup, confrontation, resolution. Syd Field, 1979','建置、对抗、结局','In the hero, whom you care about.','在你关心的主角身上'],
+['Science talk','科学传播','[[ABT|https://books.google.com/books/about/Houston_We_Have_a_Narrative.html?id=qjhHCgAAQBAJ]]: and, but, therefore. Randy Olson, 2015','而且、但是、所以','In the story of the finding.','在发现的故事里'],
+['Abstract','摘要','[[Five moves|https://czasopisma.uni.lodz.pl/research/article/download/8056/7972/20637]]: introduction, purpose, method, product, conclusion. Ken Hyland, 2000','引言、目的、方法、结果、结论','Same as the paper, folded small. EMBODY leaves out the conclusion.','与论文相同，只是压缩了。EMBODY 省去了结论']];
+const MOVES=[
+['Name things by what they do','按功能命名','When surface forms vary but purpose is stable: code review, dialogue, robot skills.','适用：表面多变而目的稳定，如代码审查、对话、机器人技能。'],
+['Look for the hole, not the points','看空处，不只看点','When a field feels crowded. Map the works first, then ask what holds the empty place open.','适用：领域显得拥挤时。先画出已有工作，再问是什么撑开了空处。'],
+['Check the promise against the delivery','拿承诺对照兑现','For papers, product pages, project plans and evaluation metrics.','适用：论文、产品页、项目计划、评测指标。'],
+['Let order repair weak evidence','用顺序修补弱证据','When single signals are noisy but sequences have habits: speech, gestures, logs.','适用：单个信号有噪声、序列却有习惯，如语音、手势、日志。']];
+
+/* ---------- figures ---------- */
+const spl=(P,m=16)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let k=0;k<m;k++){const q=k/m,f=j=>.5*(2*b[j]+(c[j]-a[j])*q+(2*a[j]-5*b[j]+4*c[j]-d[j])*q*q+(3*b[j]-a[j]-3*c[j]+d[j])*q*q*q);o.push([f(0),f(1)])}}o.push(P[P.length-1]);return o};
+const PLAY={
+signal(w,h,r){const cx=w/2,cy=h*.4,R=Math.min(w*.36,h*.34),W0=[['to our knowledge',2.4],['method',1.1],['the',.9],['then',-2],['finally',-1.7],['optimizes',-1.3],['it',-.7]],o=r()*TAU;
+ const K=W0.map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(([,v],i)=>{const a=o+i/7*TAU,q=.95+r()*.35;return{t:v[0],v:v[1],x:cl(cx+Math.cos(a)*R*q*1.15,60,w-60),y:cl(cy+Math.sin(a)*R*q*.95,20,h*.76),f:r()*6}});let pv=.5;
+ return{draw(c,t){let z=0;const x0=w*.14,x1=w*.86,y=h*.93;c.p('c');K.forEach(k=>{const X=k.x+Math.sin(t*.6+k.f)*3,Y=k.y+Math.cos(t*.5+k.f)*3,d=hy(X-cx,Y-cy),e=Math.exp(-((d/R)**2));z+=k.v*e;const mx=(X+cx)/2+(Y-cy)*.12,my=(Y+cy)/2-(X-cx)*.12;c.P(spl([[X,Y],[mx,my],[cx,cy]],12),.08+.85*e,.6+Math.abs(k.v)*e*2.2,k.v<0?[4,4]:null);c.D(X,Y-1,k.t.length*4.2+5);c.T(k.t,X,Y+5,.45+.55*e,'center',16)});
+  const p=1/(1+Math.exp(-z*2));pv=mix(pv,p,.12);c.p('');c.D(cx,cy,38);c.C(cx,cy,38,.2,0);c.T('first',cx,cy+9,1,'center',28);
+  c.p('y');c.L(x0,y,x1,y,.25);const X=mix(x0,x1,pv);c.L(cx,cy+40,X,y-9,.35,.8,[2,5]);c.C(X,y,8,1,1);c.T('counts a step',x0,y-16,1-pv*.65,'left');c.T('claims novelty',x1,y-16,.35+pv*.65,'right');c.T(Math.round((pv<.5?1-pv:pv)*100)+'%',X,y+26,.9,'center')},
+ hs:()=>K.map((k,i)=>({x:k.x,y:k.y,id:i,p:'c',rad:26})),drag(i,x,y,dx,dy){const k=K[i];k.x=cl(k.x+dx,20,w-20);k.y=cl(k.y+dy,14,h*.8);const d=hy(k.x-cx,k.y-cy);if(d<52){k.x=cx+(k.x-cx)/(d||1)*52;k.y=cy+(k.y-cy)/(d||1)*52}},part:(x,y)=>y>h*.84?'y':'c'}},
+move(w,h,r){let A=[w*.14,h*(.66+.14*r())],B=[w*.84,h*(.2+.14*r())];const N=6,Q=[...Array(N)].map((_,k)=>[.25,.5,.75].map((s,i)=>[s+(r()-.5)*.12,(k?(r()-.5)*.72:(i%2?-.2:.22)*(r()<.5?1:.8))]));
+ const at=q=>{const dx=B[0]-A[0],dy=B[1]-A[1];return[cl(A[0]+dx*q[0]-dy*q[1],6,w-6),cl(A[1]+dy*q[0]+dx*q[1],6,h-34)]},D0=hy(B[0]-A[0],B[1]-A[1]);
+ return{draw(c,t){c.p('w');Q.forEach((q,k)=>{const z=spl([A,...q.map(at),B],18);c.P(z,k?.16:.85,k?.8:1.3);const u=((t*.07*(1+k*.13)+k*.21)%1)*(z.length-1)|0;c.C(...z[u],k?2:4,k?.4:.95,1);if(!k){let L=0;for(let i=1;i<z.length;i++)L+=hy(z[i][0]-z[i-1][0],z[i][1]-z[i-1][1]);this.L=L/D0}});Q[0].forEach(q=>c.C(...at(q),8,.9,3));
+  c.p('m');const d=hy(B[0]-A[0],B[1]-A[1])||1,ux=(B[0]-A[0])/d,uy=(B[1]-A[1])/d;c.L(...A,...B,.9,1.2,[7,6]);for(const s of[-1,1])c.L(B[0]-ux*12,B[1]-uy*12,B[0]-ux*24-uy*7*s,B[1]-uy*24+ux*7*s,.9,1.2);
+  c.T('wording, length '+this.L.toFixed(2),w*.03,h-8,.75);c.T('move, displacement '+(d/D0).toFixed(2),w*.97,h-8,1,'right');
+  c.p('a');c.C(...A,7,1,3);c.T('reader before',A[0],A[1]+28,.85,'center');c.p('b');c.C(...B,7,1,1);c.T('reader after',B[0],B[1]-18,.95,'center')},
+ hs:()=>[...Q[0].map((q,i)=>{const p=at(q);return{x:p[0],y:p[1],id:i,p:'w'}}),{x:A[0],y:A[1],id:'A',p:'a'},{x:B[0],y:B[1],id:'B',p:'b'}],
+ drag(id,x,y){if(id=='A'||id=='B'){const q=id=='A'?A:B,o=id=='A'?B:A;x=cl(x,30,w-30);y=cl(y,30,h-60);if(hy(x-o[0],y-o[1])>70){q[0]=x;q[1]=y}}else{const dx=B[0]-A[0],dy=B[1]-A[1],d=dx*dx+dy*dy,X=x-A[0],Y=y-A[1];Q[0][id]=[(X*dx+Y*dy)/d,(Y*dx-X*dy)/d]}},part:()=>'m'}},
+space(w,h,r){const T0=10,H=h-26,C=[...Array(4)].map(()=>[w*(.15+.7*r()),H*(.15+.7*r())]),P=[...Array(w<500?18:30)].map((_,i)=>{const q=C[i%4];return[cl(q[0]+gauss(r)*w*.11,12,w-12),cl(q[1]+gauss(r)*H*.13,T0+4,H-8)]}),nx=w<500?26:44,ny=Math.round(nx*H/w);let cur=null;
+ return{draw(c,t){let b=[0,0,0];const G=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i+.5)*w/nx,y=T0+(j+.5)*(H-T0)/ny;let d=Math.min(x,w-x,y-T0,H-y);for(const p of P)d=Math.min(d,hy(x-p[0],y-p[1]));G.push([x,y,d]);if(d>b[2])b=[x,y,d]}
+  cur=cur?cur.map((v,i)=>mix(v,b[i],.09)):b.slice();c.p('n');for(const g of G)c.C(g[0],g[1],.4+2.4*(g[2]/b[2])**2,.05+.3*(g[2]/b[2])**2,1);
+  const near=P.map(p=>[hy(p[0]-b[0],p[1]-b[1]),p]).filter(v=>v[0]<b[2]+w/nx*1.2);near.forEach(v=>c.L(cur[0],cur[1],...v[1],.45,.8,[2,5]));c.C(cur[0],cur[1],Math.max(2,cur[2]-3+Math.sin(t*1.4)*1.5),1,0);c.T('the niche',cur[0],cur[1]+5,1,'center',18);
+  c.p('p');P.forEach((p,i)=>{const on=near.some(v=>v[1]==p);c.C(p[0]+Math.sin(t*.7+i)*1.2,p[1]+Math.cos(t*.6+i)*1.2,on?6:4,on?1:.6,1)});c.T('dots: earlier work',4,h-5,.75);c.p('n');c.T('radius '+(b[2]/Math.min(w,h)).toFixed(2),w-4,h-5,.85,'right')},
+ hs:()=>P.map((p,i)=>({x:p[0],y:p[1],id:i,p:'p'})),drag(i,x,y){P[i]=[cl(x,6,w-6),cl(y,T0,H-4)]},part:(x,y)=>cur&&hy(x-cur[0],y-cur[1])<cur[2]?'n':'p'}},
+wonder(w,h,r){const nx=w<500?16:28,s=w/nx,ny=Math.max(6,h*.6/s|0),N=nx*ny,U=[...Array(N)].map(()=>r()),bot=h*.94,top=ny*s+h*.08,x0=20,x1=w-20;let p=.12+.12*r(),q=p;
+ const cnt=k=>{let n=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x,a=U[i]<k;if(x<nx-1&&a!=(U[i+1]<k))n++;if(y<ny-1&&a!=(U[i+nx]<k))n++}return n},Z=[...Array(61)].map((_,i)=>cnt(i/60)),M=Math.max(...Z);
+ return{draw(c,t){q=cl(p+Math.sin(t*.5)*.012);c.p('k');for(let i=0;i<N;i++){const X=(i%nx+.5)*s,Y=((i/nx|0)+.5)*s;if(U[i]<q)c.R(X,Y,s*.33*cl((q-U[i])*14,.25,1),.16,1);else c.C(X,Y,.7,.3,1)}
+  c.p('b');for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x,a=U[i]<q;if(x<nx-1&&a!=(U[i+1]<q))c.L((x+1)*s,y*s+2,(x+1)*s,(y+1)*s-2,.85);if(y<ny-1&&a!=(U[i+nx]<q))c.L(x*s+2,(y+1)*s,(x+1)*s-2,(y+1)*s,.85)}
+  const X=k=>mix(x0,x1,k),Y=n=>mix(bot-18,top,n/M);c.P(Z.map((n,i)=>[X(i/60),Y(n)]),.5,1);const n=cnt(q);c.L(X(q),bot-18,X(q),Y(n),.3);c.C(X(q),Y(n),4,1,1);c.T(n+' borders',X(q)+12,Y(n)-8,.95);
+  c.p('k');c.L(x0,bot-18,x1,bot-18,.2);c.C(X(q),bot-18,9,1,3);c.T('knows nothing',x0,h-7,.7);c.T('knows everything',x1,h-7,.7,'right')},
+ hs:()=>[{x:mix(x0,x1,q),y:bot-18,id:'p',p:'k'}],drag(id,x,y,dx){p=cl(p+dx/(x1-x0))},free:1,part:(x,y)=>y<ny*s?'b':'k'}},
+ways(w,h,r){const ph=r()*6,pad=w*.05,X=u=>pad+u*(w-2*pad),Y=v=>h*.86-v*h*.76,f=u=>.47+.2*Math.sin(u*5.2+ph),sg=f(.68)<.5?1:-1,g=u=>f(u)+sg*.32*Math.sin(Math.PI*cl((u-.54)/.28)),D=[];
+ for(let i=0;i<26;i++)D.push([i/26*.33,0]);for(let i=0;i<15;i++){D.push([.56+i/15*.25,0]);D.push([.56+i/15*.25,1])}D.forEach(d=>{const n=gauss(r)*.016;d.push((d[1]?g:f)(d[0])+n)});let u=.5,v=.5,own=0;const lag=[];
+ const tell=()=>{const a=Math.abs(v-f(u));if(u<.34)return a<.07?['already known','nothing to open']:['counter-claim','argue against the evidence'];if(u<.54)return['indicate a gap','nobody has looked here'];if(u<.82){const l=Math.min(f(u),g(u))-.05,m=Math.max(f(u),g(u))+.05;return v>l&&v<m?['raise a question','which account is right?']:['counter-claim','against both accounts']}return a<.09?['continue a tradition','one step further']:['counter-claim','the trend does not hold']};
+ return{draw(c,t){if(!own){u=.5+.46*Math.sin(t*.16+ph);v=cl(f(cl(u))+.1*Math.sin(t*.41+ph),.05,.95)}
+  c.p('d');const ln=(fn,a,b)=>[...Array(41)].map((_,i)=>{const q=mix(a,b,i/40);return[X(q),Y(fn(q))]});c.P(ln(f,0,.34),.55,1);c.P(ln(f,.54,.82),.55,1);c.P(ln(g,.54,.82),.55,1);c.P(ln(f,.82,1),.4,1,[3,6]);D.forEach((d,i)=>c.C(X(d[0]),Y(d[2])+Math.sin(t+i)*.6,2.6,.7,d[1]?0:1));
+  c.L(X(0),h*.9,X(1),h*.9,.12);const nm=w<500?['known','empty','disputed','beyond']:['well known','empty','disputed','beyond'];[.17,.44,.68,.91].forEach((q,i)=>c.T(nm[i],X(q),h*.96,.6,'center'));[.34,.54,.82].forEach(q=>c.L(X(q),h*.88,X(q),h*.92,.4));
+  c.p('x');const s=tell(),x=X(u),y=Y(v);if(u<.34||u>.54)c.L(x,y,x,Y(f(u)),.5,.8,[2,4]);c.C(x,y,13+Math.sin(t*2),1,0);c.C(x,y,3,1,1);const dn=y<h*.2||v<f(u)&&y<h*.7;c.T(s[0],x,y+(dn?38:-40),1,'center',20);c.T(s[1],x,y+(dn?58:-22),.8,'center')},
+ hs:()=>[{x:X(u),y:Y(v),id:'x',p:'x'}],drag(id,x,y,dx,dy){own=1;u=cl(u+dx/(w-2*pad));v=cl(v-dy/(h*.76),.02,.98)},part:()=>'d'}},
+nest(w,h,r){let a=.18+r()*.12,b=.58+r()*.12;const L=w<500?5:6,x0=6,x1=w-66,top=h*.07,st=(h*.9-top)/L;
+ return{draw(c,t){const A=cl(a+Math.sin(t*.5)*.006),B=cl(b+Math.cos(t*.43)*.006);let G=[[0,1]];const X=u=>mix(x0,x1,u);c.p('l');c.L(X(0),top,X(1),top,.9);c.T('the big gap',X(0),top-10,.9);c.T('100%',w-4,top+5,.9,'right');
+  for(let k=1;k<=L;k++){const y=top+k*st,N=[],F=[];for(const[p,q]of G){const m=mix(p,q,A),n=mix(p,q,B);F.push([m,n]);N.push([p,m],[n,q]);c.p('r');if((q-p)*(x1-x0)>3){c.L(X(p),y-st+4,X(p),y-6,.1);c.L(X(q),y-st+4,X(q),y-6,.1)}}
+   c.p('r');F.forEach(([m,n])=>{const H=Math.max(1.5,9-k*1.2);if((n-m)*(x1-x0)>.6)c.P([[X(m),y],[X(n),y]],.95-.1*k,H)});c.p('l');N.forEach(([m,n])=>c.L(X(m),y,X(n),y,.45,.8));
+   if(k==1){c.p('r');c.T('the method',X((A+B)/2),y-16,1,'center');c.C(X(A),y,8,1,3);c.C(X(B),y,8,1,3)}if(k==2&&w>500){c.T('a small gap, filled',X(B+(1-B)*(A+B)/2),y+24,.75,'center')}
+   c.p('l');const z=(1-(B-A))**k*100;c.T((z<10?z.toFixed(1):z.toFixed(0))+'%',w-4,y+5,.9,'right');G=N}
+  c.p('l');c.T('left open',w-4,h-4,.7,'right')},
+ hs:()=>[{x:mix(x0,x1,a),y:top+st,id:'a',p:'r'},{x:mix(x0,x1,b),y:top+st,id:'b',p:'r'}],drag(id,x){const u=(x-x0)/(x1-x0);if(id=='a')a=cl(u,.03,b-.06);else b=cl(u,a+.06,.97)},part:(x,y)=>x>w-70?'l':'r'}},
+fit(w,h,r){const n=5,nm=['cost','coverage','accuracy','speed','safety'],L=w*.1,R=w*.9,y0=h*.42,M=h*.42,d=nm.map(()=>.45+r()*.4),e=d.map((v,i)=>v*(.75+r()*.2)),X=i=>mix(L,R,i/(n-1));e[r()*n|0]*=.6;let lf=.5;
+ return{draw(c,t){const D=e.map((v,i)=>v-d[i]),lift=Math.max(0,...D),k=D.indexOf(Math.max(...D));lf+=(lift-lf)*.09;const bob=0,B=i=>y0+(e[i]-lf)*M+bob,Q=i=>y0+d[i]*M;
+  c.p('lift');let v=0,s=0;const m=w<500?40:84;for(let i=0;i<=m;i++){const u=i/m*(n-1),j=Math.min(n-2,u|0),q=u-j,a=mix(B(j),B(j+1),q),b=mix(Q(j),Q(j+1),q),x=mix(L,R,i/m);v+=Math.max(0,b-a);s+=mix(d[j],d[j+1],q)*M;if(b-a>2)c.L(x,a+1,x,b-1,.28+.12*Math.sin(t*1.3+i*.4),.7)}
+  c.p('pit');c.P([[0,y0],[L,y0],...d.map((_,i)=>[X(i),Q(i)]),[R,y0],[w,y0]],.95,1.3);d.forEach((_,i)=>{c.C(X(i),Q(i),5,1,1);c.T(nm[i],X(i),h*.95+(w<500&&i%2?-16:0),.75,i==0?'left':i==n-1?'right':'center')});
+  c.p('fill');const tp=y0-lf*M-h*.17;c.P([[L+4,B(0)],[L+4,tp],[R-4,tp],[R-4,B(n-1)],...e.map((_,i)=>[cl(X(n-1-i),L+4,R-4),B(n-1-i)])],.8,1);e.forEach((_,i)=>c.C(cl(X(i),L+16,R-16),B(i)-18,8,.9,3));c.T('the method',w/2,(tp+y0-lf*M)/2+4,1,'center',18);
+  c.p('lift');if(lift>.012){c.C(X(k),Q(k),13,.9,0);c.T('held up by '+nm[k],w/2,h*.07,1,'center')}else c.T('it sits',w/2,h*.07,.8,'center');c.p('pit');c.T('gap',4,y0-9,.8);c.p('lift');c.T('empty '+Math.round(v/s*100)+'%',w-4,y0-9,.95,'right')},
+ hs:()=>[...e.map((_,i)=>({x:cl(X(i),L+16,R-16),y:y0+(e[i]-lf)*M-18,id:'e'+i,p:'fill'})),...d.map((_,i)=>({x:X(i),y:y0+d[i]*M,id:'d'+i,p:'pit'}))],
+ drag(id,x,y,dx,dy){const q=id[0]=='e'?e:d,i=+id[1];q[i]=cl(q[i]+dy/M,.12,1.12)},part:(x,y)=>y<y0?'fill':'lift'}},
+proof(w,h,r){let k=[19,38,3];const N=40,x0=10,x1=w-10,ys=[.2,.49,.78].map(v=>v*h),nm=w<500?['without decoupling','with it','every run succeeds']:['without decoupling','with decoupling','every run succeeds'],X=u=>mix(x0,x1,u),wil=(a,n)=>{const z=1.96,p=a/n,d=1+z*z/n,c=(p+z*z/2/n)/d,q=z/d*Math.sqrt(p*(1-p)/n+z*z/4/n/n);return[Math.max(0,c-q),Math.min(1,c+q)]},f=[r()*6,r()*6,r()*6];
+ const I=()=>[wil(k[0],N),wil(k[1],N),wil(k[2],k[2])];
+ return{draw(c,t){const J=I();J.forEach((q,i)=>{const y=ys[i],n=i==2?k[2]:N;c.p('k');c.T(nm[i],x0,y-24,.8);c.T(k[i]+' of '+n,x1,y-24,1,'right');for(let j=0;j<N;j++){const x=X((j+.5)/N);if(j<k[i])c.C(x,y,Math.min(6,w/110),.9,1);else if(i<2)c.C(x,y,Math.min(6,w/110),.45,0);else c.C(x,y,1,.3,1)}c.C(X(k[i]/N),y,11,.9,0);
+   c.p('i');const Y=y+30;c.L(X(0),Y,X(1),Y,.1);c.L(X(q[0]),Y,X(q[1]),Y,1,2);for(const z of q)c.L(X(z),Y-6,X(z),Y+6,1);const s=mix(q[0],q[1],.5+.5*Math.sin(t*.8+f[i]));c.C(X(s),Y,3.5,.9,1);c.T(Math.round(q[0]*100)+'% to '+Math.round(q[1]*100)+'%',X((q[0]+q[1])/2),Y+24,.9,'center')});
+  c.p('i');for(const z of[J[0][1],J[1][0]])c.L(X(z),ys[0]+36,X(z),ys[1]+24,.25,.8,[2,5]);const gap=J[1][0]-J[0][1];c.T(gap>0?'first two: clearly apart':'first two: they overlap',x0,h-3,.85)},
+ hs:()=>k.map((v,i)=>({x:X(v/N),y:ys[i],id:i,p:'k'})),drag(i,x){k[i]=cl(Math.round((x-x0)/(x1-x0)*N),i==2?1:0,N)},part:(x,y)=>ys.some(v=>Math.abs(y-v)<14)?'k':'i'}},
+strings(w,h,r){const S=[['paper','what the field does not know'],['advert','you are still sleepy'],['film','the hero is in trouble'],['PhD statement','a question still open'],['prompt','what stands in the way']],n=S.length,x0=14,x1=w-14,st=h*.94/n,Q=S.map((_,i)=>({u:.35+r()*.35,a:(.25+r()*.45)*(r()<.12?-1:1),v:0,f:r()*6})),y=i=>st*(i+.38),A=st*.52,ab=(a)=>a*A;
+ return{draw(c,t){Q.forEach((q,i)=>{const X=mix(x0,x1,q.u),Y=y(i),l1=q.u,l2=1-q.u,E=q.a*q.a*(1/l1+1/l2)/4,p=[];for(let k=0;k<=80;k++){const s=k/80,b=s<q.u?s/q.u:(1-s)/(1-q.u);p.push([mix(x0,x1,s),Y+ab(q.a)*b+Math.sin(s*Math.PI*(3+i))*Math.sin(t*(5+i)+q.f)*1.6*Math.abs(q.a)])}
+  c.p('a');c.L(x0,Y,x1,Y,.1);c.L(X,Y,X,Y+ab(q.a),.3,.8,[2,4]);c.p('e');c.P(p,.45+.5*cl(E),.7+E*1.8);c.p('');c.C(x0,Y,3,.9,1);c.C(x1,Y,3,.9,1);c.p('a');c.C(X,Y+ab(q.a),8,1,3);
+  c.p('');c.T(S[i][0],x0,Y-10,1,'left',17);c.p('a');const R=X>w*.55;c.T(S[i][1],X+(R?-16:16),Y+ab(q.a)+(q.a<0?-8:18),.8,R?'right':'left');c.p('e');c.T('pull '+E.toFixed(2),x1,Y-10,.85,'right')})},
+ hs:()=>Q.map((q,i)=>({x:mix(x0,x1,q.u),y:y(i)+ab(q.a),id:i,p:'a'})),drag(i,x,Y){Q[i].u=cl((x-x0)/(x1-x0),.16,.84);Q[i].a=cl((Y-y(i))/A,-.45,1)},part:()=>'e'}},
+machine(w,h,r){const ST=['background','gap','claim','steps','result'],Cw=['everyday','however','present','from','since','first','completes','19 to 38','real'],T0=[0,1,2,3,3,3,4,4,4],n=9,K=5,sm=w<560,lx=sm?84:104,X=j=>mix(lx+16,w-24,j/(n-1)),Y=k=>mix(h*.08,h*.8,k/(K-1));let ev=T0.map((v,j)=>cl(v+gauss(r)*.22,-.2,4.2));ev[3]=2.95+r()*.2;ev[4]=1.15;const em=(j,k)=>Math.min((ev[j]-k)**2,1.3)*.9;let sy=T0.slice(),ry=T0.slice();
+ const jump=d=>d==0?.25:d==1?.3:d>1?.5+d*.7:1.3-d*.5,vit=()=>{let C=[...Array(K)].map((_,k)=>em(0,k)+k*.5),B=[];for(let j=1;j<n;j++){const N=[],b=[];for(let k=0;k<K;k++){let m=1e9,q=0;for(let p=0;p<K;p++){const v=C[p]+jump(k-p);if(v<m){m=v;q=p}}N.push(m+em(j,k));b.push(q)}B.push(b);C=N}let k=C.indexOf(Math.min(...C));const o=[k];for(let j=n-2;j>=0;j--){k=B[j][k];o.unshift(k)}return o};
+ return{draw(c,t){const o=vit(),q=ev.map(v=>cl(Math.round(v),0,K-1));sy=sy.map((v,j)=>mix(v,o[j],.12));ry=ry.map((v,j)=>mix(v,q[j],.2));c.p('');ST.forEach((s,k)=>{c.L(lx,Y(k),w-6,Y(k),.1);c.T(s,2,Y(k)+5,.85)});
+  c.p('s');for(let j=0;j<n-1;j++)for(let a=0;a<K;a++)for(let b=0;b<K;b++)c.L(X(j),Y(a),X(j+1),Y(b),.13*Math.exp(-jump(b-a)*.9),.7);c.P(sy.map((v,j)=>[X(j),Y(v)]),1,2.6);const u=(t*.12%1)*(n-1),i=Math.min(n-2,u|0);c.C(mix(X(i),X(i+1),u-i),mix(Y(sy[i]),Y(sy[i+1]),u-i),5.5,1,1);
+  c.p('e');c.P(ry.map((v,j)=>[X(j),Y(v)]),.6,1.1,[5,5]);ev.forEach((v,j)=>{const s=Y(1)-Y(0);c.C(X(j),Y(v)+Math.sin(t+j)*1.2,8,.9,3);c.C(X(j),Y(v)+Math.sin(t+j)*1.2,2,.9,1);if(Math.abs(v-o[j])>.5)c.L(X(j),Y(v),X(j),Y(o[j]),.4,.8,[1,4]);c.T(sm?String(j+1):Cw[j],X(j),h*.91,.7,'center')});
+  const m=o.filter((v,j)=>v!=q[j]).length;c.T('order overrules '+m+(m==1?' sentence':' sentences'),2,h-3,.95)},
+ hs:()=>ev.map((v,j)=>({x:X(j),y:Y(v),id:j,p:'e'})),drag(j,x,y,dx,dy){ev[j]=cl(ev[j]+dy/(Y(1)-Y(0)),-.25,4.25)},part:()=>'s'}}
+};
+
+/* ---------- pen and engine ---------- */
+const pen=(x,w,W,foc,e,txt=1)=>{let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#000';
+ return{p(t){K=!foc||t===foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+ P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+ C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+ R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);if(f)x.fillRect(a-r,b-r,r*2,r*2);else x.strokeRect(a-r,b-r,r*2,r*2)},
+ D(a,b,r){if(!txt)return;[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.beginPath();x.ellipse(a,b,r,Math.min(r,13)+(r==38?25:0),0,0,TAU);x.fill();x.restore()},
+ T(s,a,b,al,q,z){if(!txt)return;st(al);x.font=(z>17?'':'italic ')+(z||14)+'px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,l=q=='center'?o/2:q=='right'?o:0;a=cl(a,l+2,Math.max(l+2,w-(o-l)-2));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}}};
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:8+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v<bd){bd=v;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!==null&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);l=[x,y];this.kick()}else if(d===null)l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null});cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0]*2,q.y+k[1]*2,...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p&&!!$(`span[data-p="${p}"]`,this.eq));$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;this.g=still?1:Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=10+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);this.paint();
+  if(this.down)this.tail=60;if(this.on&&(!still&&(!this.fz||this.g<1)||(this.tail=(this.tail||0)-1)>0))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.04,this.gm==1?3:this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  this.pl.draw(pen(x,w,W,this.foc,e),this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#rows').innerHTML=ROWS.map(v=>`<div><div><h3>${v.n}<span class="cn">${v.c}</span></h3><p class="when">${v.q}<span class="cn">${v.qc}</span></p></div><div><i>${v.sig}</i>${bi(v.en,v.cn)}</div><div><p class="ph">${v.words.split(', ').map(p=>`<button>${p}</button>`).join('')}</p><p class="ph fr"><button>${v.frame}</button></p></div></div>`).join('');
+$('#rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent,say=m=>{$('#copied').textContent=m};if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>say('Copied: '+t),()=>say('Select the phrase and copy it by hand.'));else say('Select the phrase and copy it by hand.')};
+$('#nrows').innerHTML=NR.map(v=>`<div><h3>${v[0]}<span class="cn">${v[1]}</span></h3><div>${bi(v[2],v[3])}</div><div class="when">${bi(v[4],v[5])}</div></div>`).join('');
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}</div>`).join('');
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.n}<span class="cn">${l.c}</span></h2><p class="meta">${l.sub}</p><p class="cn">${l.subc}</p></div><div class="from">${bi(...FROM[l.id])}</div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div></div></section>`).join('');
+const figs=LABS.map(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});return new Fig(s,l.id,l.law,l.hint)});
+self.figs=figs;
+$('#grid').innerHTML=LABS.map(l=>`<a href="#${l.id}"><canvas width="640" height="480" aria-hidden="true"></canvas><h3>${l.n}<span class="cn">${l.c}</span></h3><small>${l.lead[0]}<span class="cn">${l.lead[1]}</span></small></a>`).join('');
+$$('#grid a').forEach((a,i)=>{const cv=$('canvas',a),x=cv.getContext('2d'),pl=PLAY[LABS[i].id](560,420,rng(seed()));let t=4,raf=0,on=0;const go=()=>{raf=0;t+=.016;x.setTransform(640/560,0,0,480/420,0,0);x.clearRect(0,0,560,420);pl.draw(pen(x,560,(X,Y)=>[X,Y],null,1,0),t,1,0);if(on)raf=requestAnimationFrame(go)};for(let k=0;k<50;k++)go();a.onpointerenter=()=>{if(!still){on=1;go()}};a.onpointerleave=()=>{on=0}});
+const NAV=[['overview','Overview','总览'],['pics','Picture index','图片索引'],['abstract','Signals to reuse','可复用信号词'],...LABS.map(l=>[l.id,l.n,l.c]),['names','Many names','许多名字'],['use','Put it to work','怎么用'],['next','Questions still open','可创新'],['plain','In plain words','总结']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: the map is itself a gap ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[];let w=0,h=0,hot=null,on=1,t=0,g=still?1:0,last=0,raf=0,S=null,ph=Math.random()*6,wd=.17+Math.random()*.04;
+ const add=(id,k,a,b,say)=>{const e=document.createElement('button');e.className='n '+k;e.innerHTML=`${a}<span class="cn">${b}</span>`;box.append(e);const n={id,k,b:e,x:0,y:0,vx:0,vy:0,f:Math.random()*9,s:.4+Math.random()*.6,say};N.push(n);return n};
+ US.forEach(u=>add(u[0],'u',u[1],u[2],u[3]));GR.forEach(u=>add(u[0],'g',u[1],u[2],u[3]));LABS.forEach(l=>add(l.id,'l',l.n,l.c,l.lead));
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=[];LABS.forEach(l=>{ED.push([by[l.g],by[l.id]]);l.u.forEach(u=>ED.push([by[u],by[l.id]]))});const E=ED.map(([a,b])=>({a,b,f:Math.random()*9,d:Math.random()*.5}));
+ const val=s=>Math.exp(-(((s-.5)/wd)**2)),nar=()=>w<620,V=s=>nar()?[w*(.8-.56*val(s)),h*(.05+.93*s)]:[w*s,h*(.3+.6*val(s))+(still?0:Math.sin(t*.4+s*7+ph)*3)];
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);
+  const m=nar();N.forEach(n=>{let p;if(n.k=='u'){const i=US.findIndex(u=>u[0]==n.id);p=m?[w*.12+(i==2?w*.1:0),h*[.06,.12,.95][i]]:[w*[.37,.5,.65][i],h*.05]}else if(n.k=='g'){const i=GR.findIndex(u=>u[0]==n.id);p=m?[w*[.3,.76,.3][i],h*[.22,.5,.82][i]]:[w*[.14,.5,.86][i],h*[.1,.42,.1][i]]}else{const i=LABS.findIndex(l=>l.id==n.id),s=.05+.9*(i+.5)/10,o=V(s);p=m?[o[0],o[1]]:[w*s,h*(.3+.6*val(s))+[-27,12,24,0,-24,24,0,24,12,-27][i]]}n.hx=p[0];n.hy=p[1];n.w2=n.b.offsetWidth/2;n.h2=n.b.offsetHeight/2;if(!n.x){n.x=still?p[0]:w*Math.random();n.y=still?p[1]:h*Math.random()}});kick()};
+ const focus=n=>{hot=n;S=null;if(n){S=new Set([n]);E.forEach(e=>{if(e.a==n)S.add(e.b);if(e.b==n)S.add(e.a)})}N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):'';kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(n.k=='l')document.getElementById(n.id).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ cv.addEventListener('dblclick',()=>{g=0;wd=.13+Math.random()*.1;ph=Math.random()*6;place();N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';x.lineCap='round';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.s+q.f)*4,sy=still?0:Math.cos(t*.6*q.s+q.f)*3;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  const m=g*g*(3-2*g);x.globalAlpha=S?.25:.85;x.lineWidth=1;x.beginPath();let pen0=0;const L=N.filter(q=>q.k=='l');for(let i=0;i<=260*m;i++){const p=V(i/260),hit=L.some(q=>Math.abs(p[0]-q.X)<q.w2-2&&Math.abs(p[1]-q.y)<q.h2-3);if(hit){pen0=0;continue}pen0?x.lineTo(...p):x.moveTo(...p);pen0=1}x.stroke();
+  E.forEach(e=>{const u=cl(g*1.6-e.d),f=!S||(e.a==hot||e.b==hot);if(!u)return;const a=e.a,b=e.b,s=Math.sign(b.y-a.y)||1,x0=a.X,y0=a.y+s*a.h2*.8,x1=b.X,y1=b.y-s*b.h2*.8,k=(y1-y0)*.55,wv=still?0:Math.sin(t*.7+e.f)*8,P=q=>{const i=1-q;return[i*i*i*x0+3*i*i*q*(x0+wv)+3*i*q*q*(x1-wv)+q*q*q*x1,i*i*i*y0+3*i*i*q*(y0+k)+3*i*q*q*(y1-k)+q*q*q*y1]};
+   x.globalAlpha=S?(f?.8:.04):a.k=='g'?.3:.13;x.lineWidth=S&&f?1.1:.7;x.beginPath();for(let i=0;i<=26;i++){const p=P(u*i/26);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();if(u>=1&&!still){const p=P((t*.09+e.f)%1);x.globalAlpha=S?(f?.9:.03):.35;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}});
+  if(!still&&g>=1){const p=V((t*.045+ph)%1);x.globalAlpha=S?.2:1;x.beginPath();x.arc(...p,3.5,0,TAU);x.fill()}
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);document.fonts?.ready.then(place);$('#cn').addEventListener('click',()=>requestAnimationFrame(place))}
+}
+</script>
+</body>
+</html>
