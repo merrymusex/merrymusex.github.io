@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EMBODY reading notes</title>
+<meta name="claude:search" content="Interactive reading notes on EMBODY, a paper that turns first-person human video into whole-body humanoid motion. Opens on an arc map of the pipeline, then gives each of seven ideas one drawing to drag: hidden legs, what to keep, unseen forces, hands first, balance, feet and results. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,"Songti SC",serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:200px}
+nav:hover,nav:focus-within,nav.on{width:250px;background:linear-gradient(90deg,#fff 82%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">EMBODY</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:620px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 36px}
+#note{align-self:center;display:grid;gap:5px;font-size:11px;line-height:1.55;color:#8c8c8c}
+#note h2{font-size:14px}#note h2:not(:first-child){margin-top:12px}#note .cn{font-size:11px;color:#8c8c8c}
+#main{display:flex;flex-direction:column}
+#net{position:relative;flex:1;margin-top:4px;min-height:0}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 6px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.dim{opacity:.13}.n.me{font-weight:500}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-weight:400;line-height:1.2}
+#say{min-height:52px;color:var(--mid)}
+@media(max-width:860px){#overview{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px}#note{align-self:auto;order:2;padding-bottom:50px}#net{flex:none;height:560px}#say{min-height:100px}}
+</style>
+<section id="overview">
+  <aside id="note">
+    <h2>The question it began with</h2>
+    <p>“This feels a bit like working backwards. First from the egocentric video to how the hands operate, then from the hands infer how the body should coordinate.”</p>
+    <p class="cn" lang="zh-CN">“这感觉有点像是逆向推导一样呢。先由 egocentric 视频到手怎么操作，由手的动作再反推身体怎么配合。”</p>
+    <h2>Short answer</h2>
+    <p>Yes, for the repair. But a whole-body draft already exists before the hands are solved.</p>
+    <p class="cn" lang="zh-CN">修正阶段确实如此。但在求解手之前，已经有了一份全身草稿。</p>
+    <h2>Paper</h2>
+    <p>Taouil et al., Technical University of Munich, 7 December 2026. <a href="https://arxiv.org/abs/2612.10702" target="_blank" rel="noopener">arXiv 2612.10702</a></p>
+  </aside>
+  <div id="main">
+    <p>One person pushes a cart, wearing glasses. A robot with a different body must do the same. Draft the whole motion roughly, then repair it: hands, body, together.</p>
+    <p class="cn">一个人戴着眼镜推车，身体不同的机器人要完成同一件事。先粗略起草全身动作，再逐步修正：先手，再身体，最后一起。</p>
+    <div id="net"><canvas aria-hidden="true"></canvas></div>
+    <div id="say" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;min-height:max(100svh,720px)}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:calc(max(100svh,720px) - var(--head) - 20px)}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{display:grid;max-width:680px}.cap>div{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s}.cap>.on{opacity:1;visibility:visible}
+.cap .hint{color:var(--mid);font-style:italic}.zh .cap{font-size:15px;line-height:1.45}.zh .cap .cn{font-size:14px;line-height:1.5}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:34px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div,.deep>div:not(.three,.moves){display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.when{color:var(--mid);font-style:italic}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>In plain words<span class="cn">大白话总结</span></h2>
+  <p>Watch someone push a cart. Sketch what their whole body probably did. Put the sketch on the robot, where it does not quite work: hands miss, feet slide, weight is unknown. Guess a sensible weight and test it. Get the hands to move the cart. Bring the body to the hands. Then let everything adjust at once until the robot stays up and the cart arrives.</p>
+  <p class="cn">看人推车，先画出他全身大概怎么动。把草图搬到机器人身上，会发现不太行：手够不准，脚会滑，也不知道车多重。于是猜一个合理的重量，用仿真试。先让手推得动车，再让身体跟上手，最后全身一起微调，直到机器人站得稳、车也到位。</p></div>
+  <div class="three">
+    <div><h3>Draft, then repair<span class="cn">先起草，再修正</span></h3><p>A learned prior is good at “roughly right” and poor at contact. Physics is good at saying no and poor at inventing. EMBODY lets each do what it is good at.</p><p class="cn">学到的先验擅长“大致正确”，不擅长接触；物理擅长否决，不擅长创造。EMBODY 让两者各尽所长。</p></div>
+    <div><h3>Effects over postures<span class="cn">结果重于姿势</span></h3><p>The object’s motion is what success is judged by. Posture still guides the search, as a pull rather than a rule.</p><p class="cn">是否成功，看物体最终到了哪里。姿势仍在引导搜索，但它是一股拉力，不是硬性规定。</p></div>
+    <div><h3>Order the hard parts<span class="cn">给难点排顺序</span></h3><p>Grasp and balance are each solvable. Asking one random guess to fix both is what fails. Solve the tighter one first, then reopen everything.</p><p class="cn">抓握和平衡单独看都能解，难的是让一次随机猜测同时改好两者。先解更紧的那个，再把一切重新放开。</p></div>
+  </div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is stated as a move, then where it could work outside this paper. The uses are suggestions, not results.</p><p class="cn">先说思想动作，再说它可能用在哪里。用途是推测，不是论文结论。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="next">
+  <div><h2>Questions small enough to test<span class="cn">小到可以检验的问题</span></h2></div>
+  <div class="three">
+    <div><h3>When is hands-first worth it?<span class="cn">何时值得先求手？</span></h3><p>Take one task and tighten its grasp tolerance step by step. Find where joint optimization stops keeping up. Can that point be predicted before running either?</p><p class="cn">固定一个任务，逐步收紧抓握容差，找到直接优化开始跟不上的位置。能否不运行就预测这个点？</p></div>
+    <div><h3>What if contact is not only hands?<span class="cn">若接触不只在手上？</span></h3><p>The paper’s named failure is an object resting against the body. Add the torso to the first stage and see whether those two clips recover.</p><p class="cn">论文点名的失败情形是物体靠在身上。把躯干加入第一阶段，看那两段能否恢复。</p></div>
+    <div><h3>Does a plausible guess transfer?<span class="cn">合理的猜测能迁移吗？</span></h3><p>Train one tracking policy on a single passing set of physical values, another on many. Compare them on carts whose true weight is known.</p><p class="cn">一个跟踪策略只用一组通过检验的参数训练，另一个用多组，在真实重量已知的车上比较。</p></div>
+  </div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2>
+  <p>Ilyass Taouil, Jim Yun-Jin Li, Tuba Girgin, Angela Schoellig, Angela Dai, Majid Khadiv. <a href="https://arxiv.org/abs/2612.10702" target="_blank" rel="noopener">EMBODY: From Egocentric Human Demonstrations to Whole-Body Humanoid Loco-Manipulation</a>. <i>arXiv, version 1, 7 December 2026.</i></p>
+  <p>Checked 30 December 2026 against the abstract and text extracted from the PDF; Fig. 6, with the count for each task, was not read. Almost all results are in simulation. One task, the cart, ran on a real robot. Every drawing here is a toy model made for this page and does not run EMBODY’s code. Essence, transfer and open questions are this page’s reading.</p>
+  <p class="cn">2026 年 12 月 30 日对照摘要与 PDF 提取文本核查；未读到图 6 的逐任务计数。结果几乎都来自仿真，只有推车一项上了真机。图形都是为本页写的玩具模型，不运行 EMBODY 代码。本质、迁移与开放问题是本页的解读。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'draft',n:'The hidden legs',c:'看不见的腿',
+lead:['The glasses see the hands. The legs must be imagined.','眼镜看得到手，腿只能靠想象。'],
+eq:'<span data-p="legs">legs</span> ~ p( legs | <span data-p="seen">head, wrists</span> ), &nbsp;<span data-p="range">|foot − hip| ≤ √(ℓ² − h²)</span>',
+hint:['Drag the head down, then up. Drag the hand.','把头往下拖，再往上拖。也可以拖手。'],
+law:['Stand tall and the feet have almost nowhere to go. Crouch and many stances fit the same head and hand. The view narrows the body down; it does not decide it.','站直时，脚几乎没有选择；蹲低时，同样的头和手可以对应许多种站姿。看到的部分缩小了可能，却没有给出唯一答案。'],
+f:[['EMBODY rebuilds the person and the objects from one glasses recording, at real scale and in one shared space. The result is a rough draft of the whole motion.','EMBODY 从一段眼镜录像重建人和物体，尺度真实，处在同一坐标系里。得到的是整段动作的粗略草稿。'],
+['Two different bodies are worked out. First, how the person probably moved, legs included. Later, how this robot can move. The same cart route allows many answers to both.','这里要求两个身体：先是人当时可能怎么动，包括腿；后是这台机器人可以怎么动。同一条推车路线，两者都有多种答案。'],
+['A motion prior, EgoAllo, samples a full body that agrees with the head path and wrists. The motion is then moved onto the Unitree G1, with each robot hand anchored where the human hand touched. No forces yet.','运动先验 EgoAllo 采样出与头部轨迹、手腕一致的全身动作，再搬到 Unitree G1 上，机器手对准人手接触的位置。此时还没有考虑力。'],
+['So the body is not deduced from the hands alone. It is drafted early from head and wrists, and repaired later.','所以身体不是只由手反推出来的。它很早就由头和手腕起草，之后才被修正。'],
+['Conditional generation: fill in the missing part so that it agrees with the visible part, as image inpainting does.','这是条件生成：补全缺失部分，使它与可见部分一致，和图像补全同理。'],
+['Let a prior propose what sensors miss, and mark it as a proposal until something tests it.','传感器漏掉的，让先验来提议；在检验之前，始终把它当作提议。'],
+['Should several leg guesses be carried forward, in place of one, until physics can choose?','能否保留多种腿部猜测，等物理检验来挑选，而不是一开始就只留一种？']]},
+{id:'keep',n:'What must be kept',c:'必须保留什么',
+lead:['Copy the pose and miss the handle, or hold the handle and change the pose.','照抄姿势会错过把手，握住把手就得改变姿势。'],
+eq:'min<sub>q</sub> &nbsp;w<sub>o</sub> <span data-p="obj">‖object error‖²</span> + w<sub>b</sub> <span data-p="pose">‖pose error‖²</span>',
+hint:['Drag the dot along the curve. Then drag the robot’s elbow to change its build.','沿曲线拖动圆点，再拖机器人的肘改变它的身材。'],
+law:['When the bodies differ, every point on the curve gives something up. Slide toward the object and the pose bends away. Give the robot human proportions and the whole curve shrinks into the corner: nothing has to be traded.','身体不同时，曲线上每一点都有取舍：越照顾物体，姿势就越偏离。把机器人调成人的比例，整条曲线会缩进角落，什么都不必牺牲。'],
+f:[['The object’s path tells whether an action worked. The human pose tells the search where to look.','物体的轨迹说明动作有没有做成，人的姿势告诉搜索该往哪里找。'],
+['A robot can trace nearly the same hand path and still miss the handle by two centimetres. The cart then stays where it is.','机器人的手几乎走出同样的轨迹，离把手差两厘米，车就不会动。'],
+['The cost compares joints, torso, feet, palms and objects with the draft, and rewards the reconstructed contacts. Success is judged separately: no fall, no drop, and each object within 10 cm of where the person left it.','代价函数把关节、躯干、脚、手掌、物体与草稿比较，并奖励重建出的接触。成败另行判断：不摔倒、不掉落，物体离人放下的位置不超过 10 厘米。'],
+['Imitation is a weighted loyalty. The body may leave the demonstration, but it is always pulled back.','模仿是有权重的忠诚：身体可以偏离示范，但始终被拉回。'],
+['The same tension as reward against a stay-close penalty when a pretrained model is fine-tuned.','与微调预训练模型时“奖励”和“别离太远”之间的拉扯是同一回事。'],
+['Judge by the effect, guide by the form. Keep the two in separate terms so either can be changed.','用结果来评判，用形式来引导。把两者写成不同的项，便于单独调整。'],
+['Could the weights be read from the demonstration, by noticing what people hold constant across repeats?','能否从示范中读出权重：人在多次重复中始终保持不变的是什么？']]},
+{id:'physics',n:'The force you cannot see',c:'看不见的力',
+lead:['A video shows that the cart moved. It never shows how hard it was.','视频告诉你车动了，却不会告诉你有多费力。'],
+eq:'<span data-p="F">F</span> = <span data-p="pt">m</span> ( a + <span data-p="pt">μ</span> g ) ≤ <span data-p="lim">F<sub>max</sub></span>',
+hint:['Drag the dot far to the upper right, let go, and wait.','把圆点拖到右上方，松手，等一会儿。'],
+law:['The path fixes the acceleration, not the weight. A whole region of weight and friction replays it. Outside, the robot is too weak or the cart rolls off alone, and the point is walked back by changing whichever term costs more force. It stops at a value that works, not at the true one.','轨迹决定了加速度，决定不了重量。整片区域的重量与摩擦都能重现它。区域之外，要么机器人推不动，要么车自己溜走；系统会调整更费力的那一项，把点一步步带回来。它停在“行得通”的值，而不是真值。'],
+f:[['Weight, friction and collision shapes are filled in so that the recorded motion becomes physically possible for this robot.','补上重量、摩擦和碰撞形状，让录下的运动对这台机器人来说在物理上可行。'],
+['A light cart with sticky wheels and a heavy cart with smooth ones can look identical on video.','轮子发涩的轻车和轮子顺滑的重车，在视频里可能一模一样。'],
+['An AI agent proposes edits and scores how plausible they are. Only the simulator decides pass or fail: a pushed object must follow its path within 3 cm, an untouched one must stay put. The robot itself is not simulated here; its torque limits cap the hand force.','AI 智能体提出修改，并评估是否合理；通过与否只由仿真器决定：被推的物体偏离轨迹不超过 3 厘米，没碰到的必须不动。这一步不仿真机器人本身，只用它的力矩上限限制手的力。'],
+['Plausible is enough when the aim is to act. Identifying the truth would need a push, and the video has none.','目的是行动时，合理就够了。要知道真值得亲手推一下，而视频里没有这一步。'],
+['A propose-and-verify loop: a language model is creative and unreliable, a checker is dull and strict. Code agents with unit tests work the same way.','这是“提议加验证”的循环：语言模型有创意但不可靠，检验器死板却严格。带单元测试的编程智能体也是如此。'],
+['Pair a loose proposer with a strict judge, and never let the proposer grade itself on what the judge can measure.','让宽松的提议者搭配严格的裁判；裁判能测的，绝不让提议者自评。'],
+['Many settings pass. Would training on all of them give a sturdier robot than training on one?','能通过的参数有很多组。用全部来训练，会不会比只用一组更稳健？']]},
+{id:'hands',n:'Hands first',c:'先求手',
+lead:['Two lucky throws in a row are rare. Take them one at a time.','连续两次好运很少见，那就一次只求一个。'],
+eq:'joint: <span data-p="both">1 / (p<sub>1</sub> p<sub>2</sub>)</span> &nbsp; staged: <span data-p="one">1 / p<sub>1</sub> + 1 / p<sub>2</sub></span>',
+hint:['Drag the crossing point up and right to make the task harder. Then all the way down and left.','把交叉点往右上拖，任务变难；再一路拖到左下。'],
+law:['A useful guess must improve grasp and balance together, so its chances multiply. Two stages only add. As the task tightens, the joint search falls away fast. Make it easy and the order flips: staging brings no gain, much like the cart, where the paper finds both methods about equal.','有用的猜测必须同时改善抓握和平衡，概率相乘；分两步则只是相加。任务越紧，联合搜索掉得越快。任务很容易时反过来：分步没有好处，就像推车任务，论文里两种方法表现差不多。'],
+f:[['Before the whole robot moves, two floating robot hands find a way to move the object in simulation.','整台机器人动起来之前，先让两只悬空的机器手在仿真里找到移动物体的办法。'],
+['With a chair to lift, optimizing the whole body at once never lifted it. The body stayed near its reference and left the chair behind.','抬椅子时，一次性优化全身从未把椅子抬起来：身体守着参考动作，把椅子留在了原地。'],
+['Each round draws 2048 candidate motions, simulates them, and moves toward the best. With hands only, far fewer joints are shaken, so useful candidates are common.','每轮抽取 2048 个候选动作，仿真后向最好的靠拢。只有手时，被扰动的关节少得多，有用的候选也就常见。'],
+['Difficulty lives in the conjunction. Neither part is hard; needing both at once is.','难在“同时”。两部分单独都不难，难的是一次都要满足。'],
+['The curse of dimensionality for random search, and the reason hierarchical methods exist.','这就是随机搜索的维度灾难，也是分层方法存在的理由。'],
+['When random search stalls, look for two conditions that must hold together, and solve the tighter one first.','随机搜索停滞时，找出必须同时满足的两个条件，先解更紧的那个。'],
+['Can a system notice by itself which joints to free first, without being told that hands matter?','系统能否自己发现该先放开哪些关节，而不用人告诉它“手很重要”？']]},
+{id:'align',n:'Then the body, then both',c:'再求全身，最后一起',
+lead:['Reaching is geometry. Pushing is physics.','够得到是几何，推得动是物理。'],
+eq:'2: <span data-p="ik">q = IK(hands)</span> &nbsp;&nbsp; 3: <span data-p="dyn">d = F h / (M g)</span>',
+hint:['Drag the handle up or down. Then pile books on the cart by pulling the top of the stack.','上下拖动把手，再把书堆顶部往上拉，给车加重。'],
+law:['Move the handle and all three respond. Add weight and only the third does. The middle body knows where its hands are but not how hard they push. The last one must set its feet back, so that its weight can answer the push.','移动把手，三幅图都变；加重书堆，只有第三幅变。中间的身体知道手在哪里，却不知道要用多大力；最后一个必须把脚往后撤，用体重来抵住推力。'],
+f:[['Stage two fits the body to the solved hands. Stage three frees every joint and optimizes the whole robot in simulation.','第二步让身体对齐已求出的手；第三步放开所有关节，在仿真中优化整台机器人。'],
+['The same reach works for an empty cart and one full of books. Only the third stage can tell them apart.','同一个伸手姿势，对空车和装满书的车都成立。只有第三步能区分它们。'],
+['Stage two is inverse kinematics, still without forces. Stage three starts from it and samples all joints, fingers included, so the grasp may change as the body moves.','第二步是逆运动学，仍不涉及力。第三步以它为起点采样所有关节，手指也在内，所以身体移动时抓握也可以改变。'],
+['A good start, then full freedom. The stages fix the order of discovery, not the final answer.','先有好的起点，再给完全的自由。分步规定的是发现的顺序，不是最终答案。'],
+['Like pretraining a part, then fine-tuning end to end with nothing frozen.','像先预训练一个部件，再不冻结任何参数地端到端微调。'],
+['Decompose to begin, recompose to finish. Skipping the last step keeps the mistakes of the split.','用分解来开始，用重组来结束。省掉最后一步，就会留下拆分带来的错误。'],
+['What if the hand solution cannot be reached by any balanced body? Should the body be able to send it back?','如果手的解没有任何平衡的身体能配合，怎么办？身体能不能把它退回去？']]},
+{id:'feet',n:'When the feet move first',c:'脚为什么可以先动',
+lead:['The order of solving is not the order of moving.','求解的顺序，不是动作的顺序。'],
+eq:'<span data-p="cart">cart moves when</span> <span data-p="force">F(t)</span> > <span data-p="cart">μ m g</span>',
+hint:['Drag the square to make the cart heavier or lighter.','拖动方块，让车变重或变轻。'],
+law:['Feet and lean start at once; the cart waits until the push beats friction. The heavier the cart, the longer the feet lead. The solving order above never changes. With an empty cart the gap nearly closes, and the two orders become hard to tell apart.','脚和身体立刻开始动，车要等推力超过摩擦才走。车越重，脚领先得越久，而上方的求解顺序始终不变。车是空的时候，间隔几乎消失，两种顺序就难以分辨。'],
+f:[['A thought experiment for these notes, not a test in the paper. It separates how an answer is found from how it plays out.','这是笔记里的思想实验，不是论文的实验。它把“怎样找到答案”和“答案怎样展开”分开。'],
+['Fill the cart with books. Before the handle moves you have already set one foot back and leaned in.','给车装满书：把手还没动，你已经后撤一只脚，身体前倾。'],
+['The solver treats the whole motion as one object, all moments together. Hands-first means their entire path is settled first, not that they start earlier.','求解器把整段动作当作一个整体，所有时刻一起处理。“先手”是指先定下手的整条轨迹，而不是手先开始动。'],
+['Computation has its own time. It need not follow the clock of the world.','计算有自己的时间，不必跟随世界的时钟。'],
+['A diffusion policy also shapes a whole chunk of action at once, then plays it from the start.','扩散策略也是一次塑造整段动作，再从头播放。'],
+['Plan in order of difficulty, act in order of time.','按难度的顺序规划，按时间的顺序行动。'],
+['Do optimized motions really show this lead, and does it grow with weight? The simulator could answer.','优化出的动作里真有这种“脚先动”吗？会随重量增加吗？仿真可以回答。']]},
+{id:'result',n:'What the numbers say',c:'数字说明了什么',
+lead:['29 of 60 became 57 of 60. Nearly all of the gain lies in the hard half.','60 次里完成 29 次，变为 57 次，提升几乎都来自难的那一半。'],
+eq:'<span data-p="gap">gain</span> = <span data-p="dec">0.97 − 0.03 f</span> − ( <span data-p="joint">0.87 − 0.77 f</span> )',
+hint:['Drag left or right to change how many hard tasks the test contains.','左右拖动，改变测试里难任务的比例。'],
+law:['At the paper’s own mix, half the tasks are ones the direct method mostly fails: 29 against 57. Drop them and the methods look alike. Use only them and it is 3 against 28 of 30. A headline number measures the method and the choice of tasks together. Mixes other than one half are interpolated.','按论文自己的比例，一半任务是直接方法大多失败的：29 对 57。去掉它们，两种方法几乎一样；只留它们，则是 30 次里 3 对 28。一个亮眼的数字，同时衡量了方法和任务的选择。一半以外的比例由插值得出。'],
+f:[['Twelve tasks, five random seeds each: four recordings made with glasses and eight clips from the HUMOTO dataset.','12 个任务，每个 5 个随机种子：4 段眼镜录像，加 8 段 HUMOTO 数据集片段。'],
+['On the HUMOTO clips alone, completed runs rose from 19 to 38 of 40. On a real G1, a learned policy followed the optimized motion and pushed the cart.','只看 HUMOTO，完成次数从 40 次中的 19 次升到 38 次。真机 G1 上，一个学习得到的策略跟踪优化后的动作，推动了车。'],
+['Both methods share scenes, references, cost and settings. Only the hands-first split differs, so the gap can be put down to it.','两种方法的场景、参考、代价和设置都相同，只差是否先求手，所以差距可以归因于它。'],
+['Hands-first is insurance: worth little on easy tasks, nearly everything on hard ones.','先求手像保险：简单任务上几乎没用，难任务上几乎决定成败。'],
+['Averages over a benchmark hide the same thing in language models. Look at the split by difficulty.','语言模型的基准平均分也会掩盖同样的事。要看按难度拆开的结果。'],
+['Before trusting a gain, ask which cases produced it, and whether yours resemble them.','相信一个提升之前，先问它来自哪些情形，你的情形像不像它们。'],
+['The three remaining failures: a door left slightly open, and two objects resting against the body. Which needs a new idea and which only a better weight?','剩下的三次失败：一次门没关严，两次物体靠在身上。哪个需要新想法，哪个只需调权重？']]}
+];
+const MOVES=[
+['Draft with a prior, repair with a checker','先验起草，检验器修正','When rough answers are cheap and exact rules can be run: code, layouts, molecules, schedules.','适用：粗略答案容易得到，又有可执行的精确规则，如代码、排版、分子、排程。','The hidden legs'],
+['Judge the effect, guide by the form','用结果评判，用形式引导','When the learner differs from the teacher: another robot, another language, another tool.','适用：学习者与示范者不同，如换机器人、换语言、换工具。','What must be kept'],
+['Seek a value that works, not the true one','求行得通的值，不求真值','When the truth cannot be measured but consequences can be simulated.','适用：真值测不到，但后果可以仿真。','The force you cannot see'],
+['Solve the tightest condition first','先解最紧的条件','When random search stalls because several things must be right at once.','适用：必须同时满足多个条件，随机搜索因此停滞。','Hands first'],
+['Split to start, rejoin to finish','分解开始，重组结束','When parts can be solved alone but influence each other in the end.','适用：各部分可单独求解，但最终相互影响。','Then the body, then both'],
+['Split the average by difficulty','按难度拆开平均数','When reading any benchmark, including your own.','适用：阅读任何基准结果，包括你自己的。','What the numbers say']];
+
+/* ---------- figures: s keeps the experiment's state, so a resize never loses it ---------- */
+const ik2=(a,b,l1,l2,sg)=>{const d=cl(hy(b[0]-a[0],b[1]-a[1]),Math.abs(l1-l2)+.01,l1+l2-.01),q=Math.atan2(b[1]-a[1],b[0]-a[0]),z=Math.acos(cl((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1))*sg;return[a[0]+Math.cos(q+z)*l1,a[1]+Math.sin(q+z)*l1]};
+const cart=(c,x,y,gy,cw,o={})=>{const a=o.a||.8,r=cw*.09,top=gy-(gy-y)*.62;c.P([[x,y],[x+cw*.1,top],[x+cw*.16,gy-r*2.2],[x+cw,gy-r*2.2],[x+cw*1.04,top],[x+cw*.1,top]],a,1.2,o.d);for(const q of[.27,.88]){const X=x+cw*q;c.C(X,gy-r,r,a,0);const t=o.t||0;c.L(X-Math.cos(t)*r,gy-r-Math.sin(t)*r,X+Math.cos(t)*r,gy-r+Math.sin(t)*r,a*.7)}return top};
+const Q=z=>{const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),e=t*(.254829592+t*(-.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-z*z/2);return z>=0?e/2:1-e/2};
+const PLAY={
+draft(w,h,r,s){if(!s.ok){s.ok=1;s.H=[0,.72+r()*.15];s.h=[.38,.5];s.u=[...Array(46)].map(()=>[r(),r()])}
+ const u=Math.min(h*.86,w*.78),gy=h*.9,ox=w*.42,X=v=>ox+v*u,Y=v=>gy-v*u,l=.25;
+ const geo=()=>{const H=s.H,pv=[H[0]-.05-(.94-H[1])*.25,H[1]-.44],sh=[H[0]-.02,H[1]-.13],d=hy(s.h[0]-sh[0],s.h[1]-sh[1]),k=Math.min(1,.42/d),hd=[sh[0]+(s.h[0]-sh[0])*k,sh[1]+(s.h[1]-sh[1])*k],R=Math.sqrt(Math.max(0,.25-pv[1]**2)),com=(H[0]*.3+pv[0]*.6+hd[0]*.1);return{pv,sh,hd,R,com}};
+ return{draw(c,t){const{pv,sh,hd,R,com}=geo(),H=s.H,ok=s.u.map(q=>[pv[0]-R*q[0],pv[0]+R*q[1]]).filter(f=>com>f[0]-.04&&com<f[1]+.04);
+  c.p('');c.L(w*.03,gy,w*.97,gy,.25);
+  c.p('seen');const a0=.95,a1=.12;for(const a of[a0,a1])c.L(X(H[0]),Y(H[1]),X(H[0])+Math.cos(a)*u*.62,Y(H[1])+Math.sin(a)*u*.62,.35,.8,[3,5]);c.T('what the glasses see',X(H[0])+u*.24,Y(H[1])-6,.75);
+  c.p('legs');const leg=(f,al,lw)=>{const K=ik2([X(pv[0]),Y(pv[1])],[X(f),gy],l*u,l*u,-1);c.P([[X(pv[0]),Y(pv[1])],K,[X(f),gy],[X(f)+u*.045,gy]],al,lw)};ok.forEach(f=>{leg(f[0],.13,.8);leg(f[1],.13,.8)});
+  if(ok.length){const f=ok[(t*.7|0)%ok.length];leg(f[0],.85,1.8);leg(f[1],.85,1.8)}
+  c.p('range');c.L(X(pv[0]-R),gy+9,X(pv[0]+R),gy+9,.9,1.4);for(const q of[-1,1])c.L(X(pv[0]+q*R),gy+4,X(pv[0]+q*R),gy+14,.9);
+  c.T(ok.length?'feet may land anywhere in '+(R*340).toFixed(0)+' cm':'no guessed stance balances',X(pv[0]),gy+30,.85,'center');
+  c.p('');cart(c,X(hd[0]),Y(hd[1]),gy,u*.34,{a:.4});
+  c.p('seen');c.L(X(H[0]),Y(H[1]-.05),X(sh[0]),Y(sh[1]),1,2);c.P([[X(sh[0]),Y(sh[1])],ik2([X(sh[0]),Y(sh[1])],[X(hd[0]),Y(hd[1])],.215*u,.215*u,1),[X(hd[0]),Y(hd[1])]],1,2);
+  c.p('');c.L(X(sh[0]),Y(sh[1]),X(pv[0]),Y(pv[1]),.8,2);c.p('seen');c.C(X(H[0]),Y(H[1]),u*.05,1,3);c.L(X(H[0])+u*.015,Y(H[1])-u*.008,X(H[0])+u*.05,Y(H[1])-u*.008,1,2.4);c.C(X(hd[0]),Y(hd[1]),5,1,1)},
+ hs:()=>{const g=geo();return[{x:X(s.H[0]),y:Y(s.H[1]),id:'H',p:'seen',rad:u*.06},{x:X(g.hd[0]),y:Y(g.hd[1]),id:'h',p:'seen'}]},
+ drag(id,x,y){if(id=='H'){const n=[cl((x-ox)/u,-.2,.2),cl((gy-y)/u,.7,.935)];s.h=[s.h[0]+n[0]-s.H[0],cl(s.h[1]+(n[1]-s.H[1])*.5,.25,.8)];s.H=n}else s.h=[cl((x-ox)/u,s.H[0]+.12,s.H[0]+.42),cl((gy-y)/u,.22,s.H[1]-.02)]},part:(x,y)=>y>gy-4?'range':y>Y(s.H[1]-.42)?'legs':'seen'}},
+
+keep(w,h,r,s){if(!s.ok){s.ok=1;s.L=r()<.5?.6+r()*.12:1.32+r()*.12;s.H=[1.35,.62];s.k=.25+r()*.3}
+ const u=Math.min(w*.17,h*.27),B=[w*.09,h*.3],gy=h*.93,gx=w*.68,gw=w*.27,gt=h*.1,gh=h*.36,N=36;
+ const fk=(a,L)=>{const e=[Math.cos(a[0])*L,Math.sin(a[0])*L];return[e,[e[0]+Math.cos(a[1])*(2-L),e[1]+Math.sin(a[1])*(2-L)]]};
+ const ref=()=>{const e=ik2([0,0],s.H,1,1,1);return[Math.atan2(e[1],e[0]),Math.atan2(s.H[1]-e[1],s.H[0]-e[0])]};
+ const solve=(k)=>{const R=ref(),lo=k*k*k,mu=(1-k)**2*.5+1e-4,L=s.L,M=2-L;let a=R.slice();for(let i=0;i<14;i++){const p=fk(a,L)[1],ex=p[0]-s.H[0],ey=p[1]-s.H[1],J=[-Math.sin(a[0])*L,-Math.sin(a[1])*M,Math.cos(a[0])*L,Math.cos(a[1])*M],g0=lo*(J[0]*ex+J[2]*ey)+mu*(a[0]-R[0]),g1=lo*(J[1]*ex+J[3]*ey)+mu*(a[1]-R[1]),A=lo*(J[0]**2+J[2]**2)+mu+1e-5,D=lo*(J[1]**2+J[3]**2)+mu+1e-5,C=lo*(J[0]*J[1]+J[2]*J[3]),de=A*D-C*C;a=[a[0]-cl((D*g0-C*g1)/de,-.4,.4),a[1]-cl((A*g1-C*g0)/de,-.4,.4)]}const p=fk(a,L);return{a,p,o:hy(p[1][0]-s.H[0],p[1][1]-s.H[1]),b:hy(a[0]-R[0],a[1]-R[1])}};
+ const G=q=>[gx+gw*Math.min(1,q.b/.95),gt+gh*(1-Math.min(1,q.o/.85))],P=p=>[B[0]+p[0]*u,B[1]+p[1]*u];let cur,crv=[],roll=0,lt=0;
+ const calc=()=>{cur=solve(s.k);crv=[...Array(N)].map((_,i)=>solve(i/(N-1)))};calc();
+ return{draw(c,t){const cm=cur.o*30,hold=cm<2;roll+=hold?Math.max(0,t-lt)*1.6:0;lt=t;const H=P(s.H),he=P(ik2([0,0],s.H,1,1,1)),q=cur.p.map(P);
+  c.p('');c.L(w*.02,gy,w*.62,gy,.2);for(let i=0;i<9;i++){const x=w*.02+((i*w*.07-roll*14)%(w*.6)+w*.6)%(w*.6);c.L(x,gy+5,x+10,gy+5,.35)}c.L(...B,B[0],gy,.35,1);c.C(B[0],B[1]-u*.32,u*.16,.35,0);
+  c.p('obj');cart(c,...H,gy,u*1.15,{t:roll});c.C(...H,8,.9,0);
+  c.p('pose');c.P([B,he,H],.3,5);c.T('human pose',he[0],he[1]+u*.34,.6,'center');
+  c.p('');c.P([B,...q],1,2);c.C(...q[0],7,1,3);c.C(...q[1],5,1,1);c.C(...B,4,1,1);
+  c.p('obj');if(cm>=.5)c.L(...q[1],...H,.7,.9,[2,4]);c.T(hold?'holds the handle, the cart rolls':'misses the handle by '+cm.toFixed(0)+' cm',w*.03,h*.045,.95);
+  c.p('');c.L(gx,gt+gh,gx+gw,gt+gh,.3);c.L(gx,gt,gx,gt+gh,.3);c.p('obj');c.T('object error',gx,gt-10,.75,'center');c.p('pose');c.T('pose error',gx+gw,gt+gh+20,.75,'right');
+  c.p('');c.P(crv.map(G),.85,1.2);const g=G(cur);c.L(...g,g[0],gt+gh,.2);c.L(...g,gx,g[1],.2);c.C(...g,9+Math.sin(t*2)*.8,.9,3);c.C(...g,3.5,1,1)},
+ hs:()=>{const g=G(cur),e=P(cur.p[0]);return[{x:g[0],y:g[1],id:'k',p:'pose'},{x:e[0],y:e[1],id:'E',p:'pose'},{x:B[0]+s.H[0]*u,y:B[1]+s.H[1]*u,id:'H',p:'obj'}]},
+ drag(id,x,y){if(id=='k'){let b=1e9,j=0;crv.forEach((q,i)=>{const g=G(q),d=hy(g[0]-x,g[1]-y);if(d<b){b=d;j=i}});s.k=j/(N-1)}else if(id=='E')s.L=cl(hy(x-B[0],y-B[1])/u,.55,1.45);else{const v=[(x-B[0])/u,(y-B[1])/u],d=hy(...v)||1,a=cl(Math.atan2(v[1],v[0]),-.1,1.0),m=cl(d,1.15,1.85);s.H=[Math.cos(a)*m,Math.sin(a)*m]}calc()},part:(x,y)=>x>gx-20&&y<gt+gh+30?null:x>B[0]+u*1.2?'obj':'pose'}},
+
+physics(w,h,r,s){const a=.6,g=9.8,FM=80,mn=.04;if(!s.ok){s.ok=1;s.m=38+r()*18;s.mu=.26+r()*.14;s.tr=[];s.i=0;s.c=[...Array(230)].map(()=>[4+r()*56,.005+r()*.5])}
+ const x0=w*.09,x1=w*.96,y0=h*.07,y1=h*.62,X=m=>mix(x0,x1,(m-4)/56),Y=u=>mix(y1,y0,u/.505),F=(m,u)=>m*(a+u*g),ok=(m,u)=>F(m,u)<=FM&&u>=mn;
+ const iso=f=>{const p=[];for(let i=0;i<=70;i++){const m=4+56*i/70,u=(f/m-a)/g;if(u>=0&&u<=.505)p.push([X(m),Y(u)])}return p};
+ return{draw(c,t,gr,fz){const f=F(s.m,s.mu),good=ok(s.m,s.mu);
+  if(!fz&&!still&&gr>.9){s.i++;if(!good&&s.i>80&&s.i%26==0){s.tr.push([s.m,s.mu]);if(s.mu<mn)s.mu=Math.max(.012,s.mu)*1.18;else if(s.mu*g>a)s.mu*=.88;else s.m*=.92}}
+  c.p('');s.c.forEach(q=>{const k=ok(...q);c.C(X(q[0]),Y(q[1])+(k?Math.sin(t+q[0])*1.2:0),k?2.4:1.3,k?.55:.2,k?1:0)});
+  c.p('F');for(const q of[20,40,120,160,220])c.P(iso(q),.16,.8);c.p('lim');c.P(iso(FM),.95,1.6);c.L(x0,Y(mn),x1,Y(mn),.7,1,[6,4]);
+  c.T('the robot’s limit',X(47),Y((FM/47-a)/g)-12,.9);c.T('below: rolls off alone',x1,Y(mn)-7,.8,'right');
+  c.p('');c.L(x0,y1,x1,y1,.3);c.L(x0,y0,x0,y1,.3);c.T('heavier',x1,y1+19,.75,'right');c.T('more friction',x0-4,y0-8,.75);
+  c.p('pt');c.P([...s.tr,[s.m,s.mu]].map(q=>[X(q[0]),Y(q[1])]),.6,1,[2,3]);s.tr.forEach(q=>c.C(X(q[0]),Y(q[1]),2,.6,0));c.C(X(s.m),Y(s.mu),11,1,3);c.C(X(s.m),Y(s.mu),good?6:3,1,1);
+  c.p('F');c.T('needs '+f.toFixed(0)+' N',X(s.m)+(X(s.m)>w*.75?-17:17),Y(s.mu)-10,1,X(s.m)>w*.75?'right':'left');
+  const q=(t*.22)%1,e=cl(q/.62),rec=e*e*(3-2*e),k=cl((FM/s.m-s.mu*g)/a),gy=h*.92,cw=Math.min(w*.13,h*.16),sx=w*.08,len=w*.62,roll=s.mu<mn,post=roll?cl((q-.62)/.38)*.16:0,sim=rec*Math.min(1,k)+post;
+  c.p('');c.L(w*.03,gy,w*.97,gy,.25);c.p('lim');cart(c,sx+len*rec,gy-cw*.95,gy,cw,{a:.35,d:[3,4],t:rec*9});c.p('pt');cart(c,sx+len*sim,gy-cw*.95,gy,cw,{a:.95,t:sim*9});
+  c.p('');c.T(good?'replays the recording':roll?'rolls on when nobody pushes':'falls '+((1-k)*200).toFixed(0)+' cm behind the 2 m recording',w*.03,h*.985,.9)},
+ hs:()=>[{x:X(s.m),y:Y(s.mu),id:'p',p:'pt',rad:26}],drag(id,x,y){s.m=cl(4+56*(x-x0)/(x1-x0),5,59);s.mu=cl(.505*(y1-y)/(y1-y0),.008,.49);s.tr=[];s.i=0},part:(x,y)=>y>y1+20?null:Math.abs(F(4+56*(x-x0)/(x1-x0),.505*(y1-y)/(y1-y0))-FM)<14?'lim':'F'}},
+
+hands(w,h,r,s){if(!s.ok){s.ok=1;s.a=.7+r()*.4;s.b=.7+r()*.4;s.z=[...Array(2048)].map(()=>[gauss(r),gauss(r)])}
+ const S=Math.min(w*.92,h*.74),cx=w/2,cy=h*.39,k=S/6.6,X=v=>cx+v*k,Y=v=>cy-v*k,st=w<500?2:1;
+ return{draw(c,t){let n1=0,n2=0,nb=0;s.z.forEach((z,i)=>{const p=z[0]>s.a,q=z[1]>s.b;n1+=p;n2+=q;nb+=p&&q;if(i%st)return;c.p(p&&q?'both':p||q?'one':'');const d=1.4*Math.sin(t*.8+i);c.C(X(cl(z[0],-3.3,3.3))+d,Y(cl(z[1],-3.3,3.3))+d*.6,p&&q?2.5:1.2,p&&q?.95:p||q?.42:.16,1)});
+  const L=X(-3.3),R=X(3.3),T=Y(3.3),D=Y(-3.3);c.p('one');c.L(X(s.a),T,X(s.a),D,.7);c.L(L,Y(s.b),R,Y(s.b),.7);
+  c.T('grasp better: '+n1,X(s.a)+8,D-6,.9);c.T('balance better: '+n2,L+2,Y(s.b)-8,.9);c.p('both');c.T('both: '+nb+' of 2048',R,T+14,1,'right');
+  c.p('');c.C(cx,cy,5,.9,3);c.C(X(s.a),Y(s.b),9+Math.sin(t*2)*.8,1,3);
+  const pa=Q(s.a),pb=Q(s.b),j=1/(pa*pb),g=1/pa+1/pb,m=Math.max(j,g),bx=Math.max(w*.3,122),bw=Math.min(w*.5,w-bx-72),f=v=>v<10?v.toFixed(1):v.toFixed(0),yy=h*.875;
+  c.p('both');c.T('joint',bx-10,yy+5,.9,'right');c.L(bx,yy,bx+bw*j/m,yy,.9,2.4);c.T(f(j)+' tries',bx+bw*j/m+8,yy+5,.9);
+  c.p('one');c.T('hands, then body',bx-10,yy+31,.9,'right');c.L(bx,yy+26,bx+bw*g/m,yy+26,.9,2.4);c.T(f(g)+' tries',bx+bw*g/m+8,yy+31,.9)},
+ hs:()=>[{x:X(s.a),y:Y(s.b),id:'c',p:'both',rad:26}],drag(id,x,y){s.a=cl((x-cx)/k,-1.6,2.3);s.b=cl((cy-y)/k,-1.6,2.3)},part:(x,y)=>x>X(s.a)&&y<Y(s.b)?'both':'one'}},
+
+align(w,h,r,s){if(!s.ok){s.ok=1;s.h=.5+r()*.08;s.w=.35+r()*.3}
+ const U=Math.min(h*.66,w*.34),pw=w/3,gy=Math.min(h*.84,h*.2+U*1.25),hx=i=>pw*i+pw*.52,cw=Math.min(pw*.38,U*.4),hyy=()=>gy-s.h*U,top=()=>gy-(gy-hyy())*.62,full=U*.36,d=()=>.27*s.w*s.h/.6;
+ const body=(c,i,D,al)=>{const H=[hx(i),hyy()],px=H[0]-.27*U,py=gy-U*Math.min(.5,Math.sqrt(.53**2-(D*1.35+.05)**2)),lean=D*.5,sh=[px+lean*U*.5+.02*U,py-.3*U],f=[px-D*U+.045*U,px-D*1.35*U-.045*U];
+  for(const q of f){const K=ik2([px,py],[q,gy],.27*U,.27*U,-1);c.P([[px,py],K,[q,gy],[q+.05*U,gy]],al,1.8)}
+  c.L(px,py,...sh,al,2);c.C(sh[0]+.015*U,sh[1]-.1*U,.05*U,al,3);const l=Math.max(.17*U,hy(H[0]-sh[0],H[1]-sh[1])/2+.4);c.P([sh,ik2(sh,H,l,l,1),H],al,2);return{px,py,f}};
+ return{draw(c,t){const H=hyy(),D=d(),cm=(D*130).toFixed(0);c.p('');c.L(w*.01,gy,w*.99,gy,.25);c.p('ik');c.L(hx(0),H,hx(2),H,.4,.8,[2,5]);
+  for(let i=0;i<3;i++){c.p(i==2?'dyn':'');const tp=cart(c,hx(i),H,gy,cw,{a:.6}),n=Math.round(s.w*12);for(let j=0;j<n;j++){const y=tp-4-j*full/12,o=((j*7919)%5-2)*1.4;c.L(hx(i)+cw*.24+o,y,hx(i)+cw*.92+o,y,.75,2)}}
+  c.p('ik');const X=hx(0),b=Math.sin(t*1.4)*2;c.C(X,H,U*.07+b,.4,0);c.P([[X-U*.13,H-U*.03],[X-U*.05,H-U*.035],[X+U*.015,H-U*.03],[X+U*.032,H-U*.004],[X+U*.012,H+U*.024]],1,2);c.P([[X-U*.05,H-U*.035],[X-U*.028,H+U*.004],[X-U*.008,H+U*.016]],1,1.6);c.C(X,H,3.5,1,1);
+  const p=body(c,1,0,.9);c.p('dyn');const q=body(c,2,D,1);
+  c.p('dyn');c.L(q.px,q.py,q.px,gy,.5,.8,[3,4]);const m=(q.f[0]+q.f[1])/2;c.L(m,gy+7,q.px,gy+7,.95,1.6);
+  c.p('');const ty=gy-U*1.16,sm=w<560;c.T(sm?'1 hands':'1  floating hands',pw*.5,ty,.9,'center');c.T(sm?'2 body':'2  body reaches the hands',pw*1.5,ty,.9,'center');c.T(sm?'3 together':'3  everything adjusts',pw*2.5,ty,.9,'center');
+  c.p('ik');c.T(sm?'off '+cm+' cm':'balance off by '+cm+' cm',pw*1.4,gy+42,.85,'center');c.p('dyn');c.T(sm?'feet back '+cm:'feet back by '+cm+' cm',pw*2.4,gy+42,.95,'center')},
+ hs:()=>[0,1,2].flatMap(i=>[{x:hx(i),y:hyy(),id:'h',p:'ik',rad:18},{x:hx(i)+cw*.6,y:top()-4-s.w*full,id:'w',p:'dyn',rad:24}]),
+ drag(id,x,y,dx,dy){if(id=='h')s.h=cl((gy-y)/U,.4,.64);else s.w=cl(s.w-dy/full,.02,1)},part:(x)=>x>pw*2?'dyn':'ik'}},
+
+feet(w,h,r,s){if(!s.ok){s.ok=1;s.m=.35+r()*.35}
+ const x0=w*.2,x1=w*.96,T=4,X=t=>mix(x0,x1,t/T),Yb=[h*.46,h*.66,h*.86],A=h*.13,ts=()=>.08+2.7*s.m,ff=t=>Math.min(t,ts()*1.02)/2.9,ft=t=>cl(t/(.3+ts()*.8)),ct=t=>{const e=Math.max(0,t-ts());return Math.min(1,.5*e*e*.75)};
+ const cv=(f,b)=>[...Array(81)].map((_,i)=>[X(T*i/80),b-A*f(T*i/80)]);
+ return{draw(c,t){const q=(t*.55)%(T+.6),n=Math.min(q,T),o=['hands','body','together'];
+  c.p('');c.T('order of solving',w*.02,h*.07,.75);o.forEach((k,i)=>{const x=mix(x0,x1,.1+i*.4),on=((t*.5|0)%3)==i;c.C(x,h*.14,on?8:6,.9,on?1:0);c.T(k,x,h*.14+28,.9,'center');if(i<2)c.L(x+16,h*.14,mix(x0,x1,.1+(i+1)*.4)-16,h*.14,.35)});
+  c.T('order of moving',w*.02,h*.29,.75);
+  [['feet','lean'],['push','force'],['cart','cart']].forEach((k,i)=>{c.p(k[1]);c.L(x0,Yb[i],x1,Yb[i],.18);c.T(k[0],x0-14,Yb[i]-2,.95,'right')});
+  c.p('lean');c.P(cv(ft,Yb[0]),.95,1.6);c.C(X(n),Yb[0]-A*ft(n),4,1,1);
+  c.p('force');c.P(cv(ff,Yb[1]),.95,1.6);c.C(X(n),Yb[1]-A*ff(n),4,1,1);const lv=Yb[1]-A*ff(9);c.L(x0,lv,x1,lv,.5,.8,[3,4]);c.T('friction',x1,lv-7,.8,'right');
+  c.p('cart');c.P(cv(ct,Yb[2]),.95,1.6);c.C(X(n),Yb[2]-A*ct(n),4,1,1);const xs=X(ts());c.L(xs,Yb[0]-A,xs,Yb[2],.4,.8,[2,4]);
+  const z=9+s.m*17;c.R(xs,Yb[2],z,1);c.T('weight',xs,Yb[2]+z+18,.8,'center');
+  c.p('');c.L(x0,Yb[0]+13,xs,Yb[0]+13,.95,1.4);c.T('feet lead by '+ts().toFixed(1)+' s',Math.max(x0+4,(x0+xs)/2),Yb[0]+31,1,(xs-x0)>130?'center':'left');c.L(X(n),h*.3,X(n),Yb[2],.12)},
+ hs:()=>[{x:X(ts()),y:Yb[2],id:'m',p:'cart',rad:30}],drag(id,x){s.m=cl(((x-x0)/(x1-x0)*T-.08)/2.7,.01,1)},free:1,part:(x,y)=>y<h*.3?null:y<Yb[0]+16?'lean':y<Yb[1]+16?'force':'cart'}},
+
+result(w,h,r,s){if(!s.ok){s.ok=1;s.f=.5;s.o=[...Array(60)].map((_,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
+ const x0=w*.1,x1=w*.94,y0=h*.08,y1=h*.6,X=f=>mix(x0,x1,f),Y=v=>mix(y1,y0,v),J=f=>mix(26,3,f)/30,K=f=>mix(29,28,f)/30;
+ return{draw(c,t){const f=s.f,a=J(f),b=K(f);c.p('');c.L(x0,y1,x1,y1,.3);c.L(x0,y0,x0,y1,.2);for(const v of[0,.5,1])c.T(v*100+'%',x0-8,Y(v)+5,.6,'right');
+  c.p('gap');for(let i=0;i<=60;i++){const q=i/60;c.L(X(q),Y(J(q)),X(q),Y(K(q)),.1+.3*Math.exp(-(((q-f)/.07)**2)),.7)}
+  c.p('joint');c.L(X(0),Y(J(0)),X(1),Y(J(1)),.9,1.2,[6,5]);c.T('whole body at once',X(.04),Y(J(.04))+24,.85);c.p('dec');c.L(X(0),Y(K(0)),X(1),Y(K(1)),1,1.8);c.T('hands first',X(.97),Y(K(1))-11,.95,'right');
+  c.p('gap');c.L(X(f),Y(a),X(f),Y(b),1,2);c.T('+'+((b-a)*100).toFixed(0)+' points',X(f)+(f>.7?-12:12),Y((a+b)/2)+5,1,f>.7?'right':'left');c.p('joint');c.C(X(f),Y(a),5,1,3);c.p('dec');c.C(X(f),Y(b),5,1,1);
+  c.p('');c.L(X(.5),y1-4,X(.5),y1+5,.9);c.L(X(f),y1,X(f),Y(a),.25);c.C(X(f),y1,11+Math.sin(t*2),1,3);c.C(X(f),y1,3.5,1,1);
+  c.T('only the other six tasks',x0,y1+34,.75);c.T(w<560?'only hard':'only the six hard tasks',x1,y1+34,.75,'right');if(w>560)c.T(Math.abs(f-.5)<.015?'the paper’s mix':'',X(.5),y1+34,.95,'center');
+  const row=(v,y,p,l)=>{c.p(p);const n=Math.round(v*60),sp=(x1-x0)/30;c.T(l+' '+n+' of 60',x0,y-13,.9);for(let i=0;i<60;i++){const on=s.o[i]<n;c.C(x0+sp*(i%30+.5),y+(i/30|0)*sp*Math.min(1,15/sp),Math.min(4.5,sp*.33),on?.9:.35,on?1:0)}};row(a,h*.79,'joint','whole body at once');row(b,h*.92,'dec','hands first')},
+ hs:()=>[{x:X(s.f),y:y1,id:'f',p:'gap',rad:28}],drag(id,x){s.f=cl((x-x0)/(x1-x0));if(Math.abs(s.f-.5)<.015)s.f=.5},free:1,part:(x,y)=>y>h*.86?'dec':y>h*.73?'joint':'gap'}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id){Object.assign(this,{sec,id,seed:seed(),s:{},g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free?this.pl.hs()[0].id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null);this.kick()}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length];this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){$('.hint',this.sec).classList.toggle('on',!v);$('.law',this.sec).classList.toggle('on',!!v)}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p);$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.s={};this.fz=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size()}
+ size(){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed),this.s);this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.4);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m,me=this;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*5;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+  const c={p(t){K=!me.foc||t===me.foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+   P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+   C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else{if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore()}x.stroke()}},
+   R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)},
+   T(s,a,b,al,q){if(!s)return;st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}};
+  this.pl.draw(c,this.t,e,this.fz)}
+}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"><div class="hint">${bi(...l.hint)}</div><div class="law">${bi(...l.law)}</div></div></div>
+<div class="txt"><h2>${l.n}<span class="cn">${l.c}</span></h2><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});s.fig=new Fig(s,l.id)});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">Seen in: ${m[4]}</p></div>`).join('');
+const NAV=[['overview','Overview','总览'],...LABS.map(l=>[l.id,l.n,l.c]),['essence','In plain words','总结'],['transfer','Ideas that travel','迁移'],['next','Questions and evidence','问题与证据']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: arc map. Above the line the pipeline, below it the reader's own thread ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d');let w=0,h=0,S=null,on=1,t=0,g=still?1:0,last=0,raf=0,m=null,ink=[],V=0,ax=0;
+ const DEF=['Thin lines: how EMBODY builds the motion. Bold: the first thread, from object to hands to body. Touch a word, pull it, click to enter.','细线是 EMBODY 的构建过程；粗线是最初的思路：从物体到手，再到身体。移到词上看脉络，可以拖动，单击进入。'];
+ const N=[['video','Video','视频','draft','One recording from a pair of glasses. No forces, and rarely any legs.','一段眼镜录像：没有力的信息，也很少拍到腿。'],['person','Person','人','draft','Hands are seen. The rest of the body is sampled from a motion prior.','手是看到的，身体其余部分由运动先验采样得到。'],['object','Object','物体','keep','Its path tells whether the action worked. It stays the target to the very end.','它的轨迹说明动作有没有做成，直到最后都是目标。'],['rough','Draft','草稿','keep','The person’s motion placed on the robot. The right idea, without physics.','把人的动作放到机器人身上：思路对了，但还没有物理。'],['phys','Physics','物理','physics','An agent proposes weight, friction and shapes. The simulator says yes or no.','智能体提出重量、摩擦和形状，仿真器判定行不行。'],['hand','Hands','手','hands','Two floating hands learn to move the object first.','两只悬空的手先学会移动物体。'],['body','Body','身体','align','The whole body is brought to the solved hands. Still only geometry.','让全身去对齐已求出的手，仍然只是几何。'],['joint','Together','一起','feet','Every joint is freed. Balance, grasp and object are optimized at once.','放开所有关节，平衡、抓握和物体一起优化。'],['robot','Robot','机器人','result','57 of 60 runs complete in simulation. The cart task also ran on a real G1.','仿真中 60 次完成 57 次，推车任务还上了真机 G1。']].map((a,i)=>{const b=document.createElement('button');b.className='n'+('object hand body'.includes(a[0])?' me':'');b.innerHTML=`${a[1]}<span class="cn">${a[2]}</span>`;box.append(b);return{id:a[0],go:a[3],say:[a[4],a[5]],b,i,x:0,y:0,vx:0,vy:0,f:Math.random()*9,j:Math.random()-.5}});
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),E='video person,video object,person rough,object rough,object phys,rough phys,phys hand,rough hand,hand body,rough body,hand joint,body joint,object joint,joint robot,object hand me,hand body me'.split(',').map(s=>{const q=s.split(' ');return{a:by[q[0]],b:by[q[1]],me:!!q[2],f:Math.random(),d:Math.random()*.5,k:.85+Math.random()*.3}});
+ const say=n=>{$('#say').innerHTML=bi(...(n?n.say:DEF))};say();
+ const focus=n=>{S=n?new Set([n,...E.filter(e=>e.a==n||e.b==n).flatMap(e=>[e.a,e.b])]):null;S&&(S.n=n);N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));say(n);kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);V=w<700;ax=V?w*.4:h*.66;N.forEach(n=>{const u=(n.i+.5)/N.length;n.hx=V?ax:w*(.01+.98*u);n.hy=V?h*u:ax+n.j*h*.07;if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2;n.h2=n.b.offsetHeight/2-4});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.go).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*600});kick()}});
+ box.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(m&&!still&&hy(X-m[0],Y-m[1])>9&&ink.length<70)ink.push({x:X,y:Y,a:Math.atan2(Y-m[1],X-m[0])+gauss(Math.random)*.6,s:.6+Math.random()*2,c:gauss(Math.random)*.05,cc:gauss(Math.random)*.004,l:1,p:[]});m=[X,Y]});box.addEventListener('pointerleave',()=>m=null);
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3.2);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';x.lineCap='round';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5+q.f)*3,sy=still?0:Math.cos(t*.6+q.f*2)*5;if(still&&!q.drag){q.x=q.hx;q.y=q.hy}else if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}q.X=cl(q.x,q.w2,w-q.w2);q.Y=cl(q.y,q.h2,h-q.h2);q.b.style.left=q.X+'px';q.b.style.top=q.Y+'px'});
+  E.forEach(e=>{const u=cl(g*1.6-e.d);if(!u)return;const{a,b}=e,f=!S||(e.a==S.n||e.b==S.n),s=e.me?1:-1;let P;
+   if(V){const o=-s,x0=a.X+o*a.w2,x1=b.X+o*b.w2,L=Math.abs(b.Y-a.Y),H=o*Math.min(L*.62*e.k,o>0?w*.62:w*.3);P=q=>{const i=1-q;return[i**3*x0+3*i*i*q*(x0+H)+3*i*q*q*(x1+H)+q**3*x1,mix(a.Y,b.Y,q*q*(3-2*q))]}}
+   else{const y0=a.Y+s*a.h2,y1=b.Y+s*b.h2,L=Math.abs(b.X-a.X),H=s*Math.min(L*.85*e.k,s<0?h*.8:h*.3),wv=still?0:Math.sin(t*.6+e.f*9)*7;P=q=>{const i=1-q;return[mix(a.X,b.X,q*q*(3-2*q)),i**3*y0+3*i*i*q*(y0+H+wv)+3*i*q*q*(y1+H+wv)+q**3*y1]}}
+   x.globalAlpha=S?(f?.9:.05):e.me?.95:.3;x.lineWidth=e.me?2.2:S&&f?1.2:.8;x.beginPath();for(let i=0;i<=40;i++){const p=P(u*i/40);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still){const p=P((t*.13+e.f)%1);x.globalAlpha=S?(f?1:.04):.7;x.beginPath();x.arc(...p,e.me?3.2:1.8,0,TAU);x.fill()}});
+  ink=ink.filter(i=>i.l>0);ink.forEach(i=>{i.l-=dt*.45;i.c+=i.cc;i.a+=i.c;i.x+=Math.cos(i.a)*i.s;i.y+=Math.sin(i.a)*i.s;i.p.push([i.x,i.y]);if(i.p.length>60)i.p.shift();x.globalAlpha=.2*Math.max(0,i.l);x.lineWidth=.6;x.beginPath();i.p.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.stroke()});
+  if(on&&!still)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ $('#cn').addEventListener('click',()=>requestAnimationFrame(place));document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
