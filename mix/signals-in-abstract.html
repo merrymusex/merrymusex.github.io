@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Signals in abstract</title>
+<meta name="claude:search" content="An animated line drawing of a small robot that walks one continuous line through the eight moves of a paper abstract: background, limitation, method, novelty, reason, steps, result and conclusion. Common signal phrases for academic writing are part of the scenery. The robot lights each heading in its own way, then the view pulls back to the whole picture and the walk starts again. Drag the robot, scroll to move it, click a phrase to copy it, and switch on Chinese beside the English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111;font:16px/1.5 Lora,serif}
+#w{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+header{position:fixed;left:0;top:0;right:0;padding:8px 80px 14px 24px;background:linear-gradient(#fff 82%,#fff0);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;pointer-events:none}
+h1{font:500 50px/1.15 'Yanone Kaffeesatz',sans-serif;margin:0;white-space:nowrap}
+header p{margin:0;color:#777;font-style:italic}
+.zh{display:none;font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;font-style:normal;font-weight:300}
+.cn .zh{display:inline}
+#cn{position:fixed;right:20px;top:14px;border:0;background:none;font:400 18px 'Yanone Kaffeesatz',sans-serif;color:#777;padding:10px;min-width:44px;min-height:44px;cursor:pointer;transition:opacity .4s}
+nav{position:fixed;left:0;top:50%;transform:translateY(-50%);padding:16px 40px 16px 24px;transition:opacity .4s;background:linear-gradient(90deg,#fff 75%,#fff0)}
+nav button{display:block;border:0;background:none;padding:5px 0;font:400 18px 'Yanone Kaffeesatz',sans-serif;color:#888;cursor:pointer}
+nav button:hover,nav .on,#cn:hover{color:#111}
+@media(hover:hover){nav,#cn{opacity:0}nav:hover,nav:focus-within,#cn:hover,#cn:focus-visible{opacity:1}}
+@media(hover:none){nav{display:none}#cn{opacity:.5}}
+@media(max-width:700px){h1{font-size:36px}header{padding-left:16px}header p{font-size:14px}}
+text{font-family:Lora,serif}
+.y{font-family:'Yanone Kaffeesatz',sans-serif;font-weight:500}
+.i{font-style:italic}
+text.zh{font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
+.w,.h{cursor:pointer}
+.w text{transition:opacity .35s}
+#w:has(.w:hover) .w:not(:hover) text{opacity:.28}
+#hero{cursor:grab}.drag,.drag *{cursor:grabbing!important}
+a text,.again{fill:#00bdff;cursor:pointer}a:hover text,.again:hover{fill:#f25f60}
+#toast{pointer-events:none}
+</style></head><body>
+<svg id="w" role="img" aria-label="A small robot walks one line through eight scenes, one for each move of an abstract"></svg>
+<header><h1>Signals in abstract</h1><p>An abstract is a small robot walking one line. <span class="zh">一篇摘要，就是一个小机器人走完一条线。</span></p></header>
+<nav aria-label="Moves"></nav>
+<button id="cn" aria-label="Show Chinese beside English" aria-pressed="false">CN</button>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), svg=$('#w');
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,p)=>a+(b-a)*p;
+const seg=(u,a,b)=>cl((u-a)/(b-a)), ease=p=>p*p*(3-2*p), sin=Math.sin, cos=Math.cos, PI=Math.PI;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const P=(d,w=1.6,s='#111',f='none',x='')=>`<path d="${d}" stroke="${s}" stroke-width="${w}" fill="${f}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const C=(x,y,r,f='none',s='#111',w=1.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const T=(x,y,s,z=22,a='start',f='#111',c='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" fill="${f}" class="${c}">${s}</text>`;
+
+/* ---------- the timeline: u is seconds of the story ---------- */
+const G=700, G2=1640, END=60, FAR=64.5, LOOP_AT=74.5; // the walk ends, the view pulls back, then it starts again
+const START=[0,6.4,12.6,22.1,34,43,48.3,53.4];           // where each move begins
+const planks=['we present','we propose','we introduce','we develop','here we'];
+const PX=[604,716,832,962,1088,1178];
+const arch=x=>x<600||x>1180?G:G-136*((x-600)/580)*(1-(x-600)/580);
+const STEP=[[560,1640],[642,1590],[724,1540],[806,1490],[888,1440]];
+
+/* ---------- words: [scene, appears at, x, y, text, size, anchor, colour] ---------- */
+const words=[], dyn=[];
+let out='';
+const word=(t0,x,y,s,z=21,a='start',f='#111')=>{words.push({t0,x,y,s});return `<g class="w" data-s="${s}" data-k="${words.length-1}">${T(x,y,s,z,a,f)}</g>`};
+const say=(t0,x,y,s,d,a='start')=>`<g data-say="${t0}">${T(x,y,s,21,a,'#666','i')}${d?P(d,1.1,'#999'):''}</g>`;
+
+/* ---------- scene heads ---------- */
+const heads=[
+[60,232,'Background','背景','Why care?','为什么重要','often no signal',['First-person video is easy to collect at scale.'],['第一视角视频容易大量获取。']],
+[500,232,'Limitation','局限','What is missing?','还缺什么','however, requires',['Contacts are only partly seen, and human','motion does not suit the robot’s body.'],['交互只能看到一部分，人的动作也不适合','机器人的身体。']],
+[940,232,'Method','方法','What did you do?','你做了什么','we present',['The name appears: EMBODY.'],['名字出现：EMBODY。']],
+[1390,232,'Novelty','创新','What is new?','新在哪里','to our knowledge the first',['The authors say no earlier method does','this from such video alone.'],['作者称此前没有方法能只靠这类视频做到。']],
+[80,1050,'Reason','设计理由','Why this way?','为什么这样做','since',['Video shows no forces, so physical','parameters must be inferred. Easy to skip,','often the best idea.'],['视频里看不到力，所以要推测物理参数。','最容易读漏，却往往最有想法。']],
+[500,1050,'Steps','步骤','How, exactly?','具体怎么做','first, then, finally',['Hands, then the whole body, then','everything together.'],['先手，再全身，最后联合优化。']],
+[960,1050,'Result','结果','Does it work?','效果如何','completes, while, from 19 to 38',['Tasks done, a rival compared, one design','choice tested.'],['任务完成，与他人对比，检验一项设计。']],
+[1400,1050,'Conclusion','结论','So what?','意味着什么','left out here',['This abstract stops at the real-robot result.'],['这篇摘要停在真机结果，没有写结论。']]];
+heads.forEach(([x,y,en,zh,q,qz,sig,ex,ez],i)=>{
+  let r=y+61, b=T(x+22,r,`<tspan fill="#aaa">EMBODY</tspan> ${sig}`,16,'start','#888','i');
+  ex.forEach(s=>b+=T(x+22,r+=22,s,16.5,'start','#444'));
+  ez.forEach(s=>b+=T(x+22,r+=22,s,15.5,'start','#888','zh'));
+  out+=`<g class="h" data-h="${i}"><rect x="${x}" y="${y-44}" width="390" height="${r-y+50}" fill="#fff" fill-opacity="0"/>
+  ${T(x,y,i+1,17,'start','#999','i')}<g data-name><text x="${x+22}" y="${y}" class="y" font-size="46" fill="#111">${[...en].map(c=>`<tspan data-l>${c}</tspan>`).join('')}<tspan class="zh" font-size="24" fill="#666" dx="12">${zh}</tspan></text></g><g data-rest>
+  <text x="${x+22}" y="${y+34}" class="i" font-size="22" fill="#777">${q}<tspan class="zh" font-size="19" dx="10">${qz}</tspan></text>${b}</g></g>`});
+
+/* ---------- the one line, in pieces that are inked as the robot goes ---------- */
+const LOOP=`M1700 ${G} C1800 ${G} 1800 954 1640 959 C1200 974 700 954 200 964 C60 967 26 1020 26 1200 V1400 C26 1560 20 1640 90 ${G2}`;
+let stair=`M560 ${G2}`; STEP.forEach(([x,y])=>stair+=` V${y-50} H${x+82}`);
+const lines=[
+ [`M0 ${G} H600`,(u,h)=>u<8?cl(h.x/600):1],
+ [`M600 ${G} L606 ${G+40} L598 ${G+85} L612 ${G+130} L640 ${G+165} Q880 ${G+190} 1150 ${G+165} L1180 ${G+130} L1172 ${G+80} L1186 ${G+38} L1180 ${G}`,u=>ease(seg(u,7.4,10.4))],
+ [`M1180 ${G} H1700`,(u,h)=>u<20.5?0:u<28.1?cl((h.x-1180)/520):1],
+ [LOOP,u=>slide(u)],
+ [`M90 ${G2} H560`,(u,h)=>u<34?0:u<43?cl((h.x-90)/470):1],
+ [stair,u=>seg(u,42.8,46.7)],
+ [`M970 1390 C1010 1385 1030 1440 1070 1440 C1110 1440 1130 1345 1190 1330 H1400`,(u,h)=>u<48?0:u<54.4?cl((h.x-970)/430):1],
+ [`M1400 1330 L1412 1370 L1398 1430 L1420 1500 L1408 1570 L1440 1650 C1500 1740 1600 1750 1800 1752`,u=>ease(seg(u,54.4,58))]];
+const slide=u=>{const p=seg(u,28.1,34);return p<.5?1.6*p*p+.2*p:1-(1.6*(1-p)*(1-p)+.2*(1-p))};
+lines.forEach(([d],i)=>out+=P(d,1.6,'#e2e2e2')+P(d,2.4,'#111','none',`id="l${i}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1"`));
+
+/* ---------- 1 background ---------- */
+const parade=[[300,'plays a key role in',395],[225,'recent advances in',450],[150,'is widely used',505],[75,'increasingly',560]].map(p=>[...p,rnd(0,6)]);
+parade.forEach(([x,s,y],i)=>{const w=s.length*10.3+22,x0=Math.max(20,x+16-w/2);
+  out+=`<g id="p${i}"><g data-pole></g><g data-sign><rect x="${x0}" y="${y-22}" width="${w}" height="33" rx="3" fill="#fff" stroke="#9a9a9a" stroke-width="1.3"/>${word(-9,x0+w/2,y+1,s,20,'middle','#333')}</g><g data-bot></g></g>`});
+out+=word(4.4,400,496,'is essential for',22,'middle')+`<g data-say="4.4">${P('M396 508 q-3 22 0 44',1.1,'#999')}</g>`;
+out+=word(3,60,G+42,'has attracted growing interest',22)+say(5,60,G+88,'X has become central to Y because …');
+
+/* ---------- 2 limitation ---------- */
+const fall=[['however',640,62,9,24],['but',745,54,-20,24],['yet',812,68,24,24],['despite',628,104,-7,21],['although',730,98,11,21],['fails to',850,100,-9,21],['is limited to',648,142,3,19],['it is unclear whether',775,146,-2,19],['has been overlooked',975,146,2,19],['remains challenging',945,116,-5,20],['little is known about',930,68,3,21]];
+const order=fall.map((_,i)=>i).sort(()=>Math.random()-.5);
+fall.forEach(([s,x,y,r,z],i)=>{out+=`<g id="f${i}"><g class="w" data-s="${s}">${T(0,0,s,z,'start',y>130?'#666':'#111')}</g></g>`});
+out+=say(8.2,528,470,'Despite progress in X, Y remains …','M590 482 q8 24 -2 60');
+
+/* ---------- 3 method ---------- */
+out+=P(`M600 ${G} Q890 ${G-68} 1180 ${G}`,1.2,'#999','none','id="rope" pathLength="1" stroke-dasharray="1 2"');
+planks.forEach((s,i)=>{const w=PX[i+1]-PX[i]-6;
+  out+=`<g id="k${i}"><rect x="${-w/2}" width="${w}" height="27" fill="#fff" stroke="#111" stroke-width="1.6"/><g class="w" data-s="${s}">${T(0,20,s,19,'middle')}</g></g>`});
+out+=word(13,900,416,'this work')+word(14.5,1020,416,'to address this')+word(16,900,452,'to this end')+word(17.5,1020,452,'in this paper');
+out+=say(13.4,900,372,'To address this, we propose X, a … that …');
+
+/* ---------- 4 novelty ---------- */
+const sx=1395;
+out+=P(`M${sx} ${G} V366`,2,'#111','none','id="post" pathLength="1" stroke-dasharray="1 2"');
+const signs=[['to our knowledge',1],['unlike prior work',0],['the first to',1],['in contrast to',0],['for the first time',1],['instead of',0],['without requiring',1],['rather than',0]];
+signs.forEach(([s,right],i)=>{const y=374+i*40,w=s.length*10.3+30;
+  out+=`<g id="g${i}">${right?P(`M${sx-24} ${y} h${w} l15 16 l-15 16 h-${w}z`,1.6,'#111','#fff'):P(`M${sx+24} ${y} h-${w} l-15 16 l15 16 h${w}z`,1.3,'#999','#fff')}${right?word(-9,sx-10,y+23,s,20.5):word(-9,sx+12,y+23,s,20.5,'end','#666')}</g>`});
+out+=say(24.6,1215,G+58,'Unlike prior work, which …, our method …')+'<g id="flag"></g><g id="prints"></g>';
+
+/* ---------- 5 reason ---------- */
+const px=290;
+out+='<g id="plant"></g>'+word(37,px+82,G2+44,'the key insight is',24)+`<g data-say="37">${P(`M${px+76} ${G2+40} Q${px+56} ${G2+50} ${px+48} ${G2+78}`,1.1,'#999')}</g>`;
+const roots=[['since',70,72,130,66,-42,100],['because',60,122,148,116,-44,118],['given that',60,176,164,168,-36,138],['due to',116,226,182,216,-20,152],['so that',262,250,292,230,2,157],['inspired by',385,224,378,214,20,152],['motivated by',400,170,392,162,38,136],['this allows us to',400,114,392,108,44,116]];
+roots.forEach(([s,x,y,ex,ey,bx,by],i)=>{const X=px+bx,Y=G2+by;
+  out+=P(`M${X} ${Y} C${X+(ex-X)*.5} ${Y+14} ${X+(ex-X)*.5} ${G2+ey-10} ${ex} ${G2+ey}`,1.3,'#888','none',`id="r${i}" pathLength="1" stroke-dasharray="1 2"`)+word(37.2+i*.28,x,G2+y,s)});
+out+=word(37.3,92,G2+97,'as')+say(35,80,1430,'Since X is not observed, we …','M170 1442 q-6 30 0 58');
+
+/* ---------- 6 steps ---------- */
+['first','second','next','then','finally'].forEach((s,i)=>out+=word(43.3+i*.8,STEP[i][0]+41,STEP[i][1]-18,s,23,'middle'));
+out+='<g id="ghosts"></g>'+say(44,500,1300,'We first …, then …, and finally …');
+[['followed by',715,1650],['given X',855,1650],['in the first stage',625,1690],['based on',800,1690],['jointly',903,1690],['by means of',765,1730]].forEach(([s,x,y],i)=>out+=word(45+i*.35,x,y,s,20,'start','#333'));
+
+/* ---------- 7 result ---------- */
+out+='<g id="rival"></g>'+word(48.3,1070,1318,'compared with',19,'middle','#555')+word(51.2,1070,1482,'achieves',21,'middle')+'<g id="bars"></g>'+word(51,1110,1668,'from X to Y',20,'middle')+word(50.6,1290,1388,'outperforms',27,'middle');
+[['improves by','reduces'],['consistently','up to'],['on par with','while'],['we show that','whereas']].forEach(([a,b],i)=>{const y=1446+i*50;
+  out+=word(51.4+i*.4,1176,y,a)+word(51.6+i*.4,1312,y,b)+`<g data-say="${51.4+i*.4}">${P(`M1176 ${y+14} q55 -7 100 0 t104 -1`,.9,'#bbb')}</g>`});
+out+=say(50.8,1085,1206,'X improves Y from A to B on Z.','M1110 1218 q40 26 112 40','middle')+'<g id="cup"></g>';
+
+/* ---------- 8 conclusion ---------- */
+const stars=[[1500,1206,'these results suggest',14,-6],[1560,1268,'taken together',16,8],[1500,1340,'overall',16,8],[1610,1400,'this indicates',14,8],[1520,1476,'paves the way for',16,8],[1590,1542,'highlights the need for',-110,34],[1500,1636,'may',14,8],[1620,1650,'could',14,8]];
+const starPath=(x,y,r)=>'M'+Array.from({length:8},(_,i)=>{const q=i%2?r*.34:r;return `${(x+q*sin(i*PI/4)).toFixed(1)} ${(y-q*cos(i*PI/4)).toFixed(1)}`}).join(' L')+'z';
+out+='<g id="sky"></g>';
+stars.forEach(([x,y,s,dx,dy],i)=>out+=word(55.6+i*.45,x+dx,y+dy,s,21.5,'start',['#111','#1c1c1c','#2a2a2a','#383838','#464646','#555','#666','#777'][i]));
+const dust=[];for(let k=0;dust.length<34&&k<900;k++){const x=rnd(1450,1790),y=rnd(1185,1680);if(stars.every(([a,b,,dx,dy])=>!(x>a+dx-16&&x<a+dx+250&&Math.abs(y-b-dy+7)<22)&&Math.hypot(x-a,y-b)>24))dust.push([x,y,rnd(0,6),rnd(1,2)])}
+out+=word(59.2,1580,1712,'in future work')+`<g data-say="59.2">${P('M1728 1706 h48 m-9 -6 l9 6 l-9 6',1.2,'#777')}</g>`;
+out+=say(59.4,1780,1796,'Together, these results suggest that …','','end');
+out+=`<g data-say="59.6">${T(1780,1846,'walk it again',21,'end','','again i')}${T(1410,1878,'A signal only suggests a move. More in the',17,'end','#888','i')}<a href="https://www.phrasebank.manchester.ac.uk/">${T(1418,1878,'Academic Phrasebank',17,'start','','i')}</a>${T(1410,1902,'信号词只是提示，不能保证。',15.5,'end','#888','zh')}</g>`;
+out+='<g id="fx"></g><g id="hero"></g><g id="toast"></g>';
+svg.innerHTML=out;
+
+/* ---------- cached lookups ---------- */
+const el={};svg.querySelectorAll('[id]').forEach(e=>el[e.id]=e);
+const put=(id,s)=>{const e=el[id];if(e._s!==s)e.innerHTML=e._s=s};
+const at=(e,k,v)=>{const c=e._a||(e._a={});if(c[k]!==v)e.setAttribute(k,c[k]=v)};
+const wEls=[...svg.querySelectorAll('[data-k]')], says=[...svg.querySelectorAll('[data-say]')], hEls=[...svg.querySelectorAll('.h')];
+const loopEl=el.l3, LL=loopEl.getTotalLength();
+
+/* ---------- robot ---------- */
+// arms: [elbow x,y, hand x,y]; o: legs phase, look, mood
+function bot(o){
+  const c=o.col||'#111',w=o.w||2,ph=o.ph,la=o.la,ra=o.ra;let s='';
+  [[-1,0],[1,PI]].forEach(([k,off])=>{
+    let fx=k*9,fy=0;
+    if(ph!=null){fx=k*3+15*sin(ph+off);fy=-Math.max(0,cos(ph+off))*8}
+    if(o.legs){fx=o.legs[k<0?0:2];fy=o.legs[k<0?1:3]}
+    s+=P(`M${k*8} -32 L${((k*8+fx)/2+(ph!=null?4:0)).toFixed(1)} ${((-32+fy)/2-1).toFixed(1)} L${fx.toFixed(1)} ${(fy-3).toFixed(1)}`,w,c)+P(`M${(fx-5).toFixed(1)} ${(fy-1).toFixed(1)} h13`,w*1.7,c)});
+  const b=o.bob||0;
+  s+=`<g transform="translate(0 ${b.toFixed(2)})">`+P('M-17 -66 q0 -4 5 -4 h24 q5 0 5 4 l-3 30 q0 5 -5 5 h-18 q-5 0 -5 -5z',w,c,'#fff')+C(0,-51,4,c,c,0);
+  [[-1,la],[1,ra]].forEach(([k,a])=>s+=P(`M${k*16} -62 L${a[0].toFixed(1)} ${a[1].toFixed(1)} L${a[2].toFixed(1)} ${a[3].toFixed(1)}`,w,c)+C(a[2].toFixed(1),a[3].toFixed(1),3.4,'#fff',c,w));
+  s+=`<g transform="rotate(${(o.tilt||0).toFixed(1)} 0 -72)">`+P('M0 -70 v-5',w,c)+P('M-25 -108 q0 -9 9 -9 h32 q9 0 9 9 v24 q0 9 -9 9 h-32 q-9 0 -9 -9z',w,c,'#fff')+P('M-19 -105 q0 -6 6 -6 h26 q6 0 6 6 v16 q0 6 -6 6 h-26 q-6 0 -6 -6z',0,c,c);
+  const [ex,ey]=o.look||[0,0];
+  for(const e of[-8,8]) s+=o.blink?P(`M${e-4+ex} ${-96+ey} h8`,2.2,'#fff'):o.mood=='happy'?P(`M${(e-4+ex).toFixed(1)} ${(-94+ey).toFixed(1)} q4 -7 8 0`,2.4,'#fff'):C((e+ex).toFixed(1),(-97+ey).toFixed(1),o.mood=='wow'?4.6:3.2,'#fff','none',0);
+  const an=(o.ant||0);
+  s+=P(`M0 -117 q0 -8 ${(5+an).toFixed(1)} -12`,w,c)+C((6+an*1.2).toFixed(1),-132,3.4,c,c,0)+'</g></g>';
+  return s}
+
+/* ---------- where the hero is at story time u ---------- */
+const flat=(a,b,x0,x1)=>({a,b,f:p=>({x:lerp(x0,x1,p),walk:1})});
+const stay=(a,b,x,act)=>({a,b,f:p=>({x,act,p})});
+const track=[flat(0,4.4,-25,395),stay(4.4,6,395,'wave'),flat(6,8,395,566),stay(8,12.6,566,'shock')];
+{let x=566;for(let i=0;i<5;i++){const t=12.6+i*1.9,e=i<4?PX[i+1]-24:1215;track.push(stay(t,t+.8,x,'lay'),flat(t+.8,t+1.9,x,e));x=e}}
+track.push(flat(22.1,26.3,1215,1648),stay(26.3,27.6,1648,'plant'),flat(27.6,28.1,1648,1700),
+ {a:28.1,b:34,f:()=>({act:'slide'})},flat(34,34.9,90,180),stay(34.9,39.6,180,'water'),flat(39.6,43,180,530));
+{let q=[530,G2];STEP.forEach(([sx,sy],i)=>{const from=q,to=[sx+41,sy-50],t=43+i*.8;track.push({a:t,b:t+.8,f:p=>{const k=ease(cl(p/.6));const th=(i==1?1:i==3?-1:0)*k*2*PI,up=[34,62,30,66,84][i];return{x:lerp(from[0],to[0],k)-62*sin(th),y:lerp(from[1],to[1],k)-sin(k*PI)*up-62*(1-cos(th)),rot:th*180/PI,act:'hop',i,p:k}}});q=to})}
+track.push(stay(47,48,929,'cheer'),flat(48,48.4,929,965),
+ {a:48.4,b:49.5,f:p=>({x:lerp(965,1205,p),y:lerp(1390,1330,p)-sin(p*PI)*62,act:'leap',p})},
+ flat(49.5,50.1,1205,1262),stay(50.1,53.4,1262,'cup'),flat(53.4,54.4,1262,1366),stay(54.4,999,1366,'scope'));
+function pos(u){
+  const s=track.find(s=>u<s.b)||track.at(-1), h=s.f(seg(u,s.a,s.b));
+  if(h.act=='slide'){const p=slide(u),q=loopEl.getPointAtLength(p*LL),q2=loopEl.getPointAtLength(Math.min(LL,p*LL+3));
+    h.x=q.x;h.y=q.y;h.p=p;
+    const left=cl((q.x-q2.x)/3);h.rot=u>33.9?0:80*left;h.y-=12*left;h.x+=q.x<120?22*(1-left)*(1-seg(u,33.4,34)):0}
+  if(h.y==null)h.y=u<28.1?arch(h.x):u<47?G2:h.x<975?1390:1330;
+  return h}
+const samples=[];for(let u=0;u<=END;u+=.08){const h=pos(u);samples.push([u,h.x,h.y])}
+
+/* ---------- state ---------- */
+let u=still?END:1.2,uT=null,run=!still,busy=-9,now=0,last=0,cam=null,mouse=null,downAt=null,blinkAt=2,gest=0,toastT=-9,drops=[];
+const scene=()=>START.filter(s=>u>=s-.05).length-1;
+$('nav').innerHTML=heads.map((h,i)=>`<button data-go="${i}">${h[2]}</button>`).join('');
+const go=i=>{i=cl(i,0,7);busy=-9;u=START[i]+(i?.05:1.2);uT=null;if(still)u=(START[i+1]??END)-.1;else run=true};
+
+/* ---------- eight ways to light a heading; each letter has its own moment ---------- */
+const names=hEls.map(e=>({g:e.querySelector('[data-name]'),rest:e.querySelector('[data-rest]'),l:[...e.querySelectorAll('[data-l]')]}));
+const LIT=[(k,n)=>5.3+Math.abs(k-n/2)*.05,          // 1 a ball is thrown at it
+  k=>9.3+k*.03,                                      // 2 a question mark knocks it off its hinge
+  k=>13.95+Math.min(k,4)*1.9,                        // 3 every plank laid sends up one block
+  (k,n)=>27.45+Math.abs(k-n/2)*.05,                  // 4 a firework from the flag
+  (k,n)=>38.9+(n-k)*.09,                             // 5 the plant climbs up to it
+  k=>43.9+k*.8,                                      // 6 one stair, one letter
+  (k,n)=>51.3+(n-k)*.12,                             // 7 the cup throws light across it
+  (k,n)=>55.6+(n-k)*.05];                            // 8 a shooting star crosses it
+const HIT=[5.3,9.3,0,27.45,0,0,0,55.7];
+function lightHeads(){names.forEach(({g,rest,l},i)=>{
+  const n=l.length-1;let sum=0;
+  l.forEach((c,k)=>{const p=ease(seg(u,LIT[i](k,n),LIT[i](k,n)+.35));sum+=p;at(c,'fill-opacity',lerp(.22,1,p).toFixed(3))});
+  at(rest,'opacity',lerp(.3,1,sum/(n+1)).toFixed(3));
+  const [x,y]=heads[i],q=HIT[i]?u-HIT[i]:-1;let tr='';
+  if(q>0&&q<2.4){const d=Math.exp(-2.6*q);
+    tr=i==1?`rotate(${(13*d*sin(q*9)+0).toFixed(2)} ${x+22} ${y-34})`:i==0?`translate(0 ${(-16*d*sin(q*13)).toFixed(1)})`:i==3?`translate(${x+80} ${y-14}) scale(${(1+.16*d*sin(q*12)).toFixed(3)}) translate(${-x-80} ${14-y})`:`translate(${(-9*d*sin(q*10)).toFixed(1)} 0)`}
+  at(g,'transform',tr||'translate(0 0)')})}
+function effects(t,br){let s='';
+  {const p=seg(u,4.72,5.3),q=seg(u,5.3,6.1);                       // 1 ball
+   if(p&&q<1){const x=p<1?lerp(433,190,p):190-q*70,y=p<1?lerp(600,246,p)-sin(p*PI)*70:246+q*q*330-sin(q*PI)*40;s+=`<g opacity="${1-q*q}">${C(x,y,9,'#111','#111')}</g>`;
+     if(q)for(let i=0;i<7;i++){const a=PI+i/6*PI,r=16+q*34;s+=P(`M${190+r*cos(a)} ${246+r*sin(a)*.6} l${9*cos(a)*(1-q)} ${9*sin(a)*(1-q)}`,1.4,'#999')}}}
+  {const p=seg(u,8.45,9.3);                                        // 2 question mark
+   if(p&&p<1)s+=`<text x="${590+sin(p*9)*12}" y="${lerp(560,250,p*p)}" class="y" font-size="${lerp(24,62,p)}" text-anchor="middle" opacity="${1-seg(p,.9,1)}">?</text>`}
+  for(let i=0;i<5;i++){const a=13.35+i*1.9,p=seg(u,a,a+.6);        // 3 blocks from the planks
+   if(p&&p<1){const m=(PX[i]+PX[i+1])/2,k=ease(p);s+=`<g transform="translate(${lerp(m,972+i*18,k)} ${lerp(arch(m),218,k)}) rotate(${p*270})">${P('M-8 -8 h16 v16 h-16z',1.6,'#111','#fff')}</g>`}}
+  {const p=seg(u,26.85,27.45),q=seg(u,27.45,28.5);                 // 4 firework
+   const f=p=>[lerp(1688,1475,p),lerp(506,216,p)-sin(p*PI)*46];
+   if(p&&p<1){const [x,y]=f(p),[a,b]=f(Math.max(0,p-.22));s+=P(`M${a} ${b} L${x} ${y}`,2.4)+C(x,y,3,'#111')}
+   if(q&&q<1)for(let i=0;i<20;i++){const a=i/20*2*PI,r=(i%2?96:68)*(1-(1-q)**3),r0=r*(.35+q*.55);s+=P(`M${1475+r0*cos(a)} ${216+r0*sin(a)*.8+q*q*18} L${1475+r*cos(a)} ${216+r*sin(a)*.8+q*q*18}`,1.5,i%2?'#111':'#999','none',`opacity="${1-q*q}"`)}}
+  {const p=ease(seg(u,37.2,39.2));                                 // 5 vine
+   if(p){s+=P(`M${px} 1532 C300 1470 440 1440 466 1330 C484 1240 452 1190 464 1110 C472 1050 440 1026 412 1042 C396 1054 412 1070 422 1058`,1.4,'#777','none',`pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${1-p}"`);
+     [[410,1428,-1,.3],[464,1340,1,.45],[468,1240,-1,.6],[460,1160,1,.72],[466,1090,1,.84]].forEach(([x,y,k,a],i)=>{const q=ease(seg(p,a,a+.14));if(q)s+=`<g transform="translate(${x} ${y}) rotate(${sin(t*1.5+i)*6*br}) scale(${q})">${P(`M0 0 q${k*8} -14 ${k*24} -10 q${-k*5} 13 ${-k*24} 10z`,1.3,'#777','#fff')}</g>`})}}
+  STEP.forEach(([x,y],i)=>{const a=43.48+i*.8,p=seg(u,a,a+.45),q=seg(u,a,a+.6);        // 6 each landing rings
+   if(q&&q<1)s+=`<ellipse cx="${x+41}" cy="${y-50}" rx="${20+q*46}" ry="${4+q*9}" fill="none" stroke="#111" stroke-width="1.2" opacity="${1-q}"/>`;
+   if(p&&p<1){const X=lerp(x+41,531+i*16,ease(p)),Y=lerp(y-190,1036,ease(p));s+=C(X,Y,5,'#fff','#111',1.6)+P(`M${X+5} ${Y} v-22 q8 3 9 11`,1.6)}});
+  {const p=seg(u,51,51.4),q=seg(u,52.4,52.9);                      // 7 light from the cup
+   if(p&&q<1){const x=lerp(1160,972,ease(seg(u,51,52.1)));s+=`<g opacity="${p*(1-q)}">`+P(`M1250 1182 L${x} 1000 L${x} 1062z`,0,'none','#111','fill-opacity=".09"')+P(`M1250 1182 L${x} 1000 M1250 1182 L${x} 1062`,1,'#bbb');
+     for(let i=0;i<9;i++){const a=-PI+i/8*PI,r=30+(i%2)*6+sin(t*9+i)*3;s+=P(`M${1262+r*cos(a)} ${1178+r*sin(a)} l${11*cos(a)} ${11*sin(a)}`,1.4,'#777')}s+='</g>'}}
+  {const p=seg(u,54.9,55.7),q=seg(u,55.7,56.2);                    // 8 shooting star
+   if(p&&q<1){const [x,y]=meteor(p),[a,b]=meteor(Math.max(0,p-.3));s+=`<g opacity="${1-q}">`+P(`M${a} ${b} L${x} ${y}`,1.6,'#999')+P(starPath(x,y,13*(1+q)),0,'#111','#111')+'</g>'}}
+  put('fx',s)}
+const meteor=p=>[lerp(1790,1430,p),lerp(1236,1040,p)];
+
+/* ---------- draw ---------- */
+function draw(){
+  const t=now,h=pos(u),br=still?0:1;
+  lines.forEach(([,f],i)=>at(el['l'+i],'stroke-dashoffset',(1-f(u,h)).toFixed(4)));
+  words.forEach((w,i)=>{const p=ease(seg(u,w.t0,w.t0+.6));at(wEls[i],'opacity',lerp(.09,1,p).toFixed(3));at(wEls[i],'transform',`translate(0 ${((1-p)*7).toFixed(1)})`)});
+  says.forEach(e=>{const a=+e.dataset.say,p=ease(seg(u,a,a+.7));at(e,'opacity',p.toFixed(3));at(e,'visibility',p?'visible':'hidden')});
+  lightHeads();
+
+  // hero pose
+  const walk=h.walk&&(h.x!==hx), d=u<28.1||u>34;hx=h.x;
+  let o={la:[-26,-46,-30,-26],ra:[26,-46,30,-26],bob:br*sin(t*2.2)*.9,ant:br*sin(t*3)*1.6,blink:t>blinkAt&&t<blinkAt+.13};
+  if(t>blinkAt+.13)blinkAt=t+rnd(1.6,5);
+  if(mouse){const dx=mouse.x-h.x,dy=mouse.y-(h.y-95),m=Math.hypot(dx,dy)||1,k=Math.min(4,m/60);o.look=[dx/m*k,dy/m*k]}else o.look=h.walk?[3,0]:[0,0];
+  const run1=o2=>Object.assign(o,o2);
+  if(h.walk){const ph=h.x/13.5,s=sin(ph);run1({ph,bob:-Math.abs(cos(ph))*2.5,la:[-24+s*6,-46,-22+s*18,-28],ra:[24-s*6,-46,24-s*18,-28],tilt:2})}
+  let extra='';
+  if(h.act=='wave'){const k=u<4.72?-1:1,s=sin(u*11)*7;run1({mood:'happy',tilt:-6*seg(u,4.4,4.7),ra:u<4.72?[34,-60,lerp(30,46,h.p*4),-54]:u<5?[30,-76,40,-104]:[30,-72,38+s,-98]})}
+  if(h.act=='shock')run1({mood:'wow',tilt:12+sin(t*14)*1.6*br,la:[-32,-60,-24,-88],ra:[32,-60,24,-88],look:[4,5]});
+  if(h.act=='lay'){const p=ease(h.p);run1({tilt:lerp(-6,10,p),ra:[28,lerp(-86,-48,p),30,lerp(-128,-30,p)],la:[-28,lerp(-86,-48,p),lerp(-14,8,p),lerp(-128,-32,p)],look:[4,lerp(-4,5,p)]})}
+  if(h.act=='plant'){const s=sin(cl(h.p*1.4)*PI);run1({mood:'happy',ra:[28,-66-s*14,40,-84-s*24],la:[-28,-66,-34,-60-s*40]})}
+  if(h.act=='slide'){run1({mood:'happy',legs:[-7,-1,8,-3],la:[-24,-50,-20+sin(t*17)*3,-30],ra:[24,-50,20+cos(t*15)*3,-30],look:[0,3]})}
+  if(h.act=='water'){const k=cl(h.p*7)*cl((1-h.p)*7);run1({tilt:6*k,ra:[lerp(26,30,k),lerp(-46,-60,k),lerp(30,52,k),lerp(-26,-66,k)],look:[4,1]});
+    extra=`<g transform="translate(52 -66) rotate(${(24*k).toFixed(1)}) scale(${cl(k*2).toFixed(2)})">${P('M-2 -8 h28 v24 h-28z M26 8 L44 -8 M40 -12 L48 -4 M-2 -6 q-14 2 -12 12 q2 8 12 6',1.7,'#111','#fff')}</g>`}
+  if(h.act=='hop'||h.act=='leap'){const s=sin(h.p*PI);run1({bob:0,la:[-28,-58-s*20,-34,-36-s*66],ra:[28,-58-s*20,34,-36-s*66],legs:h.act=='leap'?[-9-s*16,-s*6,9+s*18,-s*12]:[-9,-s*3,9+s*4,-s*12],mood:h.act=='leap'||h.i==4?'happy':''});if(h.i==2){o.legs=[-9-s*12,-s*20,9+s*12,-s*20];o.la=o.ra.map((v,j)=>j%2?v:-v)}}
+  if(h.act=='cheer'){const s=sin(u*12)*6;run1({mood:'happy',la:[-28,-76,-34+s,-101],ra:[28,-76,34+s,-101]})}
+  if(h.act=='cup'){const k=ease(cl(h.p*4))*ease(cl((1-h.p)*7)),s=sin(u*7)*3*k;run1({mood:k>.2?'happy':'',la:[lerp(-26,-37,k),lerp(-46,-88,k),lerp(-30,-22+s,k),lerp(-26,-126,k)],ra:[lerp(26,37,k),lerp(-46,-88,k),lerp(30,22+s,k),lerp(-26,-126,k)]})}
+  if(h.act=='scope'){
+    const k=ease(seg(u,54.4,55.1));let aim=[1600,1230];
+    if(u<55.7)aim=meteor(seg(u,54.9,55.7));else if(u<59.6){const i=cl(Math.floor((u-55.4)/.45),0,7);aim=stars[i]}else if(mouse)aim=[mouse.x,mouse.y];else aim=stars[Math.floor(t/3)%8];
+    let a=Math.atan2(aim[1]-1240,Math.max(30,aim[0]-1384))*180/PI;a=cl(a,-60,42);scopeA+=(a-scopeA)*(still?1:.07);
+    const r=scopeA*PI/180,hx2=22+34*cos(r),hy=-92+34*sin(r);
+    run1({tilt:scopeA*.35,look:[4,cl(scopeA/12,-3,3)],ra:[lerp(26,38,k),lerp(-46,-58,k),lerp(30,hx2,k),lerp(-26,hy+7,k)]});
+    extra=`<g opacity="${k}" transform="translate(20 -93) rotate(${scopeA.toFixed(2)}) scale(${lerp(.2,1,k)} 1)">${P('M0 -6 h46 v13 h-46z M46 -9 h34 v19 h-34z M80 -12 h9 v25 h-9z',1.6,'#111','#fff')}</g>`}
+  put('hero',C(0,-62,58,'#fff','none',0).replace('fill="#fff"','fill="#fff" fill-opacity="0"')+bot(o)+extra);
+  at(el.hero,'transform',`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)}) rotate(${(h.rot||0).toFixed(1)})`);
+
+  effects(t,br);
+
+  // 1 parade marches in with the hero, then marks time
+  const off=-420*(1-seg(u,0,4.4)), marching=u<4.4&&u!==pu;
+  parade.forEach(([x,,y,ph],i)=>{const g=el['p'+i],a=marching?(x+off)/8.5+ph:t*3.4*br+ph,b=-Math.abs(cos(a))*3,sw=sin(a)*1.1;
+    at(g,'transform',`translate(${off.toFixed(1)} 0)`);
+    const [pole,sg,bt]=g.children;
+    const s1=P(`M${x+16} ${G-34+b} L${(x+16+sw*4).toFixed(1)} ${y+10+b}`,1.3,'#9a9a9a');if(pole._s!==s1)pole.innerHTML=pole._s=s1;
+    at(sg,'transform',`rotate(${sw.toFixed(2)} ${x+16} ${G-34}) translate(0 ${b.toFixed(1)})`);
+    bt.innerHTML=`<g transform="translate(${x} ${G}) scale(.62)">${bot({col:'#9a9a9a',w:2.5,ph:a,bob:b,la:[-24,-46,-26+sin(a)*10,-26],ra:[22,-46,26,-56],look:[2,0]})}</g>`});
+
+  // 2 words fall
+  fall.forEach(([s,x,y,r],i)=>{const a=8.4+order.indexOf(i)*.32,p=seg(u,a,a+1.05),e=el['f'+i],q=p<.72?(p/.72)**2:1-sin((p-.72)/.28*PI)*.035;
+    at(e,'visibility',p?'visible':'hidden');at(e,'opacity',cl(p*4).toFixed(2));
+    at(e,'transform',`translate(${lerp(596,x,ease(p)).toFixed(1)} ${(lerp(590,G+y,q)+sin(t*1.1+i)*1.2*br).toFixed(1)}) rotate(${(lerp(-70+i*13,r,p)+sin(t*.9+i*2)*.7*br).toFixed(1)})`)});
+
+  // 3 planks
+  at(el.rope,'stroke-dashoffset',(1-seg(u,12,13)).toFixed(3));
+  planks.forEach((s,i)=>{const t0=12.6+i*1.9,p=ease(seg(u,t0,t0+.8)),m=(PX[i]+PX[i+1])/2,ya=arch(PX[i]+3),yb=arch(PX[i+1]-3),a=Math.atan2(yb-ya,PX[i+1]-PX[i])*180/PI,x0=pos(t0+.01).x+8;
+    const load=u>22?0:sin(cl(1-Math.abs(h.x-m)/90)*PI/2)*4*(h.y>arch(h.x)-2?1:0);
+    at(el['k'+i],'opacity',cl(seg(u,t0-.25,t0)).toFixed(2));at(el['k'+i],'visibility',u>t0-.25?'visible':'hidden');
+    at(el['k'+i],'transform',`translate(${lerp(x0,m,p).toFixed(1)} ${(lerp(arch(x0)-162,(ya+yb)/2,p)+(p==1?load:0)).toFixed(1)}) rotate(${(lerp(0,a,p)).toFixed(1)})`)});
+
+  // 4 signpost: boards swing as the robot passes
+  at(el.post,'stroke-dashoffset',(1-ease(seg(u,20.4,21.6))).toFixed(3));
+  signs.forEach(([s,right],i)=>{const p=ease(seg(u,21.2+i*.14,21.9+i*.14)),k=seg(u,23.2,27);
+    const sw=k>0&&k<1?sin(k*22+i)*5*(1-k)*Math.min(1,k*8):0;
+    at(el['g'+i],'opacity',lerp(.09,1,p).toFixed(2));at(el['g'+i],'transform',`rotate(${(sw+sin(t*.8+i)*.35*br).toFixed(2)} ${sx} ${390+i*40})`)});
+  {const p=ease(seg(u,26.4,27.3));let f='';
+   if(p){const y=G-4,top=y-190*p,w=i=>sin(t*3.2*br-i*1.1)*5;f=P(`M1688 ${y} V${top}`,1.8);
+     f+=`<g opacity="${p}">`+P(`M1688 ${top+2} q26 ${-10+w(0)} 50 ${w(1)} t50 ${w(2)} v42 q-26 ${10-w(1)} -50 ${-w(2)} t-50 ${-w(1)-(w(2)-w(2))}z`.replace(/-?\d+\.\d+/g,n=>(+n).toFixed(1)),1.6,'#111','#fff')+T(1738,top+34+w(1)*.8,'1st',30,'middle','#111','y')+'</g>'}
+   put('flag',f);
+   let q='';for(let x=1240;x<1640;x+=27)if(u>28||(u>20&&h.x>x))q+=P(`M${x} ${G+10+(x%2)*5} h9`,2.2,'#bbb');put('prints',q)}
+
+  // 5 plant above, idea below
+  {const g=seg(u,35.6,39.4),st=ease(cl(g*2)),tip=110*st;let s='';
+   if(u>34.4){const sw=sin(t*1.3)*3*br,X=px+sw*st,Y=G2-tip;
+    const bl=ease(seg(u,36,38)),on=seg(u,37.4,38.6),fl=on*(1-.12*Math.abs(sin(t*2.1))*br);
+    s+=P(`M${px} ${G2+34} C${px-4} ${G2-20*st} ${px+4} ${G2-60*st} ${X.toFixed(1)} ${Y.toFixed(1)}`,2);
+    [[1,60,64],[-1,76,44],[1,100,52],[-1,108,44]].forEach(([k,y,l],i)=>{const q=ease(seg(g,.25+i*.13,.6+i*.13));if(q)s+=`<g transform="translate(${(px+sw*y/110).toFixed(1)} ${G2-y}) rotate(${(sin(t*1.6+i)*4*br).toFixed(1)}) scale(${q.toFixed(3)})">${P(`M0 0 q${k*l*.4} -34 ${k*l} -26 q${-k*l*.2} 30 ${-k*l} 26z`,1.6,'#111','#fff')}</g>`});
+    if(bl){s+=`<g transform="translate(${px} ${G2+34}) scale(${bl.toFixed(3)})">`;
+      if(on)for(let i=0;i<22;i++){const a=i/22*2*PI+t*.05*br,r0=54,r1=54+(i%2?9:16)*fl;s+=P(`M${(r0*cos(a)).toFixed(1)} ${(78+r0*sin(a)).toFixed(1)} L${(r1*cos(a)).toFixed(1)} ${(78+r1*sin(a)).toFixed(1)}`,1,'#bbb')}
+      s+=P('M-13 0 h26 v22 h-26z M-15 8 h30 M-15 16 h30',1.6)+P('M-13 22 C-16 40 -44 46 -44 78 A44 44 0 0 0 44 78 C44 46 16 40 13 22',1.8,'#111','#fff')+P('M-12 88 l-8 -24 l10 8 l10 -10 l10 10 l10 -8 l-8 24',1.2+fl*1.4,on?'#111':'#aaa')+'</g>'}
+    if(h.act=='water'&&h.p>.12&&h.p<.88)for(let i=0;i<7;i++){const q=(t*1.5+i/7)%1;s+=P(`M${(h.x+102+q*9+i%3*4).toFixed(1)} ${(G2-60+q*q*56).toFixed(1)} v5`,1.5,'#888')}}
+   put('plant',s);
+   roots.forEach((_,i)=>{const p=ease(seg(u,36.9+i*.28,37.7+i*.28));at(el['r'+i],'stroke-dashoffset',(1-p).toFixed(3));at(el['r'+i],'visibility',p?'visible':'hidden')})}
+
+  // 6 where the robot has been
+  {let s='';[[0,'#d0d0d0',43.9],[2,'#a8a8a8',45.5]].forEach(([i,c,a])=>{const p=seg(u,a,a+.6);if(p)s+=`<g opacity="${p}" transform="translate(${STEP[i][0]+41} ${STEP[i][1]-50}) scale(.8)">${bot({col:c,w:2.2,la:[-26,-46,-30,-26],ra:[26,-46,30,-26]})}</g>`});put('ghosts',s)}
+
+  // 7 rival keeps climbing and slipping back
+  {const p=seg(u,46.5,47.5);let s='';if(p){const c=(t*.32*br)%1,k=c<.7?ease(c/.7):1-((c-.7)/.3)**2,x=1070+k*46,y=1440-((x-1070)/60)**1.7*52,sl=c>=.7;
+    s=`<g opacity="${p}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(sl?-16:k*6).toFixed(1)}) scale(.7)">${bot({col:'#9a9a9a',w:2.4,ph:sl?null:x/4,look:[3,-4],mood:sl?'wow':'',la:[-26,-52,-30,sl?-92:-34],ra:[26,-56,34,sl?-96:-50]})}</g>`}put('rival',s);
+   const g=ease(seg(u,50.8,52.4)),a=19*Math.min(1,g*1.6),b=38*g,k=3.27;
+   put('bars',g?P(`M1066 1640 v${-a*k} h34 v${a*k}z`,1.4,'#777')+P(`M1120 1640 v${-b*k} h34 v${b*k}z`,1.4,'#111','#111')+T(1083,1630-a*k,Math.round(a),22,'middle','#777','y')+T(1137,1630-b*k,Math.round(b),26,'middle','#111','y')+P('M1050 1640 h120',1.4):'');
+   const c1=ease(seg(u,50.1,50.9)),dn=ease(seg(u,52.95,53.4));
+   put('cup',c1?`<g opacity="${c1}" transform="translate(${(1262+(h.act=='cup'?sin(u*7)*3*(1-dn):0)).toFixed(1)} ${lerp(lerp(1130,1208,c1),1328,dn).toFixed(1)})">${P('M-16 -44 h32 q0 30 -16 32 q-16 -2 -16 -32z M-16 -38 q-14 2 -8 14 q4 6 12 6 M16 -38 q14 2 8 14 q-4 6 -12 6 M0 -12 v10 M-13 0 h26',1.7,'#111','#fff')}</g>`:'')}
+
+  // 8 sky
+  {const k=seg(u,55,56);let s='';if(k){dust.forEach(([x,y,p,r])=>s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#111" opacity="${(k*(.2+.16*sin(t*1.4*br+p))).toFixed(2)}"/>`);
+    stars.forEach(([x,y],i)=>{const p=ease(seg(u,55.4+i*.45,55.9+i*.45));if(!p)return;
+      if(i){const [a,b]=stars[i-1];s+=P(`M${a} ${b} L${lerp(a,x,p)} ${lerp(b,y,p)}`,1,'#bbb','none','stroke-dasharray="2 7"')}
+      s+=P(starPath(x,y,(11.5-i*.6)*p*(1+.13*sin(t*2*br+i*1.7))),0,'#111','#111',`opacity="${1-i*.07}"`)})}
+   put('sky',s)}
+
+  if(t-toastT>1.4)put('toast','');
+  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==scene()));
+  camera(h);pu=u}
+let hx=0,pu=0,scopeA=-10;
+
+/* ---------- camera ---------- */
+let view={x:0,y:0,s:1};
+function camera(h){
+  const W=innerWidth,H=innerHeight,top=W>700?66:84,ah=H-top;
+  const low=u<28.1?0:u>=34?1:ease(seg(h.p,.36,.72));
+  const wide=W>=1100&&ah>=480; let s,cx,cy;
+  if(wide){s=Math.min(W/1800,ah/lerp(790,915,low));cx=900;cy=lerp(188+385,1000+455,low)}
+  else{s=Math.min(W/470,ah/860);const hw=W/s/2,look=u>54?190:u>49.5?-10:u<6?-130:u<12.6?130:u>34&&u<39.6?100:60;
+    cx=hw>900?900:cl(h.x+look,hw,1800-hw);cy=lerp(188+390,1000+455,low);if(h.act=='slide')cy=lerp(188+390,1455,low)}
+  if(wide){const vh=ah/s;if(!low)cy=Math.min(cy,188+vh/2)}
+  const far=ease(seg(u,61.2,FAR-.3));if(far){const fs=Math.min(W/1840,ah/1780);cx=lerp(cx,900,far);cy=lerp(cy,1035,far);s=Math.exp(lerp(Math.log(s),Math.log(fs),far))}
+  const to={x:cx,y:cy,s};
+  if(!cam)cam={...to,W,H};
+  const k=still||cam.W!==W||cam.H!==H?1:.09;cam.W=W;cam.H=H;
+  cam.x+=(to.x-cam.x)*k;cam.y+=(to.y-cam.y)*k;cam.s+=(to.s-cam.s)*k;
+  view={x:cam.x-W/cam.s/2,y:cam.y-(top+ah/2)/cam.s,s:cam.s};
+  at(svg,'viewBox',`${view.x.toFixed(2)} ${view.y.toFixed(2)} ${(W/cam.s).toFixed(2)} ${(H/cam.s).toFixed(2)}`)}
+const world=e=>({x:view.x+e.clientX/view.s,y:view.y+e.clientY/view.s});
+
+/* ---------- loop ---------- */
+function tick(ms){
+  const dt=Math.min(.05,(ms-last)/1000||0);last=ms;now+=dt;
+  if(uT!=null){const d=uT-u,m=dt*14;u=Math.abs(d)<=m?uT:u+Math.sign(d)*m;if(!downAt&&u===uT)uT=null}
+  else if(run&&!downAt&&!(u>FAR+3&&now-busy<6)){u+=dt;if(u>=LOOP_AT){u=0;cam=null}}
+  at(svg,'opacity',still?1:Math.min(seg(u,0,.7),1-seg(u,LOOP_AT-1,LOOP_AT-.1)).toFixed(3));
+  draw();requestAnimationFrame(tick)}
+
+/* ---------- hands ---------- */
+const nudge=d=>{uT=cl((uT??u)+d,.8,FAR)};
+svg.addEventListener('pointerdown',e=>{const p=world(e),h=pos(u);
+  downAt={x:e.clientX,y:e.clientY,lx:e.clientX,t:e.target,hero:Math.hypot(p.x-h.x,p.y-(h.y-62))<72,moved:false};mouse=p});
+addEventListener('pointermove',e=>{mouse=world(e);busy=now;if(!downAt)return;
+  if(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>6){downAt.moved=true;document.body.classList.add('drag')}
+  if(!downAt.moved)return;
+  if(downAt.hero){let best=1e9,b=u;for(const [q,x,y] of samples){if(Math.abs(q-u)>7)continue;const d=Math.hypot(x-mouse.x,(y-62)-mouse.y)+Math.abs(q-u)*.5;if(d<best){best=d;b=q}}uT=b}
+  else nudge((downAt.lx-e.clientX)*.02);
+  downAt.lx=e.clientX});
+const up=e=>{if(!downAt)return;const d=downAt;downAt=null;document.body.classList.remove('drag');
+  if(e.pointerType=='touch')mouse=null;
+  if(d.moved||e.type=='pointercancel')return;
+  const w=d.t.closest('.w'),hd=d.t.closest('.h');
+  if(d.t.closest('a'))return;
+  if(d.t.closest('.again')){go(0);return}
+  if(w){const p=world(e);let m='copied';const show=()=>{toastT=now;put('toast','');put('toast',T(p.x,p.y-22,m,16,'middle','#888','i'))};
+    try{navigator.clipboard.writeText(w.dataset.s).then(show,()=>{m='copy is blocked here';show()})}catch{m='copy is blocked here';show()}return}
+  if(hd){go(+hd.dataset.h);return}
+  if(!still)run=!run};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+document.addEventListener('pointerleave',()=>mouse=null);
+svg.addEventListener('dblclick',e=>{if(!e.target.closest('.w,.h,a,.again')){u=.7;uT=null;run=!still;if(still)u=END}});
+svg.addEventListener('wheel',e=>{e.preventDefault();nudge(cl(e.deltaY+e.deltaX,-120,120)*.012)},{passive:false});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.go)});
+addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowDown')go(scene()+1);else if(e.key=='ArrowLeft'||e.key=='ArrowUp')go(scene()-1);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();run=!run}});
+$('#cn').onclick=e=>{const on=document.documentElement.classList.toggle('cn');e.currentTarget.setAttribute('aria-pressed',on)};
+self.story={set:v=>{u=v;uT=null;run=false;cam=null},get:()=>u,pos};
+requestAnimationFrame(tick);
+}
+</script></body></html>
