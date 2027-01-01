@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill discovery</title>
+<meta name="claude:search" content="An interactive explainer on robot skill discovery from demonstrations: how a robot cuts long recordings into reusable skills and joins them again. Opens on a knowledge tree you can cut at any depth, then a picture index, then ten full-screen drawings to drag, from movement primitives to skill-level world models, with numbered citations and sources. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+.c{font-size:12px;vertical-align:.35em;line-height:0;margin-left:1px;padding:2px}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:1vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:3px 0;white-space:nowrap;width:260px}
+nav:hover,nav:focus-within,nav.on{width:290px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Skill discovery</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:640px;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 28px}
+.intro{grid-column:1/-1}
+.note{font-size:11px;line-height:1.55;color:#767676;align-self:center;display:grid;gap:6px}.note h3{font-size:14px}.note .cn{font-size:11px;color:#767676}
+#net{position:relative;touch-action:pan-y}
+#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 5px;font-size:15px;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{font:400 24px/1.1 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic;font-size:16px}.n.t{color:var(--mid);font-size:13px}.n.dim{opacity:.1}
+.zh .n .cn{display:block;margin:0;font-size:12px;font-style:normal;line-height:1.2}
+#knife{position:absolute;left:0;right:0;height:28px;margin-top:-14px;cursor:ns-resize;touch-action:none;z-index:2}
+#knife::before{content:"";position:absolute;inset:14px 0 auto 0;border-top:1px dashed #8a8a8a}
+#knife::after{content:"";position:absolute;right:0;top:9px;width:11px;height:11px;border:1px solid #111;border-radius:50%;background:#fff}
+#say{grid-column:2;min-height:50px;color:var(--mid)}
+.zh #say{min-height:76px}
+#pics{display:flex;flex-direction:column;justify-content:center;gap:22px;padding-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 34px}
+.grid a{color:#111;display:grid;gap:6px;align-content:start;font-size:15px;line-height:1.35}.grid a:hover{color:var(--hot)}
+.grid i{display:block;aspect-ratio:1.45;pointer-events:none}.grid b{font:400 20px/1.1 "Yanone Kaffeesatz",sans-serif}.zh .grid .cn{font-size:13px}
+@media(max-width:860px){#overview{grid-template-columns:minmax(0,1fr);height:auto}#net{height:560px}#say{grid-column:1}.note{align-self:start}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
+</style>
+<section id="overview">
+  <div class="intro"><p>Give a robot many recordings of people doing things. Without labels, it must find the few movements that keep coming back, learn each one, and join them into tasks nobody showed it.</p><p class="cn">给机器人看许多段没有标注的演示，让它自己找出反复出现的少数动作，逐个学会，再拼成没人示范过的新任务。</p></div>
+  <div class="note">
+    <h3>The question behind this page<span class="cn">这一页从哪里来</span></h3>
+    <p>“I am interested in this one: robots, many demonstrations of movement, skills or motion primitives. Explain it systematically.”</p>
+    <p class="cn">“我对机器人、大量动作演示、技能或动作基元（skill discovery）这个感兴趣。你系统的讲一下。”</p>
+    <h3>Short answer<span class="cn">简短回答</span></h3>
+    <p>It is compression. A good set of skills is the shortest way to retell every demonstration.</p>
+    <p class="cn">它的本质是压缩：好的技能库，能用最短的篇幅把所有演示重讲一遍。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas><div id="knife" role="slider" tabindex="0" aria-label="Cut depth of the knowledge tree" aria-valuemin="1" aria-valuemax="4" aria-valuenow="4"></div></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+<section id="pics"><div><h2>Ten ideas in pictures<span class="cn">十个要点，一眼看完</span></h2></div><div class="grid" id="grid"></div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,440px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{min-height:78px;color:var(--mid);font-style:italic;max-width:680px}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:12px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}.lead .cn{font-weight:400}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:0 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{font-size:14px;line-height:1.5;color:var(--mid)}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(58vh,440px)}.cap{min-height:0}
+ .n{font-size:13px}.n.f{font-size:14px}.n.g{font-size:20px}.n.t{font-size:12px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:center;padding-bottom:60px}
+.three,.four,.moves{display:grid;gap:26px 44px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 34px}.moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 56px}
+.three>div,.four>div,.moves>div{display:grid;gap:6px;align-content:start}
+.when{color:var(--mid);font-style:italic}
+#refs{columns:2;column-gap:56px;padding:0;margin:0;list-style:none}#refs li{break-inside:avoid;margin-bottom:12px;line-height:1.4;scroll-margin-top:90px}
+#refs b{font-weight:500}#refs i{color:var(--mid)}#refs small{font-size:14px;color:var(--mid);display:block}
+@media(max-width:1100px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.three,.moves,.four{grid-template-columns:minmax(0,1fr)}#refs{columns:1}}
+</style>
+<section class="deep" id="generations"></section>
+<section class="deep" id="essence"></section>
+<section class="deep" id="transfer"></section>
+<section class="deep" id="next"></section>
+<section class="deep" id="references"></section>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+
+/* ---------- references: [authors, title, venue, url, what this page takes from it, Chinese] ---------- */
+const REF=[null,
+['R. S. Sutton, D. Precup, S. Singh','Between MDPs and semi-MDPs: a framework for temporal abstraction in reinforcement learning','Artificial Intelligence 112, 1999','https://people.cs.umass.edu/~barto/courses/cs687/Sutton-Precup-Singh-AIJ99.pdf','The definition of a skill as an option.','技能（option）的定义。'],
+['M. Saveriano, F. J. Abu-Dakka, A. Kramberger, L. Peternel','Dynamic movement primitives in robotics: a tutorial survey','arXiv, 2021; journal version 2023','https://arxiv.org/abs/2102.03861','Movement primitives as stable dynamical systems.','把动作基元写成稳定的动力系统。'],
+['Y. Zhu, P. Stone, Y. Zhu','Bottom-up skill discovery from unsegmented demonstrations for long-horizon robot manipulation (BUDS)','IEEE Robotics and Automation Letters, 2022','https://arxiv.org/abs/2109.13841','Merging, grouping, the controller, and every success rate shown here.','合并、归类、上层控制器，以及本页所有成功率。'],
+['R. Lioutikov, G. Neumann, G. Maeda, J. Peters','Learning movement primitive libraries through probabilistic segmentation','International Journal of Robotics Research, 2017','https://www.ias.informatik.tu-darmstadt.de/uploads/Publications/lioutikov_probs_ijrr2017.pdf','Cutting and learning improve each other.','切分与学习相互改进。'],
+['S. Manschitz, M. Gienger, J. Kober, J. Peters','Learning sequential force interaction skills','Robotics 9, 2020','https://tuprints.ulb.tu-darmstadt.de/16992/1/robotics-09-00045-v2.pdf','Choosing the number of primitives by model selection.','用模型选择来决定基元数量。'],
+['Y. Jiang, E. Z. Liu, B. Eysenbach, J. Z. Kolter, C. Finn','Learning options via compression (LOVE)','NeurIPS, 2022','https://arxiv.org/abs/2212.04590','Why likelihood is not enough, and the description-length penalty.','为何只看似然不够，以及描述长度惩罚。'],
+['A. Mete, H. Xue, A. Wilcox, Y. Chen, A. Garg','QueST: self-supervised skill abstractions for learning continuous control','NeurIPS, 2024','https://arxiv.org/abs/2407.15840','Skills as sequences of discrete codes.','把技能表示为离散编码序列。'],
+['H. Fu, P. Sharma, E. Stengel-Eskin, G. Konidaris, N. Le Roux, M.-A. Côté, X. Yuan','Language-guided skill learning with temporal variational inference (LAST)','ICML, 2024','https://arxiv.org/abs/2402.16354','A language model proposes the first cuts.','由语言模型提出初步切分。'],
+['L. X. Shi, J. J. Lim, Y. Lee','Skill-based model-based reinforcement learning (SkiMo)','CoRL, 2022','https://arxiv.org/abs/2207.07560','Predicting the outcome of a skill, not each step.','预测技能的结果，而非每一步。'],
+['N. Gürtler, G. Martius','Long-horizon planning with predictable skills (SPlaTES)','Reinforcement Learning Journal 6, 2025','https://rlj.cs.umass.edu/2025/papers/RLJ_RLC_2025_136.pdf','Learning skills so that their outcomes are predictable.','让技能的结果本身变得可预测。'],
+['J. Deng, Z. Wang, S. Cai, A. Liu, Y. Liang','Open-world skill discovery from unsegmented demonstration videos (SBD)','ICCV, 2025','https://openaccess.thecvf.com/content/ICCV2025/papers/Deng_Open-World_Skill_Discovery_from_Unsegmented_Demonstration_Videos_ICCV_2025_paper.pdf','A jump in action-prediction error as a boundary.','用动作预测误差的突增作为边界。'],
+['T. Wei','Temporally abstract model-based reinforcement learning with variable-length skills','Thesis, Carnegie Mellon University, 2023','https://www.ri.cmu.edu/app/uploads/2023/12/Thomas_Thesis_final.pdf','Learned skill length with a skill-level model.','可变技能长度与技能级模型的结合。'],
+['W. Wan, Y. Zhu, R. Shah, Y. Zhu','LOTUS: continual imitation learning through unsupervised skill discovery','ICRA, 2024','https://arxiv.org/abs/2311.02058','A skill library that keeps growing.','持续增长的技能库。'],
+['B. Eysenbach, A. Gupta, J. Ibarz, S. Levine','Diversity is all you need (DIAYN)','arXiv, 2018','https://arxiv.org/abs/1802.06070','The other branch: skills found without demonstrations.','另一条路线：没有演示也能发现技能。'],
+['C. Li, S. Blaes, P. Kolev, M. Vlastelica, J. Frey, G. Martius','Versatile skill control via self-supervised adversarial imitation of unlabeled mixed motions (CASSI)','ICRA, 2023','https://arxiv.org/abs/2209.07899','Joining imitation with a push for diversity.','把模仿与“彼此不同”结合起来。'],
+['Preprint, authors not checked','Flow policies as actions of skill-level world models','arXiv, October 2026','https://arxiv.org/abs/2610.04767','A recent skill-level world model for manipulation. Read as a search excerpt only.','近期的操作技能级世界模型。仅读到搜索摘录。'],
+['Preprint, authors not checked','Unsupervised discovery of kinematics-regularized action abstractions for robotic manipulation','arXiv, December 2026','https://arxiv.org/abs/2612.28315','Variable-length units shaped by simple motion templates. Read as a search excerpt only.','用简单运动模板约束的变长动作单元。仅读到搜索摘录。']
+];
+const cite=s=>s.replace(/\[\[(\d+)\]\]/g,(_,n)=>`<a class="c" href="${REF[n][3]}" target="_blank" rel="noopener" title="${REF[n][1]}. ${REF[n][2]}">[${n}]</a>`);
+const bi=(a,b)=>`<p>${cite(a)}</p><p class="cn">${cite(b)}</p>`;
+const h3=(a,b,t='h3')=>`<${t}>${a}<span class="cn">${b}</span></${t}>`;
+
+/* ---------- content ---------- */
+const FAC=[['What','是什么'],['Example','例子'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const LABS=[
+{id:'skill',n:'A skill',cn:'技能',one:'Many starts, one end',onec:'从哪开始都行，终点一样',ref:[1,14],q:'what',
+lead:['However you begin, you end in the same small place.','无论从哪里开始，都会到达同一小块地方。'],
+eq:'skill = ( <span data-p="i">I: where it may start</span>, <span data-p="pi">π: how it moves</span>, <span data-p="b">β: when it stops</span> )',
+hint:['Drag the large ring, its rim, or the small ring at the end.','拖动大圆、它的边缘，或终点的小圆。'],
+law:['Scattered starts leave the large ring and gather in the small one. That narrowing is what makes a skill useful: whoever calls it need not care how it began. Dots outside the ring just drift, because the skill makes no promise there.','散乱的起点离开大圆，汇聚到小圆里。技能有用，正因为这种“收窄”：调用它的人不必关心从哪开始。圆外的点只会漂移，因为技能在那里不作承诺。'],
+f:[['A skill is a short behaviour with three parts: where it may start, how it acts, and when it stops. Reinforcement learning calls this an option. [[1]]','技能是一小段行为，包含三样东西：哪里能开始、怎么做、何时停。强化学习里叫 option。[[1]]'],
+['“Grasp” may start whenever the hand is near a graspable object. It ends when the object is held. The cup’s position can differ every time.','“抓”在手靠近可抓物体时就能开始，抓稳即结束。杯子每次的位置都可以不同。'],
+['The policy reads the current state at every moment, so it corrects itself. A recorded path cannot do that.','策略每时每刻都看当前状态，所以能自我纠正。录下来的轨迹做不到。'],
+['A skill turns many situations into few. It removes differences that do not matter.','技能把很多种情况变成很少几种，抹掉无关紧要的差别。'],
+['It is a function with a precondition, a body and a postcondition. Language agents call tools in the same way.','它就是一个带前置条件、函数体和后置条件的函数。语言智能体调用工具也是如此。'],
+['Describe any reusable unit by its start condition and its guaranteed result, not by its inner steps.','描述任何可复用单元时，写清起始条件和保证的结果，而不是内部步骤。'],
+['Most work learns the policy well and the start region poorly. Can a skill know where it will fail?','多数工作把策略学得好，把起始范围学得差。技能能否知道自己在哪里会失败？']]},
+{id:'primitive',n:'Movement primitives',cn:'动作基元',one:'A spring that remembers a shape',onec:'记得形状的弹簧',ref:[2,4,5],q:'what',
+lead:['Pull the goal anywhere. The movement keeps its character.','把目标拉到哪里，动作都保持原来的样子。'],
+eq:'ÿ = α( β(<span data-p="g">g</span> − y) − ẏ ) + <span data-p="f">f(s)</span>',
+hint:['Drag the open ring to move the goal, or the black dot to move the start.','拖动空心圆移动目标，拖动黑点移动起点。'],
+law:['The dashed line replays the recording and misses as soon as the goal moves. The solid line is a spring pulled to the goal plus a learned force that fades with time. The spring guarantees arrival; the force keeps the shape.','虚线照搬录像，目标一动就落空。实线是一根拉向目标的弹簧，加上一个随时间消失的学得的力。弹簧保证到达，力保留形状。'],
+f:[['A dynamic movement primitive writes one movement as a stable dynamical system. [[2]]','动态动作基元（DMP）把一个动作写成稳定的动力系统。[[2]]'],
+['Show a pouring motion once, then ask for the same pour over a cup in a new place.','示范一次倒水，再让它在新位置的杯子上做同样的倒水动作。'],
+['From one demonstration, compute the force the spring alone cannot explain. Fit it with a few smooth bumps. Replay with a new goal.','从一次示范中算出弹簧本身解释不了的力，用几个平滑的小峰拟合，再换新目标重放。'],
+['Separate what must be exact, the end, from what may bend, the path.','把必须精确的（终点）和可以变通的（路径）分开。'],
+['A strong prior plus a small learned correction, the pattern behind residual learning.','强先验加上小的学习修正，这正是残差学习的思路。'],
+['Let a guaranteed system do the safe part, and learn only the remainder.','让有保证的系统负责安全部分，只学习剩下的。'],
+['A classic primitive starts from a demonstration that is already cut. Later work learned the cuts and the primitives together. [[4]] How far can that scale?','经典基元要求演示已经切好。后来的工作把切分和基元一起学。[[4]] 这能扩展到多大规模？']]},
+{id:'cut',n:'Where to cut',cn:'从哪里切',one:'Pauses are punctuation',onec:'停顿就是标点',ref:[3,11],q:'cut',
+lead:['Movement has no full stops. We look for the places where it hesitates.','动作没有句号，我们寻找它迟疑的地方。'],
+eq:'cut at t &nbsp;if&nbsp; <span data-p="v">speed(t)</span> dips below <span data-p="th">threshold</span>',
+hint:['Drag the dashed line up and down. Drag a peak to make a movement weaker.','上下拖动虚线。拖动波峰，让某个动作变弱。'],
+law:['Set the line low and real changes of action are missed. Set it high and every tremor becomes a cut. One signal alone rarely has a perfect setting, which is why later methods look at images and touch as well, or stop asking for a threshold.','线放得太低，会漏掉真正的动作切换；放得太高，每次抖动都变成切点。单一信号很少有完美的设置，所以后来的方法还看图像和触觉，或干脆不用阈值。'],
+f:[['Segmentation marks the moments where one behaviour becomes another, with no labels to help.','切分就是在没有标注的情况下，标出一种行为变成另一种行为的时刻。'],
+['On a kitchen task, cutting only at sudden changes scored 23.4%, no better than plain imitation at 24.4%. Cutting and reusing across demonstrations reached 72.0%. [[3]]','在厨房任务上，只在突变处切分的成功率为 23.4%，并不比普通模仿的 24.4% 好；切分后跨演示复用则达到 72.0%。[[3]]'],
+['Cues include speed, the gripper, contact force and what the camera sees. Another cue is surprise: a jump in the error of a model that predicts the next action. [[11]]','线索包括速度、夹爪、接触力和画面。另一种线索是“意外”：预测下一动作的模型误差突然增大。[[11]]'],
+['A boundary is where the past stops explaining the future.','边界，就是过去不再能解释未来的地方。'],
+['Finding words in speech without spaces, or shots in a film, is the same problem.','在没有空格的语音里找词，在电影里找镜头，都是同一个问题。'],
+['Look for boundaries where a predictor is surprised, whenever no one has labelled them.','没有标注时，在预测器感到意外的地方找边界。'],
+['A cut can look natural and still be useless. Should cuts be judged by how they look, or by what they let us build?','切点看着自然，也可能毫无用处。该按“像不像”来评判切分，还是按“能拼出什么”？']]},
+{id:'tree',n:'How fine',cn:'切多细',one:'Slice a tree at any height',onec:'在任意高度横切一棵树',ref:[3],q:'cut',
+lead:['Do not choose one size. Build every size, then choose.','不必先定一种粗细。先建出所有粗细，再来选。'],
+eq:'merge neighbours with least &nbsp;‖ <span data-p="x">x̄<sub>i</sub> − x̄<sub>i+1</sub></span> ‖, &nbsp;then <span data-p="c">slice</span>',
+hint:['Drag the dashed line. Then drag the tip of any small stroke at the bottom.','拖动虚线，再拖底部任意小笔画的末端。'],
+law:['The tree is rebuilt live: the two most similar neighbours always join first. A high slice gives few long pieces, a low slice many short ones. Bend one stroke away from its neighbours and its branch climbs, asking to stay separate.','树是实时重建的：最相似的两个相邻片段总是先合并。切得高，段少而长；切得低，段多而短。把一个笔画弯离邻居，它的分支就升高，要求单独成段。'],
+f:[['Bottom-up clustering starts from tiny fragments and keeps joining the most similar neighbours until one piece is left.','自底向上聚类从极小的碎片开始，不断合并最相似的相邻片段，直到只剩一段。'],
+['BUDS begins with windows of ten steps and records the whole merging history of each demonstration as a tree. [[3]]','BUDS 以十步为一个窗口，把每段演示的整个合并过程记成一棵树。[[3]]'],
+['Each fragment is described by features from several cameras and the robot’s own state. Only neighbours in time may join. [[3]]','每个碎片用多个相机和机器人自身状态的特征来描述，且只有时间上相邻的才能合并。[[3]]'],
+['Granularity is a point of view. The tree keeps all of them.','粗细只是一种看法，树把所有看法都保留下来。'],
+['Tokenisers build a vocabulary by repeated merging too, though they merge what is frequent, not what is similar.','分词器也靠反复合并来建词表，只是它合并的是常见的，而不是相似的。'],
+['When the right scale is unknown, compute the hierarchy and postpone the choice.','不知道合适的尺度时，先算出层级，把选择往后放。'],
+['One slice gives one scale everywhere. Could the slice bend, fine near contact and coarse in free space?','一刀切给出处处相同的尺度。这一刀能否弯曲：接触处切细，空中移动时切粗？']]},
+{id:'group',n:'What is the same',cn:'什么算同一个',one:'Neighbours become one name',onec:'相近的归为一个名字',ref:[3,13],q:'same',
+lead:['Is grasping a cup the same skill as grasping a screwdriver?','抓杯子和抓螺丝刀，是同一个技能吗？'],
+eq:'same skill &nbsp;if a chain of steps shorter than&nbsp; <span data-p="r">r</span> &nbsp;joins them',
+hint:['Drag the handle below to change r. Drag any dot to change a segment.','拖动下方圆环改变 r，拖任意圆点改变一个片段。'],
+law:['As r grows, the number of groups falls in stairs, not in a slope. A long flat stair means the grouping survives many choices of r, so it is probably real. Two flat stairs mean two honest answers, one finer and one coarser.','r 变大时，组数像台阶一样下降，而不是平滑下滑。一级长而平的台阶，说明这种分法对 r 不敏感，多半是真实的。两级平台，说明有两个都诚实的答案：一个更细，一个更粗。'],
+f:[['Segments from all demonstrations go into one pile. Those that resemble each other become one skill in the library.','所有演示的片段放进同一堆，彼此相似的归为库里的一个技能。'],
+['Learning the library from several tasks together raised average success by about 8 points over learning from each task alone. [[3]]','把多个任务放在一起学技能库，比各任务单独学，平均成功率高约 8 个百分点。[[3]]'],
+['BUDS describes a segment by its first, middle and last states and uses spectral clustering. The drawing uses a simpler rule, single linkage, on two made-up features. [[3]]','BUDS 用片段的首、中、尾状态来描述它，并采用谱聚类。图中用的是更简单的单链接规则和两个虚构特征。[[3]]'],
+['Sameness is not a fact. It is a decision about which differences to ignore.','“相同”不是事实，而是决定忽略哪些差别。'],
+['The same step gives topics in text and communities in networks.','同样的步骤，在文本里得到主题，在网络里得到社群。'],
+['Trust a grouping that stays stable while you change the knob.','调节旋钮时仍然稳定的分组，才值得相信。'],
+['New tasks bring new skills. LOTUS lets the library grow while keeping old skills. [[13]] When should it grow, and when should it adjust an old one?','新任务带来新技能。LOTUS 让技能库持续增长并保留旧技能。[[13]] 何时该新增，何时该修改旧的？']]},
+{id:'sweep',n:'Too few, too many',cn:'太少与太多',one:'Reported numbers from one kitchen task',onec:'一个厨房任务的论文数据',ref:[3],q:'same',
+lead:['With one skill the robot failed every time. With eleven it did worse than with six.','只有一个技能时，机器人每次都失败；有十一个时，又不如六个。'],
+eq:'data per skill &nbsp;≈&nbsp; <span data-p="d">all data</span> / <span data-p="k">K</span>',
+hint:['Drag the ring along the curve.','沿曲线拖动圆环。'],
+law:['These five success rates are the paper’s own results in a simulated kitchen, not output of a toy model on this page. The authors’ reading: with too few skills, each must cover situations that are too different; with too many, each has too little data to learn from. The best number sits between two opposite problems.','这五个成功率是论文在仿真厨房中报告的结果，不是本页玩具模型算出来的。作者的解释是：技能太少，每个要应付差别过大的情况；技能太多，每个分到的数据又太少。最好的数量夹在两个相反的问题之间。'],
+f:[['K is the number of skills in the library. BUDS tried several values on its simulated Kitchen task. [[3]]','K 是库里的技能数量。BUDS 在仿真厨房任务上试了几个取值。[[3]]'],
+['K = 1: 0.0%. K = 3: 24.2%. K = 6: 72.0%. K = 9: 60.6%. K = 11: 44.6%. [[3]]','K=1：0.0%；K=3：24.2%；K=6：72.0%；K=9：60.6%；K=11：44.6%。[[3]]'],
+['The disc is split into K shares of the same data. The outer ring fills with the reported success rate. Equal shares are this page’s simplification.','圆盘把同样的数据分成 K 份，外圈按论文报告的成功率填充。平均分配是本页的简化。'],
+['Too coarse and too fine fail for different reasons, so they need different cures.','太粗和太细的失败原因不同，所以药方也不同。'],
+['It is the balance between bias and variance, drawn with robot skills.','这就是偏差与方差的权衡，只是换成了机器人技能。'],
+['Sweep the number of parts and report the whole curve, not only the best point.','扫描部件数量时，报告整条曲线，而不只是最好的一点。'],
+['K was found by trying. [[3]] Earlier work chose it by model selection. [[5]] Can the data say it directly?','这里的 K 是试出来的。[[3]] 更早的工作用模型选择来定。[[5]] 能不能让数据自己说出来？']]},
+{id:'compress',n:'Compression',cn:'压缩',one:'The shortest retelling wins',onec:'讲得最短的胜出',ref:[6,8],q:'same',
+lead:['A good skill is a word worth adding to the dictionary.','好的技能，是值得收进词典的一个词。'],
+eq:'<span data-p="tot">total length</span> = <span data-p="lib">the library</span> + <span data-p="use">the retelling, using it</span>',
+hint:['Drag the ring along the lower curves to merge or split the pieces above.','沿下方曲线拖动圆环，合并或拆开上面的片段。'],
+law:['At the left there is almost no library, but every demonstration is long to write. At the right each demonstration is its own entry, and nothing is shared. The total is shortest in between, where the pieces above repeat across rows. No one told the program where the skills were.','最左边几乎没有技能库，但每段演示写起来都很长；最右边每段演示自成一条，什么都没共享。总长在中间最短，此时上方的片段在各行之间重复出现。没有人告诉程序技能在哪里。'],
+f:[['Minimum description length: choose the skills that make the library plus the retelling as short as possible.','最短描述长度：选出让“技能库 + 复述”总长最短的那组技能。'],
+['Explaining the data well is not enough, since many useless cuts explain it equally well. LOVE adds a penalty on description length and solves new tasks with fewer samples. [[6]]','只求把数据解释好是不够的，因为许多无用的切法同样解释得好。LOVE 加上描述长度的惩罚，学新任务所需样本更少。[[6]]'],
+['The drawing hides five patterns in seven rows, then repeatedly joins the most common neighbouring pair and counts bits after every step.','图中把五种模式藏进七行，然后不断合并最常见的相邻对，每一步都计算比特数。'],
+['To find structure is to find a shorter description.','找到结构，就是找到更短的描述。'],
+['This is close to how byte-pair tokenisers build words for language models.','这很接近语言模型用字节对编码来造词的方式。'],
+['Before adding an abstraction, count: does it save more than it costs to define and remember?','加一个抽象之前先算一算：它省下的，是否多于定义和记住它的代价？'],
+['Short is not the same as controllable. What should be added to the length so that a skill is also easy to carry out?','简短不等于好控制。描述长度之外还该加上什么，技能才同时容易执行？']]},
+{id:'code',n:'Skills as codes',cn:'技能即编码',one:'A small alphabet for motion',onec:'动作的一小套字母表',ref:[7],q:'same',
+lead:['Skip the scissors. Give the robot an alphabet and let it spell.','放下剪刀，给机器人一套字母表，让它自己拼写。'],
+eq:'<span data-p="z">z</span> = arg min<sub>k</sub> ‖ <span data-p="a">Enc(action)</span> − <span data-p="z">e<sub>k</sub></span> ‖',
+hint:['Drag any square. Watch the strip below respell the movement.','拖动任意方块，看下方的条带重新拼写这段动作。'],
+law:['Every point of the movement is replaced by its nearest square. Pull a square away and its neighbours take over its ground, the spelling changes and the error rises. Pull it far enough and it is never used: a letter without a word.','动作上的每一点都被最近的方块代替。把方块拉开，邻居就接管它的地盘，拼写随之改变，误差上升。拉得够远，它就再也用不上：一个没有词的字母。'],
+f:[['Instead of cutting, a network compresses short stretches of action into entries of a small learned codebook.','不去切分，而是用网络把一小段动作压缩成一个小型可学习码本里的条目。'],
+['QueST writes movements of different lengths as sequences of discrete codes, then a transformer learns to predict those codes. [[7]]','QueST 把长短不一的动作写成离散编码序列，再由 Transformer 学习预测这些编码。[[7]]'],
+['Encode, snap to the nearest entry, decode, compare. The drawing snaps single points in two dimensions; the real method encodes sequences.','编码、吸附到最近的条目、解码、比较。图中只对二维的单个点做吸附，真实方法编码的是序列。'],
+['A limited alphabet forces sharing.','有限的字母表迫使共享。'],
+['Once motion is a string of tokens, the machinery of language models applies.','动作一旦变成一串 token，语言模型的整套工具就都能用。'],
+['When boundaries are hard to define, limit the vocabulary and let boundaries emerge.','边界难以定义时，限制词汇量，让边界自己浮现。'],
+['A code rarely has a name. Can codes be made readable without losing performance?','编码往往没有名字。能否在不损失性能的前提下让它可读？']]},
+{id:'chain',n:'Joining skills',cn:'把技能接起来',one:'The end must fit the next start',onec:'上一个的终点要落进下一个的起点',ref:[1,3],q:'next',
+lead:['Each skill works. The chain still breaks.','每个技能都没问题，连起来还是会断。'],
+eq:'P(<span data-p="all">task</span>) = Π P( <span data-p="e">end of skill i</span> ∈ <span data-p="i">start of skill i+1</span> )',
+hint:['Drag a ring away from its place, or drag the rim of the first ring.','把某个圆拖离原位，或拖动第一个圆的边缘。'],
+law:['Dots that land outside a ring fall, because the next skill cannot start there. Success multiplies along the chain, so four hand-overs at 90% each finish only about 66% of the time. Shift a single ring and the whole task suffers.','落在圆外的点会掉下去，因为下一个技能无法从那里开始。成功率沿着链条相乘：四次衔接各 90%，最终只有约 66%。只移动一个圆，整个任务都受影响。'],
+f:[['Two skills connect when the states where the first one ends lie inside the states where the second may start.','前一个技能结束时的状态，落在后一个技能可以开始的范围内，两者才接得上。'],
+['In BUDS a controller picks the skill and gives it a subgoal. In its kitchen test, 12.3% of runs failed because the wrong skill was chosen in an unfamiliar state. [[3]]','BUDS 由上层控制器选择技能并给出子目标。厨房测试中有 12.3% 的运行失败，原因是在陌生状态下选错了技能。[[3]]'],
+['Widen the start region, tighten the ending, or add a recovery skill between the two.','可以扩大起始范围、收紧结束状态，或在两者之间加一个恢复技能。'],
+['Composition is a contract. Parts are only as good as their joints.','组合是一份契约。零件再好，也要看接缝。'],
+['Long chains of tool calls by language agents fail in the same multiplying way.','语言智能体的长串工具调用，也以同样的相乘方式失败。'],
+['Test the hand-over, not only the parts.','不只测试零件，还要测试交接。'],
+['Most methods group segments by likeness. What if we grouped them by whether they connect?','多数方法按相似来归类。如果按“能否接上”来归类呢？']]},
+{id:'predict',n:'Skills in a world model',cn:'技能与世界模型',one:'Fewer, longer leaps of imagination',onec:'更少、更长的想象跳跃',ref:[9,10,12,16],q:'next',
+lead:['Do not imagine every step. Imagine where the skill will leave you.','不必想象每一步，只想象这个技能会把你带到哪里。'],
+eq:'<span data-p="s">s<sub>t+L</sub></span> = M( s<sub>t</sub>, <span data-p="k">skill</span> ), &nbsp;error ≈ <span data-p="e">√(T/L) · (a + bL)</span>',
+hint:['Drag the first landing ring left or right to change the length of a skill.','左右拖动第一个落点圆环，改变技能的长度。'],
+law:['Very short skills need many predictions, and small errors pile up. Very long skills need few, but each one is a harder guess. The spread at the end is smallest in between. The error formula is assumed here, to show the trade-off; it is not measured on a robot.','技能太短，要预测很多次，小误差不断累积；技能太长，次数少了，但每次都更难猜。末端的散布在中间最小。这里的误差公式是为展示权衡而假设的，并非机器人实测。'],
+f:[['A skill-level world model predicts the state after a whole skill, not after one motor command.','技能级世界模型预测的是整个技能结束后的状态，而不是一条电机指令之后的状态。'],
+['SkiMo plans in the space of skills with such a model. [[9]] SPlaTES goes further and learns skills whose outcomes are predictable. [[10]]','SkiMo 用这样的模型在技能空间里规划。[[9]] SPlaTES 更进一步，专门学习结果可预测的技能。[[10]]'],
+['Imagine several sequences of skills, compare where each ends, carry out the first skill of the best one, look again.','想象几串技能，比较各自的终点，执行最好那串的第一个技能，然后重新观察。'],
+['Choose the units of action so that the future becomes easy to think about.','选择动作单位，让未来变得容易思考。'],
+['Reasoning in ideas, not in letters: larger units make longer plans possible.','用想法而不是字母来推理：单位越大，计划才能越长。'],
+['If long predictions fail, change the unit of prediction before enlarging the model.','长期预测失败时，先换预测的单位，再考虑放大模型。'],
+['SPlaTES fixes the length of its skills. [[10]] A thesis at Carnegie Mellon lets it vary. [[12]] Should a skill end exactly where its outcome is easiest to predict?','SPlaTES 的技能长度是固定的。[[10]] 卡内基梅隆的一篇论文让长度可变。[[12]] 技能是否应当恰好在结果最容易预测的地方结束？']]}
+];
+const Q=[['what','What is one skill?','一个技能是什么？',['Name the unit before looking for it.','先弄清单位是什么，再去找它。']],['cut','Where does it end?','到哪里为止？',['Movement is continuous; skills are not. Something has to decide the boundary.','动作是连续的，技能却不是，总得有什么来决定边界。']],['same','Which ones are the same?','哪些是同一个？',['Cutting gives pieces. Only recognising the same piece twice gives a skill.','切分只得到碎片；两次认出同一片，才得到技能。']],['next','What can follow?','后面能接什么？',['Skills are worth having because they join.','技能之所以值得拥有，是因为能接起来。']]];
+const PAP=[[1,'Options','skill','chain'],[2,'DMP','primitive'],[4,'ProbS','primitive','cut'],[3,'BUDS','tree','group','sweep','chain'],[11,'SBD','cut'],[13,'LOTUS','group'],[6,'LOVE','compress'],[8,'LAST','compress'],[7,'QueST','code'],[9,'SkiMo','predict'],[10,'SPlaTES','predict']];
+
+$('#generations').innerHTML=`<div>${h3('Four ways to find skills','找到技能的四种方式','h2')}${bi('They differ in who draws the boundary: a person, a similarity measure, a bottleneck or a language model.','它们的差别在于由谁来画边界：人、相似度、信息瓶颈，还是语言模型。')}</div><div class="four">`+[
+['Write the movement down','把动作写成公式','A person cuts; an equation learns the shape. Safe, light, and able to learn from a single example. [[2]]','由人来切，由方程学习形状。安全、轻量，一个示例就能学。[[2]]','Use when the movement is known and must be reliable.','适合：动作已知，且必须可靠。'],
+['Cut, then group','先切分，再归类','Merge similar neighbours, pool the pieces, train one policy for each group. Every stage can be inspected. [[3]]','合并相似的相邻片段，汇总后归类，每类训练一个策略。每一步都能查看。[[3]]','Use when data is modest and you want to see what was found.','适合：数据不多，且想看清找到了什么。'],
+['Squeeze into codes','压缩成编码','A small codebook forces movements to share parts. It suits large mixed data, but the codes have no names. [[7]]','小码本迫使动作共享零件。适合大规模混合数据，但编码没有名字。[[7]]','Use when data is large and performance matters more than reading it.','适合：数据量大，性能比可读性更重要。'],
+['Let language propose','让语言先提议','A language model suggests the first cuts, then a statistical model merges them for reuse. It was tested in BabyAI and ALFRED. [[8]]','语言模型提出初步切分，再由统计模型合并以便复用。在 BabyAI 与 ALFRED 上测试。[[8]]','Use when tasks have a natural description in words.','适合：任务本身就能用语言描述。']
+].map(m=>`<div>${h3(m[0],m[1])}${bi(m[2],m[3])}<div class="when">${bi(m[4],m[5])}</div></div>`).join('')+`</div><div>${h3('A name to watch out for','一个容易混淆的名字','h2')}${bi('“Skill discovery” also names a second branch, where a robot finds skills with no demonstrations and no task reward, only by trying to behave in ways that differ. DIAYN is the classic. [[14]] CASSI joins the two, extracting varied skills from unlabelled motions, and was tested on a real four-legged robot. [[15]]','“技能发现”还指另一条路线：没有演示，也没有任务奖励，机器人只靠“让行为彼此不同”来发现技能，DIAYN 是代表。[[14]] CASSI 把两者结合，从没有标签的动作中提取多样的技能，并在真实四足机器人上做了测试。[[15]]')}</div>`;
+$('#essence').innerHTML=`<div>${h3('What makes a skill good','什么样的技能才算好','h2')}${bi('Three tests, each from a different part of the field. They can disagree, and that disagreement is where the research is. The grouping is this page’s reading.','三个检验标准，来自这个领域的不同部分。它们可能互相矛盾，而矛盾之处正是研究所在。这种归纳是本页的解读。')}</div><div class="three">`+[
+['It comes back','会反复出现','The same piece appears in many demonstrations, so naming it saves effort. This is the compression test. [[6]]','同一片段在许多演示里出现，给它命名就能省事。这是“压缩”标准。[[6]]','Alone, it favours common movements that may lead nowhere.','只看它，会偏爱常见却可能没有用处的动作。'],
+['It connects','能接得上','Its end lies inside the start of other skills, so it can be used in new orders. This is the composition test. [[1]]','它的终点落在其他技能的起点范围内，因此能换顺序使用。这是“组合”标准。[[1]]','Alone, it favours very cautious skills that always return to a safe pose.','只看它，会偏爱总是回到安全姿势的保守技能。'],
+['It is foreseeable','结果可预见','Its outcome can be predicted, so a planner can reason with it. This is the world-model test. [[10]]','它的结果能被预测，规划器才能拿它来推理。这是“世界模型”标准。[[10]]','Alone, it favours doing almost nothing, since stillness is easy to predict.','只看它，会偏爱几乎不动，因为静止最好预测。']
+].map(m=>`<div>${h3(m[0],m[1])}${bi(m[2],m[3])}<div class="when">${bi(m[4],m[5])}</div></div>`).join('')+`</div><div>${h3('In one sentence','一句话','h2')}${bi('Skill discovery looks for the vocabulary of behaviour: words that are used often, that fit into sentences, and whose meaning can be relied on.','技能发现寻找的是行为的词汇：常被用到，能放进句子，而且意思靠得住。')}</div>`;
+$('#transfer').innerHTML=`<div>${h3('Ideas that travel','可迁移的思想','h2')}${bi('Each is stated as a move, then where it works outside robotics.','先说思想动作，再说它在机器人之外何时有用。')}</div><div class="moves">`+[
+['Name what repeats','给反复出现的东西命名','Refactoring code, or collecting the sentence patterns that research abstracts share.','重构代码，或收集论文摘要共用的句型。','compress'],
+['Let total length decide the size','让总长度决定粗细','Choosing how many topics, clusters or modules to keep.','决定保留多少主题、簇或模块。','compress'],
+['Build every scale, choose later','先建出所有尺度，稍后再选','Document outlines, map zoom levels, summaries of long conversations.','文档大纲、地图缩放层级、长对话摘要。','tree'],
+['Find edges where prediction fails','在预测失败处找边界','Topic changes in text, scene changes in video, faults in machine logs.','文本的话题转换、视频的场景切换、机器日志里的故障。','cut'],
+['Test the hand-over','测试交接处','Agent pipelines, service interfaces, shift changes in a hospital.','智能体流水线、服务接口、医院交接班。','chain'],
+['Enlarge the unit before the model','先放大单位，再放大模型','Any long forecast in which small errors pile up.','任何小误差会累积的长期预测。','predict']
+].map(m=>`<div>${h3(m[0],m[1])}${bi(m[2],m[3])}<p class="when"><a href="#${m[4]}">${LABS.find(l=>l.id==m[4]).n}</a></p></div>`).join('')+'</div>';
+$('#next').innerHTML=`<div>${h3('Questions small enough to test','小到可以检验的问题','h2')}${bi('Planning over skills with a world model is already an active line, from SkiMo in 2022 to a preprint of October 2026. [[9]][[10]][[16]] What stays less settled is where a skill should end.','用世界模型在技能层面做规划，已经是一条活跃的路线，从 2022 年的 SkiMo 到 2026 年 10 月的预印本。[[9]][[10]][[16]] 较少定论的是：技能该在哪里结束。')}</div><div class="three">`+[
+['Cut by outcome','按结果来切','Close work cuts where the next action is surprising. [[11]] Try cutting where the outcome of the piece so far is easiest to predict. Compare both on the same demonstrations.','相近工作在“下一动作出人意料”处切分。[[11]] 可以试试在“到目前为止的结果最容易预测”处切分，并在同一批演示上比较。','Measure: planning success, with the number of skills held equal.','指标：技能数量相同时的规划成功率。'],
+['Group by connection','按衔接来归类','Replace likeness with a new distance: two segments are close if the same skills can follow them.','用新的距离代替相似度：如果后面能接同样的技能，两个片段就算相近。','Measure: success on orders of skills never shown.','指标：在从未展示过的技能顺序上的成功率。'],
+['Let the size vary','让粗细可变','Allow short skills near contact and long ones in free space. A December 2026 preprint already learns units of variable length. [[17]] Start from its results.','接触附近用短技能，空中移动用长技能。2026 年 12 月的一篇预印本已在学习变长单元。[[17]] 可以从它的结果出发。','Measure: the curve of success against K. Does it get flatter?','指标：成功率随 K 变化的曲线是否更平。']
+].map(m=>`<div>${h3(m[0],m[1])}${bi(m[2],m[3])}<div class="when">${bi(m[4],m[5])}</div></div>`).join('')+`</div><div>${h3('A reading path','阅读顺序','h2')}${bi('BUDS for the whole pipeline. [[3]] LOVE for the principle. [[6]] QueST for codes. [[7]] SPlaTES for the link to world models. [[10]]','BUDS 看完整流程。[[3]] LOVE 看原理。[[6]] QueST 看编码。[[7]] SPlaTES 看与世界模型的联系。[[10]]')}</div>`;
+$('#references').innerHTML=`<div>${h3('References','参考文献','h2')}</div><ol id="refs">`+REF.slice(1).map((r,i)=>`<li id="r${i+1}">[${i+1}] ${r[0]}. <a href="${r[3]}" target="_blank" rel="noopener">${r[1]}</a>. <i>${r[2]}</i>.<small>${r[4]}</small><small class="cn">${r[5]}</small></li>`).join('')+`</ol><div>${h3('Evidence and limits','证据与局限','h2')}${bi('Checked 30 December 2026. Success rates are the authors’ own. The kitchen figures come from simulation; on a real robot BUDS reported 56% over 50 trials. [[3]] Most papers were read through abstracts, excerpts or machine summaries, not cover to cover, so check a passage before quoting it. Every drawing except the kitchen curve runs a toy model written for this page. Unnumbered statements, the analogies, the three tests and the research questions are this page’s interpretation.','核查于 2026 年 12 月 30 日。成功率均为作者自报。厨房数据来自仿真；在真实机器人上，BUDS 报告的成功率是 50 次试验中的 56%。[[3]] 多数论文是通过摘要、摘录或机器总结来阅读的，并非逐页通读，引用前请核对原文。除厨房曲线外，所有图形都是为本页写的玩具模型。没有编号的陈述、类比、三个标准和研究问题，都是本页的解读。')}</div>`;
+
+/* ---------- figures: each returns {draw, hs, drag, part}; every law is computed ---------- */
+const SH=[.07,.5,.2,.34,.12,.62,.27,.42,.16,.56,.03,.3];
+const PLAY={
+skill(w,h,r){let A=[w*.3,h*(.42+.12*r())],R=Math.min(w*.2,h*.28),G=[w*.82,h*(.35+.3*r())],Ge=Math.min(w,h)*.045+6;const N=w<500?70:130,cu=(r()<.5?-1:1)*(.5+.4*r()),bx=()=>[w*(.02+.94*r()),h*(.04+.88*r())];
+ const mk=()=>{const a=r()<.62,q=r()*TAU,z=Math.sqrt(r())*R;const p=a?[A[0]+Math.cos(q)*z,A[1]+Math.sin(q)*z]:bx();return{p,tr:[],on:hy(p[0]-A[0],p[1]-A[1])<R,d:0,k:r(),e:[gauss(r)*.35,gauss(r)*.35]}};let D=[...Array(N)].map(()=>{const d=mk();d.d=-r()*3;return d});
+ const vel=(x,y,e)=>{const X=G[0]+e[0]*Ge-x,Y=G[1]+e[1]*Ge-y,d=hy(X,Y)||1,k=cu*cl(d/(w*.6)),u=[X/d-Y/d*k,Y/d+X/d*k],m=hy(...u);return[u[0]/m,u[1]/m,d]};let last=0;
+ return{draw(c,t,g,fz){const dt=fz?0:cl(t-last,0,.05);last=t;
+  c.p('pi');for(let i=0;i<17;i++)for(let j=0;j<11;j++){const x=w*(i+.5)/17,y=h*(j+.5)/11.6,v=vel(x,y,[0,0]),n=Math.exp(-((hy(x-(A[0]+G[0])/2,(y-(A[1]+G[1])/2)*1.5)/(w*.3))**2));if(v[2]>Ge*1.4)c.L(x-v[0]*7,y-v[1]*7,x+v[0]*7,y+v[1]*7,.08+.3*n)}
+  c.p('i');c.C(...A,R,.85,0);c.C(A[0]+R*.707*(A[0]>w/2?-1:1),A[1]+R*.707*(A[1]>h/2?-1:1),4.5,.9,1);c.C(...A,3,.5,1);c.T('may start here',A[0],A[1]-R-10,.8,'center');
+  c.p('b');c.C(...G,Ge+Math.sin(t*2),.95,0);c.T('always stops here',G[0],G[1]-Ge-12,.85,'center');
+  D.forEach((d,i)=>{if(!fz){d.d+=dt;if(d.d>0){if(d.on){const v=vel(d.p[0],d.p[1],d.e);if(v[2]>3){const s=Math.min(v[2],w*.17*dt*(.7+.6*d.k));d.p=[d.p[0]+v[0]*s,d.p[1]+v[1]*s];d.tr.push(d.p);if(d.tr.length>22)d.tr.shift()}else if(d.d>9)D[i]=mk()}else{d.p=[d.p[0]+Math.sin(t*.9+d.k*50)*6*dt,d.p[1]+Math.cos(t*.7+d.k*90)*6*dt];if(d.d>8)D[i]=mk()}}}
+   c.p(d.on?'pi':'');if(d.on){c.P(d.tr,.28,.8);c.C(...d.p,2.5,.9,1)}else c.C(...d.p,2.3,.45,0)});
+  c.p('');c.T('elsewhere: no promise',w*.02,h-8,.65)},
+ hs:()=>[{x:G[0],y:G[1],id:'G',p:'b',rad:Ge+8},{x:A[0]+R*.707*(A[0]>w/2?-1:1),y:A[1]+R*.707*(A[1]>h/2?-1:1),id:'R',p:'i'},{x:A[0],y:A[1],id:'A',p:'i',rad:R*.7}],
+ drag(id,x,y,dx,dy){if(id=='G')G=[cl(x,20,w-20),cl(y,30,h-30)];else if(id=='A')A=[cl(A[0]+dx,20,w-20),cl(A[1]+dy,20,h-20)];else R=cl(hy(x-A[0],y-A[1]),16,Math.min(w,h)*.45)},
+ part:(x,y)=>hy(x-G[0],y-G[1])<Ge*2?'b':Math.abs(hy(x-A[0],y-A[1])-R)<16?'i':'pi'}},
+
+primitive(w,h,r){const N=160,dt=1/N,al=25,be=al/4,S0=[w*.12,h*(.55+.15*r())],G0=[w*.68,h*(.42+.2*r())],am=h*(.14+.07*r()),lo=w*(.05+.05*r()),sg=r()<.5?1:-1;let S=S0.slice(),G=[w*(.76+.08*r()),h*(.27+.1*r())];
+ const mj=u=>u*u*u*(10-15*u+6*u*u),dem=[...Array(N+1)].map((_,i)=>{const u=i/N,m=mj(u);return[mix(S0[0],G0[0],m)+lo*Math.sin(m*TAU*1.5)*Math.sin(Math.PI*u),mix(S0[1],G0[1],m)-sg*am*Math.sin(m*TAU)*Math.sin(Math.PI*u)**.8]});
+ const d1=[0,1].map(j=>dem.map((_,i)=>((dem[Math.min(N,i+1)][j]-dem[Math.max(0,i-1)][j])/((Math.min(N,i+1)-Math.max(0,i-1))*dt)))),d2=d1.map(v=>v.map((_,i)=>(v[Math.min(N,i+1)]-v[Math.max(0,i-1)])/((Math.min(N,i+1)-Math.max(0,i-1))*dt)));
+ const F=[0,1].map(j=>dem.map((p,i)=>d2[j][i]-al*(be*(G0[j]-p[j])-d1[j][i]))),B=30,cs=[...Array(B)].map((_,b)=>b/(B-1)),ps=(s,b)=>Math.exp(-(((s-cs[b])*B*.85)**2));
+ const W=F.map(f=>cs.map((_,b)=>{let a=0,z=0;f.forEach((v,i)=>{const q=ps(i/N,b);a+=q*v;z+=q});return a/z})),fo=(j,s)=>{let a=0,z=0;for(let b=0;b<B;b++){const q=ps(s,b);a+=q*W[j][b];z+=q}return a/z*(s>1?Math.exp(-(s-1)*12):1)};let Y=[],FF=[];
+ const run=()=>{let y=S.slice(),v=[0,0];Y=[y.slice()];FF=[];for(let i=0;i<N*1.45;i++){const f=[fo(0,i/N),fo(1,i/N)];FF.push(f);for(let j=0;j<2;j++){v[j]+=(al*(be*(G[j]-y[j])-v[j])+f[j]+al*be*0)*dt;y[j]+=v[j]*dt}Y.push(y.slice())}};run();
+ return{draw(c,t){const rp=dem.map(p=>[p[0]+S[0]-S0[0],p[1]+S[1]-S0[1]]),e=rp[N];c.p('');c.P(rp,.5,1.1,[5,5]);c.C(...e,4,.6,0);const ms=hy(e[0]-G[0],e[1]-G[1]);if(ms>14)c.L(...e,...G,.3,.8,[1,5]);
+  c.p('f');const mx=Math.max(...FF.map(f=>hy(...f)));for(let i=4;i<Y.length-10;i+=6){const f=FF[i];c.L(...Y[i],Y[i][0]+f[0]/mx*h*.17,Y[i][1]+f[1]/mx*h*.17,.32)}
+  c.p('');c.P(Y,.95,1.8);const u=(t*.24)%1.15,i=Math.min(Y.length-1,(Math.min(1,u)*(Y.length-1))|0),q=Y[i];
+  c.p('g');const X=G[0]-q[0],Z=G[1]-q[1],d=hy(X,Z);if(d>12){const n=18,a=cl(d*.03,1.5,7),z=[q];for(let k=1;k<n;k++)z.push([q[0]+X*k/n-Z/d*a*(k%2?1:-1),q[1]+Z*k/n+X/d*a*(k%2?1:-1)]);z.push(G);c.P(z,.4,.8)}
+  c.C(...G,14+Math.sin(t*2)*1.2,.95,0);c.T('goal',G[0],G[1]-24,.85,'center');c.p('');c.C(...q,5.5,1,1);c.C(...S,6,1,1);c.T('start',S[0],S[1]+24,.75,'center');
+  c.T('replaying the recording misses by '+Math.round(ms)+' px',w*.02,h-28,.65);const l=Y[Y.length-1];c.T('the primitive misses by '+Math.round(hy(l[0]-G[0],l[1]-G[1]))+' px',w*.02,h-8,.95);
+  c.p('f');c.T('short strokes: learned force',w*.98,h-8,.7,'right')},
+ hs:()=>[{x:G[0],y:G[1],id:'G',p:'g'},{x:S[0],y:S[1],id:'S',p:'f'}],drag(id,x,y){const q=id=='G'?G:S;q[0]=cl(x,16,w-16);q[1]=cl(y,32,h-50);run()},part:(x,y)=>hy(x-G[0],y-G[1])<44?'g':'f'}},
+
+cut(w,h,r){const N=300,b=[0,.22+.05*r(),.36+.04*r(),.66+.05*r(),1],H=[...Array(4)].map(()=>.62+.36*r()),nm=['reach','grasp','carry','place'],x0=w*.04,x1=w*.96,top=h*.07,bot=h*.6,X=u=>mix(x0,x1,u),Yv=v=>mix(bot,top,v),ph=r()*9,fq=70+r()*14;let th=.2,V=[],C=[];
+ const calc=()=>{V=[...Array(N+1)].map((_,i)=>{const u=i/N,k=Math.max(0,b.findIndex((z,j)=>u<=b[j+1])),q=cl((u-b[k])/(b[k+1]-b[k])),e=Math.sin(Math.PI*q);return .035+H[k]*e**.8*(.88+.12*Math.sin(u*fq+ph))+.012*Math.sin(u*190+ph)*(1-e)});C=[];for(let i=4;i<N-4;i++)if(V[i]<th&&V[i]<=Math.min(...V.slice(i-4,i))&&V[i]<Math.min(...V.slice(i+1,i+5))&&i>12&&i<N-12)C.push(i)};calc();
+ return{draw(c,t){c.p('v');c.P(V.map((v,i)=>[X(i/N),Yv(v)]),.95,1.3);for(let i=0;i<N;i+=3)c.L(X(i/N),bot,X(i/N),Yv(V[i]),V[i]<th?.5:.09);c.T('speed of the hand',x0,top-6,.75);
+  for(let k=0;k<4;k++){const u=(b[k]+b[k+1])/2;c.C(X(u),Yv(pk(k)),6,.8,3)}
+  c.p('th');c.L(x0,Yv(th),x1,Yv(th),.9,1,[6,5]);c.C(x1,Yv(th),9,.95,3);
+  c.p('');const sy=h*.7,sh=h*.09,e=[0,...C,N];e.slice(1).forEach((q,i)=>{const p=e[i];c.B(X(p/N)+1.5,sy,X(q/N)-1.5,sy+sh,SH[i%SH.length])});C.forEach(i=>c.L(X(i/N),Yv(V[i]),X(i/N),sy-3,.55,.8,[2,4]));
+  const gy=h*.86;for(let k=0;k<4;k++){c.L(X(b[k])+3,gy,X(b[k+1])-3,gy,.6);c.T(nm[k],X((b[k]+b[k+1])/2),gy+19,.8,'center')}
+  const u=(t*.1)%1;c.C(X(u),Yv(V[(u*N)|0]),4.5,1,1);c.L(X(u),bot+4,X(u),sy-4,.12);
+  c.T(C.length+(C.length==1?' cut':' cuts')+' found, 3 real changes of action',x0,h-6,.95)},
+ hs:()=>[{x:x1,y:Yv(th),id:'t',p:'th'},...H.map((_,k)=>({x:X((b[k]+b[k+1])/2),y:Yv(pk(k)),id:'h'+k,p:'v'}))],
+ drag(id,x,y){const v=cl((bot-y)/(bot-top),.02,1.02);if(id=='t')th=v;else H[+id[1]]=cl(v,.08,1);calc()},part:(x,y)=>Math.abs(y-Yv(th))<12?'th':y<bot?'v':null};
+ function pk(k){return V[Math.round((b[k]+b[k+1])/2*N)]}},
+
+tree(w,h,r){const n=w<500?10:16,x0=w*.04,x1=w*.93,X=i=>mix(x0,x1,(i+.5)/n),base=h*.72,top=h*.06,len=Math.min(h*.1,(x1-x0)/n*.8);let a=r()*TAU,L=[];const gs=w<500?[3,2,3,2]:[4,3,5,4];gs.forEach(g=>{a+=1.1+r()*.9;for(let i=0;i<g;i++)L.push([a+gauss(r)*.17,.75+r()*.25])});let T=[],mx=1,cu=0,cv=0;
+ const calc=()=>{let S=L.map((l,i)=>({x:X(i),f:[Math.cos(l[0])*l[1],Math.sin(l[0])*l[1]],k:1,d:0,a:i,b:i}));T=[];let pd=0;while(S.length>1){let bi=0,bd=9;for(let i=0;i<S.length-1;i++){const d=hy(S[i].f[0]-S[i+1].f[0],S[i].f[1]-S[i+1].f[1]);if(d<bd){bd=d;bi=i}}const p=S[bi],q=S[bi+1],k=p.k+q.k;pd=Math.max(pd+.012,bd);const m={x:(p.x+q.x)/2,f:[0,1].map(j=>(p.f[j]*p.k+q.f[j]*q.k)/k),k,d:pd,a:p.a,b:q.b,p,q};S.splice(bi,2,m);T.push(m)}mx=T[T.length-1].d};calc();const mid=(T[n-5].d+T[n-4].d)/2;cu=mid/mx;
+ const Y=d=>mix(base-len*1.5,top+14,Math.sqrt(d/mx)*.96),D=()=>cu*mx;let live=null;
+ const cutAt=()=>{const o=[],go=m=>{if(m.d<=D()||!m.p)o.push(m);else{go(m.p);go(m.q)}};go(T[T.length-1]);return o};
+ return{draw(c,t){const cd=D();c.p('x');T.forEach(m=>{const y=Y(m.d),al=m.d<=cd?.9:.28;for(const s of[m.p,m.q]){const ys=s.d?Y(s.d):base-len*1.25,B=[];for(let i=0;i<=16;i++){const u=i/16,z=1-u;B.push([z*z*z*s.x+3*z*z*u*s.x+3*z*u*u*s.x+u*u*u*m.x,z*z*z*ys+3*z*z*u*mix(ys,y,.7)+3*z*u*u*y+u*u*u*y])}c.P(B,al,m.d<=cd?1.2:.8)}});
+  L.forEach((l,i)=>{const wv=Math.sin(t*1.3+i)*.03,e=[X(i)+Math.cos(l[0]+wv)*l[1]*len*.9,base+Math.sin(l[0]+wv)*l[1]*len*.9];c.C(X(i),base,2,.5,1);c.L(X(i),base,...e,.95,1.6);c.C(...e,3,.9,1)});
+  const o=cutAt(),sy=h*.86,hw=(x1-x0)/n/2;o.forEach((m,i)=>c.B(X(m.a)-hw+2,sy,X(m.b)+hw-2,sy+h*.055,SH[i%SH.length]));
+  c.p('c');const y=Y(cd);c.L(x0,y,w*.97,y,.95,1,[6,5]);c.C(w*.97,y,9,.95,3);c.T(o.length+(o.length==1?' segment':' segments'),w*.97,y-16,1,'right');c.p('x');c.T('sixteen fragments, each a small stroke'.replace('sixteen',n==16?'sixteen':'ten'),x0,h-6,.7)},
+ hs:()=>[{x:w*.97,y:Y(D()),id:'c',p:'c'},...L.map((l,i)=>({x:X(i)+Math.cos(l[0])*l[1]*len*.9,y:base+Math.sin(l[0])*l[1]*len*.9,id:'l'+i,p:'x'}))],
+ drag(id,x,y){if(id=='c'){const s=cl((base-len*1.5-y)/(base-len*1.5-top-14)/.96,.02,1.02);cu=s*s}else{const i=+id.slice(1),X0=x-X(i),Y0=y-base;L[i]=[Math.atan2(Y0,X0),cl(hy(X0,Y0)/(len*.9),.15,1)];calc()}},part:(x,y)=>Math.abs(y-Y(D()))<12?'c':'x'}},
+
+group(w,h,r){const ph=h*.66,M=Math.min(w,ph*1.7),ox=(w-M)/2,cs=[[.2,.3],[.34,.62],[.6,.24],[.75,.36],[.68,.8]].map(p=>[ox+M*(p[0]+(r()-.5)*.03),ph*(p[1]+(r()-.5)*.04)]),nm=['reach','pour','grasp a cup','grasp a tool','place'],per=w<500?7:11,sd=ph*.036;let P=cs.flatMap((c,k)=>[...Array(per)].map(()=>({x:c[0]+gauss(r)*sd,y:c[1]+gauss(r)*sd,k,f:r()*9})));const Rm=ph*.46,gx0=w*.07,gx1=w*.93,gy0=h*.93,gy1=h*.74;let R=ph*.12,st=[],G=[];
+ const groups=q=>{const u=P.map((_,i)=>i),f=i=>u[i]==i?i:u[i]=f(u[i]);P.forEach((a,i)=>{for(let j=0;j<i;j++)if(hy(a.x-P[j].x,a.y-P[j].y)<q)u[f(i)]=f(j)});return P.map((_,i)=>f(i))},cnt=g=>new Set(g).size,calc=()=>{st=[...Array(91)].map((_,i)=>cnt(groups(Rm*i/90)));G=groups(R)};calc();const mxg=P.length,Y=n=>mix(gy0,gy1,Math.log(n)/Math.log(mxg));
+ return{draw(c,t){const ids=[...new Set(G)],q=P.map(p=>[p.x+Math.sin(t*.6+p.f)*1.5,p.y+Math.cos(t*.7+p.f)*1.5]);c.p('r');q.forEach(p=>c.C(...p,R/2,.07,0));P.forEach((a,i)=>{for(let j=0;j<i;j++)if(hy(a.x-P[j].x,a.y-P[j].y)<R)c.L(...q[i],...q[j],.2,.7)});
+  c.p('');q.forEach((p,i)=>{const z=ids.indexOf(G[i])%6;z==0?c.C(...p,4,.95,1):z==1?c.C(...p,4.5,.95,3):z==2?c.R(...p,3.6,.95,1):z==3?c.R(...p,4,.95):z==4?c.C(...p,4,.42,1):c.R(...p,3.6,.42,1)});
+  cs.forEach((s,k)=>{const o=P.filter(p=>p.k==k),x=o.reduce((a,p)=>a+p.x,0)/per,y=Math.max(...o.map(p=>p.y));c.T(nm[k],x,Math.min(y+24,ph+6),.6,'center')});
+  c.p('r');c.L(gx0,gy0,gx1,gy0,.25);const S=[];st.forEach((n,i)=>{const x=mix(gx0,gx1,i/90);if(i)S.push([x,Y(st[i-1])]);S.push([x,Y(n)])});c.P(S,.9,1.3);const x=mix(gx0,gx1,R/Rm);c.L(x,gy0,x,Y(cnt(G)),.3);c.C(x,gy0,9,.95,3);c.C(x,Y(cnt(G)),3.5,1,1);c.T(cnt(G)+(cnt(G)==1?' skill':' skills'),x+12,Y(cnt(G))-9,1,x>w*.8?'right':'left');c.T('r',gx1+8,gy0+5,.8);c.T('number of skills',gx0,gy1-8,.65)},
+ hs:()=>[{x:mix(gx0,gx1,R/Rm),y:gy0,id:'R',p:'r'},...P.map((p,i)=>({x:p.x,y:p.y,id:'p'+i,p:'r',rad:12}))],drag(id,x,y,dx,dy){if(id=='R')R=cl((x-gx0)/(gx1-gx0),.005,1)*Rm;else{const p=P[+id.slice(1)];p.x=cl(p.x+dx,6,w-6);p.y=cl(p.y+dy,6,ph)}calc()},part:(x,y)=>'r'}},
+
+sweep(w,h,r){const KS=[1,3,6,9,11],SU=[0,24.2,72,60.6,44.6],R=Math.min(h*.27,w*.27),C=[w/2,R+h*.07],x0=w*.12,x1=w*.88,y0=h*.93,y1=h*.7,X=k=>mix(x0,x1,(k-1)/10),Y=s=>mix(y0,y1,s/80),pts=[...Array(w<500?110:220)].map((_,i)=>{const a=i*2.39996+.3,q=Math.sqrt((i+.5)/(w<500?110:220))*.86;return[a,q]});let i=2,a0=r()*TAU,s=SU[2],kk=6;
+ return{draw(c,t){s=mix(s,SU[i],still?1:.08);const K=KS[i],sp=a0+t*.03;c.p('');c.C(...C,R,.25,0);for(let j=0;j<100;j++){const a=-Math.PI/2+TAU*j/100,on=j<Math.round(s);c.L(C[0]+Math.cos(a)*(R+7),C[1]+Math.sin(a)*(R+7),C[0]+Math.cos(a)*(R+(on?20:11)),C[1]+Math.sin(a)*(R+(on?20:11)),on?1:.25,on?1.8:.8)}
+  c.p('k');for(let j=0;j<K&&K>1;j++){const a=sp+TAU*j/K;c.L(...C,C[0]+Math.cos(a)*R,C[1]+Math.sin(a)*R,.8,.9)}
+  c.p('d');const hi=Math.floor((t*.4)%K);pts.forEach(p=>{const z=(((p[0]-0)%TAU)+TAU)%TAU,j=Math.floor(z/TAU*K);c.C(C[0]+Math.cos(z+sp)*p[1]*R,C[1]+Math.sin(z+sp)*p[1]*R,2,j==hi?1:.28,1)});
+  c.p('');c.L(x0,y0,x1,y0,.25);c.P(KS.map((k,j)=>[X(k),Y(SU[j])]),.75,1.2);KS.forEach((k,j)=>{c.C(X(k),Y(SU[j]),3.5,.9,1);c.T('K = '+k,X(k),y0+18,j==i?1:.6,'center');if(j!=i)c.T(SU[j].toFixed(1)+'%',X(k),Y(SU[j])-(j==0?14:12),.65,'center')});c.C(X(K),Y(SU[i]),10,1,0);c.T(SU[i].toFixed(1)+'% success',X(K),Y(SU[i])-18,1,'center')},
+ hs:()=>[{x:X(KS[i]),y:Y(SU[i]),id:'k',p:'k',rad:26}],drag(id,x){let b=0;KS.forEach((k,j)=>{if(Math.abs(X(k)-x)<Math.abs(X(KS[b])-x))b=j});i=b},free:1,part:(x,y)=>y<h*.66?(hy(x-C[0],y-C[1])<R?'d':'k'):'k'}},
+
+compress(w,h,r){const A=8,sk=[...Array(5)].map(()=>[...Array(3+(r()*3|0))].map(()=>r()*A|0)),rows=[...Array(7)].map(()=>{const o=[];for(let i=0;i<5;i++)o.push(...sk[r()*5|0]);return o}),ST=[];let U=rows.map(q=>q.map(v=>'.'+v));const bits=()=>{const all=U.flat(),v=new Set(all);let lib=0;v.forEach(u=>{const n=u.split('.').length-1;lib+=n>1?n*3+2:0});return{lib,use:all.length*Math.log2(Math.max(2,v.size)),n:v.size}};
+ ST.push({U:U.map(q=>q.slice()),...bits()});for(let m=0;m<80&&U.some(q=>q.length>1);m++){const c=new Map;U.forEach(q=>q.forEach((u,i)=>{if(i){const k=q[i-1]+'|'+u;c.set(k,(c.get(k)||0)+1)}}));const b=[...c].sort((p,q)=>q[1]-p[1])[0][0].split('|');U=U.map(q=>{const o=[];for(let i=0;i<q.length;i++)if(i<q.length-1&&q[i]==b[0]&&q[i+1]==b[1]){o.push(b[0]+b[1]);i++}else o.push(q[i]);return o});ST.push({U:U.map(q=>q.slice()),...bits()})}
+ const n=ST.length,tot=ST.map(s=>s.lib+s.use),mx=Math.max(...tot)*1.04,be=tot.indexOf(Math.min(...tot)),ml=Math.max(...rows.map(q=>q.length)),x0=w*.05,x1=w*.95,cw=(x1-x0)/ml,rh=h*.066,y=i=>h*.03+i*rh*1.13,g0=h*.91,g1=h*.63,X=m=>mix(x0,x1,m/(n-1)),Y=v=>mix(g0,g1,v/mx);let m=still?be:0,own=0;const hs=s=>{let z=7;for(const c of s)z=(z*31+c.charCodeAt(0))%997;return SH[z%SH.length]};
+ return{draw(c,t,g,fz){if(!own&&!fz&&g>=1&&m<be)m=Math.min(be,m+.09);const s=ST[Math.round(m)],M=Math.round(m),cn=new Map;s.U.flat().forEach(u=>cn.set(u,(cn.get(u)||0)+1));c.p('use');s.U.forEach((q,i)=>{let k=0;q.forEach(u=>{const l=u.split('.').length-1;c.B(x0+k*cw+1.2,y(i),x0+(k+l)*cw-1.2,y(i)+rh,cn.get(u)>1?hs(u):.015);k+=l})});
+  c.p('');c.L(x0,g0,x1,g0,.25);c.p('lib');c.P(ST.map((q,i)=>[X(i),Y(q.lib)]),.6,1,[2,4]);c.T('library',x1,Y(ST[n-1].lib)-8<g1+4?g1+30:Y(ST[n-1].lib)+18,.75,'right');c.p('use');c.P(ST.map((q,i)=>[X(i),Y(q.use)]),.6,1,[7,5]);c.T('retelling',x1,Y(ST[n-1].use)-8,.75,'right');
+  c.p('tot');c.P(tot.map((q,i)=>[X(i),Y(q)]),1,1.7);c.C(X(be),Y(tot[be]),4,1,1);c.L(X(M),g0,X(M),Y(tot[M]),.3);c.C(X(M),Y(tot[M]),9,1,3);c.T(Math.round(tot[M])+' bits'+(M==be?', the shortest':''),X(M),Y(tot[M])-17,1,'center');c.p('');c.T('raw pieces',x0,h-6,.7);c.T('one piece per demonstration',x1,h-6,.7,'right')},
+ hs:()=>[{x:X(m),y:Y(tot[Math.round(m)]),id:'m',p:'tot'}],drag(id,x,yy,dx){own=1;if(id=='m')m=cl((x-x0)/(x1-x0))*(n-1)},free:1,part:(x,yy)=>yy<h*.58?'use':'tot'}},
+
+code(w,h,r){const ph=h*.72,N=150,s=[r()*9,r()*9,r()*9],A=[...Array(N)].map((_,i)=>{const u=i/(N-1);return[w*(.5+.27*Math.sin(TAU*u*1+s[0])+.14*Math.sin(TAU*u*3+s[1])),ph*(.5+.26*Math.cos(TAU*u*1+s[0]*1.3)+.15*Math.sin(TAU*u*2+s[2]))]}),K=7;let Z=[...Array(K)].map((_,k)=>A[(k+.5)/K*N|0].slice()),q=[],bd=[],er=0;
+ const calc=()=>{q=A.map(p=>{let b=0,d=1e9;Z.forEach((z,k)=>{const e=hy(p[0]-z[0],p[1]-z[1]);if(e<d){d=e;b=k}});return b});er=A.reduce((a,p,i)=>a+hy(p[0]-Z[q[i]][0],p[1]-Z[q[i]][1]),0)/N;const g=7,nx=w/g|0,ny=ph/g|0,I=[];for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){let b=0,d=1e9;Z.forEach((z,k)=>{const e=(x*g-z[0])**2+(y*g-z[1])**2;if(e<d){d=e;b=k}});I.push(b)}bd=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*(nx+1)+x;if(I[i]!=I[i+1]||I[i]!=I[i+nx+1])bd.push([x*g+g/2,y*g+g/2])}};
+ for(let k=0;k<4;k++){calc();Z=Z.map((z,j)=>{const o=A.filter((_,i)=>q[i]==j);return o.length?[0,1].map(d=>o.reduce((a,p)=>a+p[d],0)/o.length):z})}calc();const e0=er,x0=w*.04,x1=w*.96,sy=h*.8,sh=h*.075,L='abcdefg';
+ return{draw(c,t){c.p('z');bd.forEach(p=>c.D(...p,.38));c.p('a');A.forEach((p,i)=>{if(i%2==0)c.L(...p,...Z[q[i]],.16,.7)});c.P(A,.95,1.5);
+  c.p('z');Z.forEach((z,k)=>{const u=q.filter(v=>v==k).length;c.R(...z,9,u?1:.4);c.T(L[k],z[0],z[1]+5,u?1:.5,'center')});
+  let i=0;while(i<N){let j=i;while(j<N&&q[j]==q[i])j++;const a=mix(x0,x1,i/N),b=mix(x0,x1,j/N);c.B(a+1.2,sy,b-1.2,sy+sh,SH[q[i]]);if(b-a>14)c.T(L[q[i]],(a+b)/2,sy+sh/2+5,1,'center');i=j}
+  const u=(t*.07)%1,m=(u*N)|0;c.p('a');c.C(...A[m],5,1,1);c.p('z');c.C(...Z[q[m]],17,.7,0);c.L(mix(x0,x1,u),sy-6,mix(x0,x1,u),sy+sh+6,.9,1.2);
+  c.p('');c.T('error '+(er/e0).toFixed(2)+' times the best found',x0,h-6,.95);c.T(new Set(q).size+' of '+K+' codes used',x1,h-6,.8,'right')},
+ hs:()=>Z.map((z,k)=>({x:z[0],y:z[1],id:''+k,p:'z'})),drag(id,x,y){Z[+id]=[cl(x,10,w-10),cl(y,12,ph)];calc()},part:(x,y)=>y>ph?'z':'a'}},
+
+chain(w,h,r){const n=4,X=i=>w*(.2+.2*i),y0=h*.42,H=[...Array(n)].map((_,i)=>[X(i)+(i?0:0),y0+(r()-.5)*h*.16]),O=H.map(()=>[0,0]);let sg=Math.min(w*.035,h*.05),R=sg*2.146;const M=400,U=[...Array(n)].map(()=>[...Array(M)].map(()=>[gauss(r),gauss(r)])),J=[...Array(w<500?22:40)].map((_,j)=>({k:j,o:r()}));let p=[],P=[];
+ const calc=()=>{p=U.map((u,i)=>u.filter(v=>hy(v[0]*sg-O[i][0],v[1]*sg-O[i][1])<R).length/M);if(O.every(o=>!o[0]&&!o[1]))p=p.map(()=>1-Math.exp(-R*R/2/sg/sg));let a=1;P=p.map(v=>a*=v)};calc();const Sx=w*.05;
+ return{draw(c,t){c.p('i');H.forEach((q,i)=>{const z=[q[0]+O[i][0],q[1]+O[i][1]];c.C(...z,R,.9,0);if(hy(...O[i])>3)c.C(...q,2.5,.4,1)});c.C(H[0][0]+O[0][0]+R*.707,H[0][1]+O[0][1]+R*.707,4.5,.9,1);c.T('start of the next skill',H[0][0]+O[0][0],H[0][1]+O[0][1]-R-12,.7,'center');
+  c.p('e');J.forEach(j=>{const cy=n+1.6,T=t*.55+j.o*cy,ep=Math.floor(T/cy),q=T-ep*cy,f=i=>{const v=U[i][(j.k*37+ep*11+i*5)%M];return[H[i][0]+v[0]*sg,H[i][1]+v[1]*sg]};let a=[Sx,y0],done=0;for(let i=0;i<n;i++){const b=f(i),u=q-i;if(u<1){if(u<0)break;const s=u*u*(3-2*u),x=mix(a[0],b[0],s),y=mix(a[1],b[1],s)-Math.sin(Math.PI*u)*h*.07;c.C(x,y,2.6,.9,1);done=1;break}if(hy(b[0]-H[i][0]-O[i][0],b[1]-H[i][1]-O[i][1])>R){const v=u-1;if(v<1.2)c.C(b[0]+v*8,b[1]+v*v*h*.2,2.6,.6*(1-v/1.2),0);done=1;break}a=b}if(!done&&q>=n){const v=q-n;c.C(a[0]+v*w*.1,a[1],2.6,1-v/1.6,1)}});
+  c.C(Sx,y0,5,1,1);const by=h*.93,bh=h*.2;H.forEach((q,i)=>{c.p('i');c.T(Math.round(p[i]*100)+'% land',q[0],by-bh-10,.8,'center');c.p('all');c.B(q[0]-w*.05,by-bh*P[i],q[0]+w*.05,by,.1+.12*i);c.T(Math.round(P[i]*100)+'% left',q[0],by+17,i==3?1:.7,'center')});c.L(w*.1,by,w*.9,by,.3)},
+ hs:()=>[{x:H[0][0]+O[0][0]+R*.707,y:H[0][1]+O[0][1]+R*.707,id:'R',p:'i'},...H.map((q,i)=>({x:q[0]+O[i][0],y:q[1]+O[i][1],id:''+i,p:'e',rad:R*.7}))],
+ drag(id,x,y,dx,dy){if(id=='R')R=cl(hy(x-H[0][0]-O[0][0],y-H[0][1]-O[0][1]),sg*.5,Math.min(w*.095,h*.16));else{const o=O[+id];o[0]=cl(o[0]+dx,-w*.09,w*.09);o[1]=cl(o[1]+dy,-h*.2,h*.14)}calc()},part:(x,y)=>y>h*.7?'all':'i'}},
+
+predict(w,h,r){const T=48,a=.5,b=.06,sc=h*.024,x0=w*.06,x1=w*.9,X=i=>mix(x0,x1,i/T),s=[r()*9,r()*9],mid=h*.36,Y=i=>mid+h*.09*(Math.sin(i/T*5+s[0])-Math.sin(s[0]))+h*.05*(Math.sin(i/T*9+s[1])-Math.sin(s[1])),K=w<500?20:36,Z=[...Array(K)].map(()=>[...Array(T)].map(()=>gauss(r))),se=L=>Math.sqrt(T/L)*(a+b*L);let L=[2,3,24][r()*3|0],own=0;const g0=h*.95,g1=h*.76,mn=Math.sqrt(1)*se(a/b),GY=L=>mix(g0-h*.03,g1,(se(L)-mn)/(se(1)-mn)),LX=L=>mix(x0,x1,Math.log(L)/Math.log(T));
+ const roll=(k,L)=>{let o=0,i=0,j=0,p=[[X(0),Y(0)]];while(i<T-1e-6){const st=Math.min(L,T-i),o2=o+Z[k][j++%T]*(a+b*st)*sc*(st<L?Math.sqrt(st/L):1);const nn=Math.max(2,Math.ceil(st));for(let m=1;m<=nn;m++){const u=m/nn;p.push([X(i+st*u),mix(Y(i),Y(i+st),u*u*(3-2*u))+mix(o,o2,u)-(L>1.5?Math.sin(Math.PI*u)*Math.min(26,st*2.2):0)])}o=o2;i+=st}return[p,o]};
+ return{draw(c,t){c.p('s');const E=[];for(let k=0;k<K;k++){const[p,o]=roll(k,L);c.P(p,.13,.8);const e=p[p.length-1];E.push(o);c.C(...e,2.3,.75,1)}
+  c.p('');c.P([...Array(T+1)].map((_,i)=>[X(i),Y(i)]),.9,1.5,[5,4]);c.p('k');const k=Math.floor(t*.18)%K,[p]=roll(k,L),f=((t*.18)%1);c.P(p.slice(0,Math.max(2,Math.ceil(p.length*Math.min(1,f*1.25)))),1,1.6);for(let i=L;i<=T+.01;i+=L)c.C(X(i),Y(i),i==L?9:3.2,.95,i==L?3:0);c.C(X(0),Y(0),5,1,1);c.T('now',X(0),Y(0)+24,.8,'center');
+  c.p('e');const sd=se(L)*sc,ex=x1+14;c.L(ex,Y(T)-sd,ex,Y(T)+sd,1,1.6);c.L(ex-5,Y(T)-sd,ex+5,Y(T)-sd,1);c.L(ex-5,Y(T)+sd,ex+5,Y(T)+sd,1);c.T('spread',ex,Y(T)-sd-12,.8,'center');
+  const W=[];for(let i=0;i<=60;i++){const l=Math.exp(Math.log(T)*i/60);W.push([LX(l),GY(l)])}c.P(W,.8,1.2);c.C(LX(L),GY(L),6,1,1);c.p('');c.T('one step at a time',x0,g0+h*.035,.7);c.T('all in one leap',x1,g0+h*.035,.7,'right');c.p('e');c.T('spread at the end',x0,g1-14,.7);c.p('k');c.T('skill length '+Math.round(L)+', '+Math.ceil(T/L-1e-6)+(T/L>1.001?' predictions':' prediction'),x1,g1-14,1,'right')},
+ hs:()=>[{x:X(L),y:Y(L),id:'L',p:'k'},{x:LX(L),y:GY(L),id:'c',p:'e'}],drag(id,x){L=id=='L'?cl(Math.round((x-x0)/(x1-x0)*T),1,T):cl(Math.round(Math.exp(cl((x-x0)/(x1-x0))*Math.log(T))),1,T)},part:(x,y)=>y>h*.7?'e':'s'}}
+};
+
+/* ---------- engine ---------- */
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:6+Math.random()*12});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?28:20);if(v<R&&v/R<bd){bd=v/R;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d&&mv>3){this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const up=()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}this.down=null;d=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{this.down=null;d=null});
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{if(!this.pl)return;const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key],H=this.pl.hs();if(k){e.preventDefault();const q=H[sel%H.length],z=this.id=='sweep'?12:2;this.pl.drag(q.id,q.x+k[0]*z,q.y+k[1]*2,...k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  $$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;this.eq.classList.toggle('foc',!!p&&!!$(`span[data-p="${p}"]`,this.eq));$$('span[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.g=still?1:0;this.t=0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2.2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=9+Math.random()*16;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+ paint(){const w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m;this.x.setTransform(this.q,0,0,this.q,0,0);this.x.clearRect(0,0,w,h);
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.03,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  this.pl.draw(pen(this.x,w,W,e,this.foc,1),this.t,e,this.fz)}
+}
+/* pen: p part, L line, P path, C circle, R square, B bar, D dot, T text; W warps every point */
+function pen(x,w,W,e,foc,txt){let K=1;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#000';const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};
+ return{p(t){K=!foc||t===foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+  P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+  C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+  R(a,b,r,al,f){st(al,1);[a,b]=W(a,b);if(f)x.fillRect(a-r,b-r,r*2,r*2);else{x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)}},
+  B(a,b,q,r,al){if(q-a<1)q=a+1;const c=[W(a,b),W(q,b),W(q,r),W(a,r)];x.beginPath();c.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();st(al);x.fill();st(.55,.6);x.stroke()},
+  D(a,b,al){st(al);[a,b]=W(a,b);x.fillRect(a-.7,b-.7,1.4,1.4)},
+  T(s,a,b,al,q){if(!txt)return;st(al);x.font='italic 14px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}}}
+
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map((l,k)=>`<section class="lab${(k+(Math.random()*2|0))%2?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.n}<span class="cn">${l.cn}</span></h2><p class="meta">${l.one}.<span class="cn">${l.onec}</span></p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">Sources<span class="cn">来源</span>: ${l.ref.map(n=>`[${n}] <a href="${REF[n][3]}" target="_blank" rel="noopener">${(PAP.find(p=>p[0]==n)||[0,{5:'Manschitz et al.',12:'Wei',14:'DIAYN',16:'Flow policies'}[n]])[1]}, ${REF[n][2].match(/\d{4}/)[0]}</a>`).join('; ')}</p></div></section>`).join('');
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});l.fig=new Fig(s,l.id,l.law,l.hint)});
+
+/* picture index: the same figures, small; they move while hovered */
+$('#grid').innerHTML=LABS.map(l=>`<a href="#${l.id}"><i><canvas aria-hidden="true"></canvas></i><b>${l.n}<span class="cn">${l.cn}</span></b><span>${l.one}</span><span class="cn">${l.onec}</span></a>`).join('');
+$$('#grid a').forEach((a,i)=>{const cv=$('canvas',a),x=cv.getContext('2d'),vw=600,vh=414;let pl=PLAY[LABS[i].id](vw,vh,rng(seed())),t=1+Math.random()*4,on=0,last=0;
+ const go=n=>{const b=cv.parentElement.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);if(b.width<20)return;const W=Math.round(b.width*q),H=Math.round(b.height*q);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}t+=last?Math.min(.05,(n-last)/1000):0;last=n;x.setTransform(W/vw,0,0,W/vw,0,0);x.clearRect(0,0,vw,vh);pl.draw(pen(x,vw,(X,Y)=>[X,Y],1,null,0),t,1,0);if(on&&!still)requestAnimationFrame(go)};
+ const warm=()=>{for(let k=0;k<150;k++){t+=.04;go(0)}};let done=0;const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!done){done=1;warm()}},{rootMargin:'200px'});io.observe(cv);new ResizeObserver(()=>done&&go(0)).observe(cv.parentElement);
+ a.onpointerenter=a.onfocus=()=>{if(!on){on=1;last=0;requestAnimationFrame(go)}};a.onpointerleave=a.onblur=()=>on=0});
+
+const NAV=[['overview','Overview','总览'],['pics','In pictures','图片索引'],...LABS.map(l=>[l.id,l.n,l.cn]),['generations','Four ways','四种方式'],['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['next','Research questions','研究问题'],['references','References','参考文献']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z)};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: the subject drawn as its own method, a tree that can be sliced ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),kn=$('#knife'),N=[],E=[];let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,S=null,cut=4,ky=0,kd=0,kt=null;
+ const add=(id,l,html,cls,say,go)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,l,b,x:0,y:0,vx:0,vy:0,f:Math.random()*9,k:.4+Math.random()*.6,say,go};N.push(n);return n};
+ add('goal',0,'A vocabulary of movement<span class="cn">动作的词汇表</span>','g',['Find it in the demonstrations, then speak new tasks with it.','从演示中找出它，再用它说出新的任务。']);
+ Q.forEach(q=>{add('q-'+q[0],1,q[1]+`<span class="cn">${q[2]}</span>`,'f',q[3]);E.push(['goal','q-'+q[0]])});
+ LABS.forEach(l=>{add(l.id,2,l.n+`<span class="cn">${l.cn}</span>`,'l',l.lead,'#'+l.id);E.push(['q-'+l.q,l.id])});
+ PAP.forEach(p=>{add('p'+p[0],3,p[1],'t',[`${REF[p[0]][1]}. ${REF[p[0]][2]}.`,REF[p[0]][5]],'#r'+p[0]);p.slice(2).forEach(k=>E.push([k,'p'+p[0]]))});
+ const by=Object.fromEntries(N.map(n=>[n.id,n])),ED=E.map(e=>({a:by[e[0]],b:by[e[1]],f:Math.random()*9,d:Math.random()*.4,c:.35+Math.random()*.3}));
+ const near=n=>{const go=(d)=>{const s=new Set([n]),st=[n];while(st.length){const q=st.pop();ED.forEach(e=>{const[a,b]=d>0?[e.a,e.b]:[e.b,e.a];if(a==q&&!s.has(b)){s.add(b);st.push(b)}})}return s};return new Set([...go(1),...go(-1)])};
+ const say=n=>{$('#say').innerHTML=n?bi(...(n.say||n)):bi('Touch a name to follow its threads, pull it, or click to enter. Drag the dashed line to slice the tree at any depth.','移到名字上看脉络，可拖动，单击进入。拖动虚线，在任意深度横切这棵树。')};say();
+ const dim=()=>N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)||q.l>=cut));
+ const focus=n=>{S=n?near(n):null;dim();say(n);kick()};const small=()=>w<700,RY=()=>[.05,.27,.55,.86];
+ const lineAt=c=>small()?0:h*(c>=4?.975:(RY()[c-1]+RY()[c])/2);
+ const setCut=(c,quiet)=>{c=cl(c,1,4);kt=lineAt(c);if(c!=cut){cut=c;kn.setAttribute('aria-valuenow',c);dim();if(!quiet)say([['At this height there is one name: the whole subject.','在这个高度只有一个名字：整个主题。'],['Four questions. Coarse, but enough to explain the subject to a friend.','四个问题。很粗，但足够向朋友讲清楚这个主题。'],['Ten ideas. This is the level at which the page is written.','十个要点，这一页就写在这个层级上。'],['Eleven papers. The finest slice, where each claim can be checked.','十一篇论文。切得最细，每个说法都能查证。']][c-1])}kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;if(w<20)return;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);const s=small();kn.style.display=s?'none':'';for(let l=0;l<4;l++){const A=N.filter(n=>n.l==l);if(!s){const W=A.map(n=>n.b.offsetWidth),tot=W.reduce((a,v)=>a+v,0),gap=(w-tot)/(A.length+(l<2?1:0)),sg=l>1&&gap<8;let X=l<2?gap:Math.max(0,gap/2);A.forEach((n,i)=>{n.w2=W[i]/2;n.hx=sg?w*(i+.5)/A.length:X+W[i]/2;X+=W[i]+gap;n.hy=h*RY()[l]+(sg?(i%2?24:-24):l==2?(Math.random()-.5)*h*.07:l==3?(Math.random()-.5)*h*.045:0)})}else A.forEach((n,i)=>{n.w2=n.b.offsetWidth/2;const c=[.5,.17,.52,.86][l];n.hx=l==0?w/2:w*c;n.hy=l==0?h*.03:h*(.1+.88*(i+.5)/A.length)});A.forEach(n=>{if(!n.x){n.x=still?n.hx:w/2+(Math.random()-.5)*w*.3;n.y=still?n.hy:h*.05}})}kt=lineAt(cut);if(!ky)ky=kt;kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}if(n.go)$(n.go).scrollIntoView({behavior:still?'auto':'smooth'});else if(n.l==1){const f=LABS.find(l=>'q-'+l.q==n.id);$('#'+f.id).scrollIntoView({behavior:still?'auto':'smooth'})}}});
+ kn.onpointerdown=e=>{kd=1;kn.setPointerCapture(e.pointerId)};kn.onpointermove=e=>{if(!kd)return;ky=cl(e.clientY-box.getBoundingClientRect().top,h*.1,h*.985);const c=RY().filter(v=>v*h<ky).length;setCut(c);kick()};kn.onpointerup=kn.onpointercancel=()=>{kd=0;kt=lineAt(cut);kick()};
+ kn.onkeydown=e=>{const v={ArrowUp:-1,ArrowDown:1}[e.key];if(v){e.preventDefault();setCut(cut+v)}};
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500});place()}});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const frame=n=>{raf=0;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/3);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';if(!kd)ky=still?kt:ky+(kt-ky)*Math.min(1,dt*7);kn.style.top=ky+'px';
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k+q.f)*3,sy=still?0:Math.cos(t*.6*q.k+q.f)*4;if(!q.drag){if(still){q.x=q.hx;q.y=q.hy}else{q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}}q.X=cl(q.x,q.w2,Math.max(q.w2,w-q.w2));q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});const s=small();
+  ED.forEach(e=>{const u=cl(g*1.5-e.d),f=!S||S.has(e.a)&&S.has(e.b),lo=e.b.l>=cut;if(!u||s&&e.a.l==0)return;const a=e.a,b=e.b,H=q=>q.b.offsetHeight/2-5,x0=s?a.X+a.w2:a.X,y0=s?a.y:a.y+H(a),x1=s?b.X-b.w2:b.X,y1=s?b.y:b.y-H(b),wv=still?0:Math.sin(t*.7+e.f)*7,P=p=>{const i=1-p,cx0=s?mix(x0,x1,.5):x0+wv,cy0=s?y0:mix(y0,y1,e.c+.2),cx1=s?mix(x0,x1,.5):x1+wv,cy1=s?y1:mix(y0,y1,e.c);return[i*i*i*x0+3*i*i*p*cx0+3*i*p*p*cx1+p*p*p*x1,i*i*i*y0+3*i*i*p*cy0+3*i*p*p*cy1+p*p*p*y1]};
+   x.globalAlpha=lo?.05:S?(f?.8:.05):.26;x.lineWidth=S&&f&&!lo?1.1:.7;x.beginPath();for(let i=0;i<=28;i++){const p=P(u*i/28);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();
+   if(u>=1&&!still&&!lo){const p=P((t*.1*(1+e.c)+e.f)%1);x.globalAlpha=S?(f?.9:.04):.45;x.beginPath();x.arc(...p,1.4,0,TAU);x.fill()}
+   if(!s&&!lo&&Math.min(y0,y1)<ky&&Math.max(y0,y1)>ky){let A=0,B=1;for(let k=0;k<12;k++){const m=(A+B)/2;P(m)[1]<ky?A=m:B=m}x.globalAlpha=.9;x.beginPath();x.arc(...P(A),2.4,0,TAU);x.fill()}});
+  if(on&&!still||kd)kick()};
+ const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ $('#cn').addEventListener('click',()=>requestAnimationFrame(place));document.fonts?.ready.then(place)}
+}
+</script></body></html>
