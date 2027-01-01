@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forty ways out</title>
+<meta name="claude:search" content="An interactive atlas of the 40 TRIZ inventive principles. Each principle is taught through one classic invention with a drawing you can drag, followed by related patents with links, a tie to AI and robotics, and a question to reuse. It also shows how Altshuller compiled the forty from inventors' certificates. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:72px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:14px;line-height:1.55}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:12px 28px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;line-height:1.15;padding:8px 0 20px 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:3px 0;white-space:nowrap;width:270px}
+nav b{font-weight:400;display:inline-block;width:1.5em}
+nav:hover,nav:focus-within,nav.on{width:310px;background:linear-gradient(90deg,#fff 82%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:8px;bottom:8px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#home">Forty ways out</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese beside English">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#home{height:100vh;height:100svh;min-height:640px;display:grid;grid-template-columns:172px minmax(0,1fr);gap:0 20px;grid-template-rows:auto minmax(0,1fr) auto}
+#home .open{grid-column:1/-1;max-width:900px}
+.note{align-self:center;color:var(--soft);font-size:11px;line-height:1.5;display:grid;gap:6px}.note h2{font-size:14px}.note .cn{font-size:11px;color:var(--soft)}
+#ring{position:relative;min-height:0;cursor:grab}#ring canvas{position:absolute;inset:0;touch-action:pan-y}
+#say{grid-column:2;min-height:50px;text-align:center;color:var(--mid)}
+@media(max-width:860px){#home{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}#ring{height:118vw;max-height:78vh}#say{grid-column:1}.note{order:9;padding:16px 0 40px}}
+</style>
+<section id="home">
+  <div class="open"><p>Two wishes collide: lighter but stronger, faster but gentler. Most people split the difference. Inventors find a way out, and the same forty ways keep returning. Turn the ring. Touch a name. Click to enter.</p>
+  <p class="cn">两个愿望相撞：既要轻又要强，既要快又要稳。多数人各退一步，发明家却找到出路，而这些出路反复就是那四十条。转动圆环，触碰名字，单击进入。</p></div>
+  <aside class="note"><h2>Where this began<span class="cn">缘起</span></h2>
+  <p>“I am interested in the 40 inventive principles. Show each one through a typical invention, then list related patents. And make clear what the forty were drawn from, and how.”</p>
+  <p class="cn">“我对 40 条发明原理感兴趣。每一条都结合一个典型发明来讲，再罗列关联的发明专利。还要说清这 40 条是基于什么、怎么整理出来的。”</p>
+  <h2>Short answer<span class="cn">简答</span></h2>
+  <p>They were drawn mostly from Soviet inventors’ certificates, by asking of each one which conflict it removed, and by naming the moves that kept coming back.</p>
+  <p class="cn">主要来自苏联的发明人证书。对每一件都问：它消除了什么矛盾？再把反复出现的招数命名。</p></aside>
+  <div id="ring"><canvas tabindex="0" role="img" aria-label="Ring of forty principles. Inner names are six things you can change. Dots are 72 patents, newer ones farther out. Arrow keys turn it, Enter opens the principle at the top."></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+#pictures{display:grid;align-content:center;gap:14px}
+#grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px 18px}
+#grid a{color:#111;display:grid;gap:2px;font-size:14px;line-height:1.25;text-align:center;align-content:start;transition:opacity .5s}
+#grid a:hover{color:var(--hot)}#grid canvas{aspect-ratio:3/2;height:auto;pointer-events:none}#grid:hover a:not(:hover){opacity:.35}
+#grid .cn{font-size:13px}.zh #grid span.cn{display:block;margin:0}.zh #grid canvas{aspect-ratio:7/4}.zh #grid{gap:4px 18px}.zh #pictures{gap:6px}
+@media(max-width:1100px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:620px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section id="pictures"><h2>All forty in pictures<span class="cn">四十条图览</span></h2><div id="grid"></div></section>
+
+<style>
+.one{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,480px);gap:40px}
+.one.flip{grid-template-columns:minmax(360px,480px) minmax(0,1fr)}.one.flip .fig{order:2}
+.fig{position:sticky;top:var(--head);display:flex;flex-direction:column;height:calc(100vh - var(--head) - 20px);height:calc(100svh - var(--head) - 20px);max-height:860px}.stage{flex:1;min-height:0}
+.cap{min-height:76px;color:var(--mid);font-style:italic;max-width:640px;transition:opacity .4s}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:12px;padding-bottom:16px}.zh .txt{gap:9px}
+.lead{font-weight:500}
+.eq{font-size:18px;font-style:italic;line-height:1.6}.eq>span{transition:opacity .4s;cursor:default}.eq.foc>span{opacity:.25}.eq.foc>span.on{opacity:1}
+.meta{font-style:italic;color:var(--mid)}
+.rel{display:grid;gap:4px}.rel .cn{margin-left:0}
+.k{font-style:italic;color:var(--mid)}
+@media(max-width:860px){html{scroll-snap-type:none}section{padding-inline:20px}header{padding:16px 20px 0}h1{font-size:38px}
+ .one,.one.flip{display:flex;flex-direction:column;min-height:0;gap:14px;padding-bottom:48px}.one.flip .fig{order:0}.fig{position:static;height:auto}.stage{flex:none;height:68vw;max-height:420px}.cap{min-height:0}}
+</style>
+<section class="one" id="source"><div class="fig"></div><div class="txt">
+<h2>What the forty were drawn from<span class="cn">四十条来自哪里</span></h2>
+<p>Genrich Altshuller read inventions as a naturalist reads specimens. His main source was the Soviet collection of inventors’ certificates, whose first page states the claim, the core idea, in a few lines.</p><p class="cn">Altshuller 像博物学家看标本那样读发明。主要来源是苏联的发明人证书，它的第一页用几行字写明权利要求，也就是核心想法。</p>
+<p>He kept only the stronger ones. He graded inventions on five levels, from a routine choice up to a new scientific effect, and drew on the higher levels. The 1965 table is said to rest on 5,000 inventions, the final one on about 40,000.</p><p class="cn">他只留下较强的发明。他把发明分为五级，从常规选择到新的科学效应，取材于较高的几级。据称 1965 年的表基于 5000 件发明，最后一版约 4 万件。</p>
+<p>The list was not found in one stroke. It took fifteen years to go from 5 to 40, and he redrew it several times. The dip in 1963 is a regrouping: seven principles with 39 sub-principles.</p><p class="cn">这份清单不是一次得出的。从 5 条到 40 条用了十五年，中间重画过好几次。1963 年的下降是重新归并：7 条原理，下含 39 个子原理。</p>
+<p class="k">Counts follow Petrov’s history. Another historian, Shub, counts some versions differently, for example 41 in 1961 and 40 in 1964.</p><p class="cn">数字依据 Petrov 的原理史。另一位研究者 Shub 对部分版本的计数不同，例如 1961 年 41 条、1964 年 40 条。</p>
+<p><a href="https://ridero.ru/books/istoriya_razvitiya_priemov/freeText/" target="_blank" rel="noopener">Petrov, History of the principles</a>, <a href="https://www.metodolog.ru/00782/00782.html" target="_blank" rel="noopener">Shub, on the table</a>, <a href="https://pqm-online.com/assets/files/lib/books/altshuller.pdf" target="_blank" rel="noopener">Altshuller, 1979</a></p></div></section>
+
+<section class="one" id="method"><div class="fig"></div><div class="txt">
+<h2>How they were sorted<span class="cn">怎么整理出来的</span></h2>
+<p class="lead">The decisive step was not collecting. It was changing the label on the drawer.</p><p class="cn">关键的一步不是收集，而是换掉抽屉上的标签。</p>
+<p><span class="k">1. Collect.</span> Read the claim, not the whole document.</p><p class="cn">收集：读权利要求，不读全文。</p>
+<p><span class="k">2. Filter.</span> Drop routine improvements; keep solutions without a compromise.</p><p class="cn">筛选：去掉常规改进，留下没有折中的解法。</p>
+<p><span class="k">3. Abstract.</span> Forget the industry. Ask what was improved, and what would normally have got worse.</p><p class="cn">抽象：忘掉行业，只问改善了什么，本来会恶化什么。</p>
+<p><span class="k">4. Name and count.</span> Give the move a name. He wrote that each of the forty had some 80 to 100 strong examples behind it.</p><p class="cn">命名与计数：给这个招数取名。他写道，四十条中每条背后约有 80 到 100 个强应用实例。</p>
+<p><span class="k">5. Tabulate.</span> Set 39 parameters against 39 parameters. Each cell holds the moves that solved that conflict most often.</p><p class="cn">制表：39 个参数对 39 个参数，每格写上最常解决该矛盾的招数。</p>
+<p class="k">The figure sorts this page’s own 72 patents, not his.</p><p class="cn">图中整理的是本页自己的 72 项专利，不是他当年的样本。</p></div></section>
+
+<div id="forty"></div>
+
+<style>
+.deep{display:grid;gap:30px;align-content:center;padding-bottom:50px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div{display:grid;gap:6px;align-content:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px}.two>div{display:grid;gap:6px;align-content:start}
+.nums{color:var(--mid)}.nums a{color:#111;margin-right:.5em;display:inline-block}.nums a:hover{color:var(--hot)}
+@media(max-width:860px){.three,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>What the forty share<span class="cn">四十条的共同本质</span></h2>
+  <p>A conflict looks unbreakable because something is quietly held fixed. Every principle names one thing you may unfix. So there is no need to memorise forty; ask the six questions in turn.</p><p class="cn">矛盾看起来无解，是因为有某样东西被默认固定了。每条原理都指出一样可以松开的东西。所以不必背四十条，把下面六个问题依次问一遍就行。</p></div>
+  <div class="three" id="levers"></div>
+  <p class="k">The six groups are this page’s own arrangement, not part of TRIZ.<span class="cn">六个分组是本页自己的归纳，不属于 TRIZ 原有内容。</span></p>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>From reading to inventing<span class="cn">从读懂到发明</span></h2><p>Three conflicts in robot learning, treated the way he treated patents. The pairings are this page’s interpretation; the methods were not derived from TRIZ.</p><p class="cn">用他对待专利的方式，来看机器人学习里的三个矛盾。对应关系是本页的解读，这些方法并非由 TRIZ 推出。</p></div>
+  <div class="three">
+    <div><h3>Smooth, yet quick to react<span class="cn">既连贯，又反应快</span></h3><p>Long action chunks are smooth but blind while they run. The compromise is a medium length. The way out is <a href="#p16">16</a> and <a href="#p23">23</a>: predict long, execute only the start, look again.</p><p class="cn">长动作块连贯，但执行时看不见变化。折中是取中等长度；出路是第 16 与 23 条：预测得长，只执行开头，然后再看一次。</p></div>
+    <div><h3>Much practice, little damage<span class="cn">多练习，少损坏</span></h3><p>Real trials teach but break robots. <a href="#p26">26</a> moves practice into a copy, and <a href="#p22">22</a> turns the copy’s errors into variety by randomising it.</p><p class="cn">真机试验最有效，却会损坏机器人。第 26 条把练习搬进副本，第 22 条再用随机化把副本的误差变成多样性。</p></div>
+    <div><h3>Firm grip, gentle touch<span class="cn">抓得稳，又不伤物</span></h3><p>A stiff hand holds, a soft hand adapts. <a href="#p15">15</a> and <a href="#p35">35</a> separate the two in time: soft while closing, stiff while lifting, as the jamming gripper does.</p><p class="cn">硬的手抓得牢，软的手能适应。第 15 与 35 条把两者在时间上分开：合拢时软，提起时硬，颗粒阻塞夹爪正是如此。</p></div>
+  </div>
+  <div><h2>Questions small enough to test<span class="cn">小到可以检验的问题</span></h2></div>
+  <div class="three">
+    <div><h3>A matrix for robot learning<span class="cn">机器人学习的矛盾矩阵</span></h3><p>Take 100 abstracts. For each, record the conflict and the move instead of the topic. Do a few moves cover most papers?</p><p class="cn">取 100 篇摘要，每篇不记主题，只记矛盾与招数。少数几种招数能否覆盖大多数论文？</p></div>
+    <div><h3>Do two readers agree?<span class="cn">两个人看法一致吗？</span></h3><p>Let two people, or a person and a language model, label the same papers. Low agreement would mean the principles are too vague to count.</p><p class="cn">让两个人，或一个人和一个语言模型，给同一批论文标注。一致率低，就说明这些原理太模糊，无法计数。</p></div>
+    <div><h3>Where are the empty cells?<span class="cn">空格在哪里？</span></h3><p>A conflict that keeps appearing with no strong move beside it is a research topic. That is the most useful thing a table can show.</p><p class="cn">一个矛盾反复出现，旁边却没有强招数，这就是研究选题。这也是一张表最有用的地方。</p></div>
+  </div>
+</section>
+
+<section class="deep" id="limits">
+  <div><h2>How far to trust it<span class="cn">可以相信到什么程度</span></h2></div>
+  <div class="two">
+    <div><h3>The numbers do not add up<span class="cn">数字对不上</span></h3><p>Forty principles with 80 to 100 strong examples each makes about 3,200 to 4,000 inventions, not 40,000. Shub also reports that only 699 patents could be traced in Altshuller’s own writings. Claims of millions belong to later databases and are unverified.</p><p class="cn">40 条，每条 80 到 100 个强实例，约 3200 到 4000 件，而不是 4 万件。Shub 还提到，在 Altshuller 本人著作里能查到的专利只有 699 件。“数百万件”的说法来自后来的数据库，未经核实。</p></div>
+    <div><h3>The table is weaker than the list<span class="cn">表格不如清单可靠</span></h3><p>One study took problems solved with TRIZ in the literature and asked whether the matrix would have led to the solution. It would have helped in only 8 of them.</p><p class="cn">有研究收集文献中用 TRIZ 解决的问题，检验矩阵能否引向最终解法，结果只有 8 个案例能得到支持。</p><p><a href="https://bia.unibz.it/esploro/outputs/conferenceProceeding/How-problems-are-solved-in-TRIZ/991005773526401241" target="_blank" rel="noopener">How problems are solved in TRIZ</a></p></div>
+    <div><h3>He moved on himself<span class="cn">他自己也往前走了</span></h3><p>After 1971 he drafted ten more principles, and Petrov writes that by 1980 he proposed leaving the system of forty behind. Forty was a stopping point, not a law of nature.</p><p class="cn">1971 年后他又拟了 10 条。据 Petrov，到 1980 年他提议放弃这套四十条的体系。“四十”是停下来的地方，不是自然规律。</p></div>
+    <div><h3>What this page adds<span class="cn">本页自己的部分</span></h3><p>The inventions here were chosen for this page, mostly from US patents, so they illustrate the principles; they are not his evidence. Number, inventor and year of all 72 were checked on Google Patents on 30 December 2026. The stories, AI links and questions are written for this page. Each drawing is a small model, not a simulation of the real device.</p><p class="cn">这里的发明是为本页挑选的，多为美国专利，用来说明原理，并不是他当年的证据。72 项专利的号码、发明人和年份于 2026 年 12 月 30 日在 Google Patents 上核对。讲解、AI 联系和问题为本页所写。每幅图都是小模型，不是真实装置的仿真。</p></div>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+const go=id=>document.getElementById(id).scrollIntoView({behavior:still?'auto':'smooth'});
+const href=k=>`https://patents.google.com/patent/${PT[k][0]}/en`;
+/* ---------- patents: number, inventor, year granted, what it is, Chinese, field ---------- */
+const PT={
+lego:['US3005282A','Christiansen',1961,'Toy building brick','乐高积木','home'],
+sla:['US4575330A','Hull',1986,'Stereolithography','光固化 3D 打印','make'],
+zip:['US1219881A','Sundback',1917,'Separable fastener (zip)','拉链','home'],
+velcro:['US2717437A','de Mestral',1955,'Hook-and-loop fabric','魔术贴','home'],
+cream:['US247804A','de Laval',1881,'Centrifugal creamer','离心奶油分离机','food'],
+carrier:['US808897A','Carrier',1906,'Apparatus for treating air','空气调节装置','heat'],
+thermos:['US872795A','Burger',1907,'Double-walled vacuum vessel','真空保温瓶','home'],
+pencil:['US19783A','Lipman',1858,'Pencil with eraser','带橡皮的铅笔','home'],
+belt:['US3043625A','Bohlin',1962,'Three-point safety belt','三点式安全带','move'],
+noyce:['US2981877A','Noyce',1961,'Planar integrated circuit','平面集成电路','chip'],
+kilby:['US3138743A','Kilby',1964,'Miniaturized electronic circuits','集成电路','chip'],
+plug:['US1672067A','Labre',1928,'Grounding receptacle and plug','接地插头插座','home'],
+wright:['US821393A','Wright brothers',1906,'Flying machine','飞机','move'],
+klixon:['US1448240A','Spencer',1923,'Thermostat (snap disc)','跳变式温控片','heat'],
+goldman:['US2196914A','Goldman',1940,'Folding basket carriage','折叠购物车','food'],
+watson:['US2479530A','Watson',1949,'Nesting shopping cart','可嵌套购物车','food'],
+leather:['US4238862A','Leatherman',1980,'Pocket multiple tool','多功能工具钳','home'],
+grip:['US8882165B2','Lipson and others',2014,'Jamming robot gripper','颗粒阻塞式机器人夹爪','robot'],
+steadi:['US4017168A','Brown',1977,'Steadicam','斯坦尼康稳定器','make'],
+lamp2:['US2090439A','Carwardine',1937,'Equipoising mechanism','弹簧平衡臂（台灯）','home'],
+sea:['US5650704A','Pratt',1997,'Elastic actuator','串联弹性驱动器','robot'],
+prestress:['US2080074A','Freyssinet',1937,'Prestressed concrete','预应力混凝土','make'],
+cello:['US1737187A','Charch and Prindle',1929,'Moisture-proof cellophane','防潮玻璃纸','food'],
+dropout:['US9406017B2','Hinton and others',2016,'Dropout for neural networks','神经网络 Dropout','robot'],
+wheeler:['US465588A','Wheeler',1891,'Perforated paper roll','打孔卷纸','home'],
+barcode:['US2612994A','Woodland and Silver',1952,'Bar code','条形码','food'],
+wax:['US872978A','Taggart',1907,'Lost-wax dental casting','失蜡铸造牙科嵌体','health'],
+otis:['US31128A','Otis',1861,'Safety hoist','安全电梯','move'],
+airbag:['US2649311A','Hetrick',1953,'Automotive safety cushion','汽车安全气囊','move'],
+sprinkler:['US248828A','Grinnell',1881,'Automatic fire extinguisher','自动喷淋头','make'],
+luggage:['US3653474A','Sadow',1972,'Rolling luggage','带轮行李箱','move'],
+box:['US2853968A','McLean',1958,'Container shipping','集装箱运输','move'],
+tread:['US1064968A','Hagen',1913,'Training machine (treadmill)','跑步训练机','health'],
+store:['US1242872A','Saunders',1917,'Self-serving store','自选商店','food'],
+clip:['US9205601B2','DeSimone and others',2015,'Continuous liquid interphase printing','连续液面打印','make'],
+biro:['US2390636A','Biro',1945,'Ballpoint pen','圆珠笔','home'],
+loud:['US392046A','Loud',1888,'Rolling-ball pen','早期滚珠笔','home'],
+fuller:['US2682235A','Fuller',1954,'Geodesic dome','网格穹顶','make'],
+hoe:['US5199A','Hoe',1847,'Rotary printing press','轮转印刷机','make'],
+cmp:['US4944836A','Beyer and others',1990,'Chemical-mechanical polishing','化学机械抛光','chip'],
+postit:['US3691140A','Silver',1972,'Tacky microspheres (Post-it glue)','便利贴微球胶','home'],
+wiper:['US3351836A','Kearns',1967,'Intermittent windshield wiper','间歇式雨刷','move'],
+finfet:['US6413802B1','Hu and others',2002,'FinFET transistor','鳍式晶体管','chip'],
+phaco:['US3589363A','Banko and Kelman',1971,'Ultrasonic material removal','超声乳化器械','health'],
+micro:['US2495429A','Spencer',1950,'Microwave cooking','微波加热食物','food'],
+fsw:['US5460317A','Thomas and others',1995,'Friction stir welding','搅拌摩擦焊','make'],
+inkjet:['US4723129A','Endo and others',1988,'Bubble jet printing','热气泡喷墨','chip'],
+wrap:['US3142599A','Chavannes',1964,'Laminated air cushioning (bubble wrap)','气泡膜','make'],
+freeze:['US1773079A','Birdseye',1930,'Quick-frozen food','速冻食品','food'],
+black:['US2102671A','Black',1937,'Negative-feedback amplifier','负反馈放大器','chip'],
+butz:['US341092A','Butz',1886,'Damper regulator','炉门温度调节器','heat'],
+dqn:['US9679258B2','Mnih and others',2017,'Deep Q-learning','深度 Q 学习','robot'],
+xerox:['US2297691A','Carlson',1942,'Electrophotography','静电复印','chip'],
+halogen:['US2883571A','Fridrich and Wiley',1959,'Halogen lamp','卤素灯','heat'],
+pipe:['US3229759A','Grover',1966,'Heat pipe','热管','heat'],
+link:['US1825462A','Link',1931,'Flight trainer','飞行模拟器','move'],
+razor:['US775134A','Gillette',1904,'Razor with thin blades','薄刀片剃须刀','home'],
+omouse:['US4364035A','Kirsch',1982,'Electro-optical mouse','光电鼠标','chip'],
+mouse:['US3541541A','Engelbart',1970,'X-Y position indicator (mouse)','鼠标','chip'],
+tyre:['US435995A','Dunlop',1890,'Pneumatic tyre','充气轮胎','move'],
+gore:['US3953566A','Gore',1976,'Porous PTFE (Gore-Tex)','多孔膨体聚四氟乙烯','make'],
+wool:['US2133235A','Slayter',1938,'Glass wool','玻璃棉','make'],
+photo:['US3208860A','Armistead and Stookey',1965,'Photochromic glass','光致变色玻璃','make'],
+suture:['US3297033A','Schmitt and Polistina',1967,'Absorbable suture','可吸收缝线','health'],
+rubber:['US3633A','Goodyear',1844,'Vulcanised rubber','硫化橡胶','make'],
+fridge:['US1781541A','Einstein and Szilard',1930,'Absorption refrigerator','吸收式冰箱','heat'],
+bess:['US16082A','Bessemer',1856,'Steel from air blast','转炉炼钢','make'],
+kelly:['US17628A','Kelly',1857,'Air-blown iron','吹气炼铁','make'],
+lang:['US1180159A','Langmuir',1916,'Gas-filled lamp','充气白炽灯','heat'],
+tig:['US2274631A','Meredith',1942,'Inert-gas welding torch','惰性气体焊枪','make'],
+lam:['US1284432A',"O'Conor",1918,'Laminated composite','层压复合材料','make'],
+carbon:['US2957756A','Bacon',1960,'Graphite whiskers','石墨纤维','make']
+};
+const FIELD={home:['Home','家居'],make:['Making','制造与材料'],food:['Food, shops','食品零售'],heat:['Heat, light','热与光'],move:['Transport','交通'],chip:['Electronics','电子'],robot:['AI, robots','AI 与机器人'],health:['Health','健康']};
+const LEV=[
+['Structure','结构','Change how the thing is divided or joined.','改变它怎么拆、怎么合。'],
+['Time','时间','Change when things happen, and in what rhythm.','改变事情何时发生、以什么节奏发生。'],
+['Space and load','空间与受力','Change where it sits and what carries the weight.','改变它在哪里、由什么来承重。'],
+['Reversal','反与变','Flip the setup, or let it adapt.','把设定反过来，或让它能变。'],
+['Helpers','借力','Bring in something else, or let the system use itself.','引入别的东西，或让系统利用自己。'],
+['Physics','物理手段','Change the material, the state or the field.','改变材料、状态或作用场。']];
+/* n, lever, English, Chinese, essence, wanted, price, how the invention did it, main patent, related [id, why], AI link, question to ask */
+const P=[
+[1,0,'Segmentation','分割',['Cut one thing into parts that can act alone.','把一个整体切成能各自行动的部分。'],['endless variety','千变万化'],['a new toy each time','每次都要新玩具'],
+['A finished toy is only ever one toy. Christiansen cut it into identical bricks, and put tubes inside that grip the studs of the next brick. The pieces hold firmly, yet come apart, so one box becomes a house today and a ship tomorrow.','成品玩具永远只是一个玩具。Christiansen 把它切成相同的积木，并在内部加了圆管，卡住下一块的凸点：既拼得牢，又拆得开。同一盒积木，今天是房子，明天是船。'],'lego',
+[['zip','one long seam becomes many small teeth','一条长缝变成许多小齿'],['velcro','one fastener becomes many tiny hooks','一个扣子变成许多小钩'],['sla','one solid becomes a stack of thin layers','一个实体变成一叠薄层']],
+['Images cut into patches; robot motion cut into action chunks.','图像切成 patch，机器人动作切成动作块。'],['What if the parts did not have to move together?','如果各部分不必一起动，会怎样？']],
+[2,0,'Taking out','抽取',['Remove the one part that matters, or the one that hurts.','只把关键的，或只把有害的那部分拿出来。'],['cream, quickly','快速得到奶油'],['hours of settling','静置几小时'],
+['Cream rises by itself, but slowly. De Laval spun the milk: the heavier skim is thrown outward, the lighter cream gathers near the axis, and each leaves by its own pipe, without stopping.','奶油会自己上浮，但很慢。de Laval 让牛奶旋转：较重的脱脂奶被甩向外侧，较轻的奶油聚在轴心，两者各走各的管子，连续流出。'],'cream',
+[['thermos','takes out the air that would carry heat','抽走会传热的空气'],['carrier','takes unwanted dust and moisture out of air','从空气里取走灰尘和多余水分']],
+['Feature extraction; separating the policy from the simulator that trained it.','特征提取；把策略从训练它的仿真器里单独取出来。'],['Which single part causes the trouble, and can it live elsewhere?','麻烦出在哪一部分？它能不能放到别处？']],
+[3,0,'Local quality','局部质量',['Let each part be good at its own job.','让每个部位只擅长自己的那件事。'],['write and correct','能写也能改'],['two separate tools','要带两样东西'],
+['A pencil is uniform along its length, though only one end does anything. Lipman gave the ends different materials: graphite at one, rubber at the other.','铅笔从头到尾都一样，真正干活的却只有一端。Lipman 让两端用不同材料：一端石墨，一端橡皮。'],'pencil',
+[['belt','one strap, but hip and chest are held differently','同一条带子，髋部与胸部受力方式不同'],['noyce','zones of one crystal do different jobs','同一块晶体的不同区域各司其职']],
+['Mixture of experts; different learning rates for different layers.','混合专家模型；不同层用不同学习率。'],['Why is this the same everywhere, when the work is not?','各处的任务不同，为什么材料或参数却都一样？']],
+[4,0,'Asymmetry','不对称',['Break the symmetry on purpose.','故意打破对称。'],['a plug that is always right','永远插对的插头'],['having to look','每次都要看'],
+['A plug with two equal pins fits two ways, and one of them is wrong. Labre added a third pin of a different kind for the ground. Now only one orientation goes in, so the shape does the checking.','两个相同插脚的插头有两种插法，其中一种是错的。Labre 加了第三个不一样的接地插脚，只剩一种方向能插进去，检查的工作由形状完成。'],'plug',
+[['wright','twists one wing tip up and the other down','一侧翼尖上扭，另一侧下扭'],['klixon','bonds two unlike metals on purpose','故意把两种不同的金属贴在一起']],
+['Actor and critic see different inputs in training; asymmetric self-play.','训练时 actor 和 critic 看到的信息不同；非对称自博弈。'],['Which side could be different, and what would that decide for me?','哪一侧可以不同？这个不同能替我决定什么？']],
+[5,0,'Merging','合并',['Put things that work together in one place.','把一起工作的东西放到一处。'],['more functions','更多功能'],['more wiring','更多连线'],
+['Every added component needed more hand-made joints, and joints fail. Kilby made the transistor, resistor and capacitor from one piece of semiconductor.','每多一个元件，就多一些手工焊点，而焊点会坏。Kilby 用同一块半导体做出晶体管、电阻和电容。'],'kilby',
+[['noyce','prints the connections on the same chip','把连线也做在同一块芯片上'],['goldman','joins basket and carriage','把篮子和推车合在一起']],
+['End-to-end learning merges perception, planning and control.','端到端学习把感知、规划和控制合到一起。'],['Which hand-offs exist only because the parts are apart?','哪些交接只是因为东西分开才存在？']],
+[6,0,'Universality','多用性',['Let one object do several jobs.','让一个物体做几件事。'],['a full toolbox','一整箱工具'],['the weight of one','一箱的重量'],
+['Leatherman hid blades and drivers inside the handles of folding pliers. The handle is no longer only a handle: it is also the storage.','Leatherman 把刀片和螺丝刀藏进折叠钳的手柄。手柄不再只是手柄，也是收纳盒。'],'leather',
+[['grip','one shapeless hand picks up many shapes','一只没有固定形状的手能抓各种形状'],['pencil','writes and erases','既写又擦']],
+['Foundation models; one policy for many robots and tasks.','基础模型；一个策略控制多种机器人、完成多种任务。'],['What else could this part do while it is already here?','这个部件反正都在，还能顺便做什么？']],
+[7,0,'Nesting','嵌套',['Store one inside another.','一个收进另一个里面。'],['many carts for shoppers','足够多的购物车'],['wasted floor space','占地面积'],
+['Carts are useful in use and a nuisance when idle. Watson hinged the back of the basket, so each cart slides into the one ahead and adds only a small slice of length.','购物车用时有用，闲时碍事。Watson 让篮子后板可以翻起，每辆车都能滑进前一辆，只多占一小截长度。'],'watson',
+[['thermos','a vessel inside a vessel','瓶中有瓶'],['goldman','the earlier answer: fold it away','更早的办法：折叠起来']],
+['Nested representations; loops inside loops, as in hierarchical control.','嵌套表征；环中有环，如分层控制。'],['Where is there empty space inside what I already have?','已有的东西里面，哪里是空的？']],
+[8,2,'Counterweight','重量补偿',['Cancel a load with an opposite force.','用一个反向的力抵消负载。'],['a free, moving camera','自由移动的镜头'],['the weight on the arms','压在手臂上的重量'],
+['A tripod is steady but fixed; a shoulder is free but shakes. Brown hung the camera on a spring-loaded arm attached to a vest. The springs hold the weight, and the hand only guides.','三脚架稳却不能动，肩扛能动却会抖。Brown 用固定在背心上的弹簧臂托住摄影机：弹簧承重，手只负责引导。'],'steadi',
+[['lamp2','springs balance an arm at any angle','弹簧让支臂在任意角度都平衡'],['sea','a spring in series carries the load','串联弹簧承担负载']],
+['Gravity compensation, so a robot controller learns only the residual.','重力补偿：机器人控制器只需学习剩下的部分。'],['What free force already points the other way?','有没有现成的力，方向正好相反？']],
+[9,1,'Preliminary counteraction','预先反作用',['Apply the opposite stress before the harm arrives.','在伤害到来之前，先施加相反的作用。'],['long, thin spans','又长又薄的梁'],['cracks','开裂'],
+['Concrete is strong when squeezed and weak when pulled. Freyssinet stretched the steel first and let it squeeze the concrete. A load must now undo that squeeze before any pulling begins.','混凝土抗压强、抗拉弱。Freyssinet 先把钢筋拉紧，让它回缩时压住混凝土。荷载要先抵消这份预压，才会开始产生拉力。'],'prestress',
+[['cello','a coat applied before damp can attack','受潮之前先加一层防护'],['dropout','hurts a network in training so it is not fragile later','训练时故意削弱网络，使它日后不脆弱']],
+['Adversarial training; dropout; adding noise before deployment does.','对抗训练、Dropout；在部署环境加噪声之前自己先加。'],['What will go wrong, and can I push the other way now?','将来会往哪边坏？现在能不能先往反方向推？']],
+[10,1,'Preliminary action','预先作用',['Do part of the work in advance.','提前做好一部分工作。'],['a clean tear, anywhere','随手撕得整齐'],['scissors','要用剪刀'],
+['Tearing paper is easy to start and hard to steer. Wheeler cut the line at the factory and left a slight bond. The user only finishes a tear that was already decided.','撕纸容易开始，难以控制方向。Wheeler 在工厂里就切好了线，只留一点连接。使用者只是完成早已定好的那一撕。'],'wheeler',
+[['barcode','identity is printed long before the checkout','身份信息在结账前很久就印好了'],['wax','shape is settled in wax before metal is poured','倒金属之前，形状已在蜡里定好']],
+['Pretraining; cached features; motion libraries computed offline.','预训练；缓存特征；离线算好的动作库。'],['What can be decided before the hard moment?','哪些事可以在关键时刻之前就定下来？']],
+[11,1,'Cushion in advance','事先防范',['Prepare the rescue before the failure.','在失败之前，先备好补救。'],['going higher','升得更高'],['a rope that may break','绳子可能断'],
+['Otis did not try to make a rope that never breaks. He let the rope’s own tension hold back a spring. If the rope goes slack, the spring drives pawls into toothed rails.','Otis 没有去做永远不断的绳子，而是用绳子自身的拉力压住弹簧。绳子一松，弹簧就把卡爪推进带齿的导轨。'],'otis',
+[['airbag','a cushion that waits for the crash','等待碰撞的气垫'],['sprinkler','water that waits for the fire','等待火灾的水']],
+['Fallback policies; safety filters around a learned controller.','后备策略；包在学习型控制器外面的安全过滤器。'],['When this fails, what is already in place?','它失效时，什么已经就位了？']],
+[12,2,'Equal potential','等势',['Remove the need to lift.','让它不必被抬起。'],['a heavy bag moved','搬动重箱子'],['lifting it','把它提起来'],
+['Carrying a suitcase means holding it up for the whole trip, though it needs to travel only sideways. Sadow put it on wheels and added a strap. The floor now holds it up.','提箱子意味着全程把它举着，而它其实只需要水平移动。Sadow 装上轮子和拉带，由地面来承重。'],'luggage',
+[['box','cargo stays in its box from truck to ship','货物从卡车到船都不用拆箱'],['goldman','groceries roll instead of being carried','货物用推的，不用提的']],
+['Choose coordinates where the task is flat; plan along level sets of cost.','选择让任务变“平”的坐标；沿代价等高线规划。'],['Which effort goes up only to come down again?','哪些力气是抬上去又放下来的？']],
+[13,3,'The other way round','反过来做',['Reverse what moves and what stays.','把动的和不动的对调。'],['miles of running','跑很多公里'],['the miles of ground','很长的场地'],
+['Running needs relative motion between foot and floor. It does not say which must move. Hagen kept the runner still and moved the floor.','跑步需要的是脚和地面的相对运动，并没有规定谁必须动。Hagen 让人不动，让地面动。'],'tread',
+[['store','shoppers go to the goods, not the reverse','顾客走向商品，而不是店员去取'],['clip','the part is pulled up out of the liquid','把工件从液体里往上拉出来']],
+['Diffusion learns to undo noise; hindsight replay asks which goal was reached.','扩散模型学的是去噪；事后经验回放反问“实际达到了哪个目标”。'],['What if the fixed thing moved and the moving thing stood still?','如果不动的动起来，动的停下来，会怎样？']],
+[14,2,'Curvature','曲面化',['Turn flat into round, sliding into rolling.','平的变圆，滑动变滚动。'],['thick ink that dries fast','快干的浓墨'],['a nib that clogs','笔尖堵塞'],
+['Quick-drying ink will not run through a nib. Biro let a small ball turn in a socket: one side picks up ink while the other lays it down.','快干的墨水流不过笔尖。Biro 让一个小球在笔座里滚动：一面蘸墨，另一面同时把墨印到纸上。'],'biro',
+[['loud','the ball idea, 57 years earlier','早 57 年的滚珠想法'],['hoe','type on a cylinder, not a flat bed','铅字装在滚筒上，而不是平台上'],['fuller','a curved shell spans without columns','曲面壳体，跨度内不用柱子']],
+['Rotations and poses live on curved spaces, so learn on the manifold.','旋转和位姿本来就在弯曲空间里，所以在流形上学习。'],['Where am I sliding when I could be rolling?','哪里在滑，其实可以滚？']],
+[15,3,'Dynamics','动态化',['Let the fixed part adapt.','让固定的部分能变化。'],['control in gusty air','在阵风中可控'],['a rigid, stable wing','刚性的稳定机翼'],
+['Others looked for a wing so stable that it needed no control. The Wrights made the wing itself twist. More lift on one side and less on the other rolls the aircraft at will.','别人想找一种稳定到无需操控的机翼，莱特兄弟则让机翼自己扭转。一侧升力大、一侧升力小，飞机就能随意滚转。'],'wright',
+[['sea','a stiff joint becomes a springy one','刚性关节变成有弹性的关节'],['grip','soft while grasping, stiff while holding','抓取时软，握持时硬']],
+['Adaptive gains; test-time adaptation; attention instead of fixed weights.','自适应增益；测试时适应；用注意力代替固定权重。'],['Which constant should have been a variable?','哪个常量其实应该是变量？']],
+[16,3,'Partial or excessive action','不足或过量',['If exactly right is hard, do a little too much, then trim.','刚刚好太难，就先多做一点，再修掉。'],['perfectly level metal','完全平整的金属'],['exact filling','精确填充'],
+['Filling microscopic trenches exactly to the brim is very hard. The method overfills everything with metal, then polishes until the insulator shows. The excess is what makes the level easy.','把微小沟槽刚好填平非常难。这个方法先把金属整体填过头，再抛光到绝缘层露出为止。正是多出来的部分，让“平”变得容易。'],'cmp',
+[['postit','deliberately less stick','故意少粘一点'],['wiper','wipes less often than it could','比能做到的擦得更少']],
+['Overparameterise, then prune; plan a long horizon, execute only the start.','先过参数化再剪枝；规划很长，只执行开头。'],['Is it easier to overshoot and correct?','先做过头再修正，会不会更容易？']],
+[17,2,'Another dimension','维度变化',['Leave the plane.','离开原来的平面。'],['more gate control','更强的栅极控制'],['more chip area','芯片面积'],
+['As transistors shrank, a gate on top could no longer shut off the current below. Hu’s team stood the channel up as a fin, and let the gate hold it from both sides.','晶体管缩小后，只在上方的栅极已关不住下面的电流。胡正明团队把沟道竖起来做成鳍，让栅极从两侧夹住它。'],'finfet',
+[['box','boxes stack upward','箱子向上堆'],['sla','flat images add up to a solid','平面图像叠成立体']],
+['Lift data into a higher dimension, where a line can separate it.','把数据升到更高维，在那里一条直线就能分开。'],['Which direction am I not using?','哪个方向我还没有用到？']],
+[18,1,'Vibration','机械振动',['Make it oscillate.','让它振动起来。'],['hard tissue removed','去除坚硬组织'],['a large cut','大切口'],
+['A knife needs room to press. This instrument’s tip vibrates at ultrasonic frequency with a tiny stroke. It breaks up material just in front of it, and the pieces are drawn away.','刀需要空间才能用力。这种器械的尖端以超声频率做极小幅度的振动，只打碎正前方的材料，再把碎屑吸走。'],'phaco',
+[['micro','an oscillating field heats food from within','振荡的场让食物自身发热'],['fsw','cyclic motion softens metal','循环运动让金属变软']],
+['Noise that shakes an optimiser out of poor minima; dither against friction.','用噪声把优化器从差的极小值里抖出来；用抖动克服静摩擦。'],['Would a small, fast motion do what a large force does?','小而快的动作，能不能代替大的力？']],
+[19,1,'Periodic action','周期性作用',['Replace continuous with pulsed.','把连续的变成一下一下的。'],['a clear view in drizzle','小雨中视野清楚'],['blades that never rest','雨刷一直在动'],
+['In light rain a steady wiper scrapes dry glass. Kearns made it stop at the end of each stroke for a chosen time. The pause became the useful part.','小雨时，一直动的雨刷在刮干玻璃。Kearns 让它每扫一次就停一段可调的时间。停顿成了有用的部分。'],'wiper',
+[['inkjet','separate drops instead of a stream','用一滴一滴代替连续水流'],['phaco','short strokes instead of steady pressure','用短促冲程代替持续压力']],
+['Event-triggered control; update the target network only now and then.','事件触发控制；隔一段时间才更新目标网络。'],['What useful thing could happen in the pauses?','停顿里能发生什么有用的事？']],
+[20,1,'Continuity of useful action','有效作用的连续性',['Remove the idle stroke.','去掉空行程。'],['more pages an hour','每小时印更多'],['stop and return','停下再返回'],
+['A flat press prints, stops, and goes back. Half its motion makes nothing. Hoe put the type on a cylinder, so the end of one turn is the start of the next.','平台印刷机印一下、停一下、再返回，一半动作什么也没产出。Hoe 把铅字装到滚筒上，一圈的结束就是下一圈的开始。'],'hoe',
+[['clip','prints without pausing between layers','层与层之间不停顿'],['wrap','film is formed on rollers without stopping','薄膜在滚筒上不停地成形']],
+['Asynchronous training; robots that think while they move.','异步训练；机器人边动边想。'],['Which part of the cycle produces nothing?','循环里的哪一段什么也没产出？']],
+[21,1,'Rushing through','快速通过',['Pass the harmful stage too fast for it to hurt.','飞快穿过有害阶段，让它来不及造成伤害。'],['food that keeps','能久存的食物'],['mush after thawing','解冻后变烂'],
+['Slow freezing grows large ice crystals, and these damage the cells. Birdseye pressed thin packages against very cold surfaces. The food crossed the dangerous range quickly, and crystals stayed small.','慢冻会长出大冰晶，损坏细胞。Birdseye 把薄包装紧压在极冷的表面之间，让食物迅速穿过危险温区，冰晶来不及长大。'],'freeze',
+[['airbag','opens before the body arrives','在身体撞上之前就打开'],['inkjet','heats a thin layer in an instant','瞬间加热极薄的一层']],
+['Learning-rate warm-up kept short; fast swing through a singular pose.','缩短预热阶段；快速掠过奇异位形。'],['Is the damage caused by the state, or by the time spent in it?','伤害来自这个状态，还是来自停留的时间？']],
+[22,3,'Blessing in disguise','变害为利',['Use the flaw as the feature.','把缺陷当成功能。'],['a note that stays','贴得住的便条'],['a page that tears','撕坏纸面'],
+['Silver’s glue formed tiny spheres that stick only at points. As a strong glue it had failed. As a glue that lets go cleanly, again and again, it was new.','Silver 的胶形成微小球体，只在一些点上粘住。作为强力胶它失败了；作为能反复干净揭下的胶，它是全新的。'],'postit',
+[['micro','stray radar heating becomes an oven','雷达的附带发热变成了烤箱'],['sea','springiness, once a defect, measures force','曾被视为缺陷的弹性，用来测力'],['dropout','random failure becomes a regulariser','随机失效变成正则化']],
+['Domain randomisation: disorder in simulation buys robustness in reality.','域随机化：仿真里的混乱，换来现实中的鲁棒。'],['Who would pay for this defect?','谁会愿意为这个缺陷付钱？']],
+[23,4,'Feedback','反馈',['Send the result back to correct the action.','把结果送回去，修正动作。'],['a faithful signal','忠实的信号'],['distortion from gain','放大带来的失真'],
+['Amplifiers were strong but bent the signal. Black gave up most of the gain: he subtracted part of the output from the input. What remains depends on simple, steady parts, not on the unruly tube.','放大器力量大，却会扭曲信号。Black 舍弃大部分增益，把一部分输出从输入中减去。剩下的特性取决于简单稳定的元件，而不是难以驾驭的电子管。'],'black',
+[['butz','room heat adjusts the furnace damper','室温反过来调节炉门'],['dqn','reward corrects the next decision','奖励修正下一次决策']],
+['Closed-loop control, reinforcement learning, self-correction in language models.','闭环控制、强化学习、语言模型的自我纠错。'],['Does the system ever see its own result?','系统看得到自己的结果吗？']],
+[24,4,'Intermediary','中介物',['Put something in between, then remove it.','中间放一个东西，用完再拿走。'],['a copy on plain paper','普通纸上的复印件'],['special wet paper','特殊的湿纸'],
+['Copying needed chemically treated paper. Carlson let a charged plate hold the image, and dry powder carry it across. The paper stays ordinary, because the plate does the special work.','过去复印需要化学处理过的纸。Carlson 让带电的板保存图像，再由干粉把它带过去。特殊的工作由板来做，纸就可以是普通纸。'],'xerox',
+[['box','the container meets truck and ship alike','集装箱同时适配卡车和船'],['wax','wax stands in for metal, then leaves','蜡先替金属占位，然后离开']],
+['Latent spaces; language as the interface between planner and policy.','潜空间；用语言作为规划器与策略之间的接口。'],['What go-between would let both sides stay simple?','什么中间物能让两边都保持简单？']],
+[25,4,'Self-service','自服务',['Let the system maintain itself, using its own waste.','让系统用自己的废料维护自己。'],['a hot, bright filament','又热又亮的灯丝'],['a blackened bulb','灯泡发黑'],
+['A hot filament boils off tungsten, which darkens the glass. A little iodine in the bulb catches the tungsten near the wall and releases it at the hot filament. The lamp cleans itself while it burns.','高温灯丝会蒸发钨，使玻璃变黑。灯里加一点碘，在管壁附近抓住钨，再在炽热的灯丝处放开。灯一边亮一边清洁自己。'],'halogen',
+[['store','customers fetch their own goods','顾客自己取货'],['pipe','returns its own liquid with no pump','不用泵，自己把液体送回来']],
+['Self-supervised learning; a data flywheel fed by the model’s own runs.','自监督学习；用模型自身运行数据驱动的数据飞轮。'],['What does the system already produce that could repair it?','系统已经产出的什么东西，能用来修复它？']],
+[26,4,'Copying','复制',['Work on a cheap copy.','用便宜的副本来做。'],['hours of flying practice','大量飞行练习'],['crashes and fuel','坠机与油耗'],
+['Beginners learn by making mistakes, and in the air mistakes kill. Link, whose family built organs, used bellows to tilt a small cockpit in answer to the stick. The mistakes stayed; the danger went.','新手靠犯错学习，而空中的错误会致命。Link 家里做管风琴，他用风箱让一个小座舱随操纵杆倾斜。错误还在，危险没了。'],'link',
+[['xerox','the copy travels, the original stays','副本去流通，原件留下'],['dqn','learns in video games','在电子游戏里学习']],
+['Simulation, digital twins and world models.','仿真、数字孪生、世界模型。'],['Which property must the copy keep, and which may it lose?','副本必须保留哪个性质？哪些可以丢掉？']],
+[27,4,'Cheap and short-lived','廉价替代品',['Swap one lasting thing for many disposable ones.','用许多便宜短命的，代替一个昂贵耐久的。'],['a sharp edge every day','每天都锋利'],['daily honing','每天磨刀'],
+['A thick razor lasts for years but must be honed. Gillette separated the edge from the handle, and made the edge so thin and cheap that it could be thrown away.','厚剃刀能用多年，但要不断打磨。Gillette 把刀刃和刀柄分开，刀刃做得又薄又便宜，钝了就扔。'],'razor',
+[['sprinkler','a small link melts so the building does not burn','小熔片熔掉，大楼得以保住'],['wheeler','a sheet made to be used once','只用一次的纸']],
+['Many small, disposable rollouts instead of one perfect plan.','用许多可丢弃的短轨迹，代替一个完美计划。'],['What if this part were allowed to fail?','如果允许这个部件坏掉呢？']],
+[28,5,'Replace the mechanics','机械系统替代',['Use light, fields or sound where parts used to touch.','原来靠接触的地方，改用光、场或声音。'],['a precise pointer','精确的指针'],['wheels that collect dirt','会积灰的滚轮'],
+['The first mouse rolled on wheels, and wheels wear and pick up dust. Kirsch’s mouse shone light on a patterned pad and counted the lines passing under it.','最早的鼠标靠轮子滚动，会磨损、会沾灰。Kirsch 的鼠标用光照在有图案的垫子上，数经过的线条。'],'omouse',
+[['mouse','the wheeled ancestor','用轮子的前身'],['barcode','reads with light, not touch','用光读取，不接触'],['micro','heats with a field, not a flame','用场加热，不用火']],
+['Vision and touch sensing from cameras instead of mechanical switches.','用摄像头做视觉和触觉，代替机械开关。'],['What am I touching that I only need to sense?','哪些东西我其实只需要感知，不必接触？']],
+[29,5,'Air and liquid','气压和液压',['Let a fluid do the job of a solid.','让流体做固体的工作。'],['a fast bicycle','骑得快'],['a shaken rider','颠得慌'],
+['A solid tyre climbs over each stone and lifts the rider too. Dunlop put air inside a tube. The tyre takes in the stone, and the axle hardly notices.','实心轮胎每遇到石头都要爬过去，把人也抬起来。Dunlop 在胎里充气，石头被轮胎“吃”进去，车轴几乎感觉不到。'],'tyre',
+[['airbag','gas catches the driver','用气体接住驾驶者'],['wrap','trapped air protects the parcel','封住的空气保护包裹'],['grip','air pressure switches a hand from soft to firm','气压让手在软硬之间切换']],
+['Soft robotics; compliant control that behaves like a cushion.','软体机器人；表现得像气垫一样的柔顺控制。'],['Where would a cushion beat a stiffer part?','哪里用垫子比用更硬的零件好？']],
+[30,5,'Thin films and shells','柔性壳体与薄膜',['Replace bulk with a thin skin.','用薄薄一层代替厚重的实体。'],['protection','保护'],['heavy padding','笨重的填充'],
+['Straw and shredded paper are bulky and dusty. Chavannes heated plastic film, shaped it on a roller, and sealed a second film behind. Two thin skins now hold a field of small cushions.','稻草和碎纸又占地方又掉屑。Chavannes 把塑料膜加热，在滚筒上压出形状，再封上第二层膜。两层薄皮就围出一片小气垫。'],'wrap',
+[['cello','a film that keeps moisture on one side','把湿气挡在一侧的薄膜'],['grip','an elastic skin holds loose grains','一层弹性皮包住松散颗粒']],
+['Thin adapters over a frozen model, such as LoRA.','在冻结模型上加薄薄一层适配器，例如 LoRA。'],['Is the bulk needed, or only its surface?','需要的是整块材料，还是只要它的表面？']],
+[31,5,'Porous material','多孔材料',['Make holes, and use them.','做出孔，并利用这些孔。'],['rain kept out','挡住雨'],['sweat kept in','汗闷在里面'],
+['A sealed coat stops rain and also stops sweat. Gore stretched PTFE quickly, and it opened into fibrils with tiny gaps: too small for a drop of water, ample for vapour.','完全密封的衣服挡雨，也闷汗。Gore 快速拉伸聚四氟乙烯，材料张开成带微小空隙的纤维：水滴过不去，水汽却能通过。'],'gore',
+[['wool','mostly air, held still by glass threads','主要是空气，由玻璃丝固定住'],['pipe','a wick of pores pulls liquid back','多孔的芯把液体吸回去']],
+['Sparsity: the zeros in a network do useful work too.','稀疏性：网络里的零也在做有用的事。'],['What size of hole tells the two things apart?','多大的孔能把两样东西区分开？']],
+[32,5,'Colour change','改变颜色',['Change colour or transparency, to act or to inform.','改变颜色或透明度，用来起作用或传递信息。'],['shade outdoors','室外遮光'],['a dark view indoors','室内太暗'],
+['Sunglasses are right outside and wrong inside. Armistead and Stookey put silver halide crystals in the glass. Sunlight darkens them, and in dim light they clear again.','墨镜在室外合适，在室内碍事。Armistead 和 Stookey 在玻璃里加入卤化银微晶：阳光使它变暗，光弱时又恢复透明。'],'photo',
+[['barcode','dark and light lines carry a number','深浅线条承载数字'],['omouse','two colours on the pad tell direction','垫子上的两种颜色指示方向']],
+['Attention maps and uncertainty colouring: make a hidden state visible.','注意力图、不确定性着色：让隐藏状态看得见。'],['Could the surface itself report what is happening?','能不能让表面自己报告发生了什么？']],
+[33,5,'Homogeneity','同质性',['Let things that meet be made of the same stuff.','让相互接触的东西用同一种材料。'],['a strong joint','牢固的接头'],['a foreign filler that cracks','会开裂的外来焊料'],
+['Fusion welding melts metal and often adds a filler, and some alloys then crack. Friction stirring softens the two edges and mixes them. The joint is made of the parts themselves.','熔焊要熔化金属，常要加焊料，有些合金因此开裂。搅拌摩擦焊把两侧边缘变软并搅在一起，接头就是零件自身的材料。'],'fsw',
+[['kilby','all components from one semiconductor','所有元件来自同一种半导体'],['noyce','insulator grown from the chip itself','绝缘层由芯片自身长出']],
+['One token format for image, text and action.','图像、文本和动作用同一种 token 格式。'],['What breaks at the border between two materials?','两种材料的交界处，什么最容易坏？']],
+[34,4,'Discard and recover','抛弃与再生',['Let a part vanish once its work is done.','工作完成后，让部件自己消失。'],['a wound held closed','伤口被固定住'],['removing the thread','还要拆线'],
+['A stitch is needed for weeks and is a foreign body afterwards. Schmitt and Polistina made thread from polyglycolic acid, which the body breaks down after the tissue has begun to hold.','缝线只在几周内需要，之后就是异物。Schmitt 和 Polistina 用聚乙醇酸做线，组织开始自己承力后，身体会把它分解掉。'],'suture',
+[['wax','the pattern melts out of its mould','蜡型从模具里熔出'],['halogen','lost tungsten is put back','跑掉的钨被放回原处']],
+['Scaffolds in curriculum learning; teacher signals that fade out.','课程学习里的脚手架；逐渐撤去的教师信号。'],['When is this part no longer needed, and who removes it?','这个部件何时不再需要？由谁来拿走？']],
+[35,5,'Parameter change','参数变化',['Change the state, not the design.','改变状态，而不是改变设计。'],['rubber that stretches','有弹性的橡胶'],['it turning sticky or brittle','热了发黏，冷了发脆'],
+['Raw rubber melts in summer and cracks in winter. Goodyear heated it with sulphur and white lead. We now know that this links the long chains together, so they stretch but cannot slide away.','生橡胶夏天发黏、冬天开裂。Goodyear 把它与硫黄、铅白一起加热。现在我们知道，这会把长链互相连起来：能拉伸，却不会滑走。'],'rubber',
+[['sla','light turns liquid into solid','光把液体变成固体'],['grip','grains switch between loose and locked','颗粒在松散与锁紧之间切换']],
+['Temperature in sampling; annealing; changing the prior rather than the model.','采样温度；退火；改先验而不是改模型。'],['Which knob of the material have I never turned?','材料的哪个旋钮我还从来没转过？']],
+[36,5,'Phase transition','相变',['Use what happens as matter changes state.','利用物质改变状态时发生的事。'],['a lot of heat moved','搬走大量热量'],['pumps and hot spots','水泵与热点'],
+['Metal carries heat slowly over distance. In Grover’s sealed tube, liquid boils at the hot end, vapour rushes to the cold end and condenses, and a wick draws the liquid back.','金属远距离传热很慢。Grover 的密封管里，液体在热端沸腾，蒸汽冲到冷端凝结，再由吸液芯把液体带回来。'],'pipe',
+[['fridge','cools with no moving parts','没有运动部件的制冷'],['inkjet','a vapour bubble pushes the ink','蒸汽泡把墨推出去']],
+['Sudden shifts in learning, such as grokking, may be used as markers.','学习中的突变（如 grokking）也许可以当作标志来利用。'],['Is there a threshold where a small change does a great deal?','有没有一个临界点，小变化能带来大效果？']],
+[37,5,'Thermal expansion','热膨胀',['Let heat do the moving.','让热量自己产生动作。'],['a switch that knows heat','知道冷热的开关'],['sensors and power','传感器和电源'],
+['Two metals bonded together expand by different amounts, so the strip bends. Spencer shaped it into a shallow dish. It holds still, then snaps over all at once at a set temperature.','两种金属贴在一起，受热膨胀不同，于是弯曲。Spencer 把它做成浅碟形：先保持不动，到设定温度时突然整体翻转。'],'klixon',
+[['inkjet','heat makes vapour, and vapour pushes','热产生蒸汽，蒸汽产生推力']],
+['Physical intelligence: let the body compute what software would.','物理智能：让身体结构完成本该由软件做的计算。'],['Which unwanted effect of heat could be the actuator?','热带来的哪个“副作用”可以当执行器？']],
+[38,5,'Strong oxidants','强氧化剂',['Make the reaction fiercer on purpose.','故意让反应更猛烈。'],['steel by the tonne','成吨的钢'],['days of fuel','烧几天燃料'],
+['Pig iron holds too much carbon, and burning it out took days of heat. Bessemer blew air through the molten metal. The carbon burned, and its own burning kept the metal liquid.','生铁含碳太多，过去要花几天加热才能除去。Bessemer 直接向铁水里吹空气：碳烧掉了，燃烧放出的热又让铁水保持液态。'],'bess',
+[['kelly','reached the same idea in Kentucky','在肯塔基独立得到同样的想法']],
+['Denser reward, harder negatives: a richer medium speeds learning.','更密的奖励、更难的负样本：更“浓”的环境让学习更快。'],['Is the process starved of its active ingredient?','这个过程是不是缺了真正起作用的成分？']],
+[39,5,'Inert atmosphere','惰性环境',['Surround it with something that does nothing.','用什么都不做的东西包围它。'],['a hotter filament','更热的灯丝'],['tungsten boiling away','钨不断蒸发'],
+['In a vacuum, atoms that leave the filament never return. Langmuir filled the bulb with inert gas and coiled the filament. Many atoms bounce off the gas and fall back.','真空中，离开灯丝的原子一去不返。Langmuir 充入惰性气体，并把灯丝绕成螺旋。许多原子撞上气体又弹回来。'],'lang',
+[['tig','helium shields the molten weld','用氦气保护熔化的焊缝'],['thermos','a vacuum that carries no heat','不传热的真空']],
+['Sandboxes; frozen layers; a clean baseline where nothing else changes.','沙盒；冻结层；其他一切不变的干净对照。'],['What in the surroundings is doing harm just by being there?','环境里有什么，光是存在就在造成伤害？']],
+[40,5,'Composite material','复合材料',['Combine materials so each covers the other’s weakness.','把材料组合起来，让彼此弥补弱点。'],['strength in every direction','各个方向都强'],['extra weight','多余的重量'],
+['Paper is strong along its fibres and weak across; resin is stiff but brittle. O’Conor soaked sheets in resin, stacked them and pressed them under heat. The laminate went on to become Formica.','纸顺着纤维强、横着弱，树脂硬而脆。O’Conor 把浸了树脂的片材叠起来热压，这种层压板后来发展成 Formica（富美家）。'],'lam',
+[['carbon','the fibre that later made light strong parts','后来让轻质部件变强的纤维'],['wool','glass drawn into threads','把玻璃拉成丝'],['prestress','steel pulls, concrete pushes','钢承拉，混凝土承压']],
+['Ensembles; a learned policy combined with a model-based controller.','集成模型；学习型策略与基于模型的控制器结合。'],['Which two weaknesses point in different directions?','哪两种弱点方向不同，可以互补？']]
+];
+/* ---------- figures: a 600 x 400 stage. u in 0..1 is the thing the hand moves; t is time ----------
+   each: [ax,ay,bx,by, hint en, hint cn, law en, law cn, make(r) -> {d(c,u,t), h?(u), k?(x,y)}]
+   parts: 'a' is what is wanted, 'b' is the price */
+const mk=d=>()=>({d});
+const N0=(n,f)=>[...Array(n)].map((_,i)=>f(i));
+const pol=(x,y,r,a)=>[x+Math.cos(a)*r,y+Math.sin(a)*r];
+const F=[
+[300,200,480,200,'Pull the last brick away.','把最后一块拉开。','Each cut multiplies the possible orders: 1, 2, 6, 24, 120, 720. Variety grows far faster than the number of parts.','每切一刀，可能的排列就成倍增加：1、2、6、24、120、720。多样性的增长远快于零件数。',
+ ()=>({h:u=>{const n=1+Math.min(5,Math.floor(u*6)),g=u*24;return[300+(300+g*(n-1))/2-150/n,200]},d(c,u,t){const n=1+Math.min(5,Math.floor(u*6)),W=300,gap=u*24,w=W/n;for(let i=0;i<n;i++){const x=300-(W+gap*(n-1))/2+i*(w+gap),y=160+Math.sin(t*1.3+i*1.7)*u*16;c.p('a');c.B(x,y,w,80,.9,.05+.05*(i%3));const s=Math.max(1,Math.round(6/n));for(let j=0;j<s;j++)c.B(x+w*(j+.5)/s-9,y-12,18,12,.9)}c.p('b');c.T(n+(n>1?' pieces, ':' piece, ')+[1,1,2,6,24,120,720][n]+(n>1?' orders':' order'),300,320,.9,'c')}})],
+[300,70,430,70,'Pull the rim to spin faster.','拉动边缘，让它转得更快。','Separation force grows with the square of spin. Doubling the speed pulls four times as hard, so hours become seconds.','分离的力随转速的平方增长。转速加倍，力变四倍，几小时变成几秒。',
+ r=>{const D=N0(150,i=>[Math.sqrt(r())*118,r()*TAU,i%4==0]);return{h:u=>[300+130*u,200-130*Math.sqrt(1-u*u*.98)],d(c,u,t){const s=u*.9;let ok=0;c.p('');c.C(300,200,130,.9);c.C(300,200,34,.2);D.forEach(q=>{const R=mix(q[0],q[2]?q[0]*.26:52+q[0]*.62,Math.min(1,s*1.5)),a=q[1]+t*(.15+u*2.2),p=pol(300,200,R,a);if(q[2]&&R<34)ok++;c.p(q[2]?'a':'b');c.C(p[0],p[1],q[2]?3.4:2,.85,q[2]?1:0)});c.p('a');c.T('cream at the axis '+Math.round(ok/38*100)+'%',300,365,.9,'c')}}}],
+[180,120,420,120,'Swing the pencil end over end.','把铅笔掉个头。','One end adds and the other removes. The stick is the same; only the ends differ.','一端增加，一端去掉。中间的杆是同一根，只有两端不同。',
+ ()=>{let ink=.5,l=0;return{h:u=>pol(300,190,120,-Math.PI*(1-u)),d(c,u,t){const dt=Math.min(.05,Math.max(0,t-l));l=t;ink=cl(ink+(u>.55?-(u-.55):(.45-u>0?.45-u:0))*dt*.9);const a=-Math.PI*(1-u),p=pol(300,190,120,a),q=pol(300,190,-120,a),n=[-Math.sin(a)*9,Math.cos(a)*9];c.p('');c.P([[p[0]+n[0],p[1]+n[1]],[q[0]+n[0],q[1]+n[1]]],.9);c.P([[p[0]-n[0],p[1]-n[1]],[q[0]-n[0],q[1]-n[1]]],.9);
+  const tip=pol(300,190,-150,a);c.p('a');c.P([[q[0]+n[0],q[1]+n[1]],tip,[q[0]-n[0],q[1]-n[1]]],.9);c.C(tip[0],tip[1],2.5,1,1);c.p('b');const e=pol(300,190,134,a);c.P([[p[0]+n[0],p[1]+n[1]],[e[0]+n[0],e[1]+n[1]],[e[0]-n[0],e[1]-n[1]],[p[0]-n[0],p[1]-n[1]]],.9,1,0,.25);
+  c.p('a');c.P(N0(Math.max(2,Math.round(ink*120)),i=>[90+i*3.5,350+Math.sin(i*.35)*9*Math.sin(i*.05+1)]),.9,1.4);c.p('');c.L(80,372,520,372,.15)}}}],
+[300,60,300,60,'Turn the plug all the way round.','把插头转一整圈。','Two equal pins fit in two positions, one of them wrong. Add one different pin and a single position remains.','两个相同插脚有两个位置能插入，其中一个是错的。加一个不同的插脚，就只剩一个位置。',
+ ()=>({h:u=>pol(300,190,130,u*TAU-Math.PI/2),k:(x,y)=>((Math.atan2(y-190,x-300)+Math.PI/2+TAU)%TAU)/TAU,d(c,u,t){const a=u*TAU,f=(p,m)=>{const e=Math.abs(((a+m/2)%m)-m/2);return e<.12},pl=(x,k,ok)=>{c.C(x,190,64,.25);c.B(x-28,172,10,36,.3);c.B(x+18,172,10,36,.3);if(k)c.C(x,226,9,.3);const R=(X,Y)=>{const q=Math.cos(a),s=Math.sin(a);return[x+X*q-Y*s,190+X*s+Y*q]};[[-23,0],[23,0]].forEach(([X])=>c.P([R(X-5,-18),R(X+5,-18),R(X+5,18),R(X-5,18),R(X-5,-18)],1,1.4,0,.18));if(k)c.C(...R(0,36),8,1,3);c.T(ok?'goes in':'blocked',x,300,ok?1:.55,'c')};c.p('b');pl(190,0,f(0,Math.PI));c.p('a');pl(410,1,f(0,TAU));c.p('');c.C(300,190,130,.12);c.L(300,190,...pol(300,190,130,a-Math.PI/2),.2)}})],
+[120,90,250,170,'Push the corner part toward the centre.','把角上的元件推向中心。','Wire length shrinks as the parts come together, and so does the number of joints that can fail.','元件越靠近，连线越短，可能失效的焊点也越少。',
+ mk((c,u,t)=>{const S=[[120,90],[300,60],[480,90],[480,310],[300,340],[120,310]],D=[[250,170],[300,170],[350,170],[350,230],[300,230],[250,230]],p=S.map((s,i)=>[mix(s[0],D[i][0],u)+Math.sin(t+i)*3*(1-u),mix(s[1],D[i][1],u)+Math.cos(t*.8+i*2)*3*(1-u)]);let L=0;c.p('b');N0(6,i=>N0(6,j=>{if(j>i&&(j-i)%2){L+=Math.hypot(p[i][0]-p[j][0],p[i][1]-p[j][1]);c.L(...p[i],...p[j],.3)}}));c.p('a');p.forEach((q,i)=>{const s=mix(17,20,u);c.B(q[0]-s,q[1]-s,s*2,s*2,.95,2);i%3==0?c.C(...q,7,.9):i%3==1?c.P([[q[0]-9,q[1]],[q[0]-4,q[1]-6],[q[0]+3,q[1]+6],[q[0]+9,q[1]]],.9):(c.L(q[0]-3,q[1]-8,q[0]-3,q[1]+8,.9),c.L(q[0]+3,q[1]-8,q[0]+3,q[1]+8,.9))});if(u>.6)c.B(222,142,156,116,(u-.6)*2);c.p('b');c.T('wire left '+Math.round(L/2330*100)+'%',300,392,.85,'c')})],
+[300,125,451,218,'Open the tool.','把工具打开。','Six tools, one hinge, one weight. The space inside the handle was already being carried.','六种工具，一个转轴，一份重量。手柄里的空间本来就一直带着。',
+ ()=>({h:u=>pol(300,295,170,-Math.PI/2+1.1*u),d(c,u,t){const K=['knife','file','saw','driver','opener','pliers'];c.p('b');c.P([[290,300],[250,390],[350,390],[310,300]],.9,1.2,0,.05);c.p('a');K.forEach((k,i)=>{const a=-Math.PI/2+(i-2.5)*.44*u+Math.sin(t+i)*.012,o=[300,295],e=pol(...o,170,a),n=[-Math.sin(a)*8,Math.cos(a)*8],b=pol(...o,20,a);let q=[[b[0]+n[0],b[1]+n[1]]];if(i==2)N0(9,j=>{const z=pol(...o,30+j*16,a),s=j%2?1.5:.8;q.push([z[0]+n[0]*s,z[1]+n[1]*s])});else q.push([mix(b[0],e[0],i==3?.8:.72)+n[0]*(i==3?.4:1),mix(b[1],e[1],i==3?.8:.72)+n[1]*(i==3?.4:1)]);q.push(e,[b[0]-n[0],b[1]-n[1]]);c.P(q,.9,1,0,2);if(u>.62)c.T(k,...pol(...o,194,a),(u-.62)*3,'c')});c.C(300,295,9,1,2)}})],
+[545,250,330,250,'Push the last cart in.','把最后一辆推进去。','Loose carts need n lengths of floor. Nested carts need one length and n−1 thin slices.','分开放需要 n 个车长；套起来只需一个车长，加上 n−1 个薄片。',
+ ()=>({d(c,u,t){const n=5,g=mix(100,30,u);N0(n,i=>{const x=60+i*g+(i==n-1?Math.sin(t*2)*2*(1-u):0),y=160;c.p('a');c.P([[x,y],[x+96,y+14],[x+84,y+80],[x+20,y+80],[x,y]],.9,1.1,0,2);c.L(x+6,y+27,x+93,y+38,.35);c.L(x+12,y+54,x+88,y+60,.35);c.P([[x+4,y],[x-14,y-16],[x-26,y-16]],.9);c.P([[x+20,y+80],[x+12,y+104],[x+88,y+104]],.9);c.C(x+22,y+114,8,.9);c.C(x+80,y+114,8,.9)});c.p('b');c.L(40,310,56+4*g+100,310,.6);c.T('floor used '+Math.round((96+4*g)/496*100)+'%',60,340,.9)},h:u=>[60+4*mix(100,30,u)+90,200]})],
+[410,320,410,90,'Raise and lower the weight.','把重物抬高、放低。','The pull of the weight and the pull of the spring change together, at every angle. The hand has nothing left to carry.','重物的力矩和弹簧的力矩在每个角度都同步变化，手上什么也不剩。',
+ ()=>({h:u=>pol(180,220,240,mix(.55,-.6,u)),d(c,u,t){const a=mix(.55,-.6,u)+Math.sin(t*1.2)*.012,o=[180,220],e=pol(...o,240,a),s=pol(...o,90,a),top=[180,100],n=13,q=N0(n*2+1,i=>{const f=i/(n*2),k=i%2?7:-7,dx=s[0]-top[0],dy=s[1]-top[1],l=Math.hypot(dx,dy);return[top[0]+dx*f-dy/l*(i&&i<n*2?k:0),top[1]+dy*f+dx/l*(i&&i<n*2?k:0)]});c.p('');c.L(180,90,180,350,.9);c.L(140,350,220,350,.9);c.L(...o,...e,1,2.4);c.C(...o,6,1,2);c.p('a');c.P(q,.9);c.p('b');c.L(e[0],e[1],e[0],e[1]+22,.9);c.B(e[0]-20,e[1]+22,40,34,.9,.15);const m=Math.cos(a);c.p('b');c.B(490,300-m*150,18,m*150,.8,.2);c.T('load',499,322,.8,'c');c.p('a');c.B(562,300-m*150,18,m*150,.8,1);c.T('spring',571,322,.8,'c')}})],
+[300,90,300,140,'Press down on the beams.','向下压梁。','The squeeze is a head start. The load must use it up before the lower edge feels any pull, so the crack comes much later.','预压是一段“提前量”。荷载要先把它用完，下缘才会受拉，所以裂缝出现得晚得多。',
+ mk((c,u,t)=>{const bm=(x,pre,lab)=>{const s=u*1.05-(pre?.55:0),cr=Math.max(0,s-.18),b=(u*20-(pre?9:0)),Y=z=>220+b*(1-z*z),top=N0(21,i=>[x-120+i*12,Y((i-10)/10)-22]),bot=N0(21,i=>[x-120+i*12,Y((i-10)/10)+22]);c.P([...top,...bot.slice().reverse(),top[0]],.9,1.2);if(pre){c.P(bot.map(q=>[q[0],q[1]-9]),.9,1.4,[6,4]);c.L(x-150,Y(1)+13,x-126,Y(1)+13,.9,1.4);c.L(x+150,Y(1)+13,x+126,Y(1)+13,.9,1.4)}N0(5,i=>{const q=bot[6+i*2];if(cr>0)c.P([q,[q[0]+3,q[1]-cr*24],[q[0]-2,q[1]-cr*46]],.95,1.4)});c.P([[x-114,Y(1)+24],[x-124,280],[x-104,280],[x-114,Y(1)+24]],.6);c.P([[x+114,Y(1)+24],[x+124,280],[x+104,280],[x+114,Y(1)+24]],.6);c.L(x,90+u*50,x,190+b,.9,1+u*3);c.T(cr>0?'cracked':'whole',x,316,.9,'c');c.T(lab,x,340,.6,'c')};c.p('b');bm(150,0,'plain');c.p('a');bm(450,1,'pre-squeezed');c.p('');c.L(150,90+u*50,450,90+u*50,.5)})],
+[200,300,200,366,'Pull the sheet down.','把纸往下拉。','The path was chosen at the factory. A prepared line tears straight at a third of the force used here for plain paper.','路径在工厂就定好了。预先切过的线，在这里只需普通纸三分之一的力，而且撕得直。',
+ r=>{const J=N0(31,i=>(r()-.5)*50);return{d(c,u,t){const go=(x,pre)=>{const f=cl(pre?u*3:u*1.0),yj=i=>200+(pre?0:J[i]*Math.sin(i/30*3)),E=N0(31,i=>[x-80+i*160/30,yj(i)]);c.P([[x-80,60],[x+80,60]],.9);c.L(x-80,60,x-80,yj(0),.9);c.L(x+80,60,x+80,yj(30),.9);const dy=f>=1?(u-(pre?1/3:1))*60+6:0,k=Math.floor(f*30);if(pre)c.P(E,.8,1.2,[5,5]);if(k>0)c.P(E.slice(0,k+1),1,1.6);const low=E.map((q,i)=>[q[0],q[1]+(f>=1?dy:Math.max(0,(k-i))*.9)]);if(k>0)c.P(low.slice(0,k+1),1,1.2);c.P([low[0],[x-80,300+dy+u*20],[x+80,300+dy+u*20],low[30]],.9);c.L(x-60,85,x+60,85,.15);c.L(x-60,105,x+40,105,.15)};c.p('a');go(200,1);c.T('prepared',200,392,.8,'c');c.p('b');go(420,0);c.T('plain',420,392,.8,'c')},h:u=>[200,300+(u>1/3?(u-1/3)*60+6:0)+u*20]}}],
+[220,70,390,70,'Draw the blade across the rope.','用刀划过绳子。','The rope’s own pull kept the spring flat. The moment it is gone, the spring opens the pawls. Failure itself switches on the rescue.','是绳子自己的拉力压着弹簧。拉力一消失，弹簧就把卡爪撑开。失败本身启动了救援。',
+ ()=>{let y=0;return{d(c,u,t){const cut=u>.5;y+=((cut?14:0)-y)*.25;const Y=170+y+(cut?0:Math.sin(t*1.1)*5);c.p('');[170,430].forEach((x,s)=>{c.L(x,20,x,380,.8);N0(18,i=>c.P([[x,30+i*20],[x+(s?-12:12),30+i*20],[x,42+i*20]],.55))});c.p('b');if(cut){c.L(300,0,300,58,.9,2);c.P([[300,Y-18],[306,Y-40],[296,Y-56]],.9,2)}else c.L(300,0,300,Y-20,.9,2);c.C(220+170*u,70,3,1,1);c.P([[220+170*u,70],[180+170*u,52],[186+170*u,66],[220+170*u,70]],.9,1,0,.2);c.p('a');const sp=cut?0:16,e=cut?120:102;c.P([[300-e,Y-4],[260,Y-6],[300,Y-10-sp],[340,Y-6],[300+e,Y-4]],1,2.4);c.p('');c.B(200,Y,200,130,.9,.04);c.L(200,Y+112,400,Y+112,.5);c.C(270,Y+62,8,.8);c.L(270,Y+70,270,Y+96,.8);c.C(320,Y+66,7,.8);c.L(320,Y+73,320,Y+96,.8);c.T(cut?'held':'rising',300,Y+155,.9,'c')}}}],
+[70,250,530,250,'Take the suitcase across.','把箱子送过去。','Every step lifts the carried bag a little and drops it again. Rolling keeps its height, so that work disappears.','每走一步，提着的箱子就被抬起又落下。滚动时高度不变，这部分功就消失了。',
+ mk((c,u,t)=>{const x=70+460*u,s=x/34,hop=Math.abs(Math.sin(s*Math.PI/2))*18,n=Math.floor((x-70)/68);c.p('b');c.P(N0(231,i=>[70+i*2,120-Math.abs(Math.sin((70+i*2)/68*Math.PI))*26]),.25);c.P(N0(Math.max(2,Math.round(230*u)),i=>[70+i*2,120-Math.abs(Math.sin((70+i*2)/68*Math.PI))*26]),.9,1.4);const Y=120-Math.abs(Math.sin(x/68*Math.PI))*26;c.B(x-26,Y,52,36,.85,2);c.P([[x-10,Y],[x-10,Y-10],[x+10,Y-10],[x+10,Y]],.85);c.T('carried: lifted '+n+' times',70,190,.8);c.p('a');c.L(60,330,540,330,.7);c.B(x-30,262,60,52,.95,.08);c.C(x-20,322,8,1);c.C(x+20,322,8,1);[-20,20].forEach(d=>c.L(x+d,322,...pol(x+d,322,8,x/8),1));c.P([[x+30,266],[x+60,234]],.9);c.T('rolled: lifted 0 times',70,362,.9)})],
+[150,340,450,340,'Pull the belt.','拉动跑带。','Only the difference in motion matters. Move the floor by any distance and the runner has run it, without leaving the spot.','起作用的只有相对运动。地面动多少，人就跑了多少，却没有离开原地。',
+ ()=>{let s=0,l=0;return{d(c,u,t){const dt=Math.min(.05,Math.max(0,t-l));l=t;s+=dt*u*6;const ph=s*3.2,X=300,hip=[X,205],leg=(q,al)=>{const a=Math.sin(q)*.75*Math.min(1,u*2),k=Math.max(0,Math.cos(q))*1.1*Math.min(1,u*2),n=pol(...hip,52,Math.PI/2-a),f=pol(...n,52,Math.PI/2-a+k);c.P([hip,n,f,[f[0]+13,f[1]]],al,2)},arm=(q,al)=>{const a=Math.sin(q)*.7*Math.min(1,u*2),e=pol(X+8,142,34,Math.PI/2-a),h=pol(...e,32,Math.PI/2-a-1.3);c.P([[X+8,142],e,h],al,2)};c.p('a');c.C(X+14,106,16,1);c.P([[X+10,122],hip],1,2);leg(ph,1);leg(ph+Math.PI,.45);arm(ph+Math.PI,1);arm(ph,.45);c.p('b');c.L(130,314,470,314,.9);c.L(130,346,470,346,.9);c.A(130,330,16,Math.PI/2,Math.PI*1.5,.9);c.A(470,330,16,-Math.PI/2,Math.PI/2,.9);N0(12,i=>{const x=130+((i*30-s*30)%340+340)%340;c.L(x,314,x,319,.8)});c.T('runner 0 m, ground '+Math.round(s*3)+' m',300,384,.9,'c')}}}],
+[90,150,510,150,'Roll the ball along the paper.','让小球沿纸滚动。','The marked point draws a cycloid. Where the ball meets the paper its speed is exactly zero, so it lays ink down without scraping.','球上的标记点画出摆线。球与纸接触的那一点速度恰好为零，所以是“放下”墨水，而不是刮擦。',
+ mk((c,u,t)=>{const R=52,x=90+420*u,th=(x-90)/R,py=z=>[90+R*(z-Math.sin(z)),300-R*(1-Math.cos(z))];c.p('b');c.L(60,300,560,300,.25);c.p('a');c.L(90,300,x,300,1,4);c.P(N0(121,i=>py(8.08*i/120)),.18);c.P(N0(Math.max(2,Math.round(120*u)),i=>py(th*i/Math.max(1,Math.round(120*u)-1))),.8);c.C(x,300-R,R,.95);c.L(x,300-R,...py(th),.4);c.C(...py(th),5,1,1);c.p('');c.P([[x-R*.95,300-R*1.5],[x-26,150],[x-26,60]],.8);c.P([[x+R*.95,300-R*1.5],[x+26,150],[x+26,60]],.8);N0(9,i=>c.L(x-22,70+i*10+((t*6)%10),x+22,70+i*10+((t*6)%10),.18))})],
+[96,137,96,273,'Twist one wing tip.','扭动一侧翼尖。','Unequal lift, not more lift, is what turns the aircraft. The two sides move by the same amount in opposite directions.','让飞机转弯的不是更大的升力，而是不相等的升力。两侧变化量相同，方向相反。',
+ ()=>({h:u=>[300-215*Math.cos((1-2*u)*.32),205-215*Math.sin((1-2*u)*.32)],d(c,u,t){const k=(u-.5)*2,a=-k*.32+Math.sin(t*.9)*.015,o=[300,205],R=(x,y)=>[o[0]+x*Math.cos(a)-y*Math.sin(a),o[1]+x*Math.sin(a)+y*Math.cos(a)];c.p('a');[-46,46].forEach(y=>{c.P(N0(41,i=>{const x=-215+i*10.75;return R(x,y)}),.95,1.6);c.P(N0(41,i=>{const x=-215+i*10.75,z=x/215;return R(x,y+9-z*Math.abs(z)*k*22)}),.6)});N0(7,i=>c.L(...R(-210+i*70,-46),...R(-210+i*70,46),.5));N0(6,i=>{c.L(...R(-210+i*70,-46),...R(-140+i*70,46),.14);c.L(...R(-140+i*70,-46),...R(-210+i*70,46),.14)});c.p('b');[-1,1].forEach(s=>{const l=52+s*-k*-38,q=R(s*190,-56);c.L(q[0],q[1],q[0],q[1]-l,.9,1.4);c.P([[q[0]-5,q[1]-l+8],[q[0],q[1]-l],[q[0]+5,q[1]-l+8]],.9,1.4)});c.T('bank '+Math.round(a*57)+'°',300,375,.9,'c')}})],
+[560,95,560,225,'Lower the polishing plane.','压低抛光面。','Aiming for exactly full never works at every trench. Too much, cut back to one plane, is level everywhere at once.','想让每条沟都刚好填满几乎不可能。先填过头，再削到同一平面，处处同时变平。',
+ r=>{const B=N0(101,i=>95+22*Math.sin(i*.31+r()*.3)+14*Math.sin(i*.13)+10);return{d(c,u,t){const y=95+130*u,G=i=>{const k=(i%20);return k>6&&k<15?290:210},g=N0(101,i=>[50+i*5,G(i)]);c.p('a');N0(101,i=>{const x=50+i*5,s=Math.max(B[i],y);if(s<G(i)-1)c.L(x,s,x,G(i),.5,1)});c.p('');c.P(g,.95,1.4);c.P([[50,340],[550,340]],.3);c.p('b');c.P(B.map((b,i)=>[50+i*5,Math.max(b,y)]),.7);c.L(40,y,560,y,.9);N0(24,i=>{const x=50+((i*22+t*40)%500);c.L(x,y-7,x+7,y,.35)});c.T(y<128?'too much':y<209?'coming down':'level, metal only in the trenches',300,376,.9,'c')}}}],
+[300,250,300,110,'Pull the fin upward.','把鳍向上拉。','The footprint stays fixed while the controlled width grows as twice the height plus the top. Area was never the only place to go.','占地不变，受控宽度却按“两倍高度加顶宽”增长。面积从来不是唯一的方向。',
+ mk((c,u,t)=>{const H=140*u,w=34,dx=110,dy=-55,fr=(x,y)=>[[x,y],[x+dx,y+dy]];const x0=300-w/2-55,x1=x0+w,y0=300;c.p('');c.P([[90,330],[370,330],[510,260],[230,260],[90,330]],.5);const y=y0-H;c.p('a');c.P([[x0,y0],[x0,y],[x1,y],[x1,y0]],1,1.6,0,.08);c.P([[x0,y],[x0+dx,y+dy],[x1+dx,y+dy],[x1,y]],1,1.4,0,.16);c.P([[x1,y0],[x1+dx,y0+dy],[x1+dx,y+dy]],1,1.4);c.p('b');const g=.38,q=(x,yy,k)=>[x+dx*k,yy+dy*k];[.35,.62].forEach(k=>c.P([q(x0-46,y0,k),q(x0-8,y0,k),q(x0-8,y-8,k),q(x1+8,y-8,k),q(x1+8,y0,k),q(x1+46,y0,k)],.8,1.2));N0(4,i=>{const k=((t*.25+i/4)%1);c.p('a');c.C(...q((x0+x1)/2,y+4,k),2.6,.9,1)});c.T('same area, width x '+((2*H+w)/w).toFixed(1),300,384,.95,'c')})],
+[430,90,430,300,'Slide down to raise the frequency.','向下滑，提高频率。','The stroke stays tiny. What grows is the acceleration, which rises with the square of the frequency.','冲程始终很小。增长的是加速度，它随频率的平方上升。',
+ r=>{const G=N0(150,i=>[r(),r(),r()*TAU]);return{d(c,u,t){const f=1+u*9,x=Math.sin(t*f*5)*6,acc=(f/10)**2;c.p('b');c.P([[262,30],[284,190+x],[316,190+x],[338,30]],.9,1.3);c.L(284,190+x,316,190+x,1,2.4);c.p('a');N0(150,i=>{const a=(i%15-7)*13,b=Math.floor(i/15)*12,d=Math.hypot(a,b),k=Math.max(0,acc*170-d),go=k>0?(k*.55+Math.sin(t*3+i)*3):0,q=G[i];c.B(300+a+Math.cos(q[2])*go*.9-4,210+b+Math.abs(Math.sin(q[2]))*-go*.5-4,8,8,k>0?.35:.8,k>0?0:.1)});c.p('');c.L(430,90,430,300,.15);c.T('frequency x '+f.toFixed(1)+', acceleration x '+Math.round(f*f),300,376,.9,'c')}}}],
+[200,350,500,350,'Drag right for a longer pause.','向右拖，延长停顿。','Drops gather only as fast as the rain falls. Wipe when enough have gathered, and most of the strokes were never needed.','雨滴只以下雨的速度积累。等积累够了再刮，大部分动作原本就不需要。',
+ r=>{const D=N0(170,()=>[r(),r(),r()]);return{d(c,u,t){const T=1.1+u*4,p=t%T,sw=Math.min(1,p/1.1),a=-Math.PI+.35+(Math.PI-.7)*(.5-.5*Math.cos(sw*TAU)),o=[300,310];c.p('');c.A(300,310,250,-Math.PI+.2,-.2,.8);c.A(300,310,70,-Math.PI+.2,-.2,.3);c.p('a');D.forEach((d,i)=>{const an=-Math.PI+.4+d[0]*(Math.PI-.8),R=84+d[1]*150,born=1.1+d[2]*5.5;if(p>born||(p<1.1&&(T>born)&&an>a&&sw<.5))c.C(...pol(...o,R,an),2+d[2]*2.6,.7)});c.p('b');c.L(...pol(...o,60,a),...pol(...o,238,a),1,2.6);c.C(300,310,7,1,2);c.L(200,350,500,350,.15);c.T(Math.round(60/T)+' wipes a minute',300,388,.9,'c')}}}],
+[300,290,470,290,'Pull the paper through faster.','更快地拉纸。','A flat bed must come back empty: at best half its time prints. A cylinder has no way back, so every moment is useful.','平台必须空着返回，最多一半时间在印。滚筒没有“返回”，每一刻都有用。',
+ ()=>{let s=0,l=0;return{d(c,u,t){const dt=Math.min(.05,Math.max(0,t-l));l=t;s+=dt*(20+u*170);const a=s/60;c.p('a');c.C(400,160,60,.95);N0(12,i=>c.P([pol(400,160,60,a+i*TAU/12),pol(400,160,52,a+i*TAU/12)],.9,i%3?1:3));c.C(400,160,5,1,1);c.L(310,221,585,221,.9);N0(8,i=>{const x=400+((i*31.4+s)%251)*.72;c.L(x,215,x,221,.9,i%3?1:3)});c.T('cylinder: prints 100% of the time',400,262,.9,'c');c.p('b');const ph=(s/125)%2,dn=ph<1,x=110+(dn?ph:2-ph)*70;c.B(x-50,dn?186:150,100,22,.9,dn?.3:0);c.L(30,221,270,221,.6);c.T(dn?'printing':'going back',150,130,.8,'c');c.T('flat bed: 50%',150,262,.8,'c');c.p('');c.L(300,290,470,290,.15)}}}],
+[90,350,510,350,'Drag right to freeze faster.','向右拖，冻得更快。','Crystals need time to grow. Here their size falls as one over the square root of the cooling speed; once they are smaller than a cell, the walls survive.','冰晶需要时间长大。这里冰晶尺寸随冷却速度的平方根反比下降；小到比细胞还小时，细胞壁就保住了。',
+ r=>{const O=N0(24,()=>r()*TAU);return{d(c,u,t){const v=1+u*39,R=Math.min(46,64/Math.sqrt(v));let bad=0;N0(24,i=>{const row=Math.floor(i/8),x=70+(i%8)*66+(row%2)*28-14,y=80+row*78,burst=R>18;bad+=burst;c.p('a');const h=N0(7,j=>pol(x,y,36+(burst?Math.sin(j*2+i)*7:0),j*TAU/6+TAU/12));burst?(c.P(h.slice(0,3),.8),c.P(h.slice(3,6),.8)):c.P(h,.95);c.p('b');const n=burst?1:Math.min(7,Math.round((24/R)**2/3)+1);N0(n,k=>{const q=n==1?[x,y]:pol(x,y,k?17:0,k*TAU/(n-1)+O[i]),z=Math.min(R,n>1?9:R)*(.94+.06*Math.sin(t*2+i));N0(3,m=>{const A=O[i]+m*Math.PI/3;c.L(...pol(...q,z,A),...pol(...q,-z,A),.75)})})});c.p('');c.L(90,350,510,350,.15);c.T(bad?'large crystals, broken walls':'small crystals, whole cells',300,390,.9,'c')}}}],
+[510,300,300,110,'Peel the corner.','揭起一角。','Held flat, all the contacts share the pull. Peeled, only the few at the edge resist, so it sticks and yet lets go.','平贴时，所有接触点一起受力。揭起时，只有边缘几个点在抵抗，所以既粘得住，又揭得下。',
+ ()=>({h:u=>{const e=510-400*u*.92,L=510-e,R=Math.max(1,L*.62),a=Math.min(2.4,L/R);return[e+Math.sin(a)*R,300-(1-Math.cos(a))*R]},d(c,u,t){const e=510-400*u*.92,y0=300;c.p('');c.L(60,y0+14,560,y0+14,.8);c.p('a');N0(41,i=>{const x=110+i*10,on=x<e,nr=x>e-34&&on;c.C(x,y0+7,on?4.5:4,on?(nr?1:.7):.3,nr?1:0)});const L=510-e,pts=[[110,y0]];pts.push([e,y0]);const R=Math.max(1,L*.62);N0(20,i=>{const a=(i+1)/20*Math.min(2.4,L/R);pts.push([e+Math.sin(a)*R,y0-(1-Math.cos(a))*R])});c.p('b');c.P(pts,1,1.8);const q=pts[pts.length-1];c.C(...q,3,1,1);c.p('a');c.T(u<.03?'41 contacts share the load':'4 contacts resist the peel',300,360,.9,'c')}})],
+[80,350,520,350,'Drag right to feed more back.','向右拖，增加反馈。','Loop gain divides the error. Strong amplifiers bend the wave; feed the result back and the output follows the input.','误差被环路增益除掉。单靠放大会把波形压弯；把结果送回去，输出就跟着输入走。',
+ ()=>{const A=14;return{d(c,u,t){const b=u*u*.6,sv=x=>{let lo=-1.2,hi=1.2;for(let i=0;i<22;i++){const m=(lo+hi)/2;m-Math.tanh(A*(x*(b+1/A*2.6)*.62-b*m))>0?hi=m:lo=m}return(lo+hi)/2},X=N0(151,i=>Math.sin(i/150*TAU*2+t*.8)),Y=X.map(sv),m=Math.max(...Y.map(Math.abs),.01),y=Y.map(v=>v/m);let e=0;y.forEach((v,i)=>e+=(v-X[i])**2);c.p('b');c.L(60,190,540,190,.15);c.P(X.map((v,i)=>[60+i*3.2,190-v*110]),.4,1,[4,4]);c.p('a');c.P(y.map((v,i)=>[60+i*3.2,190-v*110]),1,2);c.p('');c.L(80,350,520,350,.15);c.T('distortion '+Math.round(Math.sqrt(e/151)/.707*100)+'%',300,392,.9,'c');c.T('dashed: input, solid: output',60,52,.7)}}}],
+[160,130,160,290,'Lower the image onto the paper.','把图像放到纸上。','The plate is always the same; only the charge on it changes. The special surface never leaves the machine.','板始终是同一块，变的只是上面的电荷。特殊的表面从不离开机器。',
+ r=>{const pts=[];N0(70,i=>{const k=i/69;pts.push([150+k*60,210-k*150+0]);});const D=N0(230,i=>{const s=i%3,k=r();return s==0?[230+k*70,60-k*-0,k,0]:s==1?[k,0,k,1]:[k,0,k,2]}).map(q=>q[3]==0?[230+q[2]*68,112-q[2]*84]:q[3]==1?[298+q[2]*68,28+q[2]*84]:[262+q[2]*72,78]).map(q=>[q[0]+(r()-.5)*7,q[1]+(r()-.5)*7,r()]);return{d(c,u,t){c.p('b');c.P([[170,130],[420,130],[460,60],[210,60],[170,130]],.9,1.2,0,.1);c.p('');c.P([[170,372],[420,372],[460,302],[210,302],[170,372]],.9);c.p('a');D.forEach((d,i)=>{const s=cl(u*1.6-d[2]*.6),y=mix(110-d[1]*.0,345,s),X=mix(d[0],d[0]+8,s),y1=70+(d[1]-28)*.58,Y=s<=0?y1:s>=1?y1+242:y1+242*s+Math.sin(t*5+i)*3;c.C(X,Y,1.7,.85,1)});c.p('');c.T('plate',130,100,.75,'c');c.T('paper',130,345,.75,'c')},h:u=>[160,130+160*u]}}],
+[90,350,510,350,'Drag right to add iodine.','向右拖，加入碘。','Without iodine every atom that leaves is lost to the wall. With it, the wall becomes only a turning point.','没有碘，离开的原子都沉到管壁上。有了碘，管壁只是折返点。',
+ r=>{const Q=N0(80,()=>[r()*TAU,r(),r(),r()]);return{d(c,u,t){c.p('b');c.E(300,180,170,120,.9,1.2,.55*(1-u));c.p('a');c.P(N0(61,i=>[200+i*3.33,180+Math.sin(i*1.05)*10]),1,1.8);Q.forEach((q,i)=>{const ph=(t*.16*(1+q[1]*.5)+q[2])%1,back=q[3]<u,x0=205+q[1]*190,e=[300+Math.cos(q[0])*164,180+Math.sin(q[0])*114],k=back?1-Math.abs(ph*2-1):Math.min(1,ph*1.4);c.C(mix(x0,e[0],k),mix(180,e[1],k),back&&ph>.5?2.4:1.7,.85,back&&ph>.5?0:1)});c.p('');c.L(90,350,510,350,.15);c.T('tungsten returned '+Math.round(u*100)+'%',300,392,.9,'c')}}}],
+[210,340,390,340,'Move the stick.','推动操纵杆。','The copy keeps what the pilot must learn, the link from hand to horizon, and drops what can kill.','副本保留了飞行员要学的东西：手与地平线之间的关系；去掉了会致命的部分。',
+ mk((c,u,t)=>{const k=(u-.5)*2,a=k*.45+Math.sin(t*.8)*.03,box=(ox,oy,s,al,ds)=>{const R=(x,y)=>[ox+(x*Math.cos(a)-y*Math.sin(a))*s,oy+(x*Math.sin(a)+y*Math.cos(a))*s];c.P([[-120,0],[-20,-6],[0,-20],[20,-6],[120,0],[20,8],[0,18],[-20,8],[-120,0]].map(q=>R(...q)),al,1.2,ds);c.P([R(0,-20),R(0,-44)],al,1.2,ds)};c.p('b');box(440,130,1,.55,[4,4]);c.T('the aircraft it stands for',440,222,.7,'c');c.p('a');box(160,130,.62,1);c.P([[160,146],[150,200],[170,200],[160,146]],.9);c.P([[110,206],[210,206]],.9);N0(3,i=>c.E(130+i*30,212,12,6,.5));c.T('the copy',160,248,.9,'c');c.p('');c.C(300,130,0.1,0);const p=[300+90*k,340];c.L(300,392,...p,.9,2.4);c.C(...p,7,1,1)})],
+[120,330,540,330,'Drag along the days.','沿着日子拖动。','Both edges dull at the same rate. Replacing resets the curve; keeping one blade means living on its falling side.','两种刀刃变钝的速度一样。换新会把曲线归零重来；只留一把，就一直待在下坡上。',
+ mk((c,u,t)=>{const X=d=>80+d*15.6,S=v=>300-v*220,n=30,day=Math.max(.2,u*n);c.p('');c.L(80,300,550,300,.4);c.L(80,60,80,300,.4);c.T('sharp',74,56,.6,'c');c.T('days',560,320,.6,'r');c.p('b');c.P(N0(121,i=>{const d=i/120*n;return[X(d),S(Math.exp(-d/9))]}),.25);c.P(N0(121,i=>{const d=i/120*day;return[X(d),S(Math.exp(-d/9))]}),.8,1.2,[5,4]);c.p('a');const q=[];N0(301,i=>{const d=i/300*day;q.push([X(d),S(Math.exp(-(d%5)/9))])});c.P(q,1,1.8);const w=Math.floor(day/5);N0(w,i=>{c.B(X((i+1)*5)-9,312+0,18,8,.7,.1)});c.T(w+(w==1?' blade':' blades')+' thrown away',300,372,.9,'c')})],
+[110,250,470,250,'Slide the mouse.','移动鼠标。','Position is counted, not rubbed. Each line crossed is one step, whatever the speed or the wear.','位置是数出来的，不是磨出来的。每越过一条线就是一步，与速度和磨损无关。',
+ mk((c,u,t)=>{const x=110+360*u,n=Math.floor((x-110)/12);c.p('b');N0(41,i=>c.L(80+i*12,290,80+i*12,330,.45,i%2?1:2.6));c.L(70,290,570,290,.7);c.p('');c.P([[x-60,270],[x-60,220],[x-38,192],[x+34,192],[x+60,232],[x+60,270],[x-60,270]],1,1.3,0,2);c.P([[x-60,226],[x-92,206],[x-120,212]],.7);c.p('a');c.P([[x-6,224],[x-20,290],[x+8,290],[x-6,224]],.9,1,0,.12);c.C(x-6,222,5,1,1);const wv=N0(60,i=>[x-6-59+i*2,120+(((i*2+x-65)%24+24)%24<12?-22:22)]);c.P(wv,.9,1.3);c.T(n+' lines counted',300,376,.9,'c')})],
+[110,130,490,130,'Ride over the stones.','骑过石子。','The solid wheel must climb the whole stone. The air-filled one spreads the bump over its contact patch, so the axle path is smoother.','实心轮必须爬过整块石头。充气轮把颠簸分散到接触面上，车轴的轨迹平缓得多。',
+ r=>{const S=N0(5,i=>[120+i*88+r()*30,11+r()*15]),g=x=>S.reduce((a,s)=>Math.max(a,(Math.abs(x-s[0])<s[1]*1.2?Math.sqrt(Math.max(0,1-((x-s[0])/s[1]/1.2)**2))*s[1]:0)),0),R=44,hard=x=>{let m=0;for(let d=-R;d<=R;d+=4)m=Math.max(m,g(x+d)+Math.sqrt(R*R-d*d)-R);return m},soft=x=>{let s=0,w=0;for(let d=-60;d<=60;d+=6){const k=Math.exp(-((d/28)**2));s+=hard(x+d)*k;w+=k}return s/w*.42};return{d(c,u,t){const x=110+380*u,line=(oy,f,al,p)=>{c.p(p);c.P(N0(96,i=>[60+i*5,oy-R-f(60+i*5)]),al,1.2);c.P(N0(96,i=>[60+i*5,oy-g(60+i*5)]),.6)};line(170,hard,.5,'b');line(345,soft,.9,'a');c.p('b');c.C(x,170-R-hard(x),R,1);c.C(x,170-R-hard(x),5,1,1);N0(6,i=>c.L(x,170-R-hard(x),...pol(x,170-R-hard(x),R,x/R+i*TAU/6),.3));c.T('solid',60,60,.8);c.p('a');const y=345-R-soft(x);c.P(N0(61,i=>{const a=i/60*TAU,q=pol(x,y,R,a),lim=345-g(q[0]);return[q[0],Math.min(q[1],lim)]}),1,1.4);c.C(x,y,R-15,.5);c.C(x,y,5,1,1);c.T('air',60,240,.9)}}}],
+[300,60,300,225,'Press down with the finger.','用手指往下压。','The film passes the push to its neighbours. Force per bubble falls because many share it, and almost none of the volume is plastic.','薄膜把压力传给邻近的气泡。许多气泡一起分担，每个受力就小了；而体积里几乎没有塑料。',
+ mk((c,u,t)=>{const y=60+165*u,dep=Math.max(0,y-178);c.p('a');N0(13,i=>{const x=60+i*40,k=Math.exp(-(((x-300)/70)**2)),h=46-dep*k*.8+Math.sin(t*1.4+i)*.6,w=18+dep*k*.1;c.P(N0(21,j=>{const a=Math.PI*j/20;return[x-Math.cos(a)*w,270-Math.sin(a)*h]}),.95,1.3)});c.L(40,270,560,270,.95,1.3);c.p('b');N0(13,i=>{const k=Math.exp(-(((60+i*40-300)/70)**2))*dep;c.L(60+i*40,276,60+i*40,276+k*1.3,.8,1.4)});c.p('');c.L(40,345,560,345,.3);c.P([[276,20],[276,y-8],[288,y+8],[312,y+8],[324,y-8],[324,20]],.9,1.3,0,2);c.T('pressure on what lies below',300,378,.8,'c')})],
+[210,350,470,350,'Drag right to stretch the pores.','向右拖，撑大孔隙。','There is a window. Pores must be larger than a molecule of vapour and smaller than a drop. Too small stifles, too large leaks.','存在一个窗口：孔要比水汽分子大，又比水滴小。太小会闷，太大会漏。',
+ r=>{const V=N0(46,()=>[r(),r(),r()]);return{d(c,u,t){const g=u*44,vap=g>4,leak=g>33;c.p('');N0(12,i=>{const x=46+i*46;c.B(x-(23-g/2),190,46-g,22,.9,.2);if(g>3)N0(3,j=>c.L(x+23-g/2,195+j*6,x+23+g/2,195+j*6,.12))});c.p('b');N0(6,i=>{const x=70+i*92+(leak?0:0),ph=(t*.35+i*.37)%1,y=ph<.6?40+ph/.6*132:leak?172+(ph-.6)/.4*200:172-Math.abs(Math.sin((ph-.6)*8))*8,X=leak?Math.round((x-69)/46)*46+69:x;c.C(X,y,16,.9)});c.p('a');V.forEach((v,i)=>{const ph=(t*.2*(1+v[1]*.6)+v[2])%1,k=Math.round(v[0]*11),x=69+k*46,X=69+k*46-23+v[1]*46,y=360-ph*330,pass=vap;const yy=pass?y:Math.max(222,y),xx=pass&&y<230&&y>180?mix(X,x,.9):X;if(xx<570)c.C(Math.min(560,xx),yy,1.8,.8,1)});c.p('');c.T(!vap?'dry outside, damp inside':leak?'the rain gets in':'rain stays out, vapour leaves',300,392,.95,'c')}}}],
+[90,80,510,80,'Move the sun across.','让太阳移过去。','The glass answers the light itself. No sensor, no switch: the stimulus is also the command.','玻璃自己回应光线。没有传感器，也没有开关：刺激本身就是命令。',
+ ()=>{let d=0;return{h:u=>[90+420*u,190-120*Math.sin(Math.PI*u)],d(c,u,t){const s=Math.sin(Math.PI*u);d+=(s-d)*.05;const X=90+420*u,Y=190-120*s;c.p('b');c.C(X,Y,15,1);N0(10,i=>{const a=i*TAU/10+t*.2;c.L(...pol(X,Y,20,a),...pol(X,Y,24+10*s,a),.8)});c.L(70,200,530,200,.12);c.p('a');[210,390].forEach(x=>{c.E(x,280,72,48,1,1.6,.08+d*.75)});c.P([[282,272],[300,262],[318,272]],1,1.6);c.P([[138,268],[104,254]],1,1.6);c.P([[462,268],[496,254]],1,1.6);c.T('light let through '+Math.round((1-d*.78)*90)+'%',300,372,.9,'c')}}}],
+[90,200,510,200,'Drive the tool along the seam.','让工具沿缝前进。','Behind the tool there is no line to find. The joint has no foreign material, so it has no border where cracks like to begin.','工具走过之后，再也找不到那条线。接头里没有外来材料，也就没有裂纹爱出现的交界。',
+ mk((c,u,t)=>{const x=90+420*u;c.p('');c.P([[50,90],[550,90],[550,310],[50,310],[50,90]],.8);c.p('b');c.L(x+24,200,550,200,1,1.6);c.T('seam',535,190,.7,'r');c.p('a');const n=Math.floor((x-74)/11);N0(Math.max(0,n),i=>c.A(62+i*11,200,24,-1.3,1.3,.55));c.L(50,176,x,176,.25);c.L(50,224,x,224,.25);c.C(x,200,26,1,2);c.C(x,200,10,1,.2);N0(3,i=>c.A(x,200,18,t*4+i*2.1,t*4+i*2.1+1.1,.9,1.4));c.T('one metal, no filler',300,350,.9,'c')})],
+[80,340,540,340,'Drag through the weeks.','沿着星期拖动。','The thread weakens while the tissue strengthens. The design is good when the curves cross late enough that the sum never dips too low.','线在变弱，组织在变强。好的设计让两条曲线在合适的时候交叉，使总强度始终不过低。',
+ mk((c,u,t)=>{const w=u*10,sf=x=>1/(1+Math.exp((x-3.6)*1.6)),tf=x=>.92/(1+Math.exp(-(x-3.1)*1.2)),X=x=>300+x*24,Y=v=>280-v*180,g=(1-tf(w))*24+2;c.p('');c.L(300,280,550,280,.4);c.T('weeks',550,300,.6,'r');c.p('b');c.P(N0(61,i=>[X(i/6),Y(sf(i/6))]),.25);c.P(N0(61,i=>[X(i/60*w),Y(sf(i/60*w))]),.9,1.4,[5,4]);c.T('thread',312,88,.75);c.p('a');c.P(N0(61,i=>[X(i/6),Y(tf(i/6))]),.25);c.P(N0(61,i=>[X(i/60*w),Y(tf(i/60*w))]),1,1.8);c.T('tissue',540,104,.9,'r');c.P(N0(41,i=>[150-g+Math.sin(i*.6)*3,80+i*5]),.9);c.P(N0(41,i=>[150+g+Math.sin(i*.6+1)*3,80+i*5]),.9);c.p('b');N0(6,i=>{const y=100+i*33;c.P([[150-g-22,y],[150,y-7],[150+g+22,y]],Math.max(.04,sf(w)),2.2)});c.p('');c.T('week '+w.toFixed(1),150,318,.9,'c')})],
+[400,215,545,215,'Stretch both pieces.','同时拉伸两块橡胶。','Cross-links are few, but they give every chain a memory of its neighbours. Stretch is stored instead of lost.','交联点不多，却让每条链都“记得”邻居。拉伸被储存下来，而不是流失掉。',
+ r=>{const Z=N0(10,()=>r()*TAU);return{d(c,u,t){const go=(y0,x,lk)=>{N0(5,i=>{const y=y0+i*20,sl=lk?0:u*(i%2?1:-1)*46,A=9*(1-u*.8),x0=80+(lk?0:sl*.5+23*u);c.P(N0(61,j=>[x0+j/60*(x-80+(lk?0:sl)),y+Math.sin(j*.7+Z[i+(lk?0:5)]+t*.6)*A]),.85,1.1);if(lk&&i<4)N0(4,k=>{const X=80+(k+.5+(i%2)*.3)/4.6*(x-80);c.L(X,y,X,y+20,.9,1.4);c.C(X,y,2.6,1,1);c.C(X,y+20,2.6,1,1)})});c.L(80,y0-14,80,y0+94,.9,2);c.L(x,y0-14,x,y0+94,.9,2)};const x=400+145*u;c.p('b');go(60,x,0);c.T('raw: the chains slide past each other',80,176,.75);c.p('a');go(222,x,1);c.T('vulcanised: they pull back',80,342,.9);c.p('');c.C(x,190,.1,0)}}}],
+[96,336,96,236,'Raise the heat.','加大热量。','More heat boils more liquid, which drives the loop faster. The harder it is pushed, the more it carries, until the wick runs dry.','热量越大，沸腾越多，循环越快。推得越狠，搬得越多，直到吸液芯被烧干。',
+ r=>{const V=N0(60,()=>[r(),r(),r()]);let s=0,l=0;return{d(c,u,t){const dt=Math.min(.05,Math.max(0,t-l));l=t;const dry=u>.93;s+=dt*(dry?.05:.05+u*.55);c.p('');c.B(120,150,420,100,.95);c.p('b');N0(2,j=>N0(35,i=>c.C(130+i*12,j?243:157,1.2,.5)));N0(16,i=>{const k=1-((s*.5+i/16)%1);if(!dry||k>.45)N0(2,j=>c.L(126+k*408,j?243:157,134+k*408,j?243:157,.95,3))});c.p('a');V.forEach(v=>{const k=(s*(.8+v[1]*.5)+v[2])%1;c.C(130+k*400,176+v[0]*48+Math.sin(t*3+v[2]*20)*2,mix(2.6,1.2,k),.8*(1-k*.4))});c.p('');N0(4,i=>{const x=130+i*18,h=(18+u*46)*(.8+.2*Math.sin(t*9+i*2));c.P([[x-5,256+50],[x,306-h*.75],[x+5,306]],.8)});N0(5,i=>c.L(480+i*13,146,480+i*13,120,.6));c.T('hot',150,335,.8,'c');c.T('cold',508,110,.8,'c');c.T(dry?'dried out':'heat carried x '+(1+u*24).toFixed(0),330,335,.95,'c')}}}],
+[90,350,510,350,'Drag right to heat the disc.','向右拖，加热圆片。','The change is not gradual. The disc waits, snaps at one temperature, and snaps back only at a lower one. That gap prevents chatter.','变化不是渐进的。圆片先等着，在某个温度突然翻转，降到更低的温度才翻回来。这个间隔避免了反复抖动。',
+ ()=>{let st=1,y=1;return{d(c,u,t){if(st>0&&u>.66)st=-1;if(st<0&&u<.36)st=1;y+=(st-y)*.35;const k=y*(38-Math.abs(u-.5)*0)+(st>0?-u*12:(1-u)*12);c.p('a');[0,7].forEach((d,j)=>c.P(N0(41,i=>{const x=(i-20)/20;return[300+x*130,190+d-k*(1-x*x)*-1*-1]}),1,j?1:2.6));c.p('');c.L(160,197,160,240,.8);c.L(440,197,440,240,.8);c.L(160,240,440,240,.8);c.p('b');const tip=190-k;const on=st>0;c.L(300,Math.min(tip,152)-2,300,118,.9,1.6);c.L(300,on?118:104,430,on?118:104,.9,2);c.C(300,on?118:104,4,1,1);c.L(200,118,296,118,.9,2);c.C(292,118,4,1,1);c.T(on?'closed: heating':'open: off',440,95,.95,'c');c.p('');c.L(90,350,510,350,.15);[.36,.66].forEach(z=>c.L(90+420*z,343,90+420*z,357,.7));c.T('back',90+420*.36,380,.6,'c');c.T('snap',90+420*.66,380,.6,'c')}}}],
+[470,340,470,90,'Blow harder.','吹得更猛。','The impurity is the fuel. More air burns the carbon faster, and the burning keeps the metal molten without a fire outside.','杂质就是燃料。空气越多，碳烧得越快，而燃烧又让金属在没有外部加热时保持液态。',
+ r=>{const K=N0(70,()=>[r(),r(),r()]),B=N0(50,()=>[r(),r(),r()]);return{d(c,u,t){const L=y=>300-92-(y<150?(150-y)*-.62:0),W=y=>y<150?92-(150-y)*.62:y>280?92-(y-280)*.7:92;c.p('');c.P([...N0(27,i=>[300-W(60+i*10),60+i*10]),...N0(27,i=>[300+W(320-i*10),320-i*10])],1,1.6);c.L(214,170,386,170,.35);N0(6,i=>c.L(262+i*15,322,262+i*15,340,.7));c.p('a');B.forEach(b=>{const k=(t*(.2+u*.8)+b[2])%1;if(b[1]<.15+u)c.C(300+(b[0]-.5)*(100+k*60),318-k*146,1.5+k*4,.5*(1-k*.4))});if(u>.1)N0(14,i=>{const k=(t*1.3+i/14)%1;c.C(300+Math.sin(i*5)*(18+k*46),54-k*50*u,1.6,.9*(1-k),1)});c.p('b');const left=Math.exp(-u*3.4);K.forEach((q,i)=>{if(i/70<left){const y=185+q[1]*125;c.C(300+(q[0]-.5)*2*(W(y)-10)+Math.sin(t+i)*2,y,3.4,1,1)}});c.p('');c.T('carbon left '+Math.round(left*100)+'%',300,378,.95,'c');c.L(470,90,470,340,.15);c.T('air',470,366,.6,'c')}}}],
+[90,350,510,350,'Drag right to let gas in.','向右拖，充入气体。','Gas atoms do nothing chemical. They only stand in the way, and that is enough to send most tungsten back.','气体原子不参与任何化学反应，只是挡在路上，而这就足以让大部分钨返回。',
+ r=>{const G=N0(150,()=>[60+r()*480,40+r()*260,r()*TAU]),W0=N0(46,()=>N0(60,()=>r()*TAU)),X0=N0(46,()=>200+r()*200);return{d(c,u,t){const n=Math.round(u*150);c.p('b');c.B(50,30,500,280,.9);G.slice(0,n).forEach(g=>c.C(g[0]+Math.sin(t+g[2])*4,g[1]+Math.cos(t*.8+g[2])*4,3,.4));c.p('a');c.L(190,170,410,170,1,2.6);let out=0;W0.forEach((w,i)=>{let x=X0[i],y=170,p=[[x,y]],free=u<.02?400:mix(150,16,Math.sqrt(u)),done=0;for(let k=0;k<60&&!done;k++){const a=k?w[k]:(i%2?1:-1)*(.4+w[0]/TAU*2.3);let nx=x+Math.cos(a)*free,ny=y+Math.sin(a)*free;if(k&&(y-170)*(ny-170)<0&&nx>185&&nx<415){ny=170;done=1}else if(nx<50||nx>550||ny<30||ny>310){const f=Math.min(...[[50-x,nx-x],[550-x,nx-x],[30-y,ny-y],[310-y,ny-y]].map(q=>q[0]/q[1]).filter(q=>q>=0));nx=x+(nx-x)*f;ny=y+(ny-y)*f;done=2}x=nx;y=ny;p.push([x,y])}if(done==2){out++;c.C(x,y,2.6,1,1)}c.P(p,.22);const m=((t*.12+i/46)%1)*(p.length-1),q=Math.floor(m);if(p[q+1])c.C(mix(p[q][0],p[q+1][0],m-q),mix(p[q][1],p[q+1][1],m-q),1.6,.8,1)});c.p('');c.L(90,350,510,350,.15);c.T('atoms that reach the glass '+Math.round(out/46*100)+'%',300,392,.95,'c')}}}],
+[430,200,430,200,'Turn the direction of the pull.','转动受力方向。','One sheet is strong one way and weak across. Stack sheets at different angles, and no direction is left weak.','单层顺着纤维强，横着弱。把多层按不同角度叠起来，就没有弱的方向了。',
+ ()=>({h:u=>pol(300,195,150,u*TAU),k:(x,y)=>((Math.atan2(y-195,x-300)+TAU)%TAU)/TAU,d(c,u,t){const a=u*TAU,one=z=>.12+.88*Math.cos(z)**4,many=z=>(one(z)+one(z-Math.PI/4)+one(z-Math.PI/2)+one(z+Math.PI/4))/4*1.35,cv=f=>N0(121,i=>pol(300,195,f(i/120*TAU)*130,i/120*TAU));c.p('b');N0(15,i=>c.L(175,111+i*12,425,111+i*12,.1));c.P(cv(one),.8,1.2,[5,4]);c.p('a');c.P(cv(many),1,1.8);c.C(...pol(300,195,many(a)*130,a),5,1,1);c.p('b');c.C(...pol(300,195,one(a)*130,a),5,1,2);c.p('');[0,Math.PI].forEach(o=>c.L(...pol(300,195,95,a+o),...pol(300,195,150,a+o),.7));c.C(300,195,150,.1);c.T('one layer '+Math.round(one(a)*100)+', four angles '+Math.round(many(a)*100),300,384,.95,'c')}})]
+];
+/* ---------- two figures about the making of the forty ---------- */
+const GROW=[[1956,5,0],[1959,18,0],[1961,22,0],[1962,36,10],[1963,7,10],[1964,31,16],[1968,35,32],[1971,40,39]];
+const HOME={};P.forEach(p=>{HOME[p[8]]=p[0]});P.forEach(p=>p[9].forEach(r=>{HOME[r[0]]??=p[0]}));
+const FK=Object.keys(FIELD),IDS=Object.keys(PT);
+F.push([50,388,550,388,'Drag through the years.','沿着年份拖动。','The list grew, shrank and grew again. Order came from regrouping, not only from adding. Parameters caught up later, once there was a table to fill.','清单先增后减再增。秩序来自重新归并，不只是增加。参数后来才跟上，因为那时有了要填的表。',
+ r=>{const J=N0(60,()=>r()*9);return{d(c,u,t){const y=1956+u*15,X=v=>50+(v-1956)/15*500;c.p('');c.L(50,330,550,330,.4);let cur=GROW[0];GROW.forEach(g=>{const k=cl((y-g[0])/.8+.35);if(y>=g[0]-.3)cur=g;const x=X(g[0]);c.p('a');N0(g[1],i=>{const q=cl(k*1.6-i/g[1]*.6);if(q>0)c.C(x-5+(i%2)*10+Math.sin(t+J[i])*.7,mix(-10,322-Math.floor(i/2)*11,q),3.7,g==cur?1:.45,g==cur?1:0)});c.p('');c.T(''+g[0],x,g[0]%2||g[0]==1956||g[0]==1968||g[0]==1964&&0?(g[0]==1961||g[0]==1963?366:350):(g[0]==1964?350:350),g==cur?1:.4,'c')});c.p('');c.L(50,388,550,388,.12);c.T(cur[1]+' principles'+(cur[2]?', '+cur[2]+' parameters':''),300,40,.95,'c')}}}]);
+F.push([110,372,490,372,'Drag from industry to move.','从“按行业”拖到“按招数”。','Filed by industry, each pile hides many different moves. Filed by move, each pile holds many industries. Same patents, new drawers, and the pattern appears.','按行业归档，每一堆里混着许多招数；按招数归档，每一堆里都有许多行业。专利没变，换了抽屉，规律就出现了。',
+ r=>{const D=IDS.map(k=>({f:FK.indexOf(PT[k][5]),l:P[HOME[k]-1][1],a:r()*TAU,s:r()}));const put=(key,n,cx,cy)=>{const c=N0(n,()=>0);D.forEach(d=>{const i=c[d[key]]++,R=9.5*Math.sqrt(i+.4),a=i*2.4;d[key+'p']=[cx(d[key])+Math.cos(a)*R,cy(d[key])+Math.sin(a)*R]})};put('f',8,i=>85+i%4*143,i=>100+Math.floor(i/4)*150);put('l',6,i=>110+i%3*190,i=>100+Math.floor(i/3)*150);return{d(c,u,t){const k=u*u*(3-2*u);D.forEach(d=>{const x=mix(d.fp[0],d.lp[0],k)+Math.sin(k*Math.PI)*Math.cos(d.a)*46+Math.sin(t+d.a)*1.2,y=mix(d.fp[1],d.lp[1],k)+Math.sin(k*Math.PI)*Math.sin(d.a)*46+Math.cos(t*.9+d.a)*1.2;const sh=d.f;c.p('a');sh%4==0?c.C(x,y,4.4,.95,sh<4?1:0):sh%4==1?c.B(x-4,y-4,8,8,.95,sh<4?1:0):sh%4==2?c.P([[x,y-5],[x+5,y+4],[x-5,y+4],[x,y-5]],.95,1,0,sh<4?1:0):(c.L(x-4,y-4,x+4,y+4,.95,1.4),c.L(x-4,y+4,x+4,y-4,.95,1.4),sh>3&&c.C(x,y,5.5,.6))});c.p('');if(k<.5)FK.forEach((f,i)=>c.T(FIELD[f][0],85+i%4*143,162+Math.floor(i/4)*150,(1-k*2)*.9,'c'));else LEV.forEach((f,i)=>c.T(f[0],110+i%3*190,170+Math.floor(i/3)*150,(k*2-1)*.95,'c'));c.L(110,372,490,372,.15);c.T('by industry',100,376,.7,'r');c.T('by move',500,376,.7)}}}]);
+
+/* ---------- drawing surface: every figure draws on a 600 x 400 stage ---------- */
+const pen=(x,o)=>{let K=1;const e=o.e??1,W=(X,Y)=>{if(e<1){const k=1-e;if(o.md==0){const a=k*1.4,u=X-300,v=Y-200;X=300+u*Math.cos(a)-v*Math.sin(a);Y=200+u*Math.sin(a)+v*Math.cos(a)}else if(o.md==1){const q=X;X+=Math.sin(X*12.9+Y*7.3)*k*120;Y+=Math.cos(q*5.1-Y*9.7)*k*120}else if(o.md==2)Y=mix(Y,200+Math.sin(X*.02)*18,k);else X=mix(X,300,k*k)}const m=o.m;if(m){const u=X-m[0],v=Y-m[1],d=Math.hypot(u,v);if(d<60&&d>.1){const s=(1-d/60)**2*3;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+ const st=(a,l,d)=>{x.globalAlpha=cl((a??1)*K*Math.min(1,e*1.4));x.lineWidth=(l||1)*(o.lw||1);x.setLineDash(d||[])};
+ const fill=(f)=>{if(!f)return;const g=x.globalAlpha;if(f==2){x.fillStyle='#fff';x.globalAlpha=1}else{x.fillStyle='#000';x.globalAlpha=f==1?g:g*(f==3?.2:f)}x.fill();x.globalAlpha=g;x.fillStyle='#000'};
+ x.strokeStyle=x.fillStyle='#000';x.lineCap=x.lineJoin='round';
+ return{p(t){K=!o.foc||t===o.foc?1:.14},L(a,b,q,r,al,l,d){st(al,l,d);x.beginPath();x.moveTo(...W(a,b));x.lineTo(...W(q,r));x.stroke()},
+ P(p,al,l,d,f){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>i?x.lineTo(...W(q[0],q[1])):x.moveTo(...W(q[0],q[1])));fill(f);x.stroke()},
+ C(a,b,r,al,f){st(al);x.beginPath();x.arc(...W(a,b),Math.max(.05,r),0,TAU);fill(f);if(f!=1)x.stroke()},
+ E(a,b,rx,ry,al,l,f){st(al,l);x.beginPath();x.ellipse(...W(a,b),rx,ry,0,0,TAU);fill(f);x.stroke()},
+ A(a,b,r,s,q,al,l){st(al,l);x.beginPath();x.arc(...W(a,b),r,s,q);x.stroke()},
+ B(a,b,w,h,al,f){st(al);const q=W(a,b);x.beginPath();x.rect(q[0],q[1],Math.max(0,w),Math.max(0,h));fill(f);x.stroke()},
+ T(s,a,b,al,q){if(o.mute||al<=0)return;st(al);const z=o.fs||14;x.font=`italic ${z}px Lora,Georgia,serif`;const w=x.measureText(s).width,L0=q=='c'?w/2:q=='r'?w:0;x.textAlign='left';let X=cl(a-L0,o.x0+3,Math.max(o.x0+3,o.x1-w-3));x.save();x.strokeStyle='#fff';x.lineWidth=4;x.setLineDash([]);x.strokeText(s,X,b);x.restore();x.fillText(s,X,b)}}};
+
+class Fig{
+ constructor(sec,n){const f=F[n];Object.assign(this,{sec,f,g:0,t:Math.random()*20,u:.5,ph:Math.random()*TAU,sp:.32+Math.random()*.2,fz:0,own:0,md:Math.random()*4|0,on:0});
+  $('.fig',sec).innerHTML=`<div class="stage"><canvas tabindex="0" role="img" aria-label="${f[4]} Arrow keys move it, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div>`;
+  const cv=this.cv=$('canvas',sec);this.x=cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.pl=f[8](rng(seed()));this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;this.last=0;if(this.on)this.kick()},{threshold:.1});io.observe(cv);
+  const xy=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left-this.ox)/this.s,(e.clientY-b.top-this.oy)/this.s]};let d=null,mv=0,o,u0,l;
+  const near=(p,touch)=>{const h=this.h();return Math.hypot(p[0]-h[0],p[1]-h[1])<(touch?46:34)};
+  cv.addEventListener('touchstart',e=>{if(near(xy(e.touches[0]),1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{o=xy(e);mv=0;d=1;u0=this.u;l=o;this.grab=near(o,e.pointerType=='touch')||e.pointerType!='touch';cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{const p=xy(e);this.m=p;if(d){mv=Math.max(mv,Math.hypot(p[0]-o[0],p[1]-o[1]));if(this.grab&&mv>3){this.own=1;if(this.pl.k)this.u=this.pl.k(...p);else{const[a,b,q,r]=this.f,w=q-a,z=r-b,L=w*w+z*z;this.u=cl(u0+((p[0]-o[0])*w+(p[1]-o[1])*z)/L)}this.kick()}}else{cv.style.cursor=near(p)?'grab':'default';this.kick()}});
+  const up=()=>{if(d&&mv<=3){this.fz=!this.fz;this.say(this.fz);this.kick()}d=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>d=null);cv.addEventListener('pointerleave',()=>this.m=null);
+  cv.addEventListener('dblclick',()=>this.reset());
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:-.04,ArrowDown:-.04,ArrowRight:.04,ArrowUp:.04}[e.key];if(k){e.preventDefault();this.own=1;this.u=this.pl.k?(this.u+k+1)%1:cl(this.u+k);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ h(){const f=this.f;return this.pl.h?this.pl.h(this.u):[mix(f[0],f[2],this.u),mix(f[1],f[3],this.u)]}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=v?bi(this.f[6],this.f[7]):bi(this.f[4]+' Click to read the law.',this.f[5]+'单击查看规律。')}
+ focus(p){this.foc=p;this.eq.classList.toggle('foc',!!p);$$('[data-p]',this.eq).forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.fz=0;this.own=0;this.g=still?1:0;this.md=Math.random()*4|0;this.ph=Math.random()*TAU;this.pl=this.f[8](rng(seed()));this.say(0);this.kick()}
+ size(){const b=this.cv.parentElement.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);if(b.width<20)return;this.w=b.width;this.H=b.height;this.cv.width=b.width*q;this.cv.height=b.height*q;this.q=q;this.s=Math.min(b.width/616,b.height/416);this.ox=(b.width-600*this.s)/2;this.oy=(b.height-400*this.s)/2;this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ frame(n){this.raf=0;if(!this.s)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;this.g=still?1:Math.min(1,this.g+dt/1.9);
+  if(!this.fz&&!still){this.t+=dt;if(!this.own)this.u=this.pl.k?(this.t*.035+this.ph)%1:.5-.5*Math.cos(this.t*this.sp+this.ph)}
+  const x=this.x,s=this.s;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,this.w,this.H);x.translate(this.ox,this.oy);x.scale(s,s);
+  const o={e:1-(1-this.g)**3,md:this.md,m:this.grab&&0||this.m,foc:this.foc,lw:Math.max(1/s*.95,.8),fs:Math.max(13/s,14/Math.max(1,s)*1.05),x0:-this.ox/s,x1:(this.w-this.ox)/s},c=pen(x,o);this.pl.d(c,this.u,this.t);
+  if(!this.own&&this.g>=1&&!this.fz){const h=this.h(),k=(this.t*.6)%1;c.p(this.foc||'');c.C(h[0],h[1],9+k*9,(1-k)*.8)}
+  const H=this.h();c.p(this.foc||'');c.C(H[0],H[1],7,1);
+  if(this.on&&!still&&(!this.fz||this.g<1))this.kick()}
+}
+
+/* ---------- forty screens ---------- */
+$('#forty').innerHTML=P.map(p=>{const m=PT[p[8]];return`<section class="one${Math.random()<.5?' flip':''}" id="p${p[0]}"><div class="fig"></div><div class="txt">
+<h2>${p[0]} &nbsp;${p[2]}<span class="cn">${p[3]}</span></h2><div class="lead">${bi(...p[4])}</div>
+<p class="eq">Get <span data-p="a">${p[5][0]}</span> without <span data-p="b">${p[6][0]}</span></p><p class="cn">想要“${p[5][1]}”，又不想要“${p[6][1]}”</p>
+<p class="meta">${m[3]}, ${m[1]}, ${m[2]}. <a href="${href(p[8])}" target="_blank" rel="noopener">${m[0]}</a><span class="cn">${m[4]}</span></p>
+<div>${bi(...p[7])}</div>
+<div class="rel"><p class="k">Related patents<span class="cn">关联专利</span></p>${p[9].map(r=>{const q=PT[r[0]];return`<div><p>${q[3]}, ${q[1]}, ${q[2]}: ${r[1]}. <a href="${href(r[0])}" target="_blank" rel="noopener">${q[0]}</a></p><p class="cn">${q[4]}：${r[2]}</p></div>`}).join('')}</div>
+<div><p><span class="k">In AI and robots.</span> ${p[10][0]}</p><p class="cn">${p[10][1]}</p></div>
+<div><p><span class="k">Ask yourself.</span> ${p[11][0]}</p><p class="cn">${p[11][1]}</p></div></div></section>`}).join('');
+P.forEach((p,i)=>new Fig(document.getElementById('p'+p[0]),i));new Fig($('#source'),40);new Fig($('#method'),41);
+$('#levers').innerHTML=LEV.map((l,i)=>`<div><h3>${l[0]}<span class="cn">${l[1]}</span></h3>${bi(l[2],l[3])}<p class="nums">${P.filter(p=>p[1]==i).map(p=>`<a href="#p${p[0]}">${p[0]} ${p[2]}</a>`).join(' ')}</p></div>`).join('');
+
+/* ---------- picture index: the same drawings, small; hovering one makes it run ---------- */
+$('#grid').innerHTML=P.map(p=>`<a href="#p${p[0]}"><canvas aria-hidden="true"></canvas><span>${p[0]} ${p[2]}<span class="cn">${p[3]}</span></span></a>`).join('');
+$$('#grid a').forEach((a,i)=>{const cv=$('canvas',a),x=cv.getContext('2d'),pl=F[i][8](rng(i*77+5));let t=3+i,u=.62,raf=0,last=0,run=0;
+ const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,devicePixelRatio||1);if(!w)return;if(cv.width!=Math.round(w*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}const s=Math.min(w/610,h/405);x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);x.translate((w-600*s)/2,(h-400*s)/2);x.scale(s,s);pl.d(pen(x,{mute:1,lw:.62/s,x0:0,x1:600}),u,t)};
+ const tick=n=>{raf=0;const dt=Math.min(.05,(n-(last||n))/1000);last=n;t+=dt;u=.5-.5*Math.cos((t-3-i)*1.1+1.8);draw();if(run)raf=requestAnimationFrame(tick)};
+ a.onpointerenter=a.onfocus=()=>{if(still)return;run=1;last=0;if(!raf)raf=requestAnimationFrame(tick)};a.onpointerleave=a.onblur=()=>run=0;
+ for(let k=0;k<40;k++){t+=.04;pl.d(pen(x,{mute:1,x0:0,x1:600}),u,t)}
+ const ro=new ResizeObserver(draw);ro.observe(cv)});
+
+/* ---------- home: the ring ---------- */
+{const box=$('#ring'),cv=$('canvas',box),x=cv.getContext('2d');let w,h,R,r1,rot=Math.random()*TAU,vel=0,hot=null,last=0,raf=0,on=1,g=still?1:0,t=0,drag=null,moved=0,lab=null;
+ const order=LEV.flatMap((_,l)=>P.filter(p=>p[1]==l)),gap=.6,tot=40+6*gap;let at=0,pl=0;const A={};order.forEach((p,i)=>{if(i&&p[1]!=pl){at+=gap;pl=p[1]}A[p[0]]=at/tot*TAU;at++});
+ const LA=LEV.map((_,l)=>{const q=order.filter(p=>p[1]==l).map(p=>A[p[0]]);return(q[0]+q[q.length-1])/2});
+ const use={};P.forEach(p=>[p[8],...p[9].map(z=>z[0])].forEach(k=>(use[k]??=[]).push(p[0])));
+ const cnt={},PA=IDS.map(k=>{const n=HOME[k],i=(cnt[n]=(cnt[n]||0)+1);return{k,n,a:A[n]+(i>1?((i%2?1:-1)*Math.ceil((i-1)/2)*.045):0),y:PT[k][2],f:Math.random()*9}});
+ const SH={9:'Counteract early',16:'Partial or excessive',20:'Continuous action'},sh=p=>SH[p[0]]||p[2];
+ const say=p=>{$('#say').innerHTML=!p?'':p.l!=null?bi(`${LEV[p.l][0]}. ${LEV[p.l][2]}`,`${LEV[p.l][1]}：${LEV[p.l][3]}`):bi(`${p[0]} ${p[2]}. ${p[4][0]} See: ${[p[8],...p[9].map(z=>z[0])].map(k=>PT[k][3]+' '+PT[k][2]).join(', ')}.`,`${p[3]}：${p[4][1]}`)};
+ const set=v=>{if(v===hot)return;hot=v;say(v==null?null:v<0?{l:-v-1}:P[v-1]);cv.style.cursor=v>0?'pointer':'';kick()};
+ const size=()=>{const b=box.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);w=b.width;h=b.height;cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);R=Math.min(w,h)/2-6;lab=w>640;r1=lab?R*.53:R*.62;kick()};
+ const pt=(a,r)=>[w/2+Math.cos(a+rot)*r*(lab?1.0:1),h/2+Math.sin(a+rot)*r];
+ const pick=e=>{const b=cv.getBoundingClientRect(),X=e.clientX-b.left-w/2,Y=e.clientY-b.top-h/2,d=Math.hypot(X,Y),a=((Math.atan2(Y,X)-rot)%TAU+TAU)%TAU;const df=z=>Math.abs(((a-z+Math.PI)%TAU+TAU)%TAU-Math.PI);if(d>R*.38&&d<R*1.1){let q=null,m=.09;order.forEach(p=>{const v=df(A[p[0]]);if(v<m){m=v;q=p[0]}});return q}if(d>R*.1&&d<R*.38){let q=0;LA.forEach((z,i)=>{if(df(z)<df(LA[q]))q=i});return-q-1}return null};
+ cv.onpointermove=e=>{if(drag){const b=cv.getBoundingClientRect(),a=Math.atan2(e.clientY-b.top-h/2,e.clientX-b.left-w/2);let d=a-drag;d=(d+Math.PI*3)%TAU-Math.PI;rot+=d;vel=d*30;drag=a||1e-6;moved+=Math.abs(d)*r1;kick()}else set(pick(e))};
+ cv.onpointerdown=e=>{const b=cv.getBoundingClientRect();drag=Math.atan2(e.clientY-b.top-h/2,e.clientX-b.left-w/2)||1e-6;moved=0;cv.setPointerCapture(e.pointerId);if(e.pointerType!='mouse')cv._t=hot};
+ cv.onpointerup=e=>{drag=null;if(moved<5){const v=pick(e);if(e.pointerType!='mouse'&&cv._t!==v)set(v);else if(v>0)go('p'+v)}};cv.onpointercancel=()=>drag=null;cv.onpointerleave=()=>{if(!drag)set(null)};
+ cv.onkeydown=e=>{const top=()=>order.reduce((m,p)=>{const v=Math.abs(((A[p[0]]+rot+Math.PI/2+Math.PI)%TAU+TAU)%TAU-Math.PI);return v<m[1]?[p[0],v]:m},[1,9])[0];if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();rot+=(e.key=='ArrowLeft'?1:-1)*TAU/tot;set(top())}else if(e.key=='Enter')go('p'+top())};
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const curve=(a,b,ra,rb,al,lw,u)=>{const p=pt(a,ra),q=pt(b,rb),m1=pt(a,mix(ra,rb,.55)),m2=pt(b,mix(ra,rb,.45));x.globalAlpha=al;x.lineWidth=lw;x.beginPath();x.moveTo(...p);if(u>=1)x.bezierCurveTo(...m1,...m2,...q);else for(let i=1;i<=16;i++){const s=u*i/16,z=1-s;x.lineTo(z*z*z*p[0]+3*z*z*s*m1[0]+3*z*s*s*m2[0]+s*s*s*q[0],z*z*z*p[1]+3*z*z*s*m1[1]+3*z*s*s*m2[1]+s*s*s*q[1])}x.stroke()};
+ const frame=n=>{raf=0;const dt=Math.min(.05,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/2.8);if(!drag&&!still){vel*=.95;rot+=(vel+(hot==null?.028:0))*dt}
+  x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';const act=n=>hot==null||(hot>0?n==hot:P[n-1][1]==-hot-1),dim=hot!=null;
+  const r0=R*(lab?.27:.3),zr=y=>mix(R*(lab?.385:.8),R*(lab?.5:.98),(y-1844)/(2017-1844));
+  P.forEach(p=>{const a=act(p[0]);curve(LA[p[1]],A[p[0]],r0+9,r1-7,dim?(a?.9:.06):.3,a&&dim?1.2:.7,cl(g*2-A[p[0]]/TAU*.5));});
+  PA.forEach(q=>{use[q.k].forEach(n=>{const own=n==q.n,a=act(n);if(own&&!dim)return;if(!own){const p1=pt(q.a,zr(q.y)),p2=pt(A[n],r1-7),mid=pt(q.a,R*.12),m2=pt(A[n],R*.12);x.globalAlpha=dim?(a?.75:.02):.07*g;x.lineWidth=a&&dim?1:.6;x.beginPath();x.moveTo(...p1);x.bezierCurveTo(...mid,...m2,...p2);x.stroke()}})
+   const lit=!dim||use[q.k].some(act),z=pt(q.a,zr(q.y)+Math.sin(t+q.f)*1.5);x.globalAlpha=(lit?(dim?1:.6):.08)*cl(g*2-.8);x.beginPath();x.arc(...z,dim&&lit?3.6:2.2,0,TAU);x.fill();
+  });
+  x.textBaseline='middle';order.forEach(p=>{const a=A[p[0]]+rot,on2=act(p[0]),fl=Math.cos(a)<0;x.save();x.translate(...pt(A[p[0]],r1));x.rotate(fl?a+Math.PI:a);x.textAlign=fl?'right':'left';x.globalAlpha=(dim?(on2?1:.16):.92)*cl(g*2-.6);x.font=(dim&&on2&&hot>0?'500 ':'')+(lab?Math.min(15,R*.0415)+'px':'13px')+' Lora,serif';x.fillText(lab?(fl?sh(p)+'  '+p[0]:p[0]+'  '+sh(p)):p[0],0,0);x.restore()});
+  LEV.forEach((l,i)=>{const z=pt(LA[i],r0*.98),a=hot==null||hot==-i-1||(hot>0&&P[hot-1][1]==i);x.globalAlpha=(a?1:.15)*g;x.textAlign='center';x.font=`${lab?Math.max(17,R*.056):15}px "Yanone Kaffeesatz",sans-serif`;x.save();x.strokeStyle='#fff';x.lineWidth=6;x.strokeText(l[0].split(' ')[0],...z);x.restore();x.fillText(l[0].split(' ')[0],...z);if(document.body.classList.contains('zh')){x.font='12px Lora,serif';x.fillText(l[1],z[0],z[1]+17)}});x.textBaseline='alphabetic';
+  if(on&&!still)kick()};
+ const ro=new ResizeObserver(size);ro.observe(box);const io=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io.observe(box);document.fonts?.ready.then(size)}
+
+/* ---------- navigation and language ---------- */
+const NAV=[['home','Overview','总览'],['pictures','All forty in pictures','图览'],['source','What they were drawn from','来源'],['method','How they were sorted','整理方法'],...P.map(p=>['p'+p[0],`<b>${p[0]}</b>${p[2]}`,p[3]]),['essence','What the forty share','共同本质'],['transfer','From reading to inventing','迁移与创新'],['limits','How far to trust it','局限与核查']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const cur=$$('section').find(s=>s.getBoundingClientRect().bottom>innerHeight*.45),z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z);cur?.scrollIntoView()};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+if(location.hash.length>1)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+}
+</script>
+</body>
+</html>
