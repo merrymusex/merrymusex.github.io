@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pattern mining</title>
+<meta name="claude:search" content="An interactive guide to pattern mining: frequent itemsets, sequences and subgraphs. Opens on a Bezier knowledge network, then a picture index, then ten full-screen drawings to drag, covering Apriori, FP-Growth, rule lift, GSP, PrefixSpan, gSpan and BPE, with links to papers. White page, thin black and grey lines, English with optional Chinese.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Yanone+Kaffeesatz:wght@300;400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#111;--mid:#5c5c5c;--soft:#767676;--link:#00bdff;--hot:#f25f60;--head:76px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 Lora,Georgia,serif;overflow-x:clip}
+h1,h2,h3,nav,.facets,#cn,#idx{font-family:"Yanone Kaffeesatz","Arial Narrow",sans-serif;font-weight:400}
+h1{font-size:50px;line-height:1;margin:0;white-space:nowrap}h2,h3{font-size:24px;line-height:1.15;margin:0}p{margin:0}
+a{color:var(--link);text-decoration:none}a:hover,a:focus-visible{color:var(--hot)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid #111;outline-offset:4px}
+.cn{display:none;color:var(--mid);font-size:15px;line-height:1.6}.zh .cn{display:block}.zh span.cn{display:inline;margin-left:.45em}
+header{position:fixed;z-index:5;inset:0 0 auto 0;height:var(--head);padding:14px 36px 0;background:#fff;pointer-events:none}
+header a{color:var(--ink);pointer-events:auto}
+#cn{position:fixed;z-index:7;right:0;top:0;width:110px;height:var(--head);font-size:18px;opacity:0;transition:opacity .5s}
+#cn:hover,#cn:focus-visible{opacity:1}
+nav{position:fixed;z-index:6;left:0;top:var(--head);bottom:0;width:26px;overflow:hidden;font-size:18px;padding:3vh 0 0 28px}
+nav a{display:block;color:var(--mid);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .6s;padding:4px 0;white-space:nowrap;width:210px}
+nav:hover,nav:focus-within,nav.on{width:250px;background:linear-gradient(90deg,#fff 78%,#fff0);overflow-y:auto}
+nav:hover a,nav:focus-within a,nav.on a{opacity:1;transform:none}nav a.here{color:#111}nav a:hover{color:var(--hot)}
+#idx{display:none}
+section{min-height:100vh;min-height:100svh;padding:var(--head) 36px 20px;scroll-snap-align:start;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-6px}
+@media(hover:none){#cn{opacity:.6}#idx{display:block;position:fixed;z-index:7;left:16px;bottom:12px;font-size:18px;color:var(--mid);background:#fff;padding:10px}nav.on{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1><a href="#overview">Pattern mining</a></h1></header>
+<button id="cn" aria-pressed="false" aria-label="Show Chinese">CN</button>
+<button id="idx" aria-expanded="false">Index</button>
+<nav id="nav" aria-label="Sections"></nav>
+
+<style>
+#overview{height:100vh;height:100svh;min-height:600px;display:grid;grid-template-columns:clamp(112px,13vw,170px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:clamp(18px,3vw,48px)}
+#overview .intro{grid-column:1/-1;max-width:940px}
+#ask{align-self:center;font-size:11px;line-height:1.5;color:#8a8a8a;display:grid;gap:4px}#ask h3{font-size:14px;margin-top:10px}#ask .cn{font-size:11px;color:#8a8a8a}
+#net{position:relative;margin-top:6px}#net canvas{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 6px;font-size:clamp(15px,1.2vw,21px);transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;text-align:center;line-height:1.2}
+.n.g{text-align:left;font:400 clamp(22px,2.1vw,34px)/1.05 "Yanone Kaffeesatz",sans-serif}.n.f{font-style:italic}.n.t{color:var(--mid)}.n.dim{opacity:.12}
+.zh .n .cn{display:block;margin:0;font-size:13px;font-style:normal;line-height:1.2}
+#say{grid-column:1/-1;min-height:50px;color:var(--mid)}
+</style>
+<section id="overview">
+  <div class="intro">
+    <p>Find the small fragments that keep coming back. Only the shape of the fragment changes: a set, a sequence, a graph. Touch a name to follow its threads. Pull one. Click to enter.</p>
+    <p class="cn">找出反复出现的小片段。变的只是片段的形状：集合、序列、图。移到名字上看它的脉络，拖动可拉扯，单击进入。</p>
+  </div>
+  <div id="ask">
+    <h3>The question</h3>
+    <p>“Explain this further: pattern mining comes in several kinds, depending on what it looks for.”</p><p class="cn">展开讲讲：模式挖掘按找的东西不同，又分几种。</p>
+    <h3>In short</h3>
+    <p>One job in three shapes. Define a fragment, grow it from small to large, drop it once it is too rare, keep what is left.</p><p class="cn">一件事，三种形状：定义片段，从小往大长，太少见就剪掉，留下高频的。</p>
+  </div>
+  <div id="net"><canvas aria-hidden="true"></canvas></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+<style>
+#pictures{display:grid;align-content:center;gap:22px}
+#thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 34px}
+#thumbs a{color:var(--ink);display:grid;gap:5px;align-content:start}#thumbs a:hover h3{color:var(--hot)}
+#thumbs canvas{aspect-ratio:3/2;height:auto;touch-action:auto}#thumbs p{font-size:14px;line-height:1.4;color:var(--mid)}
+@media(max-width:860px){#thumbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+</style>
+<section id="pictures"><div><h2>Picture index<span class="cn">图片索引</span></h2><p>Each picture is a live figure. Pass over it to wake it, click to open it.</p><p class="cn">每张图都是活的：鼠标移上去会动，单击进入。</p></div><div id="thumbs"></div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:44px;height:100vh;height:100svh;min-height:720px}
+.lab.flip{grid-template-columns:minmax(340px,430px) minmax(0,1fr)}.lab.flip .fig{order:2}
+.fig{display:flex;flex-direction:column;height:100%}.fig .stage{flex:1;min-height:0;cursor:crosshair}
+.cap{height:156px;padding-top:6px;font-size:15px;line-height:1.45;color:var(--mid);font-style:italic}.cap .cn{font-size:14px;line-height:1.5;font-style:normal}.cap.law{color:var(--ink);font-style:normal}
+.txt{align-self:center;display:grid;gap:13px;padding-bottom:20px}
+.meta{font-style:italic;color:var(--mid)}.lead{font-weight:500}
+.eq{font-style:italic;font-size:18px;line-height:1.7}.eq span{transition:opacity .4s;cursor:default}.eq.foc span{opacity:.22}.eq.foc span.on{opacity:1}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facets{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:18px}.facets button{color:var(--soft);padding:5px 0;transition:color .4s}.facets button:hover{color:var(--hot)}.facets button[aria-selected=true]{color:#111}
+.panes{display:grid}.panes>div{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .6s}.panes>.on{visibility:visible;opacity:1}
+.src{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:860px){
+ html{scroll-snap-type:none}section{padding-inline:20px}header{padding:18px 20px 0}h1{font-size:38px}
+ .lab,.lab.flip{display:flex;flex-direction:column;height:auto;min-height:0;gap:14px;padding-bottom:56px}.lab.flip .fig{order:0}
+ .fig{height:auto}.fig .stage{flex:none;height:min(62vh,460px)}.cap{height:auto}
+}
+@media(max-width:620px){.n{font-size:14px}.n.g{display:none}
+ #overview{display:flex;flex-direction:column;height:auto;gap:10px;font-size:15px}#net{height:60vh;flex:none}#ask{order:4;align-self:stretch}#say{min-height:48px}
+}
+</style>
+<div id="labs"></div>
+
+<style>
+.deep{display:grid;gap:32px;align-content:center;padding-bottom:60px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px}.three>div,.moves>div{display:grid;gap:6px;align-content:start}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}.when{color:var(--mid);font-style:italic}.when .cn{font-style:normal}
+.read{display:grid;gap:14px}.read>div{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 28px;align-items:baseline}.read .go{display:flex;gap:18px}
+@media(max-width:860px){.three,.moves{grid-template-columns:minmax(0,1fr)}.read>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="deep" id="essence">
+  <div><h2>One frame, three shapes<span class="cn">一个框架，三种形状</span></h2>
+  <p>Define the fragment. Grow it from small to large. If it is rare, cut it, because everything larger that contains it is at least as rare. Keep what survives. From sets to sequences to graphs, the fragment carries more structure and the search gets harder.</p><p class="cn">定义片段，从小往大长；一旦不频繁就剪掉，因为包含它的更大片段只会更少见；最后留下高频的。从集合到序列再到图，结构信息越来越多，搜索也越来越难。</p></div>
+  <div class="three">
+    <div><h3>Set<span class="cn">集合</span></h3><p>Who appears with whom. Diapers and beer on one receipt. Use it when order does not matter.</p><p class="cn">谁和谁一起出现，如同一张小票上的尿布和啤酒。顺序不重要时用它。</p><p class="when">Baskets, tags, symptoms noted together, features used together.<span class="cn">购物篮、标签、同时使用的功能</span></p></div>
+    <div><h3>Sequence<span class="cn">序列</span></h3><p>Who comes after whom. First the phone, then the case. Use it when the past should suggest the next step.</p><p class="cn">谁在谁之后出现：先手机，后手机壳。想用过去提示下一步时用它。</p><p class="when">Click paths, alarms before a failure, DNA.<span class="cn">点击路径、故障前的报警、DNA</span></p></div>
+    <div><h3>Graph<span class="cn">图</span></h3><p>Who is connected to whom, and how. A ring inside a molecule. Use it when the links carry the meaning.</p><p class="cn">谁和谁怎么连，如分子里的环。当含义在连接里时用它。</p><p class="when">Drug discovery, communities, chains of money transfers.<span class="cn">药物发现、社交小团体、洗钱的转账结构</span></p></div>
+  </div>
+  <div><h2>In plain words<span class="cn">总结</span></h2><p>Pattern mining is counting with good manners: it refuses to count what cannot matter. What it returns is a clue. Frequent does not mean useful, and it never means cause.</p><p class="cn">模式挖掘就是“聪明地数数”：不可能有结果的，就不去数。它给出的是线索。频繁不等于有用，更不等于因果，还需要再验证。</p></div>
+</section>
+
+<section class="deep" id="transfer">
+  <div><h2>Ideas that travel<span class="cn">可迁移的思想</span></h2><p>Each is a move, followed by where it works outside data mining.</p><p class="cn">先说思想动作，再说它在别处何时有用。</p></div>
+  <div class="moves" id="moves"></div>
+</section>
+
+<section class="deep" id="questions">
+  <div><h2>Questions small enough to test<span class="cn">小到可以检验的问题</span></h2></div>
+  <div class="three">
+    <div><h3>Tokens for motion<span class="cn">动作的“分词”</span></h3><p>Turn robot demonstrations into short motion symbols, then merge frequent pairs as BPE does. Do the merged pieces match what people call a skill, such as reach, grasp, lift?</p><p class="cn">把机器人演示切成动作符号，再像 BPE 那样合并高频对。得到的片段，与人所说的“技能”（靠近、抓取、抬起）吻合吗？</p></div>
+    <div><h3>Frequent or useful?<span class="cn">频繁，还是有用？</span></h3><p>Keep one set of skills by frequency and another by how much each improves task success. Where do the two sets part?</p><p class="cn">一组技能按频率保留，另一组按对任务成功率的提升保留。两组从哪里开始分开？</p></div>
+    <div><h3>A rule that prunes<span class="cn">一条能剪枝的规律</span></h3><p>Search over plans is huge too. Which property of a partial plan guarantees that every longer plan containing it also fails?</p><p class="cn">规划的搜索空间同样巨大。局部计划的哪种性质，能保证所有包含它的更长计划也会失败？</p></div>
+  </div>
+</section>
+
+<section class="deep" id="reading">
+  <div><h2>Where to read more<span class="cn">延伸阅读</span></h2><p>In this order: understand pruning first, since the others all lean on it, then the tree, then projection, then graphs, the hardest.</p><p class="cn">建议顺序：先弄懂剪枝，后面都会用到；再看树怎么建，再看投影，最后是最难的图。</p></div>
+  <div class="read" id="read"></div>
+  <div><h2>Try it yourself<span class="cn">动手试试</span></h2><p>SPMF is an open-source pattern-mining tool with a graphical window: choose the algorithm, the input file and a minimum support, then run it. The example pages above use it.</p><p class="cn">SPMF 是开源的模式挖掘工具，带图形界面：选算法、输入文件和最低支持度就能运行，不用写代码。上面的示例页用的就是它。</p></div>
+  <div><h2>Evidence and limits<span class="cn">证据与局限</span></h2><p>Links found on 30 December 2026. The GSP paper itself was not found online that day; it is Srikant and Agrawal, “Mining Sequential Patterns: Generalizations and Performance Improvements”, 1996. The SPMF page dates it 1992. Every figure runs a small real computation on invented data. Links to AI, essence, reuse and open questions are this page’s reading, not claims from the papers.</p><p class="cn">链接查找于 2026 年 12 月 30 日。GSP 原论文当天未找到在线版本，标题见上方英文，可按标题搜索；SPMF 页面把年份写成 1992，应为 1996。每个图都在虚构的小数据上做真实计算。与 AI 的联系、本质、可复用与可创新部分是本页的解读，不是论文的说法。</p></div>
+</section>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,hy=Math.hypot,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const seed=()=>Math.random()*2**31|0;
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const mixUp=(a,r=Math.random)=>a.map(v=>[r(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const bi=(a,b)=>`<p>${a}</p><p class="cn">${b}</p>`;
+/* ---------- content ---------- */
+const FAC=[['What','概念'],['Example','示例'],['Mechanism','机制'],['Essence','本质'],['AI link','与 AI 的联系'],['Reuse','可复用'],['Open question','可创新']];
+const U={ap:'https://vldb.org/conf/1994/P487.PDF',apS:'https://www.cs.duke.edu/courses/fall15/compsci590.6/Lectures/Lecture-6.pdf',fp:'https://courses.cs.duke.edu/spring02/cps296.1/papers/HPY-SIGMOD2000.pdf',gsp:'https://www.philippe-fournier-viger.com/spmf/GSP.php',ps:'https://www2.cs.sfu.ca/~jpei/publications/span.pdf',psS:'https://www.philippe-fournier-viger.com/spmf/PrefixSpan.php',gs:'https://sites.cs.ucsb.edu/%7exyan/papers/gSpan-short.pdf',gsS:'https://www.philippe-fournier-viger.com/spmf/GSPAN_subgraph.php',bpe:'https://arxiv.org/abs/1508.07909'};
+const LABS=[
+{id:'shapes',n:'Three shapes',c:'三种形状',full:'Three shapes of a fragment',fc:'片段的三种形状',m:'Set, sequence, graph',mc:'集合、序列、图',
+lead:['The same items. More structure, more possibilities.','同样的几样东西，结构越多，可能性越多。'],
+eq:'<span data-p="set">1 set</span>, &nbsp;<span data-p="seq">n! orders</span>, &nbsp;<span data-p="graph">C<sub>n</sub> connected graphs</span>',
+hint:['Drag the ring: sideways to add items, up or down to change the shape.','拖动圆环：左右改变数量，上下换一条线，也就换了形状。'],
+law:['Take n items. As a set there is one way to hold them all. As a sequence there are n! orders. As a graph there are 1, 4, 38, 728, then 26,704 ways to connect them. With three items, orders outnumber graphs; from four on, graphs run away. This is why the three problems need three algorithms.','取 n 样东西。当作集合，只有 1 种；当作序列，有 n! 种顺序；当作图，连法有 1、4、38、728、26704 种。3 样时顺序比图多，从 4 样起图就远远超过。所以同一件事，需要三类算法。'],
+f:[['Pattern mining looks for fragments that repeat more often than a chosen threshold. The kind of fragment gives the kind of mining.','模式挖掘寻找出现次数超过门槛的片段。片段是哪种形状，就是哪一种挖掘。'],
+['Set: {diapers, beer}. Sequence: phone, then case. Graph: a ring of atoms shared by many molecules.','集合：{尿布, 啤酒}。序列：手机 → 手机壳。图：许多分子共有的一个环。'],
+['All three start from the smallest fragments, extend them, count, and stop extending where the count falls below the threshold.','三者都从最小的片段开始，扩展、计数，次数低于门槛就停止扩展。'],
+['A pattern is a choice of what to ignore. A set ignores order; a sequence ignores links.','选一种模式，就是选择忽略什么。集合忽略顺序，序列忽略连接。'],
+['The same choice appears when we feed a model: a bag of words, a token sequence, or a graph.','给模型喂数据时也面对同样的选择：词袋、词序列，还是图。'],
+['Start with the poorest shape that still answers your question. Every added structure costs search.','先用能回答问题的最简单形状。每多一层结构，搜索都要付出代价。'],
+['Robot demonstrations carry order and contact links at once. Which shape is enough to describe a skill?','机器人演示同时带有先后顺序与接触关系。描述一个技能，哪种形状就够了？']],src:[]},
+{id:'apriori',n:'Apriori',c:'先验剪枝',full:'Apriori',fc:'小的不行，大的一定不行',m:'Agrawal and Srikant, 1994. Frequent itemsets.',mc:'1994 年，频繁项集',
+lead:['If a small set is rare, no larger set containing it needs counting.','小组合不频繁，包含它的大组合就不用数了。'],
+eq:'X ⊂ Y &nbsp;⇒&nbsp; <span data-p="small">sup(X)</span> ≥ <span data-p="big">sup(Y)</span>, &nbsp;keep if sup ≥ <span data-p="min">s</span>',
+hint:['Drag the ring to move the threshold. Drag across the receipts to add or remove items.','拖圆环改变门槛，在小票的圆点上拖动可增减商品。B 面包，M 牛奶，D 尿布，A 啤酒。'],
+law:['Black sets are frequent. Rings were counted and failed. Faint specks were never counted, because something inside them had already failed. Raise the threshold by one and whole upper regions vanish without a single count.','黑点是频繁的；空心圆数过但没达标；淡点根本没有数，因为它里面已有一部分不达标。门槛提高一格，上方整片区域不用数就消失了。'],
+f:[['Finds every set of items that appears together in at least s receipts. That number of receipts is called support.','找出至少在 s 张小票里一起出现的所有组合。出现的次数叫支持度。'],
+['Five receipts, threshold three. {diapers, ale} appears three times and stays. {bread, ale} appears twice, so {bread, ale, diapers} is never counted.','5 张小票，门槛 3 次。{尿布, 啤酒} 出现 3 次，保留；{面包, 啤酒} 只有 2 次，所以 {面包, 啤酒, 尿布} 根本不用数。'],
+['Count single items. Join survivors into pairs, drop any pair with a failed part, count the rest. Repeat for threes and beyond. Each level reads the data again.','先数单件；幸存者拼成两件，含失败部分的直接丢掉，其余再数；然后三件，依此类推。每一层都要重新扫描一遍数据。'],
+['Monotonicity turns one failure into many. One count can rule out an exponential number of larger sets.','单调性让一次失败变成许多次失败。数一次，就能排除指数多个更大的组合。'],
+['The same logic lets a verifier stop a search early: if a partial solution already breaks a rule, no extension can repair it.','同样的逻辑让验证器提早停止搜索：局部解已违反规则，再怎么扩展也救不回来。'],
+['Look for a quantity that can only fall as things grow. Wherever you find one, you can prune.','找一个“越长越小”的量。只要找到，就能剪枝。'],
+['Learned scores are rarely monotone. Can a model be trained so that its score is, and search can be cut safely?','学到的分数往往不单调。能否训练出单调的打分，让搜索可以放心地剪？']],src:[['Lecture slides',U.apS],['Paper, VLDB 1994',U.ap]]},
+{id:'fp',n:'FP-Growth',c:'压缩成树',full:'FP-Growth',fc:'把数据压成一棵树，在树上找',m:'Han, Pei and Yin, 2000. Frequent itemsets.',mc:'2000 年，频繁项集',
+lead:['Fold the receipts into one tree. Shared beginnings share one path.','把小票折进一棵树，相同的开头共用一条路。'],
+eq:'<span data-p="tree">nodes in the tree</span> ≤ <span data-p="ord">items on all receipts</span>',
+hint:['Drag a letter along the top to change the order in which items are written.','拖动顶部的字母，改变商品的书写顺序。'],
+law:['Every receipt is rewritten in the same order, then laid into the tree. Put common items first and most receipts start alike, so they share a trunk. Put rare items first and the tree splits at once. The data never changed, only the order of writing.','每张小票都按同一顺序重写，再放进树里。常见的放前面，大多数小票开头相同，就共用树干；罕见的放前面，树一开始就分叉。数据没变，变的只是书写顺序。'],
+f:[['Finds the same frequent sets as Apriori, without listing candidates.','找到的结果与 Apriori 相同，但不需要列出候选。'],
+['Receipts B M, B M D and B M D A lie on one path of four nodes instead of nine separate marks.','B M、B M D、B M D A 三张小票落在同一条四个节点的路上，而不是九个分开的记号。'],
+['Scan once to count items, scan again to build the tree. Then for each item, collect the paths leading to it, build a smaller tree from them, and repeat.','扫一遍数次数，再扫一遍建树。然后对每件商品，取出通往它的路径，建一棵更小的树，如此递归。'],
+['Compression and search are one act. What is shared is stored once and searched once.','压缩与搜索是同一件事。共享的部分只存一次，也只找一次。'],
+['Prefix sharing also speeds up language models: requests that start with the same text can reuse the same cached computation.','语言模型也靠共享前缀提速：开头相同的请求，可以复用同一份缓存计算。'],
+['Choose an order that makes beginnings alike, then store the beginnings once.','选一种让开头尽量相同的顺序，再把开头只存一次。'],
+['Most frequent first is a good rule, not a perfect one. Can the best order be learned from the data?','“最常见的放最前”是好规则，但不保证最优。最好的顺序能从数据里学出来吗？']],src:[['Paper, SIGMOD 2000',U.fp]]},
+{id:'lift',n:'Rule strength',c:'关联规则',full:'Support, confidence, lift',fc:'支持度、置信度、提升度',m:'From frequent sets to rules',mc:'从频繁项集到关联规则',
+lead:['Seventy-five percent sounds strong, until you ask what is normal.','75% 听着很高，直到你问一句：平时是多少？'],
+eq:'<span data-p="conf">conf</span> = P(M | B), &nbsp;<span data-p="sup">sup</span> = P(M, B), &nbsp;lift = <span data-p="conf">conf</span> / <span data-p="base">P(M)</span>',
+hint:['Drag either top edge or the line between them. The dashed line is everyone.','拖动两块的上边缘或中间的分界。虚线代表所有人。'],
+law:['Width is how many buy bread. Height is how many of them buy milk. The dashed line is milk among everyone. A rule means something only when the left block stands above that line. In the running example it stands at 75%, below 80%: lift 0.94, so bread does not bring milk.','宽度是买面包的人占多少，高度是其中多少人买牛奶，虚线是所有人里买牛奶的比例。左边高过虚线，规则才有意义。示例里它是 75%，低于 80%：提升度 0.94，面包并没有带动牛奶。'],
+f:[['A rule reads “who buys B also buys M”. Support is how often both occur, confidence is how often M occurs given B, lift compares that with M’s usual rate.','规则形如“买 B 的人也会买 M”。支持度是两者一起出现的比例；置信度是买了 B 的人里多少买 M；提升度是它与平时相比的倍数。'],
+['Bread to milk: confidence 75%, lift 0.94. Ale to diapers: confidence 100%, lift 1.25. Only the second points the right way.','面包→牛奶：置信度 75%，提升度 0.94。啤酒→尿布：置信度 100%，提升度 1.25。只有后者是正相关。'],
+['Take a frequent set, split it into two parts, divide the supports. No new scan is needed.','取一个频繁项集，分成两部分，把支持度相除即可，不需要再扫描数据。'],
+['Evidence is always a comparison. A number without its baseline says nothing.','证据总是比较出来的。没有基准的数字，什么也说明不了。'],
+['A classifier with 95% accuracy on data that is 95% one class has learned nothing. It is the same mistake.','数据里 95% 是同一类时，准确率 95% 的分类器什么也没学到。这是同一个错误。'],
+['Before believing a rate, ask for the rate without the condition.','相信一个比例之前，先问：没有这个条件时是多少？'],
+['Lift shows association, not cause. Which small experiment would tell the two apart?','提升度只说明关联，不说明因果。用什么小实验能把两者分开？']],src:[['Rules in the 1994 paper',U.ap]]},
+{id:'gsp',n:'GSP',c:'带时间的序列',full:'GSP',fc:'广义序列模式',m:'Srikant and Agrawal, 1996. Sequential patterns.',mc:'1996 年，序列模式',
+lead:['The basket forgets time. The sequence remembers it.','购物篮忘记了时间，序列记得。'],
+eq:'sup(<span data-p="ev">P → C</span>) = customers with 0 &lt; t<sub>C</sub> − t<sub>P</sub> ≤ <span data-p="win">w</span>',
+hint:['Drag any event through time. Drag the ring below to widen the window.','在时间线上拖动任意事件，拖下方圆环改变时间窗口。'],
+law:['Drag a case to the other side of its phone. The set of things bought is unchanged, yet one direction loses a customer and the other gains one. Narrow the window and slow buyers drop out. Other purchases in between make no difference.','把手机壳拖到手机的另一侧：买的东西没变，但一个方向少了一位顾客，另一个方向多了一位。窗口收窄，买得慢的人就不算了。中间买了别的，不影响。'],
+f:[['Finds orders of events shared by many histories. The events need not be adjacent.','找出许多历史记录共有的先后顺序，事件之间不必紧挨着。'],
+['Phone, then case within thirty days: useful for a recommendation. Case, then phone: much less so.','先买手机、30 天内再买手机壳：可以用来推荐。反过来就没什么用。'],
+['Apriori applied to time. Take frequent sequences of length k, join those that overlap, drop any with a rare part, count again. Limits on gaps are checked while counting.','Apriori 的序列版。把长度 k 的频繁序列中能重叠的拼起来，含罕见部分的丢掉，再数一遍；时间间隔的限制在计数时检查。'],
+['Order is information. Discarding it is a decision, not a default.','顺序就是信息。丢掉它是一个决定，而不是理所当然。'],
+['Next-item recommendation asks the same question with a learned model in place of counts.','“预测下一个”的推荐系统问的是同一个问题，只是用模型代替了计数。'],
+['When events are logged with time, state the window. Without one, everything eventually follows everything.','有时间记录的事件，要说明窗口。没有窗口，任何事早晚都会跟在任何事后面。'],
+['A fixed window treats all pairs alike. Could each pair have its own natural time scale?','固定窗口对所有事件一视同仁。能否让每一对事件有自己的自然时间尺度？']],src:[['Worked example, SPMF',U.gsp]]},
+{id:'prefixspan',n:'PrefixSpan',c:'前缀投影',full:'PrefixSpan',fc:'固定开头，只看后面',m:'Pei, Han and others, 2001. Sequential patterns.',mc:'2001 年，序列模式',
+lead:['Fix a beginning. Read only what comes after it.','固定一个开头，只读它后面的部分。'],
+eq:'<span data-p="pre">prefix α</span> &nbsp;→&nbsp; <span data-p="suf">S|<sub>α</sub></span> = what follows α in each sequence',
+hint:['Pull a dark letter up to the line to extend the prefix. Pull the last one down to undo.','把深色字母向上拖到横线处，延长前缀；把最后一个往下拖，可以撤销。'],
+law:['Each letter you add cuts away everything before it, so the text left to read only shrinks. Letters that turn grey have become too rare after this beginning, and are never tried. No candidate is ever invented: every extension was seen in the data.','每加一个字母，它前面的内容就被切掉，要读的只会越来越少。变灰的字母，在这个开头之后已经太少见，不再尝试。没有凭空造出候选：每次延长都是数据里真实出现过的。'],
+f:[['Finds the same kind of patterns as GSP by growing them from the left, one step at a time.','与 GSP 找同类模式，但从左往右一步步长出来。'],
+['After the prefix a, only the tails that follow the first a matter. Count the letters there; each frequent one gives a longer pattern.','前缀是 a 时，只看每条序列中第一个 a 之后的尾巴。数一数里面的字母，频繁的都能让模式更长。'],
+['Count, choose a frequent item, project the data onto what follows it, repeat on the smaller data. In practice only pointers are stored, not copies.','计数，选一个频繁项，把数据投影到它后面的部分，在更小的数据上重复。实际只存指针，不复制数据。'],
+['Divide by beginning. Each branch owns its data and never meets the others.','按开头分治。每个分支有自己的数据，互不干扰。'],
+['It resembles generating text: given a prefix, only some continuations are worth considering.','这很像文本生成：给定前缀，只有一部分后续值得考虑。'],
+['When the next step depends only on what remains, pass forward what remains and nothing else.','当下一步只取决于剩余部分，就只把剩余部分往下传。'],
+['Real motion never repeats exactly. What should “the same letter” mean for a noisy trajectory?','真实动作从不完全重复。对有噪声的轨迹，“同一个字母”该怎么定义？']],src:[['Worked example, SPMF',U.psS],['Paper, ICDE 2001',U.ps]]},
+{id:'gspan',n:'gSpan',c:'图的身份证',full:'gSpan',fc:'给每个图一个唯一的编号',m:'Yan and Han, 2002. Frequent subgraphs.',mc:'2002 年，子图模式',
+lead:['One structure, many drawings, a single name.','一个结构，许多画法，只有一个名字。'],
+eq:'<span data-p="g">G ≅ H</span> &nbsp;⇔&nbsp; <span data-p="code">min DFS(G) = min DFS(H)</span>',
+hint:['Drag the nodes on the left as far as you like. Drop one onto another to add or cut a link.','随意拖动左边的点；把一个点放到另一个点上，可以连线或断线。'],
+law:['Pull the drawing apart and its code does not move, because nothing about the structure has changed. Drop one node onto another and a link appears or goes, and the code changes at once. The right-hand drawing looks different but carries the same code, so the two are counted as one.','把图拉得面目全非，编号也不变，因为结构没变。把一个点放到另一个点上，连线增减，编号立刻改变。右边的图看着不同，编号却一样，所以只算一个。'],
+f:[['Finds connected pieces that occur in many graphs of a collection.','在一批图里，找出许多图共有的连通片段。'],
+['Many toxic molecules share a fragment. That fragment is a clue to where the harm comes from.','许多有毒分子共有某个片段，它就可能是毒性来源的线索。'],
+['Walk the graph depth first and write down each edge. Different walks give different codes; keep the smallest. Grow fragments one edge at a time and discard any whose code is not the smallest, since it was already met.','深度优先走一遍图，记下每条边。走法不同，编号不同，只保留最小的。每次加一条边，若编号不是最小，说明见过，丢掉。'],
+['Give each thing one name and you stop meeting it twice.','给每样东西一个唯一的名字，就不会重复遇见它。'],
+['Graph neural networks learn which local structures matter instead of counting ones we name. A good one must also give the same answer however the graph is drawn.','图神经网络自己学哪些局部结构重要，不用人去定义和计数。好的网络同样要做到：图怎么画，答案都一样。'],
+['When a search keeps finding the same thing in disguise, define a canonical form first.','当搜索总在遇到“换了样子的同一个东西”，先定义标准形式。'],
+['Two robot scenes may differ only in how objects are listed. Could a canonical form make plans reusable between them?','两个机器人场景，可能只是物体列出的顺序不同。标准形式能否让计划在它们之间复用？']],src:[['Worked example, SPMF',U.gsS],['Paper, ICDM 2002',U.gs]]},
+{id:'routes',n:'Two routes',c:'两条思路',full:'Guess and count, or grow',fc:'先猜再数，还是边长边找',m:'Apriori and GSP against FP-Growth, PrefixSpan and gSpan',mc:'Apriori、GSP 对 FP-Growth、PrefixSpan、gSpan',
+lead:['One more item in the pattern: twice the guessing, one more step.','模式里多一样东西：猜测翻倍，路只多一步。'],
+eq:'<span data-p="guess">2<sup>L</sup> − 1 sets counted</span> &nbsp;against&nbsp; <span data-p="path">L nodes</span>',
+hint:['Pull the end of the path to make the shared pattern longer.','拖动路径末端，让共同的模式变长。'],
+law:['Suppose every receipt holds the same L items. Apriori must count each subset, so its work doubles with every added item. The tree is one path that grows by one node. Listing all the answers still takes 2ᴸ lines, but no longer 2ᴸ counts through the data.','假设每张小票都有同样的 L 样商品。Apriori 要把每个子集都数一遍，每多一样，工作量翻倍；树却只是一条路，多一个节点。列出全部答案仍有 2ᴸ 条，但不必再为每一条去数一遍数据。'],
+f:[['Two families. The first proposes candidates and checks them. The second only extends what it has already seen.','两大家族：一族先提出候选再检查，另一族只延长已经见过的东西。'],
+['Apriori led to GSP. FP-Growth’s idea returns in PrefixSpan for sequences and in gSpan for graphs.','Apriori 走向 GSP；FP-Growth 的思路，在序列上成了 PrefixSpan，在图上成了 gSpan。'],
+['Guessing reads all the data at each level. Growing splits the data and works on ever smaller parts.','“猜”每一层都要读全部数据；“长”把数据分开，在越来越小的部分上工作。'],
+['Propose and test, or let the data lead.','先提出再检验，还是让数据带路。'],
+['Sampling many answers and scoring them is guess and count. Building an answer step by step from evidence is growth.','采样许多答案再打分，是“先猜再数”；依据证据一步步搭出答案，是“边长边找”。'],
+['Short patterns, simple code, data split over machines: guess. Long or dense patterns: grow.','模式短、求简单、数据分布在多台机器上：用“猜”。模式长或数据稠密：用“长”。'],
+['Can one method notice when the data becomes dense, and switch by itself?','能否有一种方法，察觉数据变稠密时自动切换？']],src:[['The argument, in the FP-Growth paper',U.fp]]},
+{id:'bpe',n:'BPE tokens',c:'大模型分词',full:'The same idea inside language models',fc:'大模型里的同一个想法',m:'Byte pair encoding, used for words by Sennrich and others, 2015',mc:'字节对编码，2015 年用于分词',
+lead:['Merge the pair that meets most often. Then look again.','合并最常相邻的一对，然后再看一遍。'],
+eq:'<span data-p="next">(x, y)*</span> = arg max count(x y), &nbsp;then &nbsp;<span data-p="txt">x y → xy</span>',
+hint:['Drag the ring along the curve to merge more, or fewer, pairs.','沿曲线拖动圆环，合并更多或更少。'],
+law:['At first each merge removes many symbols, because the commonest pair occurs often. Later merges save little. Endings such as “ing” and whole verbs appear, though nobody told the algorithm what a word part is.','起初每次合并都能减少很多符号，因为最常见的对出现得多；越往后，省得越少。“ing” 这样的词尾和完整的动词会自己冒出来，没有人告诉它什么是词的组成部分。'],
+f:[['A way to cut text into tokens. It is a cousin of frequent pattern mining, restricted to neighbours and carried out greedily.','一种把文本切成 token 的方法。它像频繁模式挖掘的近亲，只看相邻的对，而且每次贪心地选最多的。'],
+['From letters r e a c h, repeated merges build “reach”, then share it between “reaching” and “reacher”.','从字母 r e a c h 开始，反复合并得到 “reach”，再由 “reaching” 与 “reacher” 共用。'],
+['Count adjacent pairs, merge the commonest into a new symbol, repeat until the vocabulary is large enough.','数相邻的对，把最常见的合并成新符号，重复到词表够大为止。'],
+['Frequency decides what deserves to be a unit.','由频率决定什么配得上成为一个单位。'],
+['It sits at the entrance of many language models: the pieces it finds are what the model reads.','它位于许多语言模型的入口：它找出的片段，就是模型读到的东西。'],
+['Let repeated use define your vocabulary: for text, code, music, or robot motion.','让重复使用来定义词表：文本、代码、音乐，或机器人动作。'],
+['A frequent piece is not always a meaningful one. What if merges were chosen by how much they help the task?','高频片段未必有意义。如果按“对任务帮助多大”来选合并，会怎样？']],src:[['Paper, arXiv',U.bpe]]},
+{id:'chance',n:'Chance',c:'偶然的模式',full:'Frequent is not yet true',fc:'频繁不等于真实',m:'What survives when there is nothing to find',mc:'明明什么都没有，却“找到”了',
+lead:['Search enough pairs and chance will hand you a pattern.','找的对数够多，偶然也会送你一个“模式”。'],
+eq:'<span data-p="pts">276 pairs</span>, true lift = 1, &nbsp;spread ∝ 1/√<span data-p="n">receipts</span>',
+hint:['Drag the lower ring to change how many receipts you have. Drag the line to change how strict you are.','拖下方圆环改变小票数量，拖横线改变标准。'],
+law:['These items were chosen independently: every true lift is exactly one. With few receipts, many pairs still rise above the line and look like discoveries. Add receipts and the cloud settles onto one. What remains after more data is worth a second look.','这些商品是各自独立随机出现的，真实提升度都恰好是 1。小票少时，仍有许多对越过横线，看起来像“发现”；小票增多，点云就落回 1。数据变多之后还留下的，才值得再看一眼。'],
+f:[['Mining tests thousands of patterns at once, so some look strong by luck alone.','挖掘一次检验成千上万个模式，总有一些只因运气而显得很强。'],
+['24 unrelated items make 276 pairs. On a few dozen receipts, dozens of pairs can seem linked.','24 样毫无关系的商品组成 276 对。只看几十张小票，就可能有几十对显得有关联。'],
+['Estimates from small counts swing widely. Taking the largest of many estimates picks the widest swing.','次数少，估计就摆动大；从许多估计里挑最大的，挑中的正是摆动最大的那个。'],
+['A pattern is a clue, not a finding.','模式是线索，不是结论。'],
+['Trying many prompts or models on one test set and reporting the best is the same trap.','在同一个测试集上试很多提示或模型，只报告最好的，是同一个陷阱。'],
+['Mine on one half of the data, check on the other half.','用一半数据挖掘，用另一半验证。'],
+['Can a miner report how many of its patterns are likely to be luck, alongside the patterns?','挖掘工具能否在给出模式的同时，说明其中大约多少是运气？']],src:[]}
+];
+const MOVES=[
+['Let small failures rule out large ones','让小的失败排除大的','When adding parts can only make things worse: search, planning, proof, scheduling.','适用：越加越差的场合，如搜索、规划、证明、排程。','Apriori'],
+['Share what begins alike','相同的开头只做一次','When many inputs start the same way: cached prompts, build systems, search trees.','适用：许多输入开头相同，如提示缓存、构建系统、搜索树。','FP-Growth'],
+['Pass on only what remains','只把剩余部分往下传','When the next choice depends on the rest, not on the past: parsing, streaming, stepwise generation.','适用：下一步只取决于剩余部分，如解析、流式处理、逐步生成。','PrefixSpan'],
+['Give each thing one name','给每样东西一个名字','When the same object returns in disguise: molecules, code, scenes, duplicate records.','适用：同一对象换了样子出现，如分子、代码、场景、重复记录。','gSpan'],
+['Always ask for the baseline','永远先问基准','When a rate looks impressive: rules, benchmarks, medical claims, A/B tests.','适用：某个比例看着很惊人时，如规则、评测、A/B 测试。','Lift'],
+['Let use decide the vocabulary','让使用决定词表','When you do not know the right units: language, music, robot skills.','适用：不知道该用什么单位时，如语言、音乐、机器人技能。','BPE']];
+const READ=[['Apriori','1994','A rare part makes every larger set rare.','小组合不频繁，大组合就不用数。',[['Start here: slides',U.apS],['Paper',U.ap]]],
+['FP-Growth','2000','Press the data into a tree, search the tree.','把数据压成一棵树，在树上找。',[['Paper, see its tree figures',U.fp]]],
+['GSP','1996','Apriori for sequences, one length at a time.','Apriori 的序列版，逐层变长。',[['Start here: example',U.gsp]]],
+['PrefixSpan','2001','Fix a beginning, search only what follows.','固定开头，只在它后面继续找。',[['Start here: example',U.psS],['Paper',U.ps]]],
+['gSpan','2002','One code per graph, so nothing is counted twice.','给每个图唯一编号，避免重复数。',[['Start here: example',U.gsS],['Paper',U.gs]]],
+['BPE','2015','Merge the commonest neighbours again and again.','反复合并最常相邻的字符对。',[['Paper',U.bpe]]]];
+/* ---------- figures ---------- */
+const RC=['bread','milk','diapers','ale'],RL='BMDA',BASE=[[1,1,0,0],[1,0,1,1],[0,1,1,1],[1,1,1,1],[1,1,1,0]];let liftSeen=0;
+const PLAY={
+shapes(w,h,r){const N=[2,3,4,5,6],CT=[[1,1,1,1,1],[2,6,24,120,720],[1,4,38,728,26704]],nm=['set','seq','graph'],gx=w*.1,gw=w*.62,gb=h*.95,gh=h*.33,X=i=>gx+gw*i/4,Y=(s,i)=>gb-gh*Math.log10(CT[s][i])/4.5;
+ let i=2,s=2,own=0,nx=4,q=[X(i),Y(s,i)],ph=r()*6,E=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)if(b==a+1||r()<.28)E.push([a,b]);
+ const D=[...Array(6)].map((_,k)=>({x:w*r(),y:h*.5*r(),a:k==0?1:0,f:r()*9,u:r(),v:r()})),cy=h*.27,R=Math.min(w*.3,h*.2),cx=w/2;let W3=[0,0,1];
+ return{draw(c,t){if(!own&&t>nx){nx=t+4+r()*3;i=r()*5|0;s=r()*3|0}const n=N[i];q[0]+=(X(i)-q[0])*.12;q[1]+=(Y(s,i)-q[1])*.12;W3=W3.map((v,k)=>v+((k==s)-v)*.07);
+  D.forEach((d,k)=>{const an=TAU*k/n+t*.12+ph,T=[[cx+Math.cos(d.f+t*.25*(d.u-.3))*R*.62*(.4+d.v*.6),cy+Math.sin(d.f*1.7+t*.3*(d.v-.2))*R*.6],[cx+(k-(n-1)/2)*Math.min(w*.15,90),cy+Math.sin(t+k)*3],[cx+Math.cos(an)*R*.85,cy+Math.sin(an)*R*.85]][s];d.x+=(T[0]-d.x)*.07;d.y+=(T[1]-d.y)*.07;d.a+=((k<n)-d.a)*.1});
+  c.p('set');if(W3[0]>.02){const p=[];for(let k=0;k<=80;k++){const a=TAU*k/80,z=R*(1+.07*Math.sin(a*3+t)+.05*Math.sin(a*5-t*.7));p.push([cx+Math.cos(a)*z*1.05,cy+Math.sin(a)*z])}c.P(p,W3[0]*.7,1)}
+  c.p('seq');for(let k=0;k<n-1;k++){const a=D[k],b=D[k+1],l=hy(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/l,uy=(b.y-a.y)/l,z=W3[1]*b.a;c.L(a.x+ux*12,a.y+uy*12,b.x-ux*13,b.y-uy*13,z*.8);c.P([[b.x-ux*20-uy*5,b.y-uy*20+ux*5],[b.x-ux*13,b.y-uy*13],[b.x-ux*20+uy*5,b.y-uy*20-ux*5]],z*.8)}
+  c.p('graph');for(const[a,b]of E)if(b<n)c.L(D[a].x,D[a].y,D[b].x,D[b].y,W3[2]*.6*D[b].a);
+  c.p(nm[s]);D.forEach((d,k)=>{if(d.a>.05)c.C(d.x,d.y,8*d.a,d.a*(1-k*.12),k%2?3:1)});
+  c.T(CT[s][i].toLocaleString('en-US')+[' set',' orders',' connected graphs'][s]+' on '+n+' items',cx,h*.55,1,'center',18);
+  nm.forEach((m,k)=>{c.p(m);c.P(N.map((_,j)=>[X(j),Y(k,j)]),k==s?.95:.35,k==s?1.4:.8);N.forEach((_,j)=>c.C(X(j),Y(k,j),2.2,k==s?1:.4,1));c.T(['set','sequence','graph'][k],X(4)+14,Y(k,4)+5,k==s?1:.65)});
+  c.p('');N.forEach((v,j)=>c.T(v,X(j),gb+16,.65,'center',13));c.p(nm[s]);c.C(...q,12+Math.sin(t*2),1,0)},
+ hs:()=>[{x:q[0],y:q[1],id:'q',p:nm[s]}],drag(id,x,y,dx,dy,kb){own=1;if(kb){i=cl(i+Math.sign(dx),0,4);if(dy)s=(s+(dy<0?1:2))%3;return}i=cl(Math.round((x-gx)/gw*4),0,4);let b=1e9;for(let k=0;k<3;k++){const d=Math.abs(Y(k,i)-y);if(d<b){b=d;s=k}}},free:1,
+ part:(x,y)=>y<h*.58?nm[s]:nm.map((m,k)=>[Math.abs(Y(k,cl(Math.round((x-gx)/gw*4),0,4))-y),m]).sort((a,b)=>a[0]-b[0])[0][1]}},
+
+apriori(w,h,r){const nr=w<560,T=BASE.map(a=>a.slice()),mx=nr?w*.2:w*.045,my=nr?26:h*.2,sx=nr?w*.17:Math.min(36,w*.055),sy=nr?22:Math.min(46,h*.085),ty=my+5*sy+(nr?14:34),lx0=nr?8:w*.34,lx1=nr?w-8:w-20,ly1=h*.93,ly0=nr?h*.5:h*.09;let s=3,val=1,rs=s,seen=0,nowC=0;
+ const M=[...Array(15)].map((_,i)=>i+1),bits=m=>[0,1,2,3].filter(i=>m>>i&1),lv=m=>bits(m).length,rows=[1,2,3,4].map(k=>M.filter(m=>lv(m)==k)),pos={},sz={};
+ rows.forEach((R,k)=>R.forEach((m,i)=>{pos[m]=[mix(lx0,lx1,(i+.5)/R.length)+(nr?0:(r()-.5)*16),mix(ly1,ly0,k/3)+(nr?0:(r()-.5)*14)];sz[m]=0}));
+ const calc=()=>{const S={},st={};let n=0;for(const R of rows)for(const m of R){S[m]=T.filter(a=>bits(m).every(i=>a[i])).length;const ok=bits(m).every(i=>lv(m)==1||st[m^(1<<i)]==2);st[m]=ok?(S[m]>=s?2:1):0;n+=ok?1:0}return{S,st,n}};let K=calc();
+ const tx=v=>mx+sx*3*(v-1)/4;
+ return{draw(c,t){K=calc();rs+=(s-rs)*.15;const lev=(t*.45)%5;
+  c.p('small');RC.forEach((n,i)=>c.T(RL[i],mx+i*sx,my-14,.9,'center'));T.forEach((a,j)=>{c.L(mx-8,my+j*sy,mx+3*sx+8,my+j*sy,.12);a.forEach((v,i)=>c.C(mx+i*sx,my+j*sy,v?5:2,v?.9:.3,v?1:0))});
+  c.p('min');c.L(tx(1),ty,tx(5),ty,.25);for(let v=1;v<=5;v++)c.C(tx(v),ty,1.5,.6,1);c.C(tx(rs),ty,10,1,3);c.T(s,tx(rs),ty+5,1,'center');c.T('threshold',nr?tx(5)+16:tx(1),nr?ty+5:ty+30,.75);
+  for(const m of M)for(const i of bits(m)){const d=m^(1<<i);if(!d)continue;const a=K.st[d],b=K.st[m],ok=a==2&&b>0;c.p(ok?'small':'big');const A=pos[d],B=pos[m],p=[];for(let k=0;k<=14;k++){const u=k/14,e=u*u*(3-2*u);p.push([mix(A[0],B[0],e),mix(A[1],B[1],u)])}c.P(p,ok?.5:.09,ok?.9:.6)}
+  for(const m of M){const z=K.st[m],tg=z?7+K.S[m]*2.2:2.2,p=pos[m],pu=Math.max(0,1-Math.abs(lev-lv(m))*2)*2*(z>0);sz[m]+=(tg-sz[m])*.12;c.p(z==2?'small':'big');c.C(p[0],p[1],sz[m]+pu,z==2?.92:z?.85:.4,z==2?1:z?3:1);if(z==1)c.T(K.S[m],p[0],p[1]+5,.8,'center',13);c.T(bits(m).map(i=>RL[i]).join(' '),p[0],p[1]+(z?sz[m]+16:17),z?.9:.45,'center',nr?12:14)}
+  c.p('min');c.T(nr?'counted '+K.n+' of 15':'counted '+K.n+' of 15 sets, '+(15-K.n)+' never touched',nr?w/2:lx1,nr?h*.4:22,1,nr?'center':'right',nr?15:17);
+  if(!nr)c.T('B bread   M milk   D diapers   A ale',2,h-6,.65,'left',13)},
+ hs:()=>[{x:tx(rs),y:ty,id:'t',p:'min'},...T.flatMap((a,j)=>a.map((_,i)=>({x:mx+i*sx,y:my+j*sy,id:'c'+j+i,rad:Math.min(16,sy*.55),p:'small'})))],
+ grab(id){if(id[0]=='c')val=T[id[1]][id[2]]?0:1},drag(id,x,y,dx,dy,kb){if(id=='t')s=kb?cl(s+Math.sign(dx-dy),1,5):cl(Math.round((x-mx)/(sx*3)*4)+1,1,5);else if(kb)T[id[1]][id[2]]^=1;else{const i=Math.round((x-mx)/sx),j=Math.round((y-my)/sy);if(T[j]&&i>=0&&i<4)T[j][i]=val}},
+ part:(x,y)=>{if(nr?y<h*.42:x<lx0-10)return Math.abs(y-ty)<20?'min':'small';let b=null,d=1e9;for(const m of M){const v=hy(pos[m][0]-x,pos[m][1]-y);if(v<d){d=v;b=m}}return K.st[b]==2?'small':'big'}}},
+
+fp(w,h,r){const IT='BMDAEC'.split(''),pr=mixUp([.9,.75,.6,.42,.28,.2],r),RX=[];while(RX.length<12){const a=IT.filter((_,i)=>r()<pr[i]);if(a.length>1)RX.push(a)}
+ const fq=Object.fromEntries(IT.map(i=>[i,RX.filter(a=>a.includes(i)).length])),tot=RX.reduce((a,b)=>a+b.length,0);let ord=[...IT].sort((a,b)=>fq[a]-fq[b]),hold=null,hx=0,keep={},run=0,rt=0;const LX=Object.fromEntries(IT.map((v,i)=>[v,w*(.14+.72*i/5)]));
+ const build=o=>{const root={k:'',c:0,ch:[]};let n=0;for(const R of RX){let q=root;for(const i of o)if(R.includes(i)){let z=q.ch.find(v=>v.i==i);if(!z){z={i,k:q.k+i,c:0,ch:[],up:q};q.ch.push(z);n++}z.c++;q=z}}return{root,n}};
+ const best=build([...IT].sort((a,b)=>fq[b]-fq[a])).n;let B=build(ord);
+ const slot=i=>w*(.14+.72*i/5),top=h*.2,bot=h*.88;
+ const lay=()=>{let lf=0;const L=[];const go=(q,d)=>{q.d=d;q.ch.sort((a,b)=>b.c-a.c);if(!q.ch.length)q.u=lf++;else{q.ch.forEach(z=>go(z,d+1));q.u=(q.ch[0].u+q.ch[q.ch.length-1].u)/2}L.push(q)};go(B.root,0);return L.map(q=>{q.X=w*(.06+.88*(q.u+.5)/lf);q.Y=mix(top,bot,q.d/6);return q})};let L=lay();
+ return{draw(c,t,g,fz){ord.forEach((v,i)=>{const T=v==hold?hx:slot(i);LX[v]+=(T-LX[v])*(v==hold?1:.15)});
+  L.forEach(q=>{const k=keep[q.k]||(keep[q.k]={x:q.up?(keep[q.up.k]||q).x??q.X:q.X,y:top});k.x+=(q.X-k.x)*.1;k.y+=(q.Y-k.y)*.1;q.x=k.x;q.y=k.y});
+  c.p('ord');c.T(hold?'':'written in this order',w*.02,16,.6,'left',13);ord.forEach((v,i)=>{const x=LX[v],a=v==hold?1:.9;c.T(v,x,h*.08+6,a,'center',22);c.T(fq[v],x+13,h*.08+10,.6,'left',12);c.C(x,h*.08,17,v==hold?1:.18,0)});
+  c.p('tree');const by={};L.forEach(q=>{if(!q.up)return;const a=q.up,p=[];for(let k=0;k<=12;k++){const u=k/12,e=u*u*(3-2*u);p.push([mix(a.x,q.x,e),mix(a.y,q.y,u)])}q.p=p;c.P(p,.25+.6*q.c/12,.6+q.c*.42);(by[q.i]=by[q.i]||[]).push(q)});
+  Object.values(by).forEach(a=>{a.sort((p,q)=>p.x-q.x);for(let k=0;k<a.length-1;k++){const p=[];for(let j=0;j<=14;j++){const u=j/14;p.push([mix(a[k].x,a[k+1].x,u),mix(a[k].y,a[k+1].y,u)+Math.sin(u*Math.PI)*16])}c.P(p,.13,.7,[2,4])}});
+  L.forEach(q=>{if(!q.up)return c.C(q.x,q.y,4,1,1);c.C(q.x,q.y,10,.9,3);c.T(q.i,q.x,q.y+5,1,'center',13);if(q.c>1)c.T(q.c,q.x+13,q.y-7,.6,'left',12)});
+  if(!fz)rt+=.012;if(rt>=1){rt=0;run=r()*RX.length|0}const R=ord.filter(i=>RX[run].includes(i)),z=rt*R.length,j=Math.min(R.length-1,z|0),q=L.find(v=>v.k==R.slice(0,j+1).join(''));if(q&&q.p){const p=q.p[Math.min(12,(z-j)*12|0)];c.C(p[0],p[1],4.5,1,1)}
+  c.T(B.n+' nodes hold '+tot+' items',w*.02,h-6,1,'left',17);c.p('ord');c.T((w<560?'common first: ':'most common first would need ')+best,w*.98,h-6,.7,'right')},
+ hs:()=>ord.map(v=>({x:LX[v],y:h*.08,id:v,p:'ord'})),grab(id){hold=id;hx=LX[id]},drop(){hold=null},
+ drag(id,x,y,dx,dy,kb){let i=ord.indexOf(id),j;if(kb)j=cl(i+Math.sign(dx),0,5);else{hold=id;hx=cl(x,10,w-10);j=cl(Math.round((x/w-.14)/.72*5),0,5)}if(i!=j){ord.splice(i,1);ord.splice(j,0,id);B=build(ord);L=lay()}},part:(x,y)=>y<h*.15?'ord':'tree'}},
+
+lift(w,h,r){let P=.8,a=.75,b=1;if(liftSeen++>1){P=.25+r()*.6;a=.15+r()*.75;b=.15+r()*.75}const S=[Math.min(w*.8,h*1.05),h*.72],x0=(w-S[0])/2,y1=h*.87,T=[P,a,b],Q=[0,0,0],Y=v=>y1-S[1]*v;
+ const pts=[...Array(w<500?160:320)].map(()=>[r(),r(),r()*6]);
+ return{draw(c,t){[P,a,b]=T;Q.forEach((v,i)=>Q[i]+=(T[i]-v)*.16);const xm=x0+S[0]*Q[0],base=Q[0]*Q[1]+(1-Q[0])*Q[2],lf=T[1]/(P*a+(1-P)*b);
+  c.p('');c.P([[x0,Y(0)],[x0+S[0],Y(0)],[x0+S[0],Y(1)],[x0,Y(1)],[x0,Y(0)]],.2,.8);
+  pts.forEach(p=>{const L=p[0]<Q[0],m=p[1]<(L?Q[1]:Q[2]),x=x0+S[0]*p[0]+Math.sin(t*.8+p[2])*2,y=Y(p[1])+Math.cos(t*.7+p[2])*2;c.p(L&&m?'sup':'');c.C(x,y,m?2.6:2,m?.85:.3,m?1:0)});
+  c.p('conf');c.L(x0,Y(Q[1]),xm,Y(Q[1]),1,1.6);c.p('');c.L(xm,Y(Q[2]),x0+S[0],Y(Q[2]),.8,1.2);c.L(xm,Y(0),xm,Y(1),.5,.9);
+  c.C((x0+xm)/2,Y(Q[1]),9,1,3);c.C((xm+x0+S[0])/2,Y(Q[2]),9,1,3);c.C(xm,Y(0),9,1,3);
+  c.p('base');c.L(x0-14,Y(base),x0+S[0]+14,Y(base),.9,1.1,[7,6]);const by=Y(base);c.T('everyone '+(base*100).toFixed(0)+'%',x0+S[0]+14,by+(Q[2]>base?18:-9),.9,'right');
+  c.p('conf');c.T((Q[1]*100).toFixed(0)+'% of bread buyers buy milk',x0+4,Y(Q[1])+(Q[1]<base?20:-10),.95);
+  c.p('');c.T('buy bread',(x0+xm)/2,y1+26,.75,'center');if(Q[0]<.86)c.T('do not',(xm+x0+S[0])/2,y1+26,.75,'center');
+  c.p('base');c.T('lift '+lf.toFixed(2)+(lf>1.02?', bread points to milk':lf<.98?', bread points away from milk':', no link'),w/2,h*.07,1,'center',18);c.p('sup');c.T('support '+(P*a*100).toFixed(0)+'%',x0+4,h-3,.75)},
+ hs:()=>[{x:(x0+x0+S[0]*Q[0])/2,y:Y(Q[1]),id:'1',p:'conf'},{x:(x0+S[0]*Q[0]+x0+S[0])/2,y:Y(Q[2]),id:'2',p:'base'},{x:x0+S[0]*Q[0],y:Y(0),id:'0',p:'sup'}],
+ drag(id,x,y,dx,dy){if(id=='0')T[0]=cl(T[0]+dx/S[0],.1,.9);else T[id]=cl(T[id]-dy/S[1],.02,1)},part:(x,y)=>x<x0+S[0]*Q[0]&&y>Y(Q[1])?'sup':Math.abs(y-Y(Q[0]*Q[1]+(1-Q[0])*Q[2]))<20?'base':'conf'}},
+
+gsp(w,h,r){const n=6,x0=w*.06,x1=w*.96,X=d=>mix(x0,x1,d/90),y=i=>h*(.09+.112*i),E=[];for(let i=0;i<n;i++){const rev=i==n-1||r()<.05,p=6+r()*34,g=6+r()*42;E.push({i,k:'P',d:rev?p+g:p},{i,k:'C',d:rev?p:p+g});for(let j=0,m=1+r()*3|0;j<m;j++)E.push({i,k:'H',d:4+r()*82})}let win=30,rw=0,by=h*.83;
+ return{draw(c,t){rw+=(win-rw)*.15;let F=0,B=0;for(let i=0;i<n;i++){const Y=y(i),p=E.find(e=>e.i==i&&e.k=='P'),q=E.find(e=>e.i==i&&e.k=='C'),g=q.d-p.d,ok=Math.abs(g)<=win&&g!=0;if(ok)g>0?F++:B++;
+   c.p('');c.L(x0,Y,x1,Y,.18);const a=X(p.d),b=X(q.d),H=Math.min(h*.075,8+Math.abs(b-a)*.25),A=[];for(let k=0;k<=24;k++){const u=k/24;A.push([mix(a,b,u),Y-9-Math.sin(u*Math.PI)*H])}c.p('ev');c.P(A,ok?.95:.25,ok?(g>0?1.7:1):.8,ok&&g>0?[]:[3,5]);
+   if(ok){const u=(t*.35+i*.17)%1,z=A[u*24|0];c.C(z[0],z[1],2.6,.9,1)}}
+  E.forEach(e=>{const a=X(e.d),Y=y(e.i);if(e.k=='P'){c.p('ev');c.R(a,Y,8,.95,0)}else if(e.k=='C'){c.p('ev');c.C(a,Y,8,.95,1)}else{c.p('');c.C(a,Y,3.5,.5,0)}});
+  c.p('win');c.L(x0,by,x1,by,.12);c.L(x0,by,X(rw),by,.95,2);c.C(X(rw),by,10,1,3);c.T('window: '+win.toFixed(0)+' days',X(rw)+18,by-10,.9);
+  const sm=w<560;c.p('ev');c.T('phone → case: '+F+' of '+n,x0,h*.915,1,'left',sm?15:18);c.T('case → phone: '+B+' of '+n,sm?x1:w*.42,h*.915,.7,sm?'right':'left',sm?15:18);c.p('');c.T('square: phone   disc: case   small ring: anything else',x0,h-5,.65,'left',sm?12:13)},
+ hs:()=>[{x:X(rw),y:by,id:'w',p:'win'},...E.map((e,j)=>({x:X(e.d),y:y(e.i),id:''+j,p:e.k=='H'?null:'ev'}))],drag(id,x,Y,dx){const d=dx/(x1-x0)*90;if(id=='w')win=cl(win+d,2,72);else{const e=E[id];e.d=cl(e.d+d,1,89)}},part:(x,Y)=>Y>h*.74&&Y<h*.88?'win':'ev'}},
+
+prefixspan(w,h,r){const AL='abcde'.split(''),n=7,min=3,S=[...Array(n)].map(()=>[...Array(6+r()*4|0)].map(()=>AL[Math.min(4,r()*r()*7|0)])),px=[...Array(n)].map(()=>w*(.05+r()*.12)),st=Math.min(46,w*.083),X=(i,j)=>px[i]+st*j,Y=i=>h*(.33+.088*i),ly=h*.17;let pre=[],own=0,nx=2.6,fl=null,al={};
+ const pj=()=>S.map(s=>{let j=0;const hit=[];for(const a of pre){while(j<s.length&&s[j]!=a)j++;if(j>=s.length)return{cut:s.length,hit,dead:1};hit.push(j);j++}return{cut:j,hit}});let J=pj(),F;const fr=()=>Object.fromEntries(AL.map(a=>[a,S.filter((s,i)=>!J[i].dead&&s.slice(J[i].cut).includes(a)).length]));F=fr();
+ const set=p=>{pre=p;J=pj();F=fr()},tot=S.reduce((a,s)=>a+s.length,0),PX=i=>w*.2+st*1.25*i;
+ return{draw(c,t){if(!own&&t>nx){nx=t+2.6+r()*1.6;const o=AL.filter(a=>F[a]>=min);set(o.length&&pre.length<5?[...pre,o[r()*o.length|0]]:[])}
+  c.p('pre');c.L(w*.04,ly+18,w*.96,ly+18,.6);c.T('prefix',w*.04,ly+6,.75);pre.forEach((a,i)=>{if(fl&&fl.id=='u'&&i==pre.length-1)return;c.T(a,PX(i),ly+7,1,'center',30)});if(!pre.length)c.T('empty',PX(0)-8,ly+6,.5);
+  let left=0;S.forEach((s,i)=>{const q=J[i],Yy=Y(i);if(!q.dead&&q.cut<s.length){c.p('suf');c.L(X(i,q.cut)-st*.35,Yy+12,X(i,s.length-1)+st*.35,Yy+12,.55)}
+   s.forEach((a,j)=>{const lv=!q.dead&&j>=q.cut,ok=lv&&F[a]>=min,h1=q.hit.includes(j)&&!q.dead,k=i+'-'+j,T=ok?.95:lv?.38:h1?.6:.12;if(lv)left++;al[k]=(al[k]??0)+(T-(al[k]??0))*.09;if(fl&&fl.id==k)return;c.p(lv?'suf':h1?'pre':'');c.T(a,X(i,j),Yy+6+(ok?Math.sin(t*1.5+i+j)*1.5:0),al[k],'center',lv?23:18);if(h1)c.C(X(i,j),Yy,13,.45,0)})});
+  if(fl){c.p('suf');c.T(fl.a,fl.x,fl.y+8,1,'center',30);c.C(fl.x,fl.y,21,.6,0)}
+  c.p('suf');c.T('left to read: '+left+' of '+tot+' letters',w*.04,h-5,1,'left',17);c.p('pre');if(pre.length)c.T('found in '+J.filter(q=>!q.dead).length+' of '+n,w*.96,h*.075,.9,'right')},
+ hs(){const o=[];if(pre.length)o.push({x:PX(pre.length-1),y:ly,id:'u',p:'pre'});S.forEach((s,i)=>s.forEach((a,j)=>{if(!J[i].dead&&j>=J[i].cut&&F[a]>=min)o.push({x:X(i,j),y:Y(i),id:i+'-'+j,rad:st*.45,p:'suf'})}));return o},
+ drag(id,x,y,dx,dy,kb){own=1;const a=id=='u'?pre[pre.length-1]:S[id.split('-')[0]][id.split('-')[1]];if(kb){if(id=='u'?dy>0:dy<0)set(id=='u'?pre.slice(0,-1):[...pre,a]);return}fl={id,a,x,y}},
+ drop(){if(!fl)return;if(fl.id=='u'){if(fl.y>ly+34)set(pre.slice(0,-1))}else if(fl.y<ly+36&&pre.length<8)set([...pre,fl.a]);fl=null},part:(x,y)=>y<ly+24?'pre':'suf'}},
+
+gspan(w,h,r){const n=5,lab=mixUp(['C','C','C','O','N'],r),A=[...Array(n)].map(()=>Array(n).fill(0));for(let i=1;i<n;i++){const j=r()*i|0;A[i][j]=A[j][i]=1}for(let k=0;k<2;k++){const i=r()*n|0,j=r()*n|0;if(i!=j)A[i][j]=A[j][i]=1}
+ const nr=w<560,R=Math.min(w*.17,h*.22),cy=h*.36,ph=r()*6,po=[...Array(n)].map((_,i)=>[w*.25+Math.cos(TAU*i/n+ph)*R,cy+Math.sin(TAU*i/n+ph)*R]),pe=mixUp([0,1,2,3,4],r),ec=pe.map((v,i)=>.6+r()*.6);let hold=null,from=null,msg=0;
+ const lt=(a,b)=>{const fa=a[0]<a[1],fb=b[0]<b[1];if(fa&&fb)return a[1]!=b[1]?a[1]-b[1]:a[0]!=b[0]?b[0]-a[0]:0;if(!fa&&!fb)return a[0]!=b[0]?a[0]-b[0]:a[1]-b[1];if(!fa)return a[0]<b[1]?-1:1;return a[1]<=b[0]?-1:1},cmp=(p,q)=>{for(let i=0;i<p.length;i++){const e=lt(p[i],q[i])||(p[i][2]<q[i][2]?-1:p[i][2]>q[i][2]?1:p[i][3]<q[i][3]?-1:p[i][3]>q[i][3]?1:0);if(e)return e}return 0};
+ const codes=()=>{const all=new Map(),go=(st,ix,k,code)=>{while(st.length){const u=st[st.length-1],nb=[];for(let v=0;v<n;v++)if(A[u][v]&&ix[v]<0)nb.push(v);if(nb.length){for(const v of nb){const I=ix.slice();I[v]=k;const c=[...code,[ix[u],k,lab[u],lab[v]]];const bk=[];for(let z=0;z<n;z++)if(A[v][z]&&z!=u&&I[z]>=0&&z!=v)bk.push(z);bk.sort((a,b)=>I[a]-I[b]).forEach(z=>c.push([k,I[z],lab[v],lab[z]]));go([...st,v],I,k+1,c)}return}st=st.slice(0,-1)}all.set(code.join('|'),code)};for(let s=0;s<n;s++){const ix=Array(n).fill(-1);ix[s]=0;go([s],ix,1,[])}const L=[...all.values()].sort(cmp);return{n:L.length,m:L[0]}};let Z=codes();
+ const conn=()=>{const s=new Set([0]),q=[0];while(q.length){const u=q.pop();for(let v=0;v<n;v++)if(A[u][v]&&!s.has(v)){s.add(v);q.push(v)}}return s.size==n};
+ const near=i=>{for(let j=0;j<n;j++)if(j!=i&&hy(po[i][0]-po[j][0],po[i][1]-po[j][1])<24)return j;return-1};
+ return{draw(c,t){const tw=pe.map((k,i)=>[w*.75+Math.cos(TAU*k/n+t*.1)*R*ec[i],cy+Math.sin(TAU*k/n+t*.1)*R*(1.6-ec[i])]);
+  const G=(P)=>{for(let i=0;i<n;i++)for(let j=0;j<i;j++)if(A[i][j])c.L(...P[i],...P[j],.7,1.2);P.forEach((p,i)=>{c.C(...p,14,.95,lab[i]=='C'?1:3);if(lab[i]!='C')c.T(lab[i],p[0],p[1]+5,1,'center',14)})};
+  c.p('g');G(po);G(tw);if(hold!=null){const j=near(hold);if(j>=0)c.C(...po[j],24,1,0)}c.T('your drawing',w*.25,h*.06,.7,'center');c.T('another drawing',w*.75,h*.06,.7,'center');c.T('=',w/2,cy+8,.6,'center',28);
+  c.p('code');const pl=nr?3:Math.max(3,w/112|0),cw=w*.94/pl,yy=h*.75;c.L(w*.03,h*.665,w*.97,h*.665,.2);c.T('smallest code, the same for both (black dots are C)',w*.03,h*.71,.7);Z.m.forEach((e,i)=>c.T(e[0]+'–'+e[1]+' '+e[2]+e[3],w*.03+cw*(i%pl),yy+(i/pl|0)*24+4,.95,'left',17));
+  c.T(msg>t?'kept: the graph must stay in one piece':Z.n+' ways to write it, one is kept',w*.03,h-5,1,'left',17);this_t=t},
+ hs:()=>po.map((p,i)=>({x:p[0],y:p[1],id:''+i,p:'g'})),grab(id){hold=+id;from=po[hold].slice()},drag(id,x,y,dx,dy){const p=po[id];p[0]=cl(p[0]+dx,16,w*.47);p[1]=cl(p[1]+dy,28,h*.63)},
+ drop(id){if(hold==null)return;const i=hold,j=near(i);hold=null;if(j>=0){A[i][j]=A[j][i]=1-A[i][j];if(!conn()){A[i][j]=A[j][i]=1;msg=this_t+2.5}Z=codes();po[i]=from}},part:(x,y)=>y>h*.66?'code':'g'}},
+
+routes(w,h,r){let L=5+(r()*3|0),own=0,nx=5;const cx=w*.4,cy=h*.47,px=w*.88,y0=h*.09,sp=h*.066,lim=Math.min(w*.36,h*.4),A=[];let shown=0,ey=y0;const ga=2.399963+(r()-.5)*.002;
+ return{draw(c,t){if(!own&&t>nx){nx=t+2.5+r()*2;L=2+(r()*10|0)}const N=2**L-1;shown+=(N-shown)*.09;ey+=(y0+sp*L-ey)*.12;
+  c.p('guess');const S=Math.min(lim/Math.sqrt(Math.max(shown,14)),22),z=cl(S*.33,.7,4.5);for(let i=0;i<shown;i++){const a=i*ga+t*.03,q=S*Math.sqrt(i+.5);c.C(cx+Math.cos(a)*q,cy+Math.sin(a)*q,z,.75,1)}
+  c.T(N.toLocaleString('en-US')+' sets to count',cx,h*.95,1,'center',18);
+  c.p('path');c.L(px,y0,px,ey,.8);for(let i=0;i<=L;i++){const y=y0+sp*i;if(y>ey+4)break;c.C(px,y,i?6:3,.95,i==0?1:3)}c.C(px,ey,12+Math.sin(t*2),1,0);c.T(L+' nodes',px,h*.95,1,'center',18)},
+ hs:()=>[{x:px,y:ey,id:'e',p:'path'}],drag(id,x,y,dx,dy,kb){own=1;L=kb?cl(L+Math.sign(dy+dx),1,12):cl(Math.round((y-y0)/sp),1,12)},part:x=>x>w*.75?'path':'guess'}},
+
+bpe(w,h,r){const WD=mixUp('reach reaching reacher grasp grasping grasp lift lifting lifter place placing reach lift teach teaching placing grasp reaching'.split(' '),r),ST=[];let cur=WD.map(v=>v.split('')),mg=[];for(;;){const M={};cur.forEach(a=>{for(let i=0;i<a.length-1;i++){const k=a[i]+'+'+a[i+1];M[k]=(M[k]||0)+1}});const b=Object.entries(M).sort((a,b)=>b[1]-a[1])[0];ST.push({cur,n:cur.reduce((a,b)=>a+b.length,0),nx:b});if(!b||b[1]<2||ST.length>30)break;const[p,q]=b[0].split('+');cur=cur.map(a=>{const o=[];for(let i=0;i<a.length;i++)if(a[i]==p&&a[i+1]==q){o.push(p+q);i++}else o.push(a[i]);return o})}
+ const mx=ST.length-1,gx=w*.08,gw=w*.86,gb=h*.93,gh=h*.2,X=i=>gx+gw*i/mx,Y=i=>gb-gh*ST[i].n/ST[0].n,sm=w<560,fs=sm?17:23,ad=sm?9.6:13,gp=sm?4:7;let m=0,own=0,nx=2,q=[X(0),Y(0)],pos=[],ul=[];
+ return{draw(c,t){if(!own&&t>nx){nx=t+1.3+r();m=m>=mx?0:m+1}q[0]+=(X(m)-q[0])*.15;q[1]+=(Y(m)-q[1])*.15;let x=w*.03,y=h*.09,k=0;const lh=sm?34:h*.115,s=ST[m];
+  s.cur.forEach((a,wi)=>{const W=a.reduce((z,v)=>z+v.length*ad+gp,0);if(x+W>w*.97){x=w*.03;y+=lh}a.forEach(tk=>{const x0=x,k0=k,hit=s.nx&&tk==s.nx[0].replace('+','');for(const ch of tk){const p=pos[k]||(pos[k]={x:w*r(),y:h*.6*r()});p.x+=(x+ad/2-p.x)*.11;p.y+=(y-p.y)*.11;c.p('txt');c.T(ch,p.x,p.y,tk.length>1?1:.6,'center',fs);x+=ad;k++}
+     const a0=pos[k0],b0=pos[k-1];if(tk.length>1){c.p('txt');c.L(a0.x-ad*.45,a0.y+8,b0.x+ad*.45,b0.y+8,.85,1.1)}x+=gp});x+=ad*.9});
+  c.p('next');if(s.nx&&m<mx){const pr=s.nx[0].split('+');c.T('next: '+pr[0]+' + '+pr[1]+', seen '+s.nx[1]+' times',w*.97,h*(sm?.7:.69),.95,'right',17)}else c.T('no pair left that repeats',w*.97,h*.69,.95,'right',17);
+  c.p('txt');c.T(s.n+' pieces after '+m+(m==1?' merge':' merges'),gx+(sm?0:16),sm?h*.645:h*.69,.95,'left',17);c.p('next');c.P(ST.map((_,i)=>[X(i),Y(i)]),.6,1);ST.forEach((_,i)=>c.C(X(i),Y(i),1.8,.7,1));c.L(gx,gb,gx+gw,gb,.15);c.C(...q,11+Math.sin(t*2),1,3);c.T('merges',gx+gw,gb+20,.65,'right',13)},
+ hs:()=>[{x:q[0],y:q[1],id:'q',p:'next'}],drag(id,x,y,dx,dy,kb){own=1;m=kb?cl(m+Math.sign(dx-dy),0,mx):cl(Math.round((x-gx)/gw*mx),0,mx)},free:1,part:(x,y)=>y>h*.64?'next':'txt'}},
+
+chance(w,h,r){const n=24,NN=3000,p=[...Array(n)].map(()=>.18+r()*.35),D=[...Array(NN)].map(()=>p.reduce((m,v,i)=>r()<v?m|1<<i:m,0)),PR=[];for(let i=0;i<n;i++)for(let j=0;j<i;j++)PR.push([i,j,0,0,r()*6]);
+ let N=60,T=1.3,V=[],pass=0,own=0,ln=0;const x0=w*.1,x1=w*.95,y0=h*.06,y1=h*.77,X=v=>mix(x0,x1,cl(v/.3)),Y=v=>mix(y1,y0,cl(v/2.6)),ny=h*.89,NX=v=>mix(x0,x1,Math.log(v/20)/Math.log(NN/20));
+ const calc=()=>{const s=Array(n).fill(0),c=PR.map(()=>0);for(let k=0;k<N;k++){const d=D[k];for(let i=0;i<n;i++)if(d>>i&1)s[i]++;for(let q=0;q<PR.length;q++){const a=PR[q];if((d>>a[0]&1)&&(d>>a[1]&1))c[q]++}}V=PR.map((a,q)=>[c[q]/N,s[a[0]]*s[a[1]]?c[q]*N/(s[a[0]]*s[a[1]]):1]);ln=N};calc();
+ return{draw(c,t){if(!own){const z=Math.round(20*(NN/20)**(.5-.5*Math.cos(t*.22+1)));if(Math.abs(z-N)>N*.04)N=z}if(ln!=N)calc();pass=0;c.p('');c.L(x0,Y(1),x1,Y(1),.35,.8);c.T('1',x0-10,Y(1)+5,.8,'right');c.L(x0,y1,x0,y0,.2);c.T('lift',x0-8,y0+8,.7,'right');
+  c.p('pts');PR.forEach((a,q)=>{const v=V[q];a[2]+=(X(v[0])-a[2])*.13;a[3]+=(Y(v[1])-a[3])*.13;const ok=v[1]>=T;pass+=ok;c.C(a[2]+Math.sin(t+a[4])*1.2,a[3]+Math.cos(t*.9+a[4])*1.2,ok?4.4:2.4,ok?1:.45,ok?1:0)});
+  c.L(x0,Y(T),x1,Y(T),.95,1.2,[8,6]);c.C(x1-20,Y(T),9,1,3);c.T(pass+' of '+PR.length+' pairs pass, all by luck',x1,y0-4,1,'right',17);c.p('');c.T('support',x1,y1+18,.65,'right',13);
+  c.p('n');c.L(x0,ny,x1,ny,.25);c.C(NX(N),ny,10,1,3);c.T(N.toLocaleString('en-US')+' receipts',NX(N),ny+30,.95,'center')},
+ hs:()=>[{x:NX(N),y:ny,id:'n',p:'n'},{x:x1-20,y:Y(T),id:'T',p:'pts'}],drag(id,x,y,dx,dy){own=1;if(id=='n')N=Math.round(cl(20*(NN/20)**cl((NX(N)+dx-x0)/(x1-x0)),20,NN));else T=cl(T-dy/(y1-y0)*2.6,1.02,2.5)},part:(x,y)=>y>h*.82?'n':'pts'}}
+};
+let this_t=0;
+/* ---------- engine ---------- */
+const pen=(x,w,h,W,foc,e,txt)=>{let K=1;const st=(a,l,d)=>{x.globalAlpha=cl(a*K*Math.min(1,e*1.5));x.lineWidth=l||1;x.setLineDash(d||[])};x.strokeStyle=x.fillStyle='#000';
+ return{p(t){K=!foc||t===foc?1:.13},L(a,b,q,r,al,l,d){st(al,l,d);[a,b]=W(a,b);[q,r]=W(q,r);x.beginPath();x.moveTo(a,b);x.lineTo(q,r);x.stroke()},
+  P(p,al,l,d){if(p.length<2)return;st(al,l,d);x.beginPath();p.forEach((q,i)=>{const[X,Y]=W(q[0],q[1]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()},
+  C(a,b,r,al,f){st(al,1);[a,b]=W(a,b);x.beginPath();x.arc(a,b,Math.max(.1,r),0,TAU);if(f==1)x.fill();else if(f==3){x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fill();x.restore();x.stroke()}else x.stroke()},
+  R(a,b,r,al){st(al,1);[a,b]=W(a,b);x.save();x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(a-r,b-r,r*2,r*2);x.restore();x.strokeRect(a-r,b-r,r*2,r*2)},
+  T(s,a,b,al,q,z=14){if(!txt&&z<18)return;s=''+s;st(al);x.font='italic '+z+'px Lora,Georgia,serif';x.textAlign=q||'left';const o=x.measureText(s).width,L0=q=='center'?o/2:q=='right'?o:0;a=cl(a,L0+2,w-(o-L0)-2);x.save();x.strokeStyle='#fff';x.lineWidth=4;x.globalAlpha=Math.min(1,e*K*.9)*cl(al*3);x.strokeText(s,a,b);x.restore();x.fillText(s,a,b)}}};
+class Fig{
+ constructor(sec,id,law,hint){Object.assign(this,{sec,id,law,hint,seed:seed(),g:0,t:0,fz:0,foc:null,on:0,m:null,mode:Math.random()*4|0,gust:0,next:8+Math.random()*14});
+  this.cv=$('.stage canvas',sec);this.x=this.cv.getContext('2d');this.cap=$('.cap',sec);this.eq=$('.eq',sec);this.say(0);
+  const ro=new ResizeObserver(()=>this.size());ro.observe(this.cv.parentElement);
+  const io=new IntersectionObserver(e=>{this.on=e[0].isIntersecting;if(this.on)this.run()},{threshold:.15});io.observe(this.cv);
+  const cv=this.cv,xy=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};let d=null,mv=0,l=[0,0];
+  const pick=(x,y,touch)=>{let b=null,bd=1e9;for(const q of this.pl.hs()){const v=hy(q.x-x,q.y-y),R=Math.max(q.rad||0,touch?26:18);if(v<R&&v<bd){bd=v;b=q}}return b};
+  cv.addEventListener('touchstart',e=>{const[x,y]=xy(e.touches[0]);if(this.pl&&pick(x,y,1))e.preventDefault()},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!this.pl)return;l=xy(e);mv=0;this.gr=0;const q=pick(...l,e.pointerType=='touch');d=q?q.id:this.pl.free&&e.pointerType!='touch'?'*':null;cv.setPointerCapture(e.pointerId);this.down=[...l]});
+  cv.addEventListener('pointermove',e=>{if(!this.pl)return;const[x,y]=xy(e);this.m=[x,y];if(this.down){mv=Math.max(mv,hy(x-this.down[0],y-this.down[1]));if(d!=null&&mv>3){if(!this.gr){this.gr=1;this.pl.grab?.(d)}this.pl.drag(d,x,y,x-l[0],y-l[1]);this.kick()}l=[x,y]}else{const q=pick(x,y);cv.style.cursor=q?'grab':'';clearTimeout(this.ht);this.ht=setTimeout(()=>this.focus(q?q.p:this.pl.part(x,y)),q?120:700);if(this.foc&&!q)this.focus(null)}});
+  const end=()=>{if(this.gr)this.pl?.drop?.(d);this.gr=0;this.down=null;d=null;this.kick()};
+  cv.addEventListener('pointerup',()=>{if(this.down&&mv<=3){this.fz=!this.fz;this.say(this.fz)}end()});cv.addEventListener('pointercancel',end);
+  cv.addEventListener('pointerleave',()=>{this.m=null;clearTimeout(this.ht);this.focus(null)});
+  cv.addEventListener('dblclick',()=>this.reset());let sel=0;
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(k){e.preventDefault();const H=this.pl.hs(),q=H[sel%H.length];if(q)this.pl.drag(q.id,q.x+k[0],q.y+k[1],...k,1);this.kick()}else if(e.key==' '||e.key=='Enter'){e.preventDefault();this.fz=!this.fz;this.say(this.fz);this.kick()}else if(e.key=='n')sel++;else if(e.key=='Escape')this.reset()});
+  if(this.eq)$$('span[data-p]',this.eq).forEach(s=>{s.onpointerenter=()=>this.focus(s.dataset.p);s.onpointerleave=()=>this.focus(null)})}
+ say(v){this.cap.classList.toggle('law',!!v);this.cap.innerHTML=bi(...(v?this.law:this.hint))}
+ focus(p){p=p||null;if(p==this.foc)return;this.foc=p;const S=$$('span[data-p]',this.eq),any=S.some(s=>s.dataset.p==p);if(p&&!any){this.foc=null}this.eq.classList.toggle('foc',any);S.forEach(s=>s.classList.toggle('on',s.dataset.p==p));this.kick()}
+ reset(){this.seed=seed();this.fz=0;this.t=0;this.g=still?1:0;this.mode=Math.random()*4|0;this.say(0);this.pl=null;this.size(1)}
+ size(f){const b=this.cv.parentElement.getBoundingClientRect(),w=b.width|0,h=b.height|0;if(w<40||h<40||(!f&&w==this.w&&h==this.h&&this.pl))return;const q=Math.min(2,devicePixelRatio||1);this.w=w;this.h=h;this.cv.width=w*q;this.cv.height=h*q;this.q=q;this.t=0;this.pl=PLAY[this.id](w,h,rng(this.seed));this.kick()}
+ kick(){if(!this.raf)this.raf=requestAnimationFrame(n=>this.frame(n))}
+ run(){this.last=0;this.kick()}
+ frame(n){this.raf=0;if(!this.pl)return;const dt=Math.min(.05,(n-(this.last||n))/1000);this.last=n;
+  if(still)this.g=1;else this.g=Math.min(1,this.g+dt/2);
+  if(!this.fz&&!still){this.t+=dt;this.next-=dt;if(this.next<0){this.next=11+Math.random()*18;this.gust=1;this.gm=Math.random()*4|0}}this.gust=Math.max(0,this.gust-dt/2.2);
+  this.paint();if(this.on)this.kick()}
+ paint(){const x=this.x,w=this.w,h=this.h,e=1-(1-this.g)**3,m=this.m;x.setTransform(this.q,0,0,this.q,0,0);x.clearRect(0,0,w,h);x.lineCap=x.lineJoin='round';
+  const bend=(X,Y,k,md)=>{if(md==0){const a=k*1.5*Math.exp(-hy(X-w/2,Y-h/2)/w*2),c=Math.cos(a),s=Math.sin(a),u=X-w/2,v=Y-h/2;return[w/2+u*c-v*s,h/2+u*s+v*c]}if(md==1)return[X+Math.sin(X*12.9+Y*7.3)*k*160,Y+Math.cos(X*5.1-Y*9.7)*k*160];if(md==2)return[X,mix(Y,h/2+Math.sin(X*.02)*20,k)];return[X+Math.sin(Y*.018+k*5)*k*110,Y+k*70*Math.cos(X*.012)]};
+  const W=(X,Y)=>{if(e<1)[X,Y]=bend(X,Y,1-e,this.mode);if(this.gust>0)[X,Y]=bend(X,Y,Math.sin(this.gust*Math.PI)*.035,this.gm);if(m&&!this.down){const u=X-m[0],v=Y-m[1],d=hy(u,v);if(d<70&&d>.1){const s=(1-d/70)**2*4;X+=u/d*s;Y+=v/d*s}}return[X,Y]};
+  this.pl.draw(pen(x,w,h,W,this.foc,e,1),this.t,e,this.fz)}
+}
+/* ---------- build ---------- */
+$('#labs').innerHTML=LABS.map(l=>`<section class="lab${Math.random()<.5?' flip':''}" id="${l.id}"><div class="fig"><div class="stage"><canvas tabindex="0" role="img" aria-label="${l.hint[0]} Arrow keys move, N picks the next handle, Enter explains, Escape resets."></canvas></div><div class="cap" aria-live="polite"></div></div>
+<div class="txt"><div><h2>${l.full}<span class="cn">${l.fc}</span></h2><p class="meta">${l.m}</p><p class="cn">${l.mc}</p></div><div class="lead">${bi(...l.lead)}</div><p class="eq">${l.eq}</p>
+<div class="facets" role="tablist">${FAC.map((f,i)=>`<button role="tab" aria-selected="${!i}">${f[0]}<span class="cn">${f[1]}</span></button>`).join('')}</div>
+<div class="panes">${l.f.map((f,i)=>`<div class="${i?'':'on'}">${bi(...f)}</div>`).join('')}</div>
+<p class="src">${l.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div></section>`).join('');
+const FIG={};
+LABS.forEach(l=>{const s=document.getElementById(l.id),B=$$('.facets button',s),D=$$('.panes>div',s),go=i=>{B.forEach((b,j)=>b.setAttribute('aria-selected',i==j));D.forEach((d,j)=>d.classList.toggle('on',i==j))};B.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType=='mouse')go(i)};b.onclick=b.onfocus=()=>go(i)});FIG[l.id]=new Fig(s,l.id,l.law,l.hint)});
+$('#thumbs').innerHTML=LABS.map(l=>`<a href="#${l.id}"><canvas width="600" height="400"></canvas><h3>${l.n}<span class="cn">${l.c}</span></h3><p>${l.lead[0]}</p><p class="cn">${l.lead[1]}</p></a>`).join('');
+$$('#thumbs a').forEach((a,i)=>{const cv=$('canvas',a),x=cv.getContext('2d'),W=660,H=440;let p=null,t=0,on=0,last=0;const go=n=>{x.setTransform(600/W,0,0,400/H,0,0);x.clearRect(0,0,W,H);x.lineCap='round';p.draw(pen(x,W,H,(X,Y)=>[X,Y],null,1,0),t,1,0);if(on){t+=Math.min(.05,(n-(last||n))/1000);last=n;requestAnimationFrame(go)}};
+ const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting||p)return;const k=liftSeen;liftSeen=0;p=PLAY[LABS[i].id](W,H,rng(seed()));liftSeen=k;setTimeout(()=>{for(let k=0;k<70;k++)go(0);if(LABS[i].id=='bpe'||LABS[i].id=='prefixspan'){for(let k=0;k<260;k++){t+=.05;go(0)}}},i*40)},{rootMargin:'300px'});io.observe(a);
+ a.onpointerenter=()=>{if(p&&!on&&!still){on=1;last=0;requestAnimationFrame(go)}};a.onpointerleave=()=>on=0});
+$('#moves').innerHTML=MOVES.map(m=>`<div><h3>${m[0]}<span class="cn">${m[1]}</span></h3>${bi(m[2],m[3])}<p class="when">Seen in ${m[4]}</p></div>`).join('');
+$('#read').innerHTML=READ.map(m=>`<div><h3>${m[0]}, ${m[1]}</h3><div>${bi(m[2],m[3])}</div><p class="go">${m[4].map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p></div>`).join('');
+const NAV=[['overview','Overview','总览'],['pictures','Picture index','图片索引'],...LABS.map(l=>[l.id,l.n,l.c]),['essence','Essence','本质'],['transfer','Ideas that travel','迁移'],['questions','Questions','问题'],['reading','Reading','阅读']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}">${n[1]}<span class="cn">${n[2]}</span></a>`).join('');
+const spy=new IntersectionObserver(e=>e.forEach(v=>{if(v.isIntersecting)$$('#nav a').forEach(a=>a.classList.toggle('here',a.hash=='#'+v.target.id))}),{rootMargin:'-45% 0px -50% 0px'});NAV.forEach(n=>spy.observe(document.getElementById(n[0])));
+$('#cn').onclick=()=>{const z=document.body.classList.toggle('zh');$('#cn').textContent=z?'EN':'CN';$('#cn').setAttribute('aria-pressed',z);dispatchEvent(new Event('relayout'))};
+$('#idx').onclick=()=>$('#idx').setAttribute('aria-expanded',$('#nav').classList.toggle('on'));$('#nav').onclick=()=>$('#nav').classList.remove('on');
+
+/* ---------- overview: fragments travel along the threads, in the shape they are ---------- */
+{const box=$('#net'),cv=$('canvas',box),x=cv.getContext('2d'),N=[],by={};let w=0,h=0,on=1,t=0,g=still?1:0,last=0,raf=0,S=null;
+ const rows=Math.random()<.5?['seq','set','graph']:['graph','set','seq'],ry=Object.fromEntries(rows.map((k,i)=>[k,.17+.33*i]));
+ const YR={apriori:1994,fp:2000,gsp:1996,prefixspan:2001,gspan:2002},yr=y=>0;let X4=y=>0,ready=0;
+ const add=(id,go,k,X,Y,html,cls,say)=>{const b=document.createElement('button');b.className='n '+cls;b.innerHTML=html;box.append(b);const n={id,go,k,X0:X,Y0:Y,b,x:0,y:0,hx:0,hy:0,vx:0,vy:0,f:Math.random()*9,k2:.4+Math.random()*.6,say};N.push(n);by[id]=n};
+ const nm=(a,b)=>a+`<span class="cn">${b}</span>`,ld=i=>LABS.find(l=>l.id==i).lead;
+ add('root','shapes','',.07,.5,nm('Repeating<br>fragments','反复出现的片段'),'g',['Every method here asks one thing: which small pieces come back more often than a threshold?','这里的每种方法都在问同一件事：哪些小片段出现的次数超过门槛？']);
+ add('set','shapes','set',.25,ry.set,nm('Set','集合'),'f',['What appears together, in any order.','哪些东西常一起出现，不看顺序。']);
+ add('seq','shapes','seq',.25,ry.seq,nm('Sequence','序列'),'f',['What appears in order.','哪些东西常按顺序出现。']);
+ add('graph','shapes','graph',.25,ry.graph,nm('Graph','图'),'f',['What is connected in the same way.','哪些结构反复出现。']);
+ for(const[i,k,y,o,c]of[['apriori','set',1994,-.07,'小的不行大的不行'],['fp','set',2000,.05,'压成一棵树'],['gsp','seq',1996,-.06,'带时间的 Apriori'],['prefixspan','seq',2001,.06,'只看后面'],['gspan','graph',2002,0,'图的唯一编号']])add(i,i,k,yr(y),ry[k]+o,nm(LABS.find(l=>l.id==i).n,c),'l',[ld(i)[0]+' ('+y+')',ld(i)[1]]);
+ const AI=ry,sd=k=>k;add('lift','lift','set',.88,ry.set-.09,nm('Rule strength','规则强度'),'t',ld('lift'));add('chance','chance','set',.88,ry.set+.045,nm('Chance','偶然'),'t',ld('chance'));
+ add('bpe','bpe','seq',.88,ry.seq-.09,nm('BPE tokens','大模型分词'),'t',ld('bpe'));add('skill','questions','seq',.88,ry.seq+.045,nm('Robot skills','机器人技能'),'t',['Repeated pieces of motion, such as reach, grasp, lift, can become reusable skills.','反复出现的动作片段，如靠近、抓取、抬起，可以成为可复用的技能。']);
+ add('gnn','gspan','graph',.88,ry.graph-.09,nm('Graph networks','图神经网络'),'t',['Once people named and counted substructures. Now a network learns which ones matter.','过去靠人定义并数出子图，现在让模型自己学哪些结构重要。']);add('routes','routes','graph',.88,ry.graph+.045,nm('Two routes','两条思路'),'t',ld('routes'));
+ const ED=[['root','set'],['root','seq'],['root','graph'],['set','apriori'],['set','fp'],['seq','gsp'],['seq','prefixspan'],['graph','gspan'],['apriori','gsp',1],['apriori','lift',1],['apriori','chance',1],['fp','lift'],['fp','prefixspan'],['fp','gspan'],['gsp','bpe',1],['prefixspan','skill'],['gspan','gnn'],['gspan','routes'],['gsp','routes',1]].map(e=>({a:by[e[0]],b:by[e[1]],ds:e[2],k:by[e[1]].k,f:Math.random(),d:Math.random()*.6,c:.35+Math.random()*.3,sp:.05+Math.random()*.05}));
+ const near=n=>{const go=d=>{const s=new Set([n]),q=[n];while(q.length){const u=q.pop();ED.forEach(e=>{const[a,b]=d?[e.a,e.b]:[e.b,e.a];if(a==u&&!s.has(b)){s.add(b);q.push(b)}})}return s};return new Set([...go(1),...go(0)])};
+ const focus=n=>{S=n?near(n):null;N.forEach(q=>q.b.classList.toggle('dim',!!S&&!S.has(q)));$('#say').innerHTML=n?bi(...n.say):bi('Dashed threads: guess, then count. Solid threads: grow from what was seen.','虚线：先猜再数。实线：从见过的往外长。');kick()};
+ const place=()=>{const b=box.getBoundingClientRect();w=b.width;h=b.height;const q=Math.min(2,devicePixelRatio||1);cv.width=w*q;cv.height=h*q;x.setTransform(q,0,0,q,0,0);if(w<40||h<40)return;ready=1;const has=(n,k)=>n.b.classList.contains(k),W=k=>Math.max(0,...N.filter(n=>has(n,k)).map(n=>n.b.offsetWidth)),rw=by.root.b.offsetWidth,sw=W('f'),tw=W('t'),aw=W('l'),free=Math.max(0,w-rw-sw-tw-aw),sx=rw+(rw?Math.max(14,free*.16):0)+sw/2,a0=sx+sw/2+Math.max(12,free*.13)+aw/2,a1=Math.max(a0,w-tw-Math.max(14,free*.2)-aw/2);X4=y=>mix(a0,a1,(y-1994)/8);N.forEach(n=>{n.hx=has(n,'g')?rw/2:has(n,'f')?sx:has(n,'t')?w-tw/2:X4(YR[n.id]);n.hy=h*n.Y0+(Math.random()-.5)*h*.02;if(!n.x){n.x=still?n.hx:w*Math.random();n.y=still?n.hy:h*Math.random()}n.w2=n.b.offsetWidth/2});kick()};
+ N.forEach(n=>{let d=null,mv=0;n.b.onpointerenter=()=>{if(!N.some(q=>q.drag))focus(n)};n.b.onpointerleave=()=>{if(!n.drag)focus(null)};n.b.onfocus=()=>focus(n);n.b.onblur=()=>focus(null);
+  n.b.onpointerdown=e=>{n.drag=1;mv=0;d=[e.clientX,e.clientY];n.b.setPointerCapture(e.pointerId);focus(n)};n.b.onpointermove=e=>{if(!n.drag)return;const X=e.clientX-d[0],Y=e.clientY-d[1];mv+=hy(X,Y);n.x+=X;n.y+=Y;d=[e.clientX,e.clientY];kick()};n.b.onpointerup=n.b.onpointercancel=()=>{n.drag=0;n.moved=mv>5};
+  n.b.onclick=()=>{if(n.moved){n.moved=0;return}document.getElementById(n.go).scrollIntoView({behavior:still?'auto':'smooth'})}});
+ box.addEventListener('dblclick',e=>{if(e.target==cv){g=0;N.forEach(n=>{n.vx=gauss(Math.random)*900;n.vy=gauss(Math.random)*500})}});
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ const glyph=(k,a,X,Y,z)=>{const D=(p,q)=>{x.beginPath();x.arc(p,q,z*.3,0,TAU);x.fill()},V=[[-z,z*.6],[z,z*.6],[0,-z]];x.lineWidth=.9;if(k=='set'){D(X-z*.45,Y);D(X+z*.45,Y);x.beginPath();x.ellipse(X,Y,z*1.25,z*.85,0,0,TAU);x.stroke()}else if(k=='seq'){const c=Math.cos(a),s=Math.sin(a);x.beginPath();x.moveTo(X-c*z*1.6,Y-s*z*1.6);x.lineTo(X+c*z*1.6,Y+s*z*1.6);x.stroke();for(const u of[-1.6,0,1.6])D(X+c*z*u,Y+s*z*u)}else if(k=='graph'){const P=V.map(v=>[X+v[0]*Math.cos(t+X*.01)-v[1]*Math.sin(t+X*.01),Y+v[0]*Math.sin(t+X*.01)+v[1]*Math.cos(t+X*.01)]);x.beginPath();P.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.stroke();P.forEach(p=>D(...p))}else D(X,Y)};
+ const frame=n=>{raf=0;if(!ready)return;const dt=Math.min(.04,(n-(last||n))/1000);last=n;t+=dt;g=still?1:Math.min(1,g+dt/2.6);x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle='#000';
+  if(w>=420){x.font='italic 13px Lora,serif';x.textAlign='center';for(const y of[1994,1998,2002]){const X=X4(y);x.globalAlpha=.1*g;x.lineWidth=.7;x.setLineDash([]);x.beginPath();x.moveTo(X,0);x.lineTo(X,h-18);x.stroke();x.globalAlpha=.55*g;x.fillText(y,X,h-3)}}
+  N.forEach(q=>{const sx=still?0:Math.sin(t*.5*q.k2+q.f)*4,sy=still?0:Math.cos(t*.6*q.k2+q.f)*3;if(still&&!q.drag){q.x=q.hx;q.y=q.hy}else if(!q.drag){q.vx+=((q.hx+sx-q.x)*22-q.vx*6.5)*dt;q.vy+=((q.hy+sy-q.y)*22-q.vy*6.5)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}q.X=cl(q.x,q.w2,w-q.w2);q.b.style.left=q.X+'px';q.b.style.top=q.y+'px'});
+  ED.forEach(e=>{const u=cl(g*1.7-e.d),f=!S||S.has(e.a)&&S.has(e.b);if(!u||!e.a.b.offsetWidth)return;const a=e.a,b=e.b,vis=1,x0=vis?a.X+a.w2:0,x1=b.X-b.w2,y0=vis?a.y:h/2,y1=b.y,bk=Math.abs(a.X-b.X)<a.w2+b.w2+12,sg=Math.sign(y1-y0)||1,wv=still?0:Math.sin(t*.7+e.f*9)*7,k=Math.max(10,(x1-x0)*e.c+12),P=s=>{const i=1-s;if(bk){const p0=y0+sg*a.b.offsetHeight*.45,p1=y1-sg*b.b.offsetHeight*.45,z=(p1-p0)*.45,o=wv*.6;return[i*i*i*a.X+3*i*i*s*(a.X+o)+3*i*s*s*(b.X+o)+s*s*s*b.X,i*i*i*p0+3*i*i*s*(p0+z)+3*i*s*s*(p1-z)+s*s*s*p1]}return[i*i*i*x0+3*i*i*s*(x0+k)+3*i*s*s*(x1-k)+s*s*s*x1,i*i*i*y0+3*i*i*s*(y0+wv)+3*i*s*s*(y1-wv)+s*s*s*y1]};
+   x.globalAlpha=S?(f?.85:.05):.3;x.lineWidth=S&&f?1.2:.7;x.setLineDash(e.ds?[5,5]:[]);x.beginPath();for(let i=0;i<=30;i++){const p=P(u*i/30);i?x.lineTo(...p):x.moveTo(...p)}x.stroke();x.setLineDash([]);
+   if(u>=1){const s=still?.5:(t*e.sp+e.f)%1,p=P(s),q=P(Math.min(1,s+.02));x.globalAlpha=(S?(f?1:.05):.6)*Math.min(1,s*8,(1-s)*8);glyph(e.k,Math.atan2(q[1]-p[1],q[0]-p[0]),p[0],p[1],S&&f?6:5)}});
+  if(on&&!still)kick()};
+ place();focus(null);addEventListener('relayout',place);const ro2=new ResizeObserver(place);ro2.observe(box);const io2=new IntersectionObserver(e=>{on=e[0].isIntersecting;last=0;if(on)kick()});io2.observe(box);
+ document.fonts?.ready.then(place)}
+}
+</script>
+</body>
+</html>
